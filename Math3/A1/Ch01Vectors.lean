@@ -34,8 +34,25 @@ abbrev Vec (n : ℕ) := Fin n → ℝ
 
 variable {n : ℕ}
 
-/-- The sum and the scalar multiple act entry by entry. -/
+/-- The sum of two vectors of the book: `u + v = (u_1 + v_1, ..., u_n + v_n)`. -/
 @[book "def:sum-and-multiple"]
+def vecAdd (u v : Vec n) : Vec n :=
+  fun i => u i + v i
+
+/-- The scalar multiple of the book: `c v = (c v_1, ..., c v_n)`. -/
+@[book "def:sum-and-multiple"]
+def vecSmul (c : ℝ) (v : Vec n) : Vec n :=
+  fun i => c * v i
+
+/-- The sum of the book is the sum `u + v` of Mathlib. -/
+theorem vecAdd_eq (u v : Vec n) : vecAdd u v = u + v :=
+  rfl
+
+/-- The scalar multiple of the book is the multiple `c • v` of Mathlib. -/
+theorem vecSmul_eq (c : ℝ) (v : Vec n) : vecSmul c v = c • v :=
+  rfl
+
+/-- The sum and the scalar multiple act entry by entry. -/
 theorem add_apply_and_smul_apply (u v : Vec n) (c : ℝ) (i : Fin n) :
     (u + v) i = u i + v i ∧ (c • v) i = c * v i :=
   ⟨rfl, rfl⟩
@@ -81,8 +98,16 @@ theorem span_closed {k : ℕ} (v : Fin k → Vec n) :
 
 /-! ## The dot product and length -/
 
-/-- The dot product `dotProduct` of Mathlib is the sum of the products of the entries. -/
+/-- The dot product of the book: `u · v = u_1 v_1 + u_2 v_2 + ... + u_n v_n`. -/
 @[book "def:dot-product"]
+def dot (u v : Vec n) : ℝ :=
+  ∑ i, u i * v i
+
+/-- The dot product of the book is `dotProduct` of Mathlib, written `u ⬝ᵥ v`. -/
+theorem dot_eq_dotProduct (u v : Vec n) : dot u v = u ⬝ᵥ v :=
+  rfl
+
+/-- The dot product `dotProduct` of Mathlib is the sum of the products of the entries. -/
 theorem dotProduct_eq_sum (u v : Vec n) : u ⬝ᵥ v = ∑ i, u i * v i :=
   rfl
 
@@ -266,8 +291,18 @@ theorem point_plane_distance {nv : Vec 3} (hn : nv ≠ 0) (c : ℝ) (q f : Vec 3
 
 /-! ## The cross product -/
 
-/-- The cross product `crossProduct` of Mathlib has the entries of the book. -/
+/-- The cross product of the book:
+`u × v = (u_2 v_3 - u_3 v_2, u_3 v_1 - u_1 v_3, u_1 v_2 - u_2 v_1)`. The entries of the book are
+numbered from 1, those of `Fin 3` from 0. -/
 @[book "def:cross-product"]
+def cross (u v : Vec 3) : Vec 3 :=
+  ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
+
+/-- The cross product of the book is `crossProduct` of Mathlib, written `u ⨯₃ v`. -/
+theorem cross_eq_crossProduct (u v : Vec 3) : cross u v = u ⨯₃ v :=
+  (cross_apply u v).symm
+
+/-- The cross product `crossProduct` of Mathlib has the entries of the book. -/
 theorem cross_def (u v : Vec 3) :
     u ⨯₃ v = ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0] :=
   cross_apply u v
