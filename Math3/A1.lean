@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Math3.A1.Basic
 import Math3.A1.Ch01Vectors
 import Math3.A1.Ch02Systems
+import Math3.A1.Ch03Matrices
 
 /-!
 # A1 Linear Algebra
