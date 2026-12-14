@@ -19,8 +19,30 @@ namespace Math3.S23
 
 open Complex ComplexConjugate
 
-/-- `|x + yi| = √(x² + y²)`. -/
+/-- The complex plane: the number `a + bi` is the point `(a, b)`. -/
+@[book "def:plane-complex-plane"]
+def toPoint (z : ℂ) : ℝ × ℝ := (z.re, z.im)
+
+/-- Each point is one complex number, the real numbers lie on the `x`-axis, the real axis, and
+the numbers `yi` lie on the `y`-axis, the imaginary axis. -/
+theorem toPoint_spec :
+    Function.Bijective toPoint ∧ (∀ x : ℝ, toPoint x = (x, 0)) ∧
+      ∀ y : ℝ, toPoint (y * I) = (0, y) := by
+  have h : toPoint = Complex.equivRealProd := rfl
+  exact ⟨h ▸ Complex.equivRealProd.bijective, fun x => by simp [toPoint],
+    fun y => by simp [toPoint]⟩
+
+/-- The modulus of `z = a + bi` is `|z| = √(a² + b²)`. -/
 @[book "def:plane-modulus"]
+noncomputable def modulus (z : ℂ) : ℝ := Real.sqrt (z.re ^ 2 + z.im ^ 2)
+
+/-- The modulus is the norm `‖z‖` of Mathlib, the distance from `0` to `z`. -/
+theorem modulus_eq_norm (z : ℂ) : modulus z = ‖z‖ ∧ modulus z = dist 0 z := by
+  have h : modulus z = ‖z‖ := by
+    rw [modulus, Complex.norm_eq_sqrt_sq_add_sq]
+  exact ⟨h, by rw [h, dist_comm, dist_zero_right]⟩
+
+/-- `|x + yi| = √(x² + y²)`. -/
 theorem plane_modulus (x y : ℝ) : ‖(x + y * I : ℂ)‖ = Real.sqrt (x ^ 2 + y ^ 2) :=
   norm_add_mul_I x y
 

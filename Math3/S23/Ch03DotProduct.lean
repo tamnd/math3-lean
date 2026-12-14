@@ -20,10 +20,17 @@ namespace Math3.S23
 
 open InnerProductGeometry InnerProductSpace
 
-/-- `u · v = u₁ v₁ + u₂ v₂`. -/
+/-- The dot product in components, `u · v = u₁ v₁ + u₂ v₂`. -/
 @[book "def:dot-coordinates"]
+def dot (u v : R2) : ℝ := u 0 * v 0 + u 1 * v 1
+
+/-- The dot product in components is the inner product `⟪u, v⟫_ℝ` of Mathlib. -/
+theorem dot_eq_inner (u v : R2) : dot u v = ⟪u, v⟫_ℝ := by
+  simp [dot, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+
+/-- `⟪u, v⟫_ℝ = u₁ v₁ + u₂ v₂`. -/
 theorem dot_coordinates (u v : R2) : ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+  rw [← dot_eq_inner, dot]
 
 /-- `v · v = ‖v‖²`. -/
 @[book "prop:dot-self"]

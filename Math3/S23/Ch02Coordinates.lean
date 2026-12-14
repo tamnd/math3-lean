@@ -26,10 +26,13 @@ abbrev R2 := EuclideanSpace ℝ (Fin 2)
 /-- The unit vectors along the axes, `e 0` and `e 1` (the book writes `e₁` and `e₂`). -/
 noncomputable abbrev e (j : Fin 2) : R2 := EuclideanSpace.single j 1
 
-/-- Each vector is `a e₁ + b e₂` with its components `a` and `b`. -/
+/-- The components of a vector `v = a e₁ + b e₂` are the numbers `a` and `b`. -/
 @[book "def:coord-components"]
-theorem components (v : R2) : v = v 0 • e 0 + v 1 • e 1 := by
-  ext j; fin_cases j <;> simp
+def components (v : R2) : ℝ × ℝ := (v 0, v 1)
+
+/-- Each vector is `a e₁ + b e₂` with its components `a` and `b`. -/
+theorem eq_components (v : R2) : v = (components v).1 • e 0 + (components v).2 • e 1 := by
+  ext j; fin_cases j <;> simp [components]
 
 /-- Two vectors are equal exactly when their components are equal. -/
 @[book "prop:coord-equal"]
@@ -44,10 +47,16 @@ theorem coord_rules (u v : R2) (t : ℝ) (j : Fin 2) :
     (u + v) j = u j + v j ∧ (t • v) j = t * v j :=
   ⟨rfl, rfl⟩
 
-/-- `def:coord-position-vector`, `prop:coord-position`: the position vector of a point is
-its list of coordinates. -/
-theorem position_vector (A : R2) : (A -ᵥ (0 : R2) : R2) = A := by
-  simp
+/-- The position vector of the point `A` is the vector `OA` from the origin `O`. -/
+@[book "def:coord-position-vector"]
+noncomputable def positionVector (A : R2) : R2 := A -ᵥ (0 : R2)
+
+/-- If `A` has coordinates `(a₁, a₂)`, its position vector has the components `(a₁, a₂)`. -/
+@[book "prop:coord-position"]
+theorem coord_position (A : R2) :
+    positionVector A = A ∧ components (positionVector A) = (A 0, A 1) := by
+  have h : positionVector A = A := by simp [positionVector]
+  exact ⟨h, by rw [h, components]⟩
 
 /-- `AB = b - a`, and in components `(b₁ - a₁, b₂ - a₂)`. -/
 @[book "thm:coord-arrow"]

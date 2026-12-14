@@ -20,8 +20,34 @@ namespace Math3.S23
 
 open Complex ComplexConjugate
 
-/-- `(a + bi)(c + di) = (ac - bd) + (ad + bc)i`. -/
+/-- The complex number `a + bi` with real part `a` and imaginary part `b`. -/
+@[book "def:cx-number"]
+def cx (a b : ℝ) : ℂ := a + b * I
+
+/-- `a + bi` has real part `a` and imaginary part `b`, each complex number `z` is
+`Re z + (Im z) i`, and `a + bi = c + di` exactly when `a = c` and `b = d`. -/
+theorem cx_parts (a b c d : ℝ) (z : ℂ) :
+    (cx a b).re = a ∧ (cx a b).im = b ∧ cx z.re z.im = z ∧ (cx a b = cx c d ↔ a = c ∧ b = d) := by
+  have hre : ∀ x y : ℝ, (cx x y).re = x := fun x y => by simp [cx]
+  have him : ∀ x y : ℝ, (cx x y).im = y := fun x y => by simp [cx]
+  refine ⟨hre a b, him a b, Complex.ext (hre _ _) (him _ _), ⟨fun h => ?_, ?_⟩⟩
+  · exact ⟨by rw [← hre a b, h, hre], by rw [← him a b, h, him]⟩
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
+/-- The sum, the difference and the product of `z = a + bi` and `w = c + di`, given by their
+parts: `(a + c) + (b + d)i`, `(a - c) + (b - d)i` and `(ac - bd) + (ad + bc)i`. -/
 @[book "def:cx-operations"]
+def cxOps (z w : ℂ) : ℂ × ℂ × ℂ :=
+  (cx (z.re + w.re) (z.im + w.im), cx (z.re - w.re) (z.im - w.im),
+    cx (z.re * w.re - z.im * w.im) (z.re * w.im + z.im * w.re))
+
+/-- The three operations are the sum, the difference and the product of Mathlib. -/
+theorem cxOps_eq (z w : ℂ) : cxOps z w = (z + w, z - w, z * w) := by
+  simp only [cxOps, Prod.mk.injEq]
+  refine ⟨?_, ?_, ?_⟩ <;> apply Complex.ext <;> simp [cx]
+
+/-- `(a + bi)(c + di) = (ac - bd) + (ad + bc)i`. -/
 theorem cx_mul (a b c d : ℝ) :
     (a + b * I) * (c + d * I) = (a * c - b * d : ℝ) + (a * d + b * c : ℝ) * I := by
   push_cast
@@ -62,6 +88,25 @@ theorem cx_quadratic_conj (a b r : ℝ) :
     conj ((-b + I * r) / (2 * a) : ℂ) = (-b - I * r) / (2 * a) := by
   simp only [map_div₀, map_add, map_neg, map_mul, conj_ofReal, conj_I, map_ofNat]
   ring
+
+/-- The conjugate of `z = a + bi` is `a - bi`. -/
+@[book "def:cx-conjugate"]
+def conjugate (z : ℂ) : ℂ := cx z.re (-z.im)
+
+/-- The conjugate of the book is the conjugate `conj z` of Mathlib. -/
+theorem conjugate_eq_conj (z : ℂ) : conjugate z = conj z := by
+  apply Complex.ext <;> simp [conjugate, cx]
+
+/-- For a real number `a > 0`, `√(-a) = i √a`. -/
+@[book "def:cx-sqrt-negative"]
+noncomputable def sqrtNeg (a : ℝ) : ℂ := I * Real.sqrt a
+
+/-- For `a ≥ 0`, the number `i √a` is a square root of `-a`, and `-i √a` is the other one. -/
+theorem sqrtNeg_sq {a : ℝ} (ha : 0 ≤ a) : sqrtNeg a ^ 2 = -a ∧ (-sqrtNeg a) ^ 2 = -a := by
+  have h : sqrtNeg a ^ 2 = -a := by
+    rw [sqrtNeg, mul_pow, I_sq, ← ofReal_pow, Real.sq_sqrt ha]
+    ring
+  exact ⟨h, by rw [neg_sq, h]⟩
 
 /-- The rules of the conjugate. -/
 @[book "prop:cx-conj-rules"]
