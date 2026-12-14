@@ -9,6 +9,7 @@ import Math3.A1.Ch02Systems
 import Math3.A1.Ch03Matrices
 import Math3.A1.Ch04Spaces
 import Math3.A1.Ch05Dimension
+import Math3.A1.Ch06LinearMaps
 import Math3.A1.Ch07Determinants
 
 /-!
