@@ -4,6 +4,7 @@ defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "P1"]
 # The files are plain Lean files, not files of the module system, while Mathlib uses the module
 # system. This option keeps Lake from a warning on each import of Mathlib.
 allowNonModules = true
+testDriver = "Math3Test"
 
 [leanOptions]
 pp.unicode.fun = true
@@ -59,3 +60,16 @@ globs = ["Math3.D1.*"]
 name = "P1"
 roots = ["Math3.P1"]
 globs = ["Math3.P1.*"]
+
+# The tests: the attribute book, and the fixture of the golden test of bookexport. `lake test`
+# builds this library. It is not a main library, so it may hold `sorry` and `axiom`.
+[[lean_lib]]
+name = "Math3Test"
+globs = ["Math3Test.*"]
+
+# lake exe bookexport: writes book.json.
+[[lean_exe]]
+name = "bookexport"
+srcDir = "scripts"
+root = "BookExport"
+supportInterpreter = true

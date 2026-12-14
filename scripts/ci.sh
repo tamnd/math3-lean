@@ -27,6 +27,15 @@ for v in F1 A1 A2 N1 N2 D1 P1; do
   timed lake build --wfail "$v"
 done
 
+step "tests: the attribute book and the golden file of bookexport"
+timed lake test
+timed lake build bookexport
+lake exe bookexport --no-git --out build/fixture.json Math3Test.Fixture
+diff -u tests/golden/fixture.json build/fixture.json
+
+step "book.json"
+timed lake exe bookexport --out build/book.json
+
 step "times (seconds)"
 cat build/times.tsv
 echo "ci.sh: all checks pass"
