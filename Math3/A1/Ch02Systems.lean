@@ -744,7 +744,9 @@ end Decidable
 /-- Let A be an m × n matrix of rank r. Then Ax = 0 has n − r special solutions, and each solution
 of Ax = 0 is a combination of the special solutions in exactly one way.
 
-In Lean: the rank and the dimension of the space of solutions of `A *ᵥ x = 0` add up to `n`. -/
+In Lean: the rank and the dimension of the space of solutions of `A *ᵥ x = 0` add up to `n`. The
+same count for each linear map is the theorem `Math3.A1.finrank_eq_finrank_ker_add_finrank_range`
+of Chapter 6. -/
 @[book "thm:rank-nullity"]
 theorem rank_add_finrank_ker (A : Matrix (Fin m) (Fin n) K) :
     A.rank + Module.finrank K (LinearMap.ker A.mulVecLin) = n := by
