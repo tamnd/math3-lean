@@ -13,7 +13,7 @@ The pin moves once a month to the newest stable Lean release and the Mathlib tag
 
 ## Layout
 
-The package is `Math3`. It has one library for Core and one library for each volume of the first year.
+The package is `Math3`. It has one library for Core, one library for each volume of the first year, and one library for each school volume that has Lean.
 
 | Library | Modules | Namespace | What it holds |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ The package is `Math3`. It has one library for Core and one library for each vol
 | `D1` | `Math3.D1`, `Math3/D1/` | `Math3.D1` | D1 Discrete Mathematics |
 | `P1` | `Math3.P1`, `Math3/P1/` | `Math3.P1` | P1 Probability |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
+| `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
 
 A volume imports only Mathlib, `Math3.Core` and the volumes that the roadmap names as its prerequisites. `lake build A1` builds A1, its prerequisites and Core, and no other volume. Each volume has a placeholder module until its first chapter comes.
 
