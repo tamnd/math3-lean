@@ -25,6 +25,7 @@ The package is `Math3`. It has one library for Core and one library for each vol
 | `N2` | `Math3.N2`, `Math3/N2/` | `Math3.N2` | N2 Multivariable Calculus |
 | `D1` | `Math3.D1`, `Math3/D1/` | `Math3.D1` | D1 Discrete Mathematics |
 | `P1` | `Math3.P1`, `Math3/P1/` | `Math3.P1` | P1 Probability |
+| `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 
 A volume imports only Mathlib, `Math3.Core` and the volumes that the roadmap names as its prerequisites. `lake build A1` builds A1, its prerequisites and Core, and no other volume. Each volume has a placeholder module until its first chapter comes.
 

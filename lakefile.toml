@@ -1,6 +1,6 @@
 name = "Math3"
 version = "0.2.0"
-defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "P1"]
+defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "P1", "S11"]
 # The files are plain Lean files, not files of the module system, while Mathlib uses the module
 # system. This option keeps Lake from a warning on each import of Mathlib.
 allowNonModules = true
@@ -60,6 +60,12 @@ globs = ["Math3.D1.*"]
 name = "P1"
 roots = ["Math3.P1"]
 globs = ["Math3.P1.*"]
+
+# The volumes of the school shelf. Each has the same layout as a volume of the first year.
+[[lean_lib]]
+name = "S11"
+roots = ["Math3.S11"]
+globs = ["Math3.S11.*"]
 
 # The tests: the attribute book, and the fixture of the golden test of bookexport. `lake test`
 # builds this library. It is not a main library, so it may hold `sorry` and `axiom`.
