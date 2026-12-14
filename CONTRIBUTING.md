@@ -1,0 +1,25 @@
+# Contributing to math3-lean
+
+## Where Lean runs
+
+Lean builds on server3 or server4, in `~/math3/math3-lean`. Run `lake exe cache get` before the first build, then `lake build` or `scripts/ci.sh`. Edit the files where you like, but build and check them on a server.
+
+## One chapter, one pull request
+
+1. Make a branch for the chapter, for example `a1/ch05-rank`.
+2. Add the chapter file `Math3/<code>/ChNN<Slug>.lean`, for example `Math3/A1/Ch05Rank.lean` for the folder `05-rank` of the handbook. Import it in the root file of the volume, for example `Math3/A1.lean`.
+3. Put each declaration in the namespace of the volume, for example `Math3.A1`, in the order of the chapter.
+4. Give each declaration of the book a docstring that quotes the statement of the book, and the attribute `@[book "label"]` with the label of the book.
+5. Run `scripts/ci.sh` on server3 or server4. Put the host, the commit and the last lines of its output in the pull request.
+
+## Rules
+
+- Follow the Mathlib naming conventions and the Mathlib style. Lines have at most 100 characters.
+- Import the narrow Mathlib modules that a file needs, never `Mathlib` as a whole.
+- A volume imports only Mathlib, `Math3.Core` and the volumes that are its prerequisites.
+- The main libraries have no `sorry` and use no axiom beyond `propext`, `Classical.choice` and `Quot.sound`. A statement without a proof is a `def` of type `Prop`, never an `axiom` and never a `sorry`.
+- Write in plain technical English: short sentences, active voice, no em dash and no en dash.
+
+## Pull requests
+
+Each pull request has the labels that fit (`kind/lean`, `vol/A1` and so on) and the milestone of its release. Its body starts with "Part of tamnd/math3-handbook#N.", then has the sections "Changes" and "Checks". The checks section names the commands, their results and the host.
