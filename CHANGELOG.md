@@ -8,6 +8,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - The Lake package `Math3` on Lean v4.36.0 and Mathlib v4.36.0, with the library `Math3Core` and one library for each volume of the first year: F1, A1, A2, N1, N2, D1 and P1.
 - The attribute `@[book "label"]` in `Math3.Core`, which ties a declaration to a label of the handbook, and `lake exe bookexport`, which writes `book.json`. A golden test checks the output on the fixture `Math3Test.Fixture`.
+- The library `S1` for the school volume S1 Numbers to 100: one module for each chapter, with the 14 propositions of the volume tied by `@[book]`, each with a complete proof. The reader of S1 sees no Lean.
 - The library `S11` for the school volume S11 Expressions and Equations: one module for each chapter, with the 29 formal statements of the volume tied by `@[book]`.
 - The library `S23` for the school volume S23 Vectors and Complex Numbers: the statements of Chapters 1 to 11, each tied to its label with `@[book]`.
 - `lake exe checkimports`, which checks the imports of each file against the graph of volumes in `volumes.json`, and `lake exe checkaxioms`, which fails on an axiom beyond `propext`, `Classical.choice` and `Quot.sound`, and on `sorry`.
