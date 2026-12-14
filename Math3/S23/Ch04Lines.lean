@@ -91,8 +91,8 @@ theorem line_angle {d e : E} (hd : d ≠ 0) (he : e ≠ 0) :
   rw [InnerProductGeometry.cos_angle, abs_div,
     abs_of_pos (mul_pos (norm_pos_iff.mpr hd) (norm_pos_iff.mpr he))]
 
-/-- `thm:lines-meet-plane` (a): in the plane, lines with directions that are not parallel
-meet in exactly one point. -/
+/-- In the plane, lines with directions that are not parallel meet in exactly one point. -/
+@[book "thm:lines-meet-plane"]
 theorem lines_meet_plane (a b : R2) {d e : R2} (hd : d ≠ 0)
     (hnp : ∀ k : ℝ, e ≠ k • d) : ∃! r, r ∈ line a d ∧ r ∈ line b e := by
   have hdet : d 0 * e 1 - d 1 * e 0 ≠ 0 := by
@@ -121,7 +121,7 @@ theorem lines_meet_plane (a b : R2) {d e : R2} (hd : d ≠ 0)
   subst ht'
   exact ⟨rfl, rfl⟩
 
-/-- `thm:lines-meet-plane` (b): lines with parallel directions are the same line or have no
+/-- Part of `thm:lines-meet-plane`: lines with parallel directions are the same line or have no
 common point. -/
 theorem parallel_lines_same_or_apart {a b d e : E} (hd : d ≠ 0) (he : e ≠ 0)
     (hpar : ∃ k : ℝ, e = k • d) :
@@ -157,9 +157,8 @@ theorem line_foot (a p : E) {d : E} (hd : d ≠ 0) :
   rw [hsplit, norm_add_sq_real, real_inner_smul_right, hperp]
   nlinarith [sq_nonneg ‖p - (a + t₀ • d)‖]
 
-/-- `thm:distance-point-line` and `thm:space-distance-plane`: the distance from `p` to the
-set `n · x = c`, for `n ≠ 0`, is `|n · p - c| / ‖n‖`. In the plane this set is a line, in
-space a plane. -/
+/-- The distance from `p` to the set `n · x = c`, for `n ≠ 0`, is `|n · p - c| / ‖n‖`. In the
+plane this set is a line, in space a plane. -/
 theorem distance_to_level_set (p : E) {n : E} (hn : n ≠ 0) (c : ℝ) :
     Metric.infDist p {x | ⟪n, x⟫_ℝ = c} = |⟪n, p⟫_ℝ - c| / ‖n‖ := by
   have hn0 : 0 < ‖n‖ := norm_pos_iff.mpr hn
@@ -182,5 +181,12 @@ theorem distance_to_level_set (p : E) {n : E} (hn : n ≠ 0) (c : ℝ) :
       rw [inner_sub_right, show ⟪n, x⟫_ℝ = c from hx]
     rw [this, mul_comm]
     exact abs_real_inner_le_norm n (p - x)
+
+/-- The distance from the point `p` to the line `n · x = c` in the plane, for `n ≠ 0`, is
+`|n · p - c| / ‖n‖`. -/
+@[book "thm:distance-point-line"]
+theorem distance_point_line (p : R2) {n : R2} (hn : n ≠ 0) (c : ℝ) :
+    Metric.infDist p {x | ⟪n, x⟫_ℝ = c} = |⟪n, p⟫_ℝ - c| / ‖n‖ :=
+  distance_to_level_set p hn c
 
 end Math3.S23
