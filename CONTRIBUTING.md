@@ -12,6 +12,18 @@ Lean builds on server3 or server4, in `~/math3/math3-lean`. Run `lake exe cache 
 4. Give each declaration of the book a docstring that quotes the statement of the book, and the attribute `@[book "label"]` with the label of the book.
 5. Run `scripts/ci.sh` on server3 or server4. Put the host, the commit and the last lines of its output in the pull request.
 
+## A new volume
+
+A new volume needs a line in five places, in the same pull request as its first chapter:
+
+- a `[[lean_lib]]` block in `lakefile.toml`, and its name in `defaultTargets`;
+- its code in the loop over the volumes in `scripts/ci.sh`;
+- its code, title, level and prerequisites in `volumes.json`, with the edges of the roadmap of the handbook;
+- its root module in `defaultRoots` in `scripts/CheckAxioms.lean`;
+- its root module in `defaultRoots` in `scripts/BookExport.lean`.
+
+Without the last three, `checkimports` does not check the library and the root file of the volume, `checkaxioms` does not check its declarations, and `book.json` leaves out its ties. Also add the volume to the table in the README.
+
 ## Rules
 
 - Follow the Mathlib naming conventions and the Mathlib style. Lines have at most 100 characters.

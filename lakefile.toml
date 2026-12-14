@@ -77,6 +77,19 @@ name = "S23"
 roots = ["Math3.S23"]
 globs = ["Math3.S23.*"]
 
+# Exercises: the Lean form of the exercises of the book, each with a stub that holds `sorry`.
+# This is the only library where `sorry` is allowed. No main library imports it.
+[[lean_lib]]
+name = "Exercises"
+roots = ["Math3.Exercises"]
+globs = ["Math3.Exercises.*"]
+
+# Solutions: one proof for each exercise, with no `sorry`. It imports Exercises for the statements.
+[[lean_lib]]
+name = "Solutions"
+roots = ["Math3.Solutions"]
+globs = ["Math3.Solutions.*"]
+
 # The tests: the attribute book, and the fixture of the golden test of bookexport. `lake test`
 # builds this library. It is not a main library, so it may hold `sorry` and `axiom`.
 [[lean_lib]]

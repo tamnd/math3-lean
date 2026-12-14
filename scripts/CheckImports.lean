@@ -27,9 +27,9 @@ build. The rules:
 * a file of `Math3.Solutions.V` imports what `Math3.Exercises.V` may import, and solutions of `V`;
 * no file imports `Mathlib` as a whole, and no main library imports `Exercises` or `Solutions`.
 
-It also checks `volumes.json` itself: each volume has a library block in `lakefile.toml`, a
-folder and a root file, each module of the folder is imported by the root file, and the graph has
-no cycle. A code in `requires` that is not a volume of the file is a volume with no library yet,
+It also checks `volumes.json` itself: each volume, and also `Exercises` and `Solutions`, has a
+library block in `lakefile.toml`, a folder and a root file, each module of the folder is imported
+by the root file, and the graph has no cycle. A code in `requires` that is not a volume of the file is a volume with no library yet,
 as S24 Precalculus: no file can import it, so the program only notes it.
 
 `--root DIR` checks the tree `DIR/Math3` in place of `Math3`; the tests use it on files that must
@@ -134,19 +134,19 @@ def main (args : List String) : IO UInt32 := do
         IO.println s!"note: {vol.code} requires {r}, a volume with no library yet"
   -- the files of each volume
   if root == "." then
-    for vol in vols do
-      unless (lakefile.splitOn s!"name = \"{vol.code}\"").length == 2 do
-        IO.println s!"lakefile.toml: no lean_lib block for {vol.code}"
+    for lib in vols.map (·.code) ++ #["Exercises", "Solutions"] do
+      unless (lakefile.splitOn s!"name = \"{lib}\"").length == 2 do
+        IO.println s!"lakefile.toml: no lean_lib block for {lib}"
         bad := bad + 1
-      let rootFile : FilePath := "Math3" / s!"{vol.code}.lean"
+      let rootFile : FilePath := "Math3" / s!"{lib}.lean"
       unless ← rootFile.pathExists do
-        IO.println s!"{rootFile}: the root file of {vol.code} is missing"
+        IO.println s!"{rootFile}: the root file of {lib} is missing"
         bad := bad + 1
         continue
       let rootImports ← importsOf rootFile
-      let modules ← leanFiles "." ("Math3" / vol.code)
+      let modules ← leanFiles "." ("Math3" / lib)
       if modules.isEmpty then
-        IO.println s!"Math3/{vol.code}: the folder of {vol.code} has no module"
+        IO.println s!"Math3/{lib}: the folder of {lib} has no module"
         bad := bad + 1
       for m in modules do
         unless rootImports.contains (moduleOf m) do
