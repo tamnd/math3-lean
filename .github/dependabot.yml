@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The actions of the workflows, pinned by commit. Lean and Mathlib move by the monthly bump,
+  # not by Dependabot, because Lake is not a Dependabot ecosystem.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels:
+      - kind/ci
+    commit-message:
+      prefix: ci

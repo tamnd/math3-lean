@@ -1,0 +1,48 @@
+# math3-lean
+
+math3-lean is the Lean 4 and Mathlib source of Math 3.0, a handbook of all of mathematics for self-learners who study with others and share what they learn. Each formal statement of the handbook (a definition, theorem, proposition, lemma or corollary) has a Lean declaration here, or a written reason in the handbook why it has none. The handbook is in [tamnd/math3-handbook](https://github.com/tamnd/math3-handbook).
+
+## Versions
+
+| Part | Version |
+| --- | --- |
+| Lean | `leanprover/lean4:v4.36.0` (file `lean-toolchain`) |
+| Mathlib | tag `v4.36.0`, commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (files `lakefile.toml` and `lake-manifest.json`) |
+
+The pin moves once a month to the newest stable Lean release and the Mathlib tag of the same name. Do not run `lake update` outside such a bump: it moves all dependencies at once.
+
+## Layout
+
+The package is `Math3`. It has one library for Core and one library for each volume of the first year.
+
+| Library | Modules | Namespace | What it holds |
+| --- | --- | --- | --- |
+| `Math3Core` | `Math3.Core`, `Math3/Core/` | `Math3` | What two or more volumes need. It imports only Lean and Mathlib. |
+| `F1` | `Math3.F1`, `Math3/F1/` | `Math3.F1` | F1 Proofs |
+| `A1` | `Math3.A1`, `Math3/A1/` | `Math3.A1` | A1 Linear Algebra |
+| `A2` | `Math3.A2`, `Math3/A2/` | `Math3.A2` | A2 Advanced Linear Algebra |
+| `N1` | `Math3.N1`, `Math3/N1/` | `Math3.N1` | N1 Calculus |
+| `N2` | `Math3.N2`, `Math3/N2/` | `Math3.N2` | N2 Multivariable Calculus |
+| `D1` | `Math3.D1`, `Math3/D1/` | `Math3.D1` | D1 Discrete Mathematics |
+| `P1` | `Math3.P1`, `Math3/P1/` | `Math3.P1` | P1 Probability |
+
+A volume imports only Mathlib, `Math3.Core` and the volumes that the roadmap names as its prerequisites. `lake build A1` builds A1, its prerequisites and Core, and no other volume. Each volume has a placeholder module until its first chapter comes.
+
+## Build
+
+Lean builds on server3 or server4, in `~/math3/math3-lean`. Get the compiled Mathlib from the Mathlib cache first. Without the cache, Lake builds Mathlib from source, and that takes hours.
+
+```sh
+lake exe cache get
+lake build
+```
+
+To build one volume, give its library: `lake build A1`. To run all checks in order, as CI does, run `scripts/ci.sh`.
+
+## Continuous integration
+
+The workflow `.github/workflows/ci.yml` runs `scripts/ci.sh` on a GitHub-hosted runner with the Mathlib cache. The repository is public, so no job runs on a self-hosted machine. Each pull request also gives the result of `scripts/ci.sh` on server3.
+
+## License
+
+Apache 2.0, as Mathlib. See [LICENSE](LICENSE).

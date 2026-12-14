@@ -1,0 +1,61 @@
+name = "Math3"
+version = "0.2.0"
+defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "P1"]
+# The files are plain Lean files, not files of the module system, while Mathlib uses the module
+# system. This option keeps Lake from a warning on each import of Mathlib.
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Core: what two or more volumes need, as the attribute book. It imports only Lean and Mathlib.
+[[lean_lib]]
+name = "Math3Core"
+roots = ["Math3.Core"]
+globs = ["Math3.Core.*"]
+
+# The volumes of the first year. Each volume is one library with the code of the volume as its
+# name, its modules under Math3/<code>/ and the namespace Math3.<code>.
+[[lean_lib]]
+name = "F1"
+roots = ["Math3.F1"]
+globs = ["Math3.F1.*"]
+
+[[lean_lib]]
+name = "A1"
+roots = ["Math3.A1"]
+globs = ["Math3.A1.*"]
+
+[[lean_lib]]
+name = "A2"
+roots = ["Math3.A2"]
+globs = ["Math3.A2.*"]
+
+[[lean_lib]]
+name = "N1"
+roots = ["Math3.N1"]
+globs = ["Math3.N1.*"]
+
+[[lean_lib]]
+name = "N2"
+roots = ["Math3.N2"]
+globs = ["Math3.N2.*"]
+
+[[lean_lib]]
+name = "D1"
+roots = ["Math3.D1"]
+globs = ["Math3.D1.*"]
+
+[[lean_lib]]
+name = "P1"
+roots = ["Math3.P1"]
+globs = ["Math3.P1.*"]

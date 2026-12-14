@@ -1,0 +1,32 @@
+#!/bin/sh
+# Run the checks of math3-lean in order: the Mathlib cache, the build, then each check.
+# Usage: scripts/ci.sh
+# Lean does not run on macOS here: run this script on server3 or server4, or in CI.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$(uname -s)" = "Darwin" ]; then
+  echo "ci.sh: run this script on server3 or server4, not on a Mac" >&2
+  exit 2
+fi
+mkdir -p build
+
+step() { printf '\n== %s\n' "$1"; }
+timed() {
+  t0=$(date +%s)
+  "$@"
+  printf '%s\t%s\n' "$*" "$(( $(date +%s) - t0 ))" >> build/times.tsv
+}
+: > build/times.tsv
+
+step "Mathlib cache"
+timed lake exe cache get
+
+step "build the main libraries"
+timed lake build --wfail Math3Core
+for v in F1 A1 A2 N1 N2 D1 P1; do
+  timed lake build --wfail "$v"
+done
+
+step "times (seconds)"
+cat build/times.tsv
+echo "ci.sh: all checks pass"
