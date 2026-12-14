@@ -25,6 +25,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `N2` | `Math3.N2`, `Math3/N2/` | `Math3.N2` | N2 Multivariable Calculus |
 | `D1` | `Math3.D1`, `Math3/D1/` | `Math3.D1` | D1 Discrete Mathematics |
 | `P1` | `Math3.P1`, `Math3/P1/` | `Math3.P1` | P1 Probability |
+| `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
 
