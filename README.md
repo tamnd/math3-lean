@@ -28,6 +28,8 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
+| `Exercises` | `Math3.Exercises`, `Math3/Exercises/` | `Math3.Exercises.<code>` | The Lean form of the exercises, each with a stub that holds `sorry` |
+| `Solutions` | `Math3.Solutions`, `Math3/Solutions/` | `Math3.Solutions.<code>` | One complete proof for each exercise |
 
 A volume imports only Mathlib, `Math3.Core` and the volumes that the roadmap names as its prerequisites. `lake build A1` builds A1, its prerequisites and Core, and no other volume. Each volume has a placeholder module until its first chapter comes.
 
@@ -41,6 +43,22 @@ lake build
 ```
 
 To build one volume, give its library: `lake build A1`. To run all checks in order, as CI does, run `scripts/ci.sh`.
+
+## Exercises and solutions
+
+An exercise of the book with a formal statement has a Lean form in `Exercises`, in the file of its chapter, as `Math3/Exercises/F1/Ch03Proofs.lean`. The statement is a `def` of type `Prop` that carries the label of the exercise, and next to it is a theorem whose proof is `sorry`. To do the exercise in Lean, replace that `sorry` by your proof and build the file:
+
+```lean
+@[book "exr:sum-of-two-evens"]
+def SumOfTwoEvens : Prop :=
+  ∀ m n : ℤ, Even m → Even n → Even (m + n)
+
+/-- Replace `sorry` by your proof. -/
+theorem sumOfTwoEvens : SumOfTwoEvens := by
+  sorry
+```
+
+The solution is in `Solutions`, in the file with the same path, as a theorem with the same label that proves the statement of `Exercises`. Compare your proof with it when you are done, or when you are stuck and want a hint. `Exercises` is the only library where `sorry` is allowed. No main library imports `Exercises` or `Solutions`, so `lake build` and `lake build A1` do not build them; use `lake build Exercises` and `lake build Solutions`.
 
 ## The link to the book
 
@@ -60,11 +78,13 @@ A label has the form `kind:slug`. The kind is one of `def`, `thm`, `prop`, `lem`
 
 `scripts/ci.sh` runs these checks: `checkimports` before the build, and `checkaxioms` after it. Each one also runs on files that must fail, so that a check that stops working is seen at once.
 
-`lake exe checkimports` reads the imports of each file, before any build, and compares them with the graph of volumes in `volumes.json`. A volume may import Lean, Std, Batteries, Mathlib (narrow modules, never `Mathlib` as a whole), `Math3.Core`, its own modules, and the volumes that it requires, directly or through other volumes. So N2 requires N1 and A1, N1 requires F1, and a file of N2 may import F1 but not D1. Core imports no volume. The program also checks that each volume of `volumes.json` has a library in `lakefile.toml` and a root file that imports each module of its folder.
+`lake exe checkimports` reads the imports of each file, before any build, and compares them with the graph of volumes in `volumes.json`. A volume may import Lean, Std, Batteries, Mathlib (narrow modules, never `Mathlib` as a whole), `Math3.Core`, its own modules, and the volumes that it requires, directly or through other volumes. So N2 requires N1 and A1, N1 requires F1, and a file of N2 may import F1 but not D1. Core imports no volume. A file of `Exercises` for a volume may import what the volume may import, the volume itself, and other exercises of the volume. A file of `Solutions` may also import the exercises and the other solutions of its volume. The program also checks that each volume of `volumes.json`, and `Exercises` and `Solutions`, has a library in `lakefile.toml` and a root file that imports each module of its folder.
 
 The edges of `volumes.json` are those of the roadmap of the handbook. F1 and A1 require S24 Precalculus, the last volume of the school shelf. S24 has no library yet, because the school track starts after the first year, so no file can import it, and `checkimports` only notes the edge. In the same way, S11 requires S9 and S10, and S23 requires S19 and S20, and these have no library yet.
 
-`lake exe checkaxioms` imports the libraries and collects the axioms of each declaration of the package. It fails when a declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`. A `sorry` leaves the axiom `sorryAx`, so it fails too.
+`lake exe checkaxioms` imports the libraries and collects the axioms of each declaration of the package. It fails when a declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`. A `sorry` leaves the axiom `sorryAx`, so it fails too. The one exception is a stub in `Exercises`, which may use `sorryAx` if it carries no label: the labelled exercise is the statement, never the stub.
+
+Before the build, `scripts/ci.sh` also scans the text. It fails on an em dash or an en dash, and on `sorry`, `admit`, `axiom`, `opaque`, `native_decide`, `implemented_by` and `@[extern]` in the main libraries and in `Solutions`. `Exercises` builds without `--wfail`, and its only allowed warnings are the `sorry` warnings of the stubs. `Solutions` may have no warning of its own. It imports the statements of `Exercises`, so its build shows the `sorry` warnings of those files again, and `--wfail` would fail on them; `scripts/ci.sh` reads the log of the build in its place.
 
 ## Continuous integration
 

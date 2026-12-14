@@ -1,0 +1,13 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Math3.Solutions.F1.Ch03Proofs
+
+/-!
+# Solutions
+
+The root of the library `Solutions`: one complete proof for each exercise of `Exercises`. The
+checks reject a gap in a proof here, as in the main libraries.
+-/

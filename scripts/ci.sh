@@ -21,6 +21,19 @@ timed() {
 }
 : > build/times.tsv
 
+step "text: no dash, and no escape hatch in the main libraries and Solutions"
+if grep -rnP '[\x{2013}\x{2014}]' Math3 Math3Test scripts tests; then
+  echo "an em dash or an en dash" >&2
+  exit 1
+fi
+libs="Math3/Core Math3/Core.lean Math3/Solutions Math3/Solutions.lean $(ls -d Math3/[A-Z][0-9]*)"
+# shellcheck disable=SC2086
+if grep -rnE '\bsorry\b|\badmit\b|^\s*(private |protected )?(axiom|opaque) |native_decide|decide \+native|implemented_by|@\[extern' $libs \
+    | grep -vE ':[0-9]+:\s*(--|/-)'; then
+  echo "an escape hatch in a main library or in Solutions" >&2
+  exit 1
+fi
+
 step "Mathlib cache"
 timed lake exe cache get
 
@@ -32,13 +45,28 @@ if lake exe checkimports --root tests/checkimports/bad > build/checkimports-bad.
   echo "checkimports passed the files that break the rules" >&2
   exit 1
 fi
-grep -q "5 problem(s)" build/checkimports-bad.log || { cat build/checkimports-bad.log; exit 1; }
+grep -q "8 problem(s)" build/checkimports-bad.log || { cat build/checkimports-bad.log; exit 1; }
 
 step "build the main libraries"
 timed lake build --wfail Math3Core
 for v in F1 A1 A2 N1 N2 D1 P1 S1 S11 S23; do
   timed lake build --wfail "$v"
 done
+
+step "exercises and solutions"
+# Exercises builds without --wfail: its only allowed warnings are the sorry warnings of the stubs.
+timed lake build Exercises > build/exercises.log 2>&1 || { cat build/exercises.log; exit 1; }
+if grep -i "warning" build/exercises.log | grep -v "declaration uses .sorry."; then
+  echo "Exercises has a warning that is not a sorry warning" >&2
+  exit 1
+fi
+# Solutions imports the statements of Exercises, so Lake shows the sorry warnings of those files
+# again, and --wfail would fail on them. Any other warning fails the step.
+timed lake build Solutions > build/solutions.log 2>&1 || { cat build/solutions.log; exit 1; }
+if grep -i "warning" build/solutions.log | grep -v "Math3/Exercises/.*declaration uses .sorry."; then
+  echo "Solutions has a warning of its own" >&2
+  exit 1
+fi
 
 step "tests: the attribute book and the golden file of bookexport"
 timed lake test

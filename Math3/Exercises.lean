@@ -1,0 +1,14 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Math3.Exercises.F1.Ch03Proofs
+
+/-!
+# Exercises
+
+The root of the library `Exercises`: the Lean form of the exercises of the book, with a stub
+that holds `sorry` next to each one. This is the only library where `sorry` is allowed. No main
+library imports it; `Solutions` imports it to prove the exercise statements.
+-/

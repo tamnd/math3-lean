@@ -2,7 +2,7 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
-## Unreleased
+## v0.2.0 (2026-12-15)
 
 ### Added
 
@@ -12,4 +12,6 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - The library `S11` for the school volume S11 Expressions and Equations: one module for each chapter, with the 29 formal statements of the volume tied by `@[book]`.
 - The library `S23` for the school volume S23 Vectors and Complex Numbers: the statements of Chapters 1 to 11, each tied to its label with `@[book]`.
 - `lake exe checkimports`, which checks the imports of each file against the graph of volumes in `volumes.json`, and `lake exe checkaxioms`, which fails on an axiom beyond `propext`, `Classical.choice` and `Quot.sound`, and on `sorry`.
+- The libraries `Exercises`, where the stubs of the exercises hold `sorry`, and `Solutions`, with no `sorry`, with the sample exercise `exr:sum-of-two-evens` of F1. `scripts/ci.sh` builds both and scans the text of the main libraries and `Solutions` for `sorry`, `axiom` and other escape hatches.
+- A1 Chapters 1 to 5 and 7 in `Math3.A1`: vectors, systems of linear equations, matrices, vector spaces and subspaces, independence, basis and dimension, and determinants, with each statement tied to its label by `@[book]`.
 - `scripts/ci.sh`, which gets the Mathlib cache and builds each library, and the workflow `ci`.
