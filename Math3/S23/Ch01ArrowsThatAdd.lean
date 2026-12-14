@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.Module
+import Mathlib.LinearAlgebra.Ray
 import Math3.Core
 
 /-!
@@ -57,11 +58,15 @@ vector. -/
 theorem arrow_from_any_point (v : V) (A : P) : ∃! B : P, B -ᵥ A = v :=
   ⟨v +ᵥ A, vadd_vsub v A, fun B h => by rw [← h, vsub_vadd]⟩
 
-omit [Module ℝ V] in
-/-- The sum `u + v` moves each point first by `u`, then by `v`. -/
+/-- The sum of `u` and `v` is the translation "first `u`, then `v`": it moves each point `A`
+to the point to which `v` moves the image of `A` under `u`. -/
 @[book "def:vector-sum"]
-theorem vector_sum_moves (u v : V) (A : P) : (u + v) +ᵥ A = v +ᵥ (u +ᵥ A) := by
-  rw [add_comm, add_vadd]
+def vectorSum (u v : V) (A : P) : P := v +ᵥ (u +ᵥ A)
+
+omit [Module ℝ V] in
+/-- The translation "first `u`, then `v`" is the translation by Mathlib's sum `u + v`. -/
+theorem vector_sum_moves (u v : V) (A : P) : vectorSum u v A = (u + v) +ᵥ A := by
+  rw [vectorSum, add_comm, add_vadd]
 
 omit [Module ℝ V] in
 /-- `AB + BC = AC`. -/
@@ -85,9 +90,18 @@ theorem addition_rules (u v w : V) :
     u + v = v + u ∧ (u + v) + w = u + (v + w) ∧ u + 0 = u :=
   ⟨add_comm u v, add_assoc u v w, add_zero u⟩
 
+/-- The opposite of the directed segment `AB` is the directed segment `BA`. -/
+@[book "def:opposite-vector"]
+def DirectedSegment.reverse (s : DirectedSegment P) : DirectedSegment P := (s.2, s.1)
+
+omit [Module ℝ V] in
+/-- The vector of the reversed segment is the opposite `-v` of Mathlib, and `u - v = u + (-v)`. -/
+theorem reverse_vec (s : DirectedSegment P) (u : V) :
+    (s.reverse.vec : V) = -s.vec ∧ u - s.vec = u + -(s.vec : V) :=
+  ⟨(neg_vsub_eq_vsub_rev s.2 s.1).symm, sub_eq_add_neg u _⟩
+
 omit [Module ℝ V] in
 /-- The opposite of `AB` is `BA`. -/
-@[book "def:opposite-vector"]
 theorem opposite_vector (A B : P) : -(B -ᵥ A : V) = A -ᵥ B :=
   neg_vsub_eq_vsub_rev B A
 
@@ -97,11 +111,20 @@ omit [Module ℝ V] in
 theorem difference_from_one_point (O A B : P) : (A -ᵥ O : V) - (B -ᵥ O) = A -ᵥ B :=
   vsub_sub_vsub_cancel_right A B O
 
-/-- The length of `t v` is `|t|` times the length of `v`. -/
+/-- The multiple `t v` of a vector `v` by a real number `t`. -/
 @[book "def:multiple-of-vector"]
+def multiple (t : ℝ) (v : V) : V := t • v
+
+/-- The multiple `t v` is the scalar multiple of Mathlib. Its length is `|t|` times the length
+of `v`; it points the same way as `v` for `t > 0` and the opposite way for `t < 0`. -/
 theorem norm_multiple {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] (t : ℝ) (v : W) :
-    ‖t • v‖ = |t| * ‖v‖ := by
-  rw [norm_smul, Real.norm_eq_abs]
+    multiple t v = t • v ∧ ‖multiple t v‖ = |t| * ‖v‖ ∧
+      (0 < t → SameRay ℝ v (multiple t v)) ∧ (t < 0 → SameRay ℝ (-v) (multiple t v)) := by
+  refine ⟨rfl, by rw [multiple, norm_smul, Real.norm_eq_abs], fun ht => ?_, fun ht => ?_⟩
+  · exact SameRay.sameRay_pos_smul_right v ht
+  · have : multiple t v = (-t) • -v := by rw [multiple, neg_smul_neg]
+    rw [this]
+    exact SameRay.sameRay_pos_smul_right (-v) (neg_pos.mpr ht)
 
 /-- Two nonzero vectors are parallel if one is a multiple of the
 other. -/

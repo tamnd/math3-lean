@@ -21,6 +21,33 @@ namespace Math3.S23
 open Complex ComplexConjugate
 open scoped Real
 
+/-- For a whole number `n ≥ 1`, a complex number `z` with `zⁿ = 1` is an `n`-th root of
+unity. -/
+@[book "def:uni-root-of-unity"]
+def IsRootOfUnity (n : ℕ) (z : ℂ) : Prop := z ^ n = 1
+
+/-- The `n`-th roots of unity are the elements of Mathlib's `nthRootsFinset n 1`. -/
+theorem isRootOfUnity_iff {n : ℕ} (hn : 0 < n) (z : ℂ) :
+    IsRootOfUnity n z ↔ z ∈ Polynomial.nthRootsFinset n (1 : ℂ) :=
+  (Polynomial.mem_nthRootsFinset hn (1 : ℂ)).symm
+
+/-- For a whole number `n ≥ 1`, a complex number `z` with `zⁿ = w` is an `n`-th root of `w`. -/
+@[book "def:uni-nth-root"]
+def IsNthRoot (n : ℕ) (w z : ℂ) : Prop := z ^ n = w
+
+/-- The `n`-th roots of `1` are the `n`-th roots of unity. -/
+theorem isNthRoot_one (n : ℕ) (z : ℂ) : IsNthRoot n 1 z ↔ IsRootOfUnity n z :=
+  Iff.rfl
+
+/-- An `n`-th root of unity `ζ` is primitive if `ζᵐ ≠ 1` for `m = 1, 2, …, n - 1`. -/
+@[book "def:uni-primitive"]
+def IsPrimitive (n : ℕ) (ζ : ℂ) : Prop := ζ ^ n = 1 ∧ ∀ m : ℕ, 1 ≤ m → m < n → ζ ^ m ≠ 1
+
+/-- For `n ≥ 1`, a primitive `n`-th root of unity is Mathlib's `IsPrimitiveRoot ζ n`. -/
+theorem isPrimitive_iff {n : ℕ} (hn : 0 < n) (ζ : ℂ) : IsPrimitive n ζ ↔ IsPrimitiveRoot ζ n :=
+  ⟨fun h => IsPrimitiveRoot.mk_of_lt ζ hn h.1 fun l hl hln => h.2 l hl hln,
+    fun h => ⟨h.pow_eq_one, fun m hm hmn => h.pow_ne_one_of_pos_of_lt (by omega) hmn⟩⟩
+
 /-- `eq:uni-omega`: `ω = cos(2π/n) + i sin(2π/n)`. -/
 noncomputable def omega (n : ℕ) : ℂ := cos (2 * π / n) + sin (2 * π / n) * I
 
@@ -114,6 +141,108 @@ theorem uni_power_sums {n : ℕ} (hn : 0 < n) (m : ℕ) :
   · have h1 : omega n ^ m ≠ 1 := fun h' => h ((hp.pow_eq_one_iff_dvd m).mp h')
     rw [geom_sum_eq h1, ← pow_mul, mul_comm, pow_mul, hp.pow_eq_one, one_pow, sub_self,
       zero_div]
+
+/-- For `n ≥ 1` the product of the `n` different `n`-th roots of unity `1, ω, …, ωⁿ⁻¹` is
+`(-1)ⁿ⁻¹`. -/
+@[book "prop:uni-product"]
+theorem uni_product {n : ℕ} (hn : 0 < n) :
+    ∏ k ∈ Finset.range n, omega n ^ k = (-1) ^ (n - 1) := by
+  rw [Finset.prod_pow_eq_pow_sum, omega_eq_exp, ← exp_nat_mul]
+  have hS : ((∑ i ∈ Finset.range n, i : ℕ) : ℂ) * 2 = n * ((n - 1 : ℕ) : ℂ) := by
+    exact_mod_cast Finset.sum_range_id_mul_two n
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have e : ((∑ i ∈ Finset.range n, i : ℕ) : ℂ) * (2 * π * I / n) =
+      ((n - 1 : ℕ) : ℂ) * (π * I) := by
+    field_simp
+    linear_combination hS
+  rw [e, exp_nat_mul, exp_pi_mul_I]
+
+/-- The algebra of `prop:uni-equilateral`: for `u = (p, q) ≠ 0`, the vector `v = (x, y)` has the
+length of `u`, the length of `v - u` is the length of `u`, and `v` lies to the left of `u`, exactly
+when `v` is `u` turned counterclockwise by `π/3`, here with `t = sin(π/3)`. -/
+theorem equilateral_aux {p q x y t : ℝ} (hN : 0 < p ^ 2 + q ^ 2) (ht : t ^ 2 = 3 / 4)
+    (ht0 : 0 < t) (h1 : x ^ 2 + y ^ 2 = p ^ 2 + q ^ 2)
+    (h2 : (x - p) ^ 2 + (y - q) ^ 2 = p ^ 2 + q ^ 2) (hD : 0 < y * p - x * q) :
+    x = p / 2 - t * q ∧ y = q / 2 + t * p := by
+  have hs : x * p + y * q = (p ^ 2 + q ^ 2) / 2 := by linear_combination (h1 - h2) / 2
+  have hD2 : (y * p - x * q) ^ 2 = (t * (p ^ 2 + q ^ 2)) ^ 2 := by
+    linear_combination (p ^ 2 + q ^ 2) * h1 - (x * p + y * q + (p ^ 2 + q ^ 2) / 2) * hs -
+      (p ^ 2 + q ^ 2) ^ 2 * ht
+  have hD' : y * p - x * q = t * (p ^ 2 + q ^ 2) :=
+    (pow_left_inj₀ hD.le (by positivity) two_ne_zero).mp hD2
+  have ex : x * (p ^ 2 + q ^ 2) = (p / 2 - t * q) * (p ^ 2 + q ^ 2) := by
+    linear_combination p * hs - q * hD'
+  have ey : y * (p ^ 2 + q ^ 2) = (q / 2 + t * p) * (p ^ 2 + q ^ 2) := by
+    linear_combination q * hs + p * hD'
+  exact ⟨mul_right_cancel₀ hN.ne' ex, mul_right_cancel₀ hN.ne' ey⟩
+
+/-- Let `a ≠ b` and `ω = cos(2π/3) + i sin(2π/3)`. The triangle `a, b, c` is equilateral with its
+vertices in counterclockwise order exactly when `a + ωb + ω²c = 0`. Equilateral means
+`|b - a| = |c - b| = |a - c|`, and counterclockwise means that `c - a` lies to the left of `b - a`,
+that is `Im((c - a) · conj(b - a)) > 0`. -/
+@[book "prop:uni-equilateral"]
+theorem uni_equilateral {a b : ℂ} (hab : a ≠ b) (c : ℂ) :
+    (‖b - a‖ = ‖c - b‖ ∧ ‖c - b‖ = ‖a - c‖ ∧ 0 < ((c - a) * conj (b - a)).im) ↔
+      a + omega 3 * b + omega 3 ^ 2 * c = 0 := by
+  obtain ⟨t, ht_def⟩ : ∃ t : ℝ, t = √3 / 2 := ⟨_, rfl⟩
+  have ht : t ^ 2 = 3 / 4 := by
+    rw [ht_def, div_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
+  have ht0 : 0 < t := by rw [ht_def]; positivity
+  have htc : (t : ℂ) ^ 2 = 3 / 4 := by rw [← ofReal_pow, ht]; norm_num
+  have hp := omega_isPrimitiveRoot (n := 3) (by norm_num)
+  have h1 : 1 + omega 3 + omega 3 ^ 2 = 0 := by
+    have := hp.geom_sum_eq_zero (by norm_num)
+    simpa [Finset.sum_range_succ] using this
+  have h3 : omega 3 ^ 3 = 1 := hp.pow_eq_one
+  have hc : Real.cos (2 * π / 3) = -1 / 2 := by
+    rw [show 2 * π / 3 = π - π / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]
+    norm_num
+  have hs : Real.sin (2 * π / 3) = t := by
+    rw [show 2 * π / 3 = π - π / 3 by ring, Real.sin_pi_sub, Real.sin_pi_div_three, ht_def]
+  have hω : omega 3 = -1 / 2 + t * I := by
+    have e : (2 * (π : ℂ) / ((3 : ℕ) : ℂ)) = ((2 * π / 3 : ℝ) : ℂ) := by
+      push_cast
+      ring
+    rw [omega, e, ← ofReal_cos, ← ofReal_sin, hc, hs]
+    simp
+  have hρ : -omega 3 ^ 2 = ((1 / 2 : ℝ) : ℂ) + t * I := by
+    rw [hω]
+    push_cast
+    linear_combination htc - (t : ℂ) ^ 2 * I_sq
+  have hne : omega 3 ^ 2 ≠ 0 := pow_ne_zero _ (hp.ne_zero (by norm_num))
+  have key : a + omega 3 * b + omega 3 ^ 2 * c =
+      omega 3 ^ 2 * ((c - a) - (-omega 3 ^ 2) * (b - a)) := by
+    linear_combination a * h1 + (a - b) * omega 3 * h3
+  rw [key, mul_eq_zero, or_iff_right hne, sub_eq_zero, hρ]
+  have hn : ∀ z w : ℂ, ‖z‖ = ‖w‖ ↔ z.re ^ 2 + z.im ^ 2 = w.re ^ 2 + w.im ^ 2 := by
+    intro z w
+    rw [← pow_left_inj₀ (norm_nonneg z) (norm_nonneg w) two_ne_zero, Complex.sq_norm,
+      Complex.sq_norm, normSq_apply, normSq_apply]
+    simp only [sq]
+  have hρre : (((1 / 2 : ℝ) : ℂ) + t * I).re = 1 / 2 := by simp
+  have hρim : (((1 / 2 : ℝ) : ℂ) + t * I).im = t := by simp
+  have hu : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
+  rw [show c - b = (c - a) - (b - a) by ring, show a - c = -(c - a) by ring]
+  generalize ((1 / 2 : ℝ) : ℂ) + t * I = ρ at hρre hρim ⊢
+  generalize b - a = u at hu ⊢
+  generalize c - a = v
+  have hN : 0 < u.re ^ 2 + u.im ^ 2 := by
+    have := normSq_pos.mpr hu
+    rw [normSq_apply] at this
+    nlinarith
+  rw [hn, hn, Complex.ext_iff]
+  simp only [sub_re, sub_im, neg_re, neg_im, mul_re, mul_im, conj_re, conj_im, hρre, hρim]
+  constructor
+  · rintro ⟨e1, e2, hD⟩
+    obtain ⟨hx, hy⟩ := equilateral_aux (p := u.re) (q := u.im) (x := v.re) (y := v.im) hN ht ht0
+      (by nlinarith) (by nlinarith) (by linarith)
+    constructor <;> linarith
+  · rintro ⟨hx, hy⟩
+    rw [hx, hy]
+    refine ⟨by linear_combination -(u.re ^ 2 + u.im ^ 2) * ht, by ring, ?_⟩
+    have := mul_pos ht0 hN
+    linarith
 
 /-- The powers `1, ζ, …, ζⁿ⁻¹` of a primitive root `ζ` give each `n`-th
 root of unity once, and `ωᵏ` is primitive exactly when `k` and `n` have no common factor. -/

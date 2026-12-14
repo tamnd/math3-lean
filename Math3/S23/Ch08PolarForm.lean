@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Math3.Core
 
 /-!
@@ -22,15 +23,71 @@ namespace Math3.S23
 open Complex
 open scoped Real
 
-/-- The principal argument lies in `(-π, π]`. -/
+/-- For `z = a + bi ≠ 0`, a real number `θ` is an argument of `z` when `cos θ = a / |z|` and
+`sin θ = b / |z|`. -/
+@[book "def:polar-argument"]
+def IsArgument (z : ℂ) (θ : ℝ) : Prop :=
+  Real.cos θ = z.re / ‖z‖ ∧ Real.sin θ = z.im / ‖z‖
+
+/-- If `θ` is an argument of `z`, then `z = |z|(cos θ + i sin θ)`. -/
+theorem eq_of_isArgument {z : ℂ} {θ : ℝ} (h : IsArgument z θ) (hz : z ≠ 0) :
+    (‖z‖ * (cos θ + sin θ * I) : ℂ) = z := by
+  have hn : (‖z‖ : ℝ) ≠ 0 := norm_ne_zero_iff.mpr hz
+  rw [← ofReal_cos, ← ofReal_sin, h.1, h.2]
+  apply Complex.ext <;> simp <;> field_simp
+
+/-- The principal argument `arg z` of `z ≠ 0` is the argument `θ` of `z` with `-π < θ ≤ π`. -/
 @[book "def:polar-principal-argument"]
-theorem polar_arg_range (z : ℂ) : -π < arg z ∧ arg z ≤ π :=
-  ⟨neg_pi_lt_arg z, arg_le_pi z⟩
+noncomputable def principalArg (z : ℂ) : ℝ := arg z
+
+/-- The principal argument is `Complex.arg` of Mathlib: it is an argument of `z`, it lies in
+`(-π, π]`, and it is the only argument of `z` there. -/
+theorem polar_arg_range {z : ℂ} (hz : z ≠ 0) :
+    principalArg z = arg z ∧ IsArgument z (principalArg z) ∧
+      (-π < principalArg z ∧ principalArg z ≤ π) ∧
+      ∀ θ : ℝ, IsArgument z θ → -π < θ → θ ≤ π → θ = principalArg z := by
+  refine ⟨rfl, ⟨cos_arg hz, sin_arg z⟩, ⟨neg_pi_lt_arg z, arg_le_pi z⟩, fun θ h h1 h2 => ?_⟩
+  have e := eq_of_isArgument h hz
+  rw [principalArg, ← e, arg_real_mul _ (norm_pos_iff.mpr hz), arg_cos_add_sin_mul_I ⟨h1, h2⟩]
+
+/-- The polar form `r(cos θ + i sin θ)`. -/
+@[book "def:polar-form"]
+noncomputable def polar (r θ : ℝ) : ℂ := r * (cos θ + sin θ * I)
 
 /-- Each complex number is `|z|(cos θ + i sin θ)` with `θ = arg z`. -/
-@[book "def:polar-form"]
-theorem polar_form (z : ℂ) : (‖z‖ * (cos (arg z) + sin (arg z) * I) : ℂ) = z :=
+theorem polar_form (z : ℂ) : polar ‖z‖ (arg z) = z :=
   norm_mul_cos_add_sin_mul_I z
+
+/-- The principal argument from the arctangent: for `z = a + bi ≠ 0`, `arg z` is `arctan (b/a)`
+for `a > 0`, `arctan (b/a) + π` for `a < 0 ≤ b`, `arctan (b/a) - π` for `a < 0` and `b < 0`,
+`π/2` for `a = 0 < b`, and `-π/2` for `a = 0 > b`. -/
+@[book "prop:polar-arg-formula"]
+theorem polar_arg_formula (z : ℂ) :
+    (0 < z.re → arg z = Real.arctan (z.im / z.re)) ∧
+      (z.re < 0 → 0 ≤ z.im → arg z = Real.arctan (z.im / z.re) + π) ∧
+      (z.re < 0 → z.im < 0 → arg z = Real.arctan (z.im / z.re) - π) ∧
+      (z.re = 0 → 0 < z.im → arg z = π / 2) ∧
+      (z.re = 0 → z.im < 0 → arg z = -(π / 2)) := by
+  have ht := tan_arg z
+  refine ⟨fun ha => ?_, fun ha hb0 => ?_, fun ha hb0 => ?_, fun ha hb0 => ?_, fun ha hb0 => ?_⟩
+  · rw [← ht, Real.arctan_tan (neg_pi_div_two_lt_arg_iff.mpr (Or.inl ha))
+      (arg_lt_pi_div_two_iff.mpr (Or.inl ha))]
+  · have h1 : π / 2 < arg z := not_le.mp fun h =>
+      (arg_le_pi_div_two_iff.mp h).elim (fun h => absurd h (not_le.mpr ha))
+        (fun h => absurd h (not_lt.mpr hb0))
+    have h2 := arg_le_pi z
+    rw [← ht, ← Real.tan_sub_pi, Real.arctan_tan (x := arg z - π) (by linarith) (by linarith)]
+    ring
+  · have h1 : arg z < -(π / 2) := not_le.mp fun h =>
+      (neg_pi_div_two_le_arg_iff.mp h).elim (fun h => absurd h (not_le.mpr ha))
+        (fun h => absurd h (not_le.mpr hb0))
+    have h2 := neg_pi_lt_arg z
+    rw [← ht, ← Real.tan_add_pi, Real.arctan_tan (x := arg z + π) (by linarith) (by linarith)]
+    ring
+  · have e : z = (z.im : ℂ) * I := by apply Complex.ext <;> simp [ha]
+    rw [e, arg_real_mul _ hb0, arg_I]
+  · have e : z = ((-z.im : ℝ) : ℂ) * (-I) := by apply Complex.ext <;> simp [ha]
+    rw [e, arg_real_mul _ (by linarith), arg_neg_I]
 
 /-- Two angles give the same point of the unit circle exactly when they differ by a whole
 number of turns. -/

@@ -81,6 +81,70 @@ theorem moivre_full_turn {n : ℕ} (hn : 2 ≤ n) :
   exact ⟨by simpa [-ofReal_cos, -ofReal_sin] using congrArg re h,
     by simpa [-ofReal_cos, -ofReal_sin] using congrArg im h⟩
 
+/-- The step of `thm:moivre-cos-sum`:
+`2 sin(nθ/2) cos((n-1)θ/2) + 2 sin(θ/2) cos nθ = 2 sin((n+1)θ/2) cos(nθ/2)`, and the same
+with `sin` in place of each `cos`. -/
+theorem cos_sin_sum_step (n θ : ℝ) :
+    2 * Real.sin (n * θ / 2) * Real.cos ((n - 1) * θ / 2) +
+          2 * Real.sin (θ / 2) * Real.cos (n * θ) =
+        2 * Real.sin ((n + 1) * θ / 2) * Real.cos (n * θ / 2) ∧
+      2 * Real.sin (n * θ / 2) * Real.sin ((n - 1) * θ / 2) +
+          2 * Real.sin (θ / 2) * Real.sin (n * θ) =
+        2 * Real.sin ((n + 1) * θ / 2) * Real.sin (n * θ / 2) := by
+  set x := θ / 2 with hx
+  set y := n * θ / 2 with hy
+  have e1 : (n - 1) * θ / 2 = y - x := by rw [hx, hy]; ring
+  have e2 : n * θ = 2 * y := by rw [hy]; ring
+  have e3 : (n + 1) * θ / 2 = y + x := by rw [hx, hy]; ring
+  rw [e1, e2, e3]
+  constructor
+  · rw [Real.cos_sub, Real.sin_add, Real.cos_two_mul]
+    linear_combination 2 * Real.sin x * Real.sin_sq_add_cos_sq y
+  · rw [Real.sin_sub, Real.sin_add, Real.sin_two_mul]
+    ring
+
+/-- For `θ` not a multiple of `2π` and `n ≥ 1`,
+`∑_{k=0}^{n-1} cos kθ = sin(nθ/2) / sin(θ/2) · cos((n-1)θ/2)`, and the same with `sin` in
+place of the last `cos` for the sum of `sin kθ`. -/
+@[book "thm:moivre-cos-sum"]
+theorem moivre_cos_sum {θ : ℝ} (hθ : ∀ m : ℤ, θ ≠ 2 * π * m) {n : ℕ} (_hn : 0 < n) :
+    ∑ k ∈ Finset.range n, Real.cos (k * θ) =
+        Real.sin (n * θ / 2) / Real.sin (θ / 2) * Real.cos ((n - 1) * θ / 2) ∧
+      ∑ k ∈ Finset.range n, Real.sin (k * θ) =
+        Real.sin (n * θ / 2) / Real.sin (θ / 2) * Real.sin ((n - 1) * θ / 2) := by
+  have hs : Real.sin (θ / 2) ≠ 0 := by
+    intro h
+    obtain ⟨m, hm⟩ := Real.sin_eq_zero_iff.mp h
+    exact hθ m (by linarith)
+  have key : ∀ n : ℕ,
+      2 * Real.sin (θ / 2) * ∑ k ∈ Finset.range n, Real.cos (k * θ) =
+          2 * Real.sin (n * θ / 2) * Real.cos ((n - 1) * θ / 2) ∧
+        2 * Real.sin (θ / 2) * ∑ k ∈ Finset.range n, Real.sin (k * θ) =
+          2 * Real.sin (n * θ / 2) * Real.sin ((n - 1) * θ / 2) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, mul_add, mul_add, ih.1, ih.2,
+        Nat.cast_succ, add_sub_cancel_right]
+      exact cos_sin_sum_step n θ
+  constructor
+  · rw [div_mul_eq_mul_div, eq_div_iff hs]
+    linarith [(key n).1]
+  · rw [div_mul_eq_mul_div, eq_div_iff hs]
+    linarith [(key n).2]
+
+/-- For a real number `θ`, `e^{iθ} = cos θ + i sin θ`. -/
+@[book "def:moivre-exp-i-theta"]
+noncomputable def expI (θ : ℝ) : ℂ := cos θ + sin θ * I
+
+/-- The number `e^{iθ}` of the book is `exp (θ i)` of Mathlib, and each `z ≠ 0` has the
+exponential form `r e^{iθ}` with `r = |z| > 0` and `θ = arg z`. -/
+theorem expI_eq (θ : ℝ) : expI θ = exp (θ * I) ∧ ∀ z : ℂ, z ≠ 0 →
+    0 < ‖z‖ ∧ z = ‖z‖ * expI (arg z) := by
+  refine ⟨(exp_mul_I _).symm, fun z hz => ⟨norm_pos_iff.mpr hz, ?_⟩⟩
+  rw [expI, norm_mul_cos_add_sin_mul_I]
+
 /-- The rules for `e^{iθ}`. -/
 @[book "prop:moivre-exp-rules"]
 theorem moivre_exp_rules (α β θ : ℝ) (n : ℤ) :

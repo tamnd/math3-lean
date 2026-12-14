@@ -23,12 +23,23 @@ open InnerProductSpace
 /-- Space with coordinates. -/
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 
-/-- For the axes `e₁ = (1, 0, 0)`, `e₂ = (0, 1, 0)` and
-`e₃ = (0, 0, 1)` of a right-handed system, the cross product of `e₁` and `e₂` is `e₃`. -/
+/-- Three axes `e₁`, `e₂`, `e₃` form a right-handed system when the quarter turn from `e₁` to
+`e₂` is counterclockwise seen from the tip of `e₃`. In numbers: `e₃` is on the side of the plane
+of `e₁` and `e₂` to which `e₁ × e₂` points, that is `(e₁ × e₂) · e₃ > 0`. -/
 @[book "def:right-handed-system"]
-theorem right_handed : crossProduct ![(1 : ℝ), 0, 0] ![0, 1, 0] = ![0, 0, 1] := by
-  rw [cross_apply]
-  simp
+def RightHanded (e₁ e₂ e₃ : Fin 3 → ℝ) : Prop := 0 < crossProduct e₁ e₂ ⬝ᵥ e₃
+
+/-- The axes `(1, 0, 0)`, `(0, 1, 0)`, `(0, 0, 1)` form a right-handed system, and the cross
+product of the first two is the third. -/
+theorem right_handed :
+    RightHanded ![1, 0, 0] ![0, 1, 0] ![0, 0, 1] ∧
+      crossProduct ![(1 : ℝ), 0, 0] ![0, 1, 0] = ![0, 0, 1] := by
+  have h : crossProduct ![(1 : ℝ), 0, 0] ![0, 1, 0] = ![0, 0, 1] := by
+    rw [cross_apply]
+    simp
+  refine ⟨?_, h⟩
+  rw [RightHanded, h]
+  simp [dotProduct, Fin.sum_univ_three]
 
 /-- `‖(x, y, z)‖ = √(x² + y² + z²)`. -/
 @[book "thm:space-length"]
