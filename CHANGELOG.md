@@ -10,4 +10,5 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - The attribute `@[book "label"]` in `Math3.Core`, which ties a declaration to a label of the handbook, and `lake exe bookexport`, which writes `book.json`. A golden test checks the output on the fixture `Math3Test.Fixture`.
 - The library `S11` for the school volume S11 Expressions and Equations: one module for each chapter, with the 29 formal statements of the volume tied by `@[book]`.
 - The library `S23` for the school volume S23 Vectors and Complex Numbers: the statements of Chapters 1 to 11, each tied to its label with `@[book]`.
+- `lake exe checkimports`, which checks the imports of each file against the graph of volumes in `volumes.json`, and `lake exe checkaxioms`, which fails on an axiom beyond `propext`, `Classical.choice` and `Quot.sound`, and on `sorry`.
 - `scripts/ci.sh`, which gets the Mathlib cache and builds each library, and the workflow `ci`.

@@ -84,3 +84,16 @@ name = "bookexport"
 srcDir = "scripts"
 root = "BookExport"
 supportInterpreter = true
+
+# lake exe checkaxioms: fails on an axiom beyond the standard three, or on sorry outside Exercises.
+[[lean_exe]]
+name = "checkaxioms"
+srcDir = "scripts"
+root = "CheckAxioms"
+supportInterpreter = true
+
+# lake exe checkimports: checks the imports of each file against volumes.json.
+[[lean_exe]]
+name = "checkimports"
+srcDir = "scripts"
+root = "CheckImports"
