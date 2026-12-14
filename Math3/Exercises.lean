@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.Exercises.F1.Ch01Statements
 import Math3.Exercises.F1.Ch03Proofs
+import Math3.Exercises.F1.Ch04Sets
 
 /-!
 # Exercises

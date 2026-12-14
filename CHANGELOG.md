@@ -8,6 +8,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - A1 Chapter 6 in `Math3.A1`: linear maps, kernel and image, rank and nullity, the matrix of a map, change of basis and similarity, isomorphisms, the invertible matrix theorem and homogeneous coordinates, with 30 ties.
 - F1 Chapter 1 in `Math3.F1`: statements and their truth values, the connectives as truth tables, logical equivalence, the laws of logic, tautologies and valid arguments, with 13 ties, and the Lean exercises `exr:stmt-lean-read` and `exr:stmt-lean-change` in `Exercises` and `Solutions`.
+- F1 Chapter 4 in `Math3.F1`: sets and elements, subsets, union, intersection, difference and complement, the laws of the algebra of sets, indexed families, power sets and products with their counts, and Russell's paradox, with 21 ties, and the Lean exercises `exr:sets-lean-laws` and `exr:sets-power-set-induction`.
 
 ## v0.2.0 (2026-12-15)
 
