@@ -55,6 +55,16 @@ A label has the form `kind:slug`. The kind is one of `def`, `thm`, `prop`, `lem`
 
 `lake exe bookexport` writes `book.json`. It has one entry for each tied declaration: the name, the label, the kind, the library and the volume, the module, the file and the lines, the statement as Lean prints it, the docstring, the axioms that the proof uses, and whether the proof is complete. The file has no time stamp, so the same commit always gives the same file. The handbook reads it to put a Lean mark after each formal statement. `lake exe bookexport --out FILE MODULE ...` writes the entries of other modules to another file; the golden test uses this on `Math3Test.Fixture`.
 
+## The checks
+
+`scripts/ci.sh` runs these checks: `checkimports` before the build, and `checkaxioms` after it. Each one also runs on files that must fail, so that a check that stops working is seen at once.
+
+`lake exe checkimports` reads the imports of each file, before any build, and compares them with the graph of volumes in `volumes.json`. A volume may import Lean, Std, Batteries, Mathlib (narrow modules, never `Mathlib` as a whole), `Math3.Core`, its own modules, and the volumes that it requires, directly or through other volumes. So N2 requires N1 and A1, N1 requires F1, and a file of N2 may import F1 but not D1. Core imports no volume. The program also checks that each volume of `volumes.json` has a library in `lakefile.toml` and a root file that imports each module of its folder.
+
+The edges of `volumes.json` are those of the roadmap of the handbook. F1 and A1 require S24 Precalculus, the last volume of the school shelf. S24 has no library yet, because the school track starts after the first year, so no file can import it, and `checkimports` only notes the edge. In the same way, S11 requires S9 and S10, and S23 requires S19 and S20, and these have no library yet.
+
+`lake exe checkaxioms` imports the libraries and collects the axioms of each declaration of the package. It fails when a declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`. A `sorry` leaves the axiom `sorryAx`, so it fails too.
+
 ## Continuous integration
 
 The workflow `.github/workflows/ci.yml` runs `scripts/ci.sh` on a GitHub-hosted runner with the Mathlib cache. The repository is public, so no job runs on a self-hosted machine. Each pull request also gives the result of `scripts/ci.sh` on server3.

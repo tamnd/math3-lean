@@ -9,6 +9,9 @@ if [ "$(uname -s)" = "Darwin" ]; then
   exit 2
 fi
 mkdir -p build
+# bookexport and checkaxioms load the .olean files of the package from .lake/build. With the
+# artifact cache of Lake on, a build may leave them out of .lake/build, so turn the cache off.
+export LAKE_ARTIFACT_CACHE=false
 
 step() { printf '\n== %s\n' "$1"; }
 timed() {
@@ -21,6 +24,16 @@ timed() {
 step "Mathlib cache"
 timed lake exe cache get
 
+step "imports: the graph of volumes"
+timed lake build checkimports
+lake exe checkimports
+lake exe checkimports --root tests/checkimports/good
+if lake exe checkimports --root tests/checkimports/bad > build/checkimports-bad.log; then
+  echo "checkimports passed the files that break the rules" >&2
+  exit 1
+fi
+grep -q "5 problem(s)" build/checkimports-bad.log || { cat build/checkimports-bad.log; exit 1; }
+
 step "build the main libraries"
 timed lake build --wfail Math3Core
 for v in F1 A1 A2 N1 N2 D1 P1 S11 S23; do
@@ -32,6 +45,15 @@ timed lake test
 timed lake build bookexport
 lake exe bookexport --no-git --out build/fixture.json Math3Test.Fixture
 diff -u tests/golden/fixture.json build/fixture.json
+
+step "axioms and sorry"
+timed lake build checkaxioms
+timed lake exe checkaxioms
+if lake exe checkaxioms Math3Test.Fixture > build/checkaxioms-bad.log; then
+  echo "checkaxioms passed the fixture, which uses sorry and an axiom" >&2
+  exit 1
+fi
+grep -q ", 3 use an axiom" build/checkaxioms-bad.log || { cat build/checkaxioms-bad.log; exit 1; }
 
 step "book.json"
 timed lake exe bookexport --out build/book.json
