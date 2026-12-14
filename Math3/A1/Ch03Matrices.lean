@@ -41,10 +41,15 @@ variable {K : Type*} [Field K] {m n p q : ℕ}
 
 /-! ### Matrices as maps -/
 
+/-- An `m × n` matrix of the book is a table of real numbers with `m` rows and `n` columns: a
+function from `Fin m × Fin n` to `ℝ`, in Mathlib's type `Matrix`. The type `Mat m n` is the set
+`ℝ^{m×n}` of the book. -/
+@[book "def:matrix"]
+abbrev Mat (m n : ℕ) := Matrix (Fin m) (Fin n) ℝ
+
 /-- Two matrices of the same size are equal when they have the same entry in each place. A
 matrix is also fixed by its map: if `A x = B x` for each `x`, then `A = B`, because the column `j`
 is the image of `e_j`. -/
-@[book "def:matrix"]
 theorem matrix_eq_iff {A B : Matrix (Fin m) (Fin n) K} :
     (A = B ↔ ∀ i j, A i j = B i j) ∧ (A = B ↔ ∀ x, A *ᵥ x = B *ᵥ x) := by
   refine ⟨⟨fun h _ _ => h ▸ rfl, fun h => Matrix.ext h⟩, ⟨fun h _ => h ▸ rfl, fun h => ?_⟩⟩
@@ -60,9 +65,20 @@ theorem mulVec_single_one' (A : Matrix (Fin m) (Fin n) K) (j : Fin n) :
 
 /-! ### The product -/
 
-/-- The product `A B` is the matrix with the columns `A b_1, ..., A b_p`. Its entry `(i, j)` is
-`∑ k, a_ik b_kj`. -/
+/-- The matrix product of the book: `A B` is the matrix with the columns `A b_1, ..., A b_p`, where
+`b_j` is the column `j` of `B`. -/
 @[book "def:matrix-product"]
+def matMul (A : Matrix (Fin m) (Fin n) K) (B : Matrix (Fin n) (Fin p) K) :
+    Matrix (Fin m) (Fin p) K :=
+  Matrix.of fun i j => (A *ᵥ fun k => B k j) i
+
+/-- The product of the book is the product `A * B` of Mathlib. -/
+theorem matMul_eq (A : Matrix (Fin m) (Fin n) K) (B : Matrix (Fin n) (Fin p) K) :
+    matMul A B = A * B := by
+  ext i j
+  simp [matMul, Matrix.mul_apply, mulVec, dotProduct]
+
+/-- The column `j` of `A B` is `A b_j`, and its entry `(i, j)` is `∑ k, a_ik b_kj`. -/
 theorem mul_col_eq_mulVec (A : Matrix (Fin m) (Fin n) K) (B : Matrix (Fin n) (Fin p) K)
     (j : Fin p) :
     (fun i => (A * B) i j) = A *ᵥ (fun k => B k j) ∧
@@ -79,8 +95,17 @@ theorem mul_mulVec_eq (A : Matrix (Fin m) (Fin n) K) (B : Matrix (Fin n) (Fin p)
     (A * B) *ᵥ x = A *ᵥ (B *ᵥ x) ∧ (A * B).mulVecLin = A.mulVecLin ∘ₗ B.mulVecLin :=
   ⟨(mulVec_mulVec x A B).symm, LinearMap.ext fun y => (mulVec_mulVec y A B).symm⟩
 
-/-- The identity matrix has the entries 1 on the diagonal and 0 elsewhere, and `I x = x`. -/
+/-- The identity matrix `I_n` of the book has the entries 1 on the diagonal and 0 elsewhere. -/
 @[book "def:identity-matrix"]
+def identityMat (n : ℕ) : Matrix (Fin n) (Fin n) K :=
+  Matrix.of fun i j => if i = j then 1 else 0
+
+/-- The identity matrix of the book is the matrix `1` of Mathlib. -/
+theorem identityMat_eq (n : ℕ) : (identityMat n : Matrix (Fin n) (Fin n) K) = 1 := by
+  ext i j
+  simp [identityMat, Matrix.one_apply]
+
+/-- The identity matrix has the entries 1 on the diagonal and 0 elsewhere, and `I x = x`. -/
 theorem one_apply_and_mulVec (i j : Fin n) (x : Fin n → K) :
     (1 : Matrix (Fin n) (Fin n) K) i j = (if i = j then 1 else 0) ∧
       (1 : Matrix (Fin n) (Fin n) K) *ᵥ x = x :=
@@ -257,8 +282,18 @@ theorem invertible_tfae (A : Matrix (Fin n) (Fin n) K) :
 /-! ### The transpose -/
 
 omit [Field K] in
-/-- The transpose `Aᵀ` has the entry `a_ji` in place `(i, j)`. -/
+/-- The transpose of the book: the `n × m` matrix with the entry `a_ji` in place `(i, j)`. -/
 @[book "def:transpose"]
+def transposeMat (A : Matrix (Fin m) (Fin n) K) : Matrix (Fin n) (Fin m) K :=
+  Matrix.of fun i j => A j i
+
+omit [Field K] in
+/-- The transpose of the book is the transpose `Aᵀ` of Mathlib. -/
+theorem transposeMat_eq (A : Matrix (Fin m) (Fin n) K) : transposeMat A = Aᵀ :=
+  rfl
+
+omit [Field K] in
+/-- The transpose `Aᵀ` has the entry `a_ji` in place `(i, j)`. -/
 theorem transpose_apply' (A : Matrix (Fin m) (Fin n) K) (i : Fin n) (j : Fin m) :
     Aᵀ i j = A j i :=
   rfl
@@ -283,9 +318,18 @@ theorem mulVec_dotProduct_eq (A : Matrix (Fin m) (Fin n) K) (x : Fin n → K) (y
     (A *ᵥ x) ⬝ᵥ y = x ⬝ᵥ (Aᵀ *ᵥ y) := by
   rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
 
-/-- A square matrix is symmetric when `Aᵀ = A`, that is, `a_ij = a_ji` for all `i` and `j`. The
-matrix `Aᵀ A` is symmetric for each `A`. -/
+/-- A square matrix is symmetric when `Aᵀ = A`. -/
 @[book "def:symmetric-matrix"]
+def IsSymmetric (A : Matrix (Fin n) (Fin n) K) : Prop :=
+  Aᵀ = A
+
+omit [Field K] in
+/-- A symmetric matrix of the book is a symmetric matrix `Matrix.IsSymm` of Mathlib. -/
+theorem isSymmetric_iff_isSymm (A : Matrix (Fin n) (Fin n) K) : IsSymmetric A ↔ A.IsSymm :=
+  Iff.rfl
+
+/-- A square matrix is symmetric when `a_ij = a_ji` for all `i` and `j`. The matrix `Aᵀ A` is
+symmetric for each `A`. -/
 theorem isSymm_iff' (A : Matrix (Fin n) (Fin n) K) (B : Matrix (Fin m) (Fin n) K) :
     (A.IsSymm ↔ ∀ i j, A i j = A j i) ∧ (Bᵀ * B).IsSymm :=
   ⟨⟨fun h i j => (IsSymm.ext_iff.mp h j i), fun h => IsSymm.ext_iff.mpr fun i j => h j i⟩,
@@ -463,9 +507,27 @@ theorem isLU_unique {A L₁ U₁ L₂ U₂ : Matrix (Fin n) (Fin n) K} (hA : IsU
     _ = L₂⁻¹ * (L₂ * U₂) := by rw [← hA₁, hA₂]
     _ = U₂ := by rw [← Matrix.mul_assoc, nonsing_inv_mul L₂ dL₂, Matrix.one_mul]
 
+/-- A permutation matrix is a matrix whose rows are the rows of `I_n` in some order: row `i` of
+`P` is row `σ i` of `I` for a permutation `σ`. -/
+@[book "def:permutation-matrix"]
+def IsPermutationMatrix (P : Matrix (Fin n) (Fin n) K) : Prop :=
+  ∃ σ : Equiv.Perm (Fin n), ∀ i, P i = (1 : Matrix (Fin n) (Fin n) K) (σ i)
+
+/-- The permutation matrices of the book are the matrices `σ.permMatrix K` of Mathlib. -/
+theorem isPermutationMatrix_iff (P : Matrix (Fin n) (Fin n) K) :
+    IsPermutationMatrix P ↔ ∃ σ : Equiv.Perm (Fin n), P = σ.permMatrix K := by
+  have key : ∀ σ : Equiv.Perm (Fin n), ∀ i j,
+      σ.permMatrix K i j = (1 : Matrix (Fin n) (Fin n) K) (σ i) j := by
+    intro σ i j
+    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Matrix.one_apply]
+  constructor
+  · rintro ⟨σ, h⟩
+    exact ⟨σ, by ext i j; rw [h i, key]⟩
+  · rintro ⟨σ, rfl⟩
+    exact ⟨σ, fun i => funext fun j => key σ i j⟩
+
 /-- A permutation matrix `P` has the rows of `I` in the order of a permutation `σ`. Row `i` of
 `P A` is row `σ i` of `A`, and `Pᵀ P = I`. -/
-@[book "def:permutation-matrix"]
 theorem permMatrix_mul_eq (σ : Equiv.Perm (Fin n)) (A : Matrix (Fin n) (Fin p) K) :
     σ.permMatrix K * A = A.submatrix σ id ∧ (σ.permMatrix K)ᵀ * σ.permMatrix K = 1 := by
   refine ⟨PEquiv.toMatrix_toPEquiv_mul σ A, ?_⟩
@@ -479,6 +541,18 @@ omit [Fintype V] [DecidableEq V] in
 /-- The adjacency matrix of a graph has the entry 1 in place `(i, j)` if the vertices `i` and `j`
 are joined by an edge, and 0 if not. -/
 @[book "def:adjacency-matrix"]
+def adjMat : Matrix V V ℕ :=
+  Matrix.of fun i j => if G.Adj i j then 1 else 0
+
+omit [Fintype V] [DecidableEq V] in
+/-- The adjacency matrix of the book is `G.adjMatrix ℕ` of Mathlib. -/
+theorem adjMat_eq : adjMat G = G.adjMatrix ℕ := by
+  ext i j
+  simp [adjMat, SimpleGraph.adjMatrix_apply]
+
+omit [Fintype V] [DecidableEq V] in
+/-- The adjacency matrix of a graph has the entry 1 in place `(i, j)` if the vertices `i` and `j`
+are joined by an edge, and 0 if not. -/
 theorem adjMatrix_apply' (i j : V) :
     G.adjMatrix ℕ i j = if G.Adj i j then 1 else 0 :=
   SimpleGraph.adjMatrix_apply G i j

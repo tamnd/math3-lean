@@ -38,6 +38,27 @@ namespace Math3.A1
 
 variable {K : Type*} [Field K] {m n : ℕ}
 
+/-! ### Linear systems -/
+
+/-- A linear system of `m` equations in `n` unknowns: the matrix `A` of its coefficients `a_ij`
+and the list `b` of its right sides `b_i`. Equation `i` reads `a_i1 x_1 + ... + a_in x_n = b_i`. -/
+@[book "def:linear-system"]
+abbrev LinearSystem (K : Type*) (m n : ℕ) := Matrix (Fin m) (Fin n) K × (Fin m → K)
+
+/-- A solution of the system `(A, b)` is a vector `x` that satisfies each equation: `A x = b`. -/
+def LinearSystem.IsSolution (S : LinearSystem K m n) (x : Fin n → K) : Prop :=
+  S.1 *ᵥ x = S.2
+
+/-- A linear system is homogeneous when all its right sides are zero: `b = 0`. -/
+@[book "def:homogeneous-system"]
+def LinearSystem.IsHomogeneous (S : LinearSystem K m n) : Prop :=
+  S.2 = 0
+
+/-- The vector `0` solves each homogeneous system. -/
+theorem LinearSystem.IsHomogeneous.isSolution_zero {S : LinearSystem K m n} (h : S.IsHomogeneous) :
+    S.IsSolution 0 := by
+  rw [LinearSystem.IsSolution, h, mulVec_zero]
+
 /-! ### Matrix times vector -/
 
 /-- For a matrix A, vectors x, y and a number c: A(x + y) = Ax + Ay and A(cx) = c(Ax). -/
@@ -97,9 +118,74 @@ theorem rowEquivalent_apply (e : RowOp m K) (A : Matrix (Fin m) (Fin n) K) :
 
 end RowOp
 
+/-- Two matrices of the same size are row-equivalent when row operations turn one into the other,
+written `A ∼ B`. Each row operation is a product by an invertible matrix, and each invertible matrix
+is a product of the matrices of row operations; so Mathlib states it as `B = E A` for some `E` in
+`GL m K`, which is `Matrix.RowEquivalent`. -/
+@[book "def:row-equivalent"]
+def RowEquiv (A B : Matrix (Fin m) (Fin n) K) : Prop :=
+  A.RowEquivalent B
+
+/-- Row-equivalence of the book is `Matrix.RowEquivalent` of Mathlib. -/
+theorem rowEquiv_iff (A B : Matrix (Fin m) (Fin n) K) : RowEquiv A B ↔ A.RowEquivalent B :=
+  Iff.rfl
+
+/-- One row operation gives a row-equivalent matrix. -/
+theorem RowOp.rowEquiv_apply (e : RowOp m K) (A : Matrix (Fin m) (Fin n) K) :
+    RowEquiv A (e.apply A) :=
+  RowOp.rowEquivalent_apply e A
+
+/-! ### Echelon forms -/
+
+/-- A matrix is in echelon form when each zero row lies below each nonzero row, and the leading
+entry of each nonzero row lies to the right of the leading entry of the row above it. This is
+`Matrix.IsRowEchelon` of Mathlib. -/
+@[book "def:echelon-form"]
+def IsEchelon (A : Matrix (Fin m) (Fin n) K) : Prop :=
+  A.IsRowEchelon
+
+/-- The echelon form of the book is `Matrix.IsRowEchelon` of Mathlib. -/
+theorem isEchelon_iff (A : Matrix (Fin m) (Fin n) K) : IsEchelon A ↔ A.IsRowEchelon :=
+  Iff.rfl
+
+/-- A pivot of a matrix in echelon form is the leading entry of a nonzero row: the entry `(i, j)`
+is a pivot when it is not zero and the entries of row `i` to its left are zero. A column that holds
+a pivot is a pivot column. -/
+@[book "def:pivot"]
+def IsPivot (A : Matrix (Fin m) (Fin n) K) (i : Fin m) (j : Fin n) : Prop :=
+  A.IsLeadingEntry i j
+
+/-- A pivot of the book is a leading entry `Matrix.IsLeadingEntry` of Mathlib. -/
+theorem isPivot_iff (A : Matrix (Fin m) (Fin n) K) (i : Fin m) (j : Fin n) :
+    IsPivot A i j ↔ A.IsLeadingEntry i j :=
+  Iff.rfl
+
+/-- The column `j` of `A` is a pivot column when it holds a pivot. -/
+def IsPivotColumn (A : Matrix (Fin m) (Fin n) K) (j : Fin n) : Prop :=
+  ∃ i, IsPivot A i j
+
+/-- A matrix is in reduced echelon form when it is in echelon form, each pivot is 1, and each
+pivot is the only nonzero entry of its column. This is `Matrix.IsReducedRowEchelon` of
+Mathlib. -/
+@[book "def:reduced-echelon-form"]
+def IsReducedEchelon (A : Matrix (Fin m) (Fin n) K) : Prop :=
+  A.IsReducedRowEchelon
+
+/-- The reduced echelon form of the book is `Matrix.IsReducedRowEchelon` of Mathlib. -/
+theorem isReducedEchelon_iff (A : Matrix (Fin m) (Fin n) K) :
+    IsReducedEchelon A ↔ A.IsReducedRowEchelon :=
+  Iff.rfl
+
+/-- For a system `A x = b` with `A` in echelon form, the unknown `x_j` is a pivot variable when the
+column `j` of `A` is a pivot column, and a free variable when it is not. -/
+@[book "def:free-variable"]
+def IsFreeVariable (A : Matrix (Fin m) (Fin n) K) (j : Fin n) : Prop :=
+  ¬ IsPivotColumn A j
+
 /-! ### The augmented matrix -/
 
 /-- The augmented matrix `[A | b]`: the matrix `A` with the column `b` added on the right. -/
+@[book "def:augmented-matrix"]
 def augment (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K) : Matrix (Fin m) (Fin (n + 1)) K :=
   Matrix.of fun i => Fin.snoc (α := fun _ => K) (A i) (b i)
 
