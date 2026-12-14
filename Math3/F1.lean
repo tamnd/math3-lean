@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.F1.Basic
 import Math3.F1.Ch01Statements
+import Math3.F1.Ch04Sets
 
 /-!
 # F1 Proofs
