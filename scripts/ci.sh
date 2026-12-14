@@ -23,7 +23,7 @@ timed lake exe cache get
 
 step "build the main libraries"
 timed lake build --wfail Math3Core
-for v in F1 A1 A2 N1 N2 D1 P1 S11; do
+for v in F1 A1 A2 N1 N2 D1 P1 S11 S23; do
   timed lake build --wfail "$v"
 done
 
