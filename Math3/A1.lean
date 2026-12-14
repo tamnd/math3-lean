@@ -7,6 +7,7 @@ import Math3.A1.Basic
 import Math3.A1.Ch01Vectors
 import Math3.A1.Ch02Systems
 import Math3.A1.Ch03Matrices
+import Math3.A1.Ch04Spaces
 
 /-!
 # A1 Linear Algebra
