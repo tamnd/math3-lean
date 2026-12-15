@@ -19,6 +19,7 @@ import Math3.N1.Ch12Techniques
 import Math3.N1.Ch13Numerical
 import Math3.N1.Ch14FunctionSeries
 import Math3.N1.Ch15PowerSeries
+import Math3.N1.Ch16ElementaryFunctions
 
 /-!
 # N1 Calculus

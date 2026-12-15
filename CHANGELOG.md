@@ -10,6 +10,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N1 Chapter 13 in `Math3.N1`: floating point numbers and rounding, bisection and the order of convergence, contractions and fixed point iteration, Newton's method and its quadratic convergence, the trapezoidal rule and Simpson's rule with their error bounds, and Richardson extrapolation and Romberg's method, with 24 ties.
 - N1 Chapter 14 in `Math3.N1`: pointwise and uniform convergence, the uniform norm and the uniform Cauchy criterion, uniform limits of continuous functions, Dini's theorem, integrals and derivatives of limits, series of functions and the Weierstrass M-test, the Takagi function that has no derivative, and Bernstein polynomials with the Weierstrass approximation theorem, with 23 ties.
 - N1 Chapter 15 in `Math3.N1`: power series and the radius of convergence, the ratio test and the Cauchy-Hadamard formula, uniform convergence on smaller intervals, term by term differentiation and integration, Taylor series and analytic functions, the binomial series, Abel's theorem, Machin's formula for pi and products of power series, with 22 ties.
+- N1 Chapter 16 in `Math3.N1`: the exponential function from its series, the logarithm and real powers, the growth of exp and log, sine and cosine from their series, the number pi, tangent and arctangent with the Leibniz series, the hyperbolic functions, and the irrationality of e and pi, with 35 ties.
 
 ## v0.2.5 (2026-12-15)
 
