@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - N1 Chapter 7 in `Math3.N1`: the derivative at a point, the best linear approximation, differentiable functions are continuous, the rules of differentiation, the derivative of an inverse function and higher derivatives, with 13 ties.
+- N1 Chapter 8 in `Math3.N1`: local extrema and Fermat's rule, Rolle's theorem, the mean value theorem, what the derivative says about the function, Darboux's theorem that derivatives cannot jump, L'Hôpital's rule and convex functions, with 19 ties.
 
 ## v0.2.4 (2026-12-15)
 
