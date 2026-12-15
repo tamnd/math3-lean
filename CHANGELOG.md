@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- P1 Chapter 5 in `Math3.P1`: the Bernoulli, binomial, geometric, negative binomial, hypergeometric and Poisson laws with their means and variances, the shape of the binomial probabilities, the lack of memory of the geometric law, the negative binomial law as a sum of waits, the limits from the hypergeometric law to the binomial law and from the binomial law to the Poisson law, and the slot model of rare events, with 17 ties, and the Lean exercises `exr:dl-lean-poisson-limit`.
+
 ## v0.2.7 (2026-12-15)
 
 ### Added
