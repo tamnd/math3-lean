@@ -16,6 +16,7 @@ import Math3.N1.Ch09Taylor
 import Math3.N1.Ch10RiemannIntegral
 import Math3.N1.Ch11FundamentalTheorem
 import Math3.N1.Ch12Techniques
+import Math3.N1.Ch13Numerical
 
 /-!
 # N1 Calculus
