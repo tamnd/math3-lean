@@ -24,6 +24,7 @@ import Math3.Exercises.F1.Ch11NToQ
 import Math3.Exercises.P1.Ch01ProbabilitySpaces
 import Math3.Exercises.P1.Ch02ConditionalProbability
 import Math3.Exercises.P1.Ch03RandomVariables
+import Math3.Exercises.P1.Ch04Expectation
 
 /-!
 # Exercises
