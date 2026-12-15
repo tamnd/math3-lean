@@ -12,6 +12,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - F1 Chapter 2 in `Math3.F1`: predicates and truth sets, the two quantifiers, their negations, the order of nested quantifiers and unique existence, with 7 ties, and the Lean exercises `exr:quant-lean-read` and `exr:quant-lean-push-neg`.
 - F1 Chapter 5 in `Math3.F1`: functions and graphs, range, image and preimage with their laws, composition, injective, surjective and bijective maps, inverse and one-sided inverse functions, sequences and the count of functions, with 24 ties, and the Lean exercises `exr:fun-lean-surjective-comp` and `exr:fun-lean-left-inverse`.
 - F1 Chapter 3 in `Math3.F1`: what a proof is, even and odd numbers, the parity of sums, products and squares, rational and irrational numbers, the irrationality of `√2` and the product of two consecutive integers, with 10 ties, and the Lean exercises `exr:pf-lean-change-line` and `exr:pf-lean-parity`.
+- A1 Chapter 8 in `Math3.A1`: eigenvectors and eigenvalues, the characteristic polynomial with the trace and the determinant, eigenspaces, diagonalization and the independence of eigenvectors, algebraic and geometric multiplicities, complex eigenvalues and the real form, linear recurrences and the power method with the Rayleigh quotient, with 28 ties, and the Lean exercises `exr:eig-commuting` and `exr:eig-cayley-hamilton`.
 
 ## v0.2.1 (2026-12-15)
 
