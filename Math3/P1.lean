@@ -9,6 +9,7 @@ import Math3.P1.Ch02ConditionalProbability
 import Math3.P1.Ch03RandomVariables
 import Math3.P1.Ch04Expectation
 import Math3.P1.Ch05DiscreteDistributions
+import Math3.P1.Ch06ContinuousDistributions
 
 /-!
 # P1 Probability
