@@ -23,6 +23,7 @@ import Math3.Solutions.F1.Ch10Cardinality
 import Math3.Solutions.F1.Ch11NToQ
 import Math3.Solutions.P1.Ch01ProbabilitySpaces
 import Math3.Solutions.P1.Ch02ConditionalProbability
+import Math3.Solutions.P1.Ch03RandomVariables
 
 /-!
 # Solutions
