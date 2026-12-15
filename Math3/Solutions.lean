@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Math3.Solutions.A1.Ch11LeastSquares
 import Math3.Solutions.A1.Ch12Symmetric
 import Math3.Solutions.F1.Ch01Statements
+import Math3.Solutions.F1.Ch02Quantifiers
 import Math3.Solutions.F1.Ch03Proofs
 import Math3.Solutions.F1.Ch04Sets
 
