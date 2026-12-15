@@ -10,6 +10,7 @@ import Math3.F1.Ch03Proofs
 import Math3.F1.Ch04Sets
 import Math3.F1.Ch05Functions
 import Math3.F1.Ch06Relations
+import Math3.F1.Ch07Induction
 
 /-!
 # F1 Proofs

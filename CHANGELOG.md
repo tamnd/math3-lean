@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- F1 Chapter 7 in `Math3.F1`: the natural numbers, the principle of induction and induction from any start, the sums of Gauss and of a geometric series, Bernoulli's inequality, tilings by L-trominoes, strong induction and products of primes, least elements and the well-ordering principle, definitions by recursion with sums, products, factorials and the Fibonacci numbers, the binomial coefficients and the binomial theorem, with 27 ties, and the Lean exercises `exr:ind-lean-even-sum` and `exr:ind-lean-geometric`.
+
 ## v0.2.2 (2026-12-15)
 
 ### Added
