@@ -8,6 +8,7 @@ import Math3.N1.Ch01RealNumbers
 import Math3.N1.Ch02Sequences
 import Math3.N1.Ch03Completeness
 import Math3.N1.Ch05Continuity
+import Math3.N1.Ch06Intervals
 
 /-!
 # N1 Calculus
