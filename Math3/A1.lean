@@ -17,6 +17,7 @@ import Math3.A1.Ch10Orthogonality
 import Math3.A1.Ch11LeastSquares
 import Math3.A1.Ch12Symmetric
 import Math3.A1.Ch13Svd
+import Math3.A1.Ch14DataPca
 
 /-!
 # A1 Linear Algebra
