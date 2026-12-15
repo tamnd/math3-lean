@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- N1 Chapter 7 in `Math3.N1`: the derivative at a point, the best linear approximation, differentiable functions are continuous, the rules of differentiation, the derivative of an inverse function and higher derivatives, with 13 ties.
+
 ## v0.2.4 (2026-12-15)
 
 ### Fixed

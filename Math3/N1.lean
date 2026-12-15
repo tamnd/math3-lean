@@ -10,6 +10,7 @@ import Math3.N1.Ch03Completeness
 import Math3.N1.Ch04Series
 import Math3.N1.Ch05Continuity
 import Math3.N1.Ch06Intervals
+import Math3.N1.Ch07Derivative
 
 /-!
 # N1 Calculus
