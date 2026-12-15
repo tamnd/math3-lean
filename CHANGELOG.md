@@ -15,6 +15,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - A1 Chapter 8 in `Math3.A1`: eigenvectors and eigenvalues, the characteristic polynomial with the trace and the determinant, eigenspaces, diagonalization and the independence of eigenvectors, algebraic and geometric multiplicities, complex eigenvalues and the real form, linear recurrences and the power method with the Rayleigh quotient, with 28 ties, and the Lean exercises `exr:eig-commuting` and `exr:eig-cayley-hamilton`.
 - A1 Chapter 10 in `Math3.A1`: inner products and inner product spaces, the Cauchy-Schwarz inequality and Pythagoras, orthogonal and orthonormal sets with coordinates and Parseval, orthogonal complements and the four fundamental subspaces, orthogonal projections, the projection matrix and best approximation, the Gram-Schmidt process, the QR factorization, orthogonal matrices and Householder reflections, with 30 ties, and the Lean exercises `exr:orth-complement-proof` and `exr:orth-group`.
 - N1 Chapter 2 in `Math3.N1`: the limit of a sequence, convergent, divergent and bounded sequences, the uniqueness of limits, the algebra of limits, limits and inequalities, the squeeze theorem, the standard limits and sequences that tend to infinity, with 15 ties.
+- N1 Chapter 3 in `Math3.N1`: monotone sequences and the monotone convergence theorem, Heron's iteration, Euler's number, subsequences and the Bolzano-Weierstrass theorem, Cauchy sequences and the Cauchy criterion, and the limit superior and limit inferior, with 21 ties.
 
 ## v0.2.1 (2026-12-15)
 
