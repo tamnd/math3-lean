@@ -18,6 +18,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N1 Chapter 3 in `Math3.N1`: monotone sequences and the monotone convergence theorem, Heron's iteration, Euler's number, subsequences and the Bolzano-Weierstrass theorem, Cauchy sequences and the Cauchy criterion, and the limit superior and limit inferior, with 21 ties.
 - N1 Chapter 5 in `Math3.N1`: limits of functions, one-sided limits and limits at infinity, the sequential criterion, the algebra of limits and the squeeze theorem, continuity at a point and on a set, sums, products, quotients and compositions of continuous functions, jumps and removable discontinuities, monotone functions, and the functions of Dirichlet and Thomae, with 22 ties.
 - N1 Chapter 6 in `Math3.N1`: the intermediate value theorem and its consequences, roots of polynomials of odd degree, fixed points, the extreme value theorem, uniform continuity and the Heine-Cantor theorem, strictly monotone functions and the continuity of the inverse function, with 16 ties.
+- N1 Chapter 4 in `Math3.N1`: series and their partial sums, the geometric series, the linearity of sums and the tails of a series, terms that tend to zero and the harmonic series, the Cauchy criterion, series with nonnegative terms, the comparison and limit comparison tests, condensation and the p-series, the ratio and root tests, alternating series, absolute and conditional convergence, rearrangements and the Riemann rearrangement theorem, and the Cauchy product, with 25 ties.
 
 ## v0.2.1 (2026-12-15)
 
