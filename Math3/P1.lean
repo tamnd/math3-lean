@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.P1.Basic
 import Math3.P1.Ch01ProbabilitySpaces
+import Math3.P1.Ch02ConditionalProbability
 
 /-!
 # P1 Probability
