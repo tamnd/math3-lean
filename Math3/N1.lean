@@ -12,6 +12,7 @@ import Math3.N1.Ch05Continuity
 import Math3.N1.Ch06Intervals
 import Math3.N1.Ch07Derivative
 import Math3.N1.Ch08MeanValue
+import Math3.N1.Ch09Taylor
 
 /-!
 # N1 Calculus
