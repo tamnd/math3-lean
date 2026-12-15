@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- N1 Chapter 12 in `Math3.N1`: a table of antiderivatives, partial fractions and the antiderivatives of rational functions, improper integrals with the comparison test and absolute convergence, the integral test and Euler's constant, the Gaussian integral, the gamma function, Wallis's product and Stirling's formula, with 15 ties.
+
 ## v0.2.5 (2026-12-15)
 
 ### Added
