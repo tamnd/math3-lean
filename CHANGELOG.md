@@ -8,6 +8,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - N1 Chapter 1 in `Math3.N1`: the gap in the rationals, ordered fields with the rules of order and of the absolute value, bounds, supremum and infimum, completeness of `ℝ`, the Archimedean property, the integer part, the density of the rationals, `n`-th roots, intervals and nested intervals, the uncountability of `ℝ`, Dedekind cuts and the uniqueness of the complete ordered field, with 24 ties.
 - A1 Chapter 12 in `Math3.A1`: symmetric matrices, real eigenvalues and orthogonal eigenvectors, the spectral theorem and the spectral sum, quadratic forms and principal axes, positive definite and semidefinite matrices with the five tests, the Cholesky factorization and the Rayleigh quotient, with 13 ties, and the Lean exercises `exr:sym-ata` and `exr:sym-sum-pd`.
+- A1 Chapter 11 in `Math3.A1`: residuals and least squares solutions, the projection and the normal equations, `AᵀA` and the Gram determinant, regression lines and polynomial fits, least squares by QR, discrete Fourier fits and the sensitivity of least squares, with 17 ties, and the Lean exercises `exr:lsq-normal-proof` and `exr:lsq-ata-proof`.
 
 ## v0.2.1 (2026-12-15)
 
