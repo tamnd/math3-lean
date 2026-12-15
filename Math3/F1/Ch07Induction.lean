@@ -387,7 +387,6 @@ theorem indFactorial_eq (n : ℕ) : indFactorial n = n.factorial := by
   | succ k ih => rw [indFactorial, ih, Nat.factorial_succ]
 
 /-- The factorial is the product `n! = ∏_{i=1}^{n} i`. -/
-@[book "def:factorial"]
 theorem indFactorial_eq_indProd (n : ℕ) : indFactorial n = indProd (fun i => i) n := by
   induction n with
   | zero => rfl
