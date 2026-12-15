@@ -7,6 +7,7 @@ import Math3.N1.Basic
 import Math3.N1.Ch01RealNumbers
 import Math3.N1.Ch02Sequences
 import Math3.N1.Ch03Completeness
+import Math3.N1.Ch05Continuity
 
 /-!
 # N1 Calculus
