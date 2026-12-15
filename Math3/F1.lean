@@ -7,6 +7,7 @@ import Math3.F1.Basic
 import Math3.F1.Ch01Statements
 import Math3.F1.Ch02Quantifiers
 import Math3.F1.Ch04Sets
+import Math3.F1.Ch05Functions
 
 /-!
 # F1 Proofs
