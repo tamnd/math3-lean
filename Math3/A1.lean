@@ -12,6 +12,7 @@ import Math3.A1.Ch05Dimension
 import Math3.A1.Ch06LinearMaps
 import Math3.A1.Ch07Determinants
 import Math3.A1.Ch08Eigenvalues
+import Math3.A1.Ch10Orthogonality
 import Math3.A1.Ch11LeastSquares
 import Math3.A1.Ch12Symmetric
 

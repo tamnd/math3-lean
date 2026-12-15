@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.Exercises.A1.Ch08Eigenvalues
+import Math3.Exercises.A1.Ch10Orthogonality
 import Math3.Exercises.A1.Ch11LeastSquares
 import Math3.Exercises.A1.Ch12Symmetric
 import Math3.Exercises.F1.Ch01Statements
