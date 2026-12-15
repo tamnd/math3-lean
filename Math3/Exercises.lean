@@ -18,6 +18,7 @@ import Math3.Exercises.F1.Ch05Functions
 import Math3.Exercises.F1.Ch06Relations
 import Math3.Exercises.F1.Ch07Induction
 import Math3.Exercises.F1.Ch08Integers
+import Math3.Exercises.F1.Ch09PrimesCongruences
 
 /-!
 # Exercises

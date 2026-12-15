@@ -8,6 +8,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - F1 Chapter 7 in `Math3.F1`: the natural numbers, the principle of induction and induction from any start, the sums of Gauss and of a geometric series, Bernoulli's inequality, tilings by L-trominoes, strong induction and products of primes, least elements and the well-ordering principle, definitions by recursion with sums, products, factorials and the Fibonacci numbers, the binomial coefficients and the binomial theorem, with 27 ties, and the Lean exercises `exr:ind-lean-even-sum` and `exr:ind-lean-geometric`.
 - F1 Chapter 8 in `Math3.F1`: the rules of the integers and of their order, divisibility, the division algorithm, the greatest common divisor with the Euclidean algorithm and its speed, Bezout's identity and the extended Euclidean algorithm, linear equations in integers, coprime integers, the least common multiple, and representations in a base with their uniqueness, with 27 ties, and the Lean exercises `exr:div-lean-division` and `exr:div-lean-gcd`.
+- F1 Chapter 9 in `Math3.F1`: primes and trial division, Euclid's lemma, the infinitude of primes and gaps between primes, the fundamental theorem of arithmetic and the count of divisors, congruences and residue classes, inverses modulo n and cancellation, the theorems of Fermat and Euler with the totient, the Chinese remainder theorem, the sieve, fast modular powers and the correctness of RSA, with 24 ties, and the Lean exercises `exr:pc-lean-euclid` and `exr:pc-lean-congr`.
 
 ## v0.2.2 (2026-12-15)
 
