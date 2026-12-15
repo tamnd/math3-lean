@@ -11,6 +11,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - A1 Chapter 11 in `Math3.A1`: residuals and least squares solutions, the projection and the normal equations, `AᵀA` and the Gram determinant, regression lines and polynomial fits, least squares by QR, discrete Fourier fits and the sensitivity of least squares, with 17 ties, and the Lean exercises `exr:lsq-normal-proof` and `exr:lsq-ata-proof`.
 - F1 Chapter 2 in `Math3.F1`: predicates and truth sets, the two quantifiers, their negations, the order of nested quantifiers and unique existence, with 7 ties, and the Lean exercises `exr:quant-lean-read` and `exr:quant-lean-push-neg`.
 - F1 Chapter 5 in `Math3.F1`: functions and graphs, range, image and preimage with their laws, composition, injective, surjective and bijective maps, inverse and one-sided inverse functions, sequences and the count of functions, with 24 ties, and the Lean exercises `exr:fun-lean-surjective-comp` and `exr:fun-lean-left-inverse`.
+- F1 Chapter 3 in `Math3.F1`: what a proof is, even and odd numbers, the parity of sums, products and squares, rational and irrational numbers, the irrationality of `√2` and the product of two consecutive integers, with 10 ties, and the Lean exercises `exr:pf-lean-change-line` and `exr:pf-lean-parity`.
 
 ## v0.2.1 (2026-12-15)
 
