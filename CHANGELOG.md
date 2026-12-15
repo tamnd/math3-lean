@@ -9,6 +9,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N1 Chapter 7 in `Math3.N1`: the derivative at a point, the best linear approximation, differentiable functions are continuous, the rules of differentiation, the derivative of an inverse function and higher derivatives, with 13 ties.
 - N1 Chapter 8 in `Math3.N1`: local extrema and Fermat's rule, Rolle's theorem, the mean value theorem, what the derivative says about the function, Darboux's theorem that derivatives cannot jump, L'Hôpital's rule and convex functions, with 19 ties.
 - N1 Chapter 9 in `Math3.N1`: Taylor polynomials, the remainder and its error bounds, extrema and the order of contact, little o and the Peano remainder, and functions whose remainder does not vanish, with 12 ties.
+- N1 Chapter 10 in `Math3.N1`: partitions with lower and upper sums, the integral and Riemann's criterion, the integrability of monotone and continuous functions, the properties of the integral, the mean value theorem for integrals, Riemann sums and a function without an integral, with 24 ties.
 
 ## v0.2.4 (2026-12-15)
 

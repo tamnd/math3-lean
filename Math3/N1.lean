@@ -13,6 +13,7 @@ import Math3.N1.Ch06Intervals
 import Math3.N1.Ch07Derivative
 import Math3.N1.Ch08MeanValue
 import Math3.N1.Ch09Taylor
+import Math3.N1.Ch10RiemannIntegral
 
 /-!
 # N1 Calculus
