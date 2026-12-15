@@ -19,6 +19,7 @@ import Math3.Solutions.F1.Ch06Relations
 import Math3.Solutions.F1.Ch07Induction
 import Math3.Solutions.F1.Ch08Integers
 import Math3.Solutions.F1.Ch09PrimesCongruences
+import Math3.Solutions.F1.Ch10Cardinality
 
 /-!
 # Solutions
