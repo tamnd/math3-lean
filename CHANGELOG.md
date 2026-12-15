@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- N1 Chapter 17 in `Math3.N1`: first order equations and initial value problems, the equation y' = ky, separation of variables, linear equations of first order, the equation y'' + y = 0, the Lipschitz condition and the integral equation, the theorem of Picard and Lindelöf, Grönwall's inequality, and the methods of Euler and Heun with the error bound of Euler's method, with 14 ties.
+
 ## v0.2.6 (2026-12-15)
 
 ### Added
