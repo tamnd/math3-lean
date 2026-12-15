@@ -6,7 +6,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Fixed
 
-- F1 Chapter 7: the theorem `indFactorial_eq_indProd` no longer carries the tie `def:factorial`, which is a definition. The definition `indFactorial` keeps the tie, so the chapter has 26 ties. The handbook check L002 reported the theorem as a fault.
+- F1 Chapter 7: the theorem `indFactorial_eq_indProd` no longer carries the tie `def:factorial`, which is a definition. The definition `indFactorial` keeps the tie, so the chapter still ties 27 labels, with one declaration fewer. The handbook check L002 reported the theorem as a fault.
 
 ## v0.2.3 (2026-12-15)
 
