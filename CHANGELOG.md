@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - N1 Chapter 12 in `Math3.N1`: a table of antiderivatives, partial fractions and the antiderivatives of rational functions, improper integrals with the comparison test and absolute convergence, the integral test and Euler's constant, the Gaussian integral, the gamma function, Wallis's product and Stirling's formula, with 15 ties.
+- N1 Chapter 13 in `Math3.N1`: floating point numbers and rounding, bisection and the order of convergence, contractions and fixed point iteration, Newton's method and its quadratic convergence, the trapezoidal rule and Simpson's rule with their error bounds, and Richardson extrapolation and Romberg's method, with 24 ties.
 
 ## v0.2.5 (2026-12-15)
 
