@@ -11,6 +11,7 @@ import Math3.P1.Ch04Expectation
 import Math3.P1.Ch05DiscreteDistributions
 import Math3.P1.Ch06ContinuousDistributions
 import Math3.P1.Ch07JointDistributions
+import Math3.P1.Ch08ConditionalExpectation
 
 /-!
 # P1 Probability
