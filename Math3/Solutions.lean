@@ -31,6 +31,7 @@ import Math3.Solutions.P1.Ch07JointDistributions
 import Math3.Solutions.P1.Ch08ConditionalExpectation
 import Math3.Solutions.P1.Ch09GeneratingFunctions
 import Math3.Solutions.P1.Ch10LawsOfLargeNumbers
+import Math3.Solutions.P1.Ch11CentralLimitTheorem
 
 /-!
 # Solutions
