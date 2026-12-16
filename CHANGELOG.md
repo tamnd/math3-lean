@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - P1 Chapter 13 in `Math3.P1`: pseudorandom generators and their period, RANDU, the inverse transform, the alias method and its correctness, the Monte Carlo estimator and its error, the chi-squared statistic and its mean, antithetic variables, the Metropolis algorithm and its stationary law, the Kolmogorov-Smirnov statistic that does not depend on the law, rejection sampling and its correctness, and the Box-Muller transform, with 21 ties, and the Lean exercises `exr:sim-lean`.
+- D1 Chapter 9 in `Math3.D1`: simple graphs and their link to `SimpleGraph`, degree and regular graphs, the handshake lemma and the even number of odd vertices, the average degree, the Havel-Hakimi theorem with its edge swap and a computable test, complete, path, cycle, bipartite, hypercube and Petersen graphs, subgraphs, induced subgraphs and complements, isomorphism and invariants, the count of labelled graphs, and adjacency lists read from a graph file, with 25 ties.
 
 ## v0.2.11 (2026-12-16)
 
