@@ -41,6 +41,7 @@ import Math3.Exercises.P1.Ch09GeneratingFunctions
 import Math3.Exercises.P1.Ch10LawsOfLargeNumbers
 import Math3.Exercises.P1.Ch11CentralLimitTheorem
 import Math3.Exercises.P1.Ch12MarkovChains
+import Math3.Exercises.P1.Ch13Simulation
 
 /-!
 # Exercises
