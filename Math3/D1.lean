@@ -12,6 +12,7 @@ import Math3.D1.Ch05InclusionExclusion
 import Math3.D1.Ch06RecurrenceRelations
 import Math3.D1.Ch07GeneratingFunctions
 import Math3.D1.Ch08PartitionsStirling
+import Math3.D1.Ch09Graphs
 
 /-!
 # D1 Discrete Mathematics
