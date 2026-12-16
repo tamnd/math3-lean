@@ -169,25 +169,34 @@ theorem cnt_product_rule_take {α : Type*} [DecidableEq α] (S : Finset (List α
     omega
 
 /-- 1. Let `A` and `B` be finite sets. Then `|A × B| = |A| · |B|`.
-2. Let `S` be a finite set of lists `(x₁, ..., x_k)` of length `k ≥ 1`, and let `n₁, ..., n_k` be
-integers at least 0. Suppose that for each `i` from 1 to `k`, and for each list
+2. Let `S` be a nonempty finite set of lists `(x₁, ..., x_k)` of length `k ≥ 1`, and let
+`n₁, ..., n_k` be integers at least 0. Suppose that for each `i` from 1 to `k`, and for each list
 `(x₁, ..., x_{i-1})` that begins some list of `S`, exactly `nᵢ` elements `xᵢ` make
 `(x₁, ..., xᵢ)` the beginning of some list of `S`. Then `|S| = n₁ n₂ ⋯ n_k`.
 
-In Lean: the steps are numbered from `0` to `k - 1`, so `n i` is the `nᵢ₊₁` of the book. The
-elements `xᵢ` that extend a beginning `p` are counted by the beginnings `take (i + 1) l` of the
-lists `l` of `S` that begin with `p`. For the first step the empty list counts as a beginning even
-when `S` is empty, as in the proof of the book (otherwise `S = ∅` would satisfy the hypothesis
-for any numbers). -/
+In Lean: the steps are numbered from `0` to `k - 1`, so `n i` is the `nᵢ₊₁` of the book. A list
+`p` begins a list `l` of `S` at step `i` when `l.take i = p`. The elements `xᵢ` that extend `p` are
+counted by the beginnings `take (i + 1) l` of the lists `l` of `S` that begin with `p`. -/
 @[book "thm:product-rule"]
 theorem cnt_product_rule {α β : Type*} [DecidableEq α] :
     (∀ (A : Finset α) (B : Finset β), (A ×ˢ B).card = A.card * B.card) ∧
-    ∀ (S : Finset (List α)) (k : ℕ), 1 ≤ k → (∀ l ∈ S, l.length = k) → ∀ n : ℕ → ℕ,
-      (∀ i < k, ∀ p : List α, p.length = i → (i = 0 ∨ ∃ l ∈ S, l.take i = p) →
+    ∀ (S : Finset (List α)) (k : ℕ), 1 ≤ k → S.Nonempty → (∀ l ∈ S, l.length = k) →
+      ∀ n : ℕ → ℕ, (∀ i < k, ∀ p : List α, (∃ l ∈ S, l.take i = p) →
         ((S.filter fun l => l.take i = p).image (List.take (i + 1))).card = n i) →
       S.card = ∏ i ∈ Finset.range k, n i := by
-  refine ⟨fun A B => Finset.card_product A B, fun S k hk hlen n hn => ?_⟩
-  rw [← cnt_product_rule_take S k hlen n hn k hk le_rfl]
+  refine ⟨fun A B => Finset.card_product A B, fun S k hk hS hlen n hn => ?_⟩
+  have hn' : ∀ i < k, ∀ p : List α, p.length = i → (i = 0 ∨ ∃ l ∈ S, l.take i = p) →
+      ((S.filter fun l => l.take i = p).image (List.take (i + 1))).card = n i := by
+    intro i hi p hp h
+    refine hn i hi p ?_
+    rcases h with rfl | h
+    · obtain ⟨l, hl⟩ := hS
+      refine ⟨l, hl, ?_⟩
+      cases p with
+      | nil => exact List.take_zero
+      | cons a t => simp at hp
+    · exact h
+  rw [← cnt_product_rule_take S k hlen n hn' k hk le_rfl]
   congr 1
   ext l
   rw [Finset.mem_image]
