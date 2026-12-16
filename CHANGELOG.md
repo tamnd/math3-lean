@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- D1 Chapter 6 in `Math3.D1`: the towers of Hanoi with the least number of moves, the count of the regions cut by lines from its recurrence, the domino tilings and the Fibonacci numbers, linear recurrences with their solutions and their characteristic polynomial linked to Mathlib, the solution for distinct and for repeated roots, the inhomogeneous recurrences and their particular solutions, the golden ratio and the formula of Binet, the Fibonacci number as the nearest integer and the ratio of consecutive terms, the doubling formulas and the fast doubling algorithm, with 19 ties, and the Lean exercises `exr:rec-binet-lean`.
+
 ## v0.2.10 (2026-12-16)
 
 ### Added
