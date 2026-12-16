@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- D1 Chapter 2 in `Math3.D1`: permutations and arrangements, the falling factorial, the number of injections and of permutations, the next permutation in lexicographic order, combinations and their number, lattice paths, selections with repetition and stars and bars, multinomial coefficients with the count of words and of placements and the multinomial theorem, the division rule, and seatings at a round table, with 16 ties, and the Lean exercises `exr:sel-injections-lean`.
+
 ### Fixed
 
 - D1 Chapter 1: `cnt_product_rule` (`thm:product-rule`) now asks that the set `S` of lists is nonempty, as the handbook does after tamnd/math3-handbook#1373, and its hypothesis asks for the count only at the lists `p` that begin a list of `S`, as the book says. The old statement made the empty list a beginning at the first step even when `S` is empty, a hypothesis that the book did not state.
