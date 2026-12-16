@@ -8,6 +8,7 @@ import Math3.D1.Ch01Counting
 import Math3.D1.Ch02PermutationsCombinations
 import Math3.D1.Ch03Binomial
 import Math3.D1.Ch04Pigeonhole
+import Math3.D1.Ch05InclusionExclusion
 
 /-!
 # D1 Discrete Mathematics

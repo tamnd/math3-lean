@@ -14,6 +14,7 @@ import Math3.Exercises.D1.Ch01Counting
 import Math3.Exercises.D1.Ch02PermutationsCombinations
 import Math3.Exercises.D1.Ch03Binomial
 import Math3.Exercises.D1.Ch04Pigeonhole
+import Math3.Exercises.D1.Ch05InclusionExclusion
 import Math3.Exercises.F1.Ch01Statements
 import Math3.Exercises.F1.Ch02Quantifiers
 import Math3.Exercises.F1.Ch03Proofs
