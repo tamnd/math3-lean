@@ -72,7 +72,7 @@ theorem finrank_eq_finrank_ker_add_finrank_range ... := ...
 
 A label has the form `kind:slug`. The kind is one of `def`, `thm`, `prop`, `lem`, `cor`, `alg` and `exr`, and the slug has lower case letters, digits and hyphens. The attribute rejects any other form when the file is built.
 
-`lake exe bookexport` writes `book.json`. It has one entry for each tied declaration: the name, the label, the kind, the library and the volume, the module, the file and the lines, the statement as Lean prints it, the docstring, the axioms that the proof uses, and whether the proof is complete. The file has no time stamp, so the same commit always gives the same file. The handbook reads it to put a Lean mark after each formal statement. `lake exe bookexport --out FILE MODULE ...` writes the entries of other modules to another file; the golden test uses this on `Math3Test.Fixture`.
+`lake exe bookexport` writes `book.json`. It has one entry for each tied declaration: the name, the label, the kind, the library and the volume, the module, the file and the lines, the statement as Lean prints it (the short name, the binders and the type, in lines of at most 80 columns, with a first line `open ...` when it uses an open namespace such as `MeasureTheory`), the docstring, the axioms that the proof uses, and whether the proof is complete. The file has no time stamp, so the same commit always gives the same file. The handbook reads it to put a Lean mark after each formal statement. `lake exe bookexport --out FILE MODULE ...` writes the entries of other modules to another file; the golden test uses this on `Math3Test.Fixture`.
 
 ## The checks
 
