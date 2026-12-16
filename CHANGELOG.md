@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - D1 Chapter 2 in `Math3.D1`: permutations and arrangements, the falling factorial, the number of injections and of permutations, the next permutation in lexicographic order, combinations and their number, lattice paths, selections with repetition and stars and bars, multinomial coefficients with the count of words and of placements and the multinomial theorem, the division rule, and seatings at a round table, with 16 ties, and the Lean exercises `exr:sel-injections-lean`.
+- D1 Chapter 3 in `Math3.D1`: binomial coefficients as the number of subsets, the row sums and the symmetry, the hockey stick and Vandermonde identities, the binomial theorem over a commutative semiring, partial alternating sums and the moments of a row, the central binomial coefficient with its bounds and the unimodal rows, lattice paths with the reflection principle and the ballot theorem, the rows of Pascal's triangle modulo a prime and modulo 2 with the number of odd entries, and the theorem of Lucas, with 19 ties, and the Lean exercises `exr:bin-lean`.
 
 ### Fixed
 

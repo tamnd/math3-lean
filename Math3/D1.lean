@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Math3.D1.Basic
 import Math3.D1.Ch01Counting
 import Math3.D1.Ch02PermutationsCombinations
+import Math3.D1.Ch03Binomial
 
 /-!
 # D1 Discrete Mathematics
