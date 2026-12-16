@@ -11,6 +11,7 @@ import Math3.Solutions.A1.Ch12Symmetric
 import Math3.Solutions.A1.Ch13Svd
 import Math3.Solutions.A1.Ch14DataPca
 import Math3.Solutions.D1.Ch01Counting
+import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.F1.Ch01Statements
 import Math3.Solutions.F1.Ch02Quantifiers
 import Math3.Solutions.F1.Ch03Proofs
