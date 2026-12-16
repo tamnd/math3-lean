@@ -11,7 +11,8 @@ import Math3.Core
 
 Each declaration here carries `@[book]` and shows one case of `book.json`: a definition, a
 theorem, a statement without a proof, a theorem that proves that statement, a theorem with
-`sorry`, and a theorem that uses an axiom beyond the standard ones. The golden file
+`sorry`, a theorem that uses an axiom beyond the standard ones, and a long statement that
+`bookexport` prints in lines of at most 80 columns, with `open Function`. The golden file
 `tests/golden/fixture.json` holds the expected output of
 `lake exe bookexport --no-git --out build/fixture.json Math3Test.Fixture`.
 
@@ -53,6 +54,14 @@ axiom fixtureAxiom : ∀ n : Nat, double n ≠ 1
 @[book "cor:double-ne-one"]
 theorem double_ne_one : double 3 ≠ 1 :=
   fixtureAxiom 3
+
+/-- **Proposition (facts on the double).** The double is injective, it is $n + n$, and the double
+of $0$ is $0$. -/
+@[book "prop:double-facts"]
+theorem double_facts :
+    Function.Injective double ∧ (∀ m n : Nat, double m = double n → m = n) ∧
+      (∀ n : Nat, double n = n + n) ∧ double 0 = 0 := by
+  refine ⟨fun a b h => ?_, fun m n h => ?_, fun n => ?_, rfl⟩ <;> unfold double at * <;> omega
 
 /-- **Algorithm (double by addition).** The double of $n$, computed as $n + n$. -/
 @[book "alg:double-by-addition"]

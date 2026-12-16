@@ -11,6 +11,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - D1 Chapter 7 in `Math3.D1`: formal power series and ordinary generating functions, the product as a convolution and the formal derivative, the geometric series and its inverse with the negative powers of 1 - x, rational generating functions and the change of a sequence, recurrences solved by partial fractions, the Catalan numbers with their quadratic equation and closed formula, the count of Dyck paths and of triangulations, integer partitions with the product of Euler and the theorem that odd parts and distinct parts are equal in number, the partition numbers by a table, exponential generating functions with the binomial convolution, the product of exponentials and the surjections, with 22 ties, and the Lean exercises `exr:gf-catalan-lean`.
 - D1 Chapter 8 in `Math3.D1`: set partitions and the Stirling numbers of the second kind with their recurrence, powers as sums of falling factorials, the Bell numbers with their recurrence and the Bell triangle, the cycle decomposition of a permutation and its uniqueness, the Stirling numbers of the first kind with their recurrence, the rising factorial and its expansion, the recurrence of the partitions of n into k parts, the conjugate partition, and balls in identical boxes, with 17 ties, and the Lean exercises `exr:ptn-lean`.
 
+### Changed
+
+- `bookexport` writes a shorter statement: the signature with the last part of the name only (the entry has the full name), broken into lines of at most 80 columns at the binders, printed inside the namespace of the declaration and with `MeasureTheory`, `ProbabilityTheory`, `Filter`, `Topology`, `Finset`, `Polynomial`, `Matrix`, `PowerSeries` and `Function` open. A statement that needs one of these namespaces starts with a line `open ...`. A statement whose type is a chain of `∧` puts each part on its own line, in parentheses when it needs them. The fixture has a new long statement, `prop:double-facts`. The long statements of P1 Chapter 11 had up to 911 characters on one line.
+
 ## v0.2.10 (2026-12-16)
 
 ### Added
