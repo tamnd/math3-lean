@@ -30,6 +30,7 @@ import Math3.Exercises.P1.Ch06ContinuousDistributions
 import Math3.Exercises.P1.Ch07JointDistributions
 import Math3.Exercises.P1.Ch08ConditionalExpectation
 import Math3.Exercises.P1.Ch09GeneratingFunctions
+import Math3.Exercises.P1.Ch10LawsOfLargeNumbers
 
 /-!
 # Exercises
