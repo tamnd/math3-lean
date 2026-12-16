@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - P1 Chapter 9 in `Math3.P1`: the probability generating function with its limit at one, its properties and the moments it gives, the generating function of a sum of independent variables and of a random sum, branching processes with the generating function of each generation, the extinction probability as the least fixed point and a simulation of the process, the moment generating function with the normal case, the exchange of a series of nonnegative variables and the expectation, the moments from the series of the moment generating function, the moment generating function of a sum of independent variables, and the uniqueness theorem, with 17 ties, and the Lean exercises `exr:gf-lean-mgf-normal`.
+- P1 Chapter 10 in `Math3.P1`: convergence in probability, almost sure convergence and convergence in distribution with their links to the Mathlib notions, the implications between them, the weak law of large numbers with the bound of Chebyshev, the Chernoff bound, the lemma and the inequality of Hoeffding, the strong law of large numbers from Mathlib and its proof under a fourth moment, the law of frequencies, the Monte Carlo method, and the Bernstein polynomials, with 15 ties, and the Lean exercises `exr:lln-lean-strong-law`.
 
 ## v0.2.8 (2026-12-16)
 
