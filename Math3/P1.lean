@@ -15,6 +15,7 @@ import Math3.P1.Ch08ConditionalExpectation
 import Math3.P1.Ch09GeneratingFunctions
 import Math3.P1.Ch10LawsOfLargeNumbers
 import Math3.P1.Ch11CentralLimitTheorem
+import Math3.P1.Ch12MarkovChains
 
 /-!
 # P1 Probability
