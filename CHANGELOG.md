@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- P1 Chapter 9 in `Math3.P1`: the probability generating function with its limit at one, its properties and the moments it gives, the generating function of a sum of independent variables and of a random sum, branching processes with the generating function of each generation, the extinction probability as the least fixed point and a simulation of the process, the moment generating function with the normal case, the exchange of a series of nonnegative variables and the expectation, the moments from the series of the moment generating function, the moment generating function of a sum of independent variables, and the uniqueness theorem, with 17 ties, and the Lean exercises `exr:gf-lean-mgf-normal`.
+
 ## v0.2.8 (2026-12-16)
 
 ### Added
