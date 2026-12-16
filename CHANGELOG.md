@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Fixed
+
+- D1 Chapter 1: `cnt_product_rule` (`thm:product-rule`) now asks that the set `S` of lists is nonempty, as the handbook does after tamnd/math3-handbook#1373, and its hypothesis asks for the count only at the lists `p` that begin a list of `S`, as the book says. The old statement made the empty list a beginning at the first step even when `S` is empty, a hypothesis that the book did not state.
+
 ## v0.2.9 (2026-12-16)
 
 ### Added
