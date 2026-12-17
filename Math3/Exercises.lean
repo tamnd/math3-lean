@@ -16,6 +16,7 @@ import Math3.Exercises.A2.Ch03Duality
 import Math3.Exercises.A2.Ch04Invariant
 import Math3.Exercises.A2.Ch05Polynomials
 import Math3.Exercises.A2.Ch06Jordan
+import Math3.Exercises.A2.Ch07Rational
 import Math3.Exercises.D1.Ch01Counting
 import Math3.Exercises.D1.Ch02PermutationsCombinations
 import Math3.Exercises.D1.Ch03Binomial
