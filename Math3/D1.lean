@@ -16,6 +16,7 @@ import Math3.D1.Ch09Graphs
 import Math3.D1.Ch10Connectivity
 import Math3.D1.Ch14Ramsey
 import Math3.D1.Ch15Probability
+import Math3.D1.Ch16Asymptotics
 
 /-!
 # D1 Discrete Mathematics
