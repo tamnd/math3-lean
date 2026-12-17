@@ -15,6 +15,7 @@ import Math3.D1.Ch08PartitionsStirling
 import Math3.D1.Ch09Graphs
 import Math3.D1.Ch10Connectivity
 import Math3.D1.Ch11Trees
+import Math3.D1.Ch12Matchings
 import Math3.D1.Ch13ColoringsPlanar
 import Math3.D1.Ch14Ramsey
 import Math3.D1.Ch15Probability
