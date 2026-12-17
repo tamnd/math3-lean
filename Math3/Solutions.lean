@@ -18,6 +18,7 @@ import Math3.Solutions.D1.Ch05InclusionExclusion
 import Math3.Solutions.D1.Ch06RecurrenceRelations
 import Math3.Solutions.D1.Ch07GeneratingFunctions
 import Math3.Solutions.D1.Ch08PartitionsStirling
+import Math3.Solutions.D1.Ch15Probability
 import Math3.Solutions.F1.Ch01Statements
 import Math3.Solutions.F1.Ch02Quantifiers
 import Math3.Solutions.F1.Ch03Proofs
