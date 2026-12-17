@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - A2 Chapter 2 in `Math3.A2`: cosets and their equality, the well-defined operations on cosets, the quotient space and the quotient map with its kernel, a basis of a quotient from a complement and the dimension of a quotient, the universal property, the first, second and third isomorphism theorems, the correspondence of subspaces, codimension, the basis of `F[x]/(p)` and its dimension, short exact sequences and their splitting, and the alternating sum of dimensions, with 16 ties, and the Lean exercises `exr:quo-lean-first-iso`.
+- A2 Chapter 3 in `Math3.A2`: linear functionals and the dual space, the dual basis with the expansions in it and `dim V* = dim V`, the evaluation map into the double dual, one to one in any dimension, onto in finite dimension and not onto in infinite dimension, annihilators with `(V/W)* ≅ W⁰` and their dimension, the match of the subspaces of `V` and of `V*`, the dual map with its matrix, its rules, its kernel and its rank, row rank equals column rank, hyperplanes as kernels of functionals, the Lagrange basis and Lagrange interpolation, with 20 ties, and the Lean exercises `exr:dual-lean`.
 
 ### Fixed
 

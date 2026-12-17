@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Math3.A2.Basic
 import Math3.A2.Ch01VectorSpaces
 import Math3.A2.Ch02Quotients
+import Math3.A2.Ch03Duality
 
 /-!
 # A2 Advanced Linear Algebra
