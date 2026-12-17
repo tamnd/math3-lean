@@ -125,9 +125,14 @@ theorem fldInvMod_spec {n : ℕ} (hn : 2 ≤ n) (a : ℕ) :
 /-- The characteristic `char F` of a field `F` is the least positive integer `m` with
 `m · 1 = 0`. If no such `m` exists, the characteristic is 0.
 
-In Lean: the characteristic is Mathlib's `ringChar F`; the theorem shows that it is this least
-`m`, or `0` when there is none. -/
+In Lean: the characteristic is Mathlib's `ringChar F`; `fld_characteristic` shows that it is
+this least `m`, or `0` when there is none. -/
 @[book "def:fld-characteristic"]
+noncomputable abbrev fldChar (F : Type*) [Field F] : ℕ :=
+  ringChar F
+
+/-- The characteristic `ringChar F` is the least positive `m` with `m · 1 = 0`, or `0` when
+there is none. -/
 theorem fld_characteristic (F : Type*) [Field F] :
     (0 < ringChar F → IsLeast {m : ℕ | 0 < m ∧ (m : F) = 0} (ringChar F)) ∧
       (ringChar F = 0 ↔ ∀ m : ℕ, 0 < m → (m : F) ≠ 0) := by
@@ -152,9 +157,14 @@ theorem fld_char_prime (F : Type*) [Field F] :
 /-- The prime field of a field `F` is the set of the quotients `(m · 1)(k · 1)⁻¹` with integers
 `m`, `k` and `k · 1 ≠ 0`. It is the smallest subfield of `F`.
 
-In Lean: the prime field is the least subfield `⊥ : Subfield F`; the theorem gives its elements.
-The copies of `𝔽_p` and `ℚ` are not stated. -/
+In Lean: the prime field is the least subfield `⊥ : Subfield F`; `fld_prime_field` gives its
+elements. The copies of `𝔽_p` and `ℚ` are not stated. -/
 @[book "def:fld-prime-field"]
+abbrev fldPrimeField (F : Type*) [Field F] : Subfield F :=
+  ⊥
+
+/-- The elements of the least subfield are the quotients `m / k` of integers with `k ≠ 0`
+in `F`. -/
 theorem fld_prime_field (F : Type*) [Field F] (x : F) :
     x ∈ (⊥ : Subfield F) ↔ ∃ m k : ℤ, (k : F) ≠ 0 ∧ x = m / k := by
   constructor
@@ -182,7 +192,6 @@ def FldIndependent (F : Type*) {ι V : Type*} [Field F] [AddCommGroup V] [Module
   ∀ c : ι →₀ F, (c.sum fun i a => a • v i) = 0 → c = 0
 
 /-- An independent family is Mathlib's `LinearIndependent`. -/
-@[book "def:fld-family-independent"]
 theorem fldIndependent_iff {ι : Type*} (v : ι → V) :
     FldIndependent F v ↔ LinearIndependent F v := by
   simp only [FldIndependent, linearIndependent_iff, Finsupp.linearCombination_apply]
@@ -194,7 +203,6 @@ def FldIsBasis (F : Type*) {ι V : Type*} [Field F] [AddCommGroup V] [Module F V
   LinearIndependent F v ∧ Submodule.span F (Set.range v) = ⊤
 
 /-- A basis is a family that comes from Mathlib's `Basis`. -/
-@[book "def:fld-basis-family"]
 theorem fldIsBasis_iff {ι : Type*} (v : ι → V) :
     FldIsBasis F v ↔ ∃ b : Basis ι F V, ⇑b = v := by
   constructor
@@ -222,10 +230,14 @@ theorem fld_sequences_no_countable_basis [Countable F] {ι : Type*} (b : Basis �
 /-- A chain in a partially ordered set `P` is a subset `C` of `P` in which any two elements are
 comparable.
 
-In Lean: a chain is `IsChain (· ≤ ·) C`. -/
+In Lean: `fld_chain` shows that a chain is Mathlib's `IsChain (· ≤ ·) C`. -/
 @[book "def:fld-chain"]
+def FldChain {P : Type*} [PartialOrder P] (C : Set P) : Prop :=
+  ∀ x ∈ C, ∀ y ∈ C, x ≤ y ∨ y ≤ x
+
+/-- A chain is Mathlib's `IsChain (· ≤ ·) C`. -/
 theorem fld_chain {P : Type*} [PartialOrder P] (C : Set P) :
-    IsChain (· ≤ ·) C ↔ ∀ x ∈ C, ∀ y ∈ C, x ≤ y ∨ y ≤ x := by
+    IsChain (· ≤ ·) C ↔ FldChain C := by
   constructor
   · intro h x hx y hy
     by_cases hxy : x = y
@@ -276,8 +288,13 @@ theorem fld_r_over_q {ι : Type*} (b : Basis ι ℚ ℝ) : Uncountable ι := by
 /-- The set `Hom(V, W)` of the linear maps from `V` to `W`, with `(S + T)v = Sv + Tv` and
 `(cT)v = c(Tv)`, is the space of linear maps from `V` to `W`.
 
-In Lean: the space is `V →ₗ[F] W`, and the theorem gives its two operations. -/
+In Lean: the space is `V →ₗ[F] W`, and `fld_hom_space` gives its two operations. -/
 @[book "def:fld-hom-space"]
+abbrev FldHom (F V W : Type*) [Field F] [AddCommGroup V] [Module F V] [AddCommGroup W]
+    [Module F W] : Type _ :=
+  V →ₗ[F] W
+
+/-- The sum and the multiples in `V →ₗ[F] W` are taken at each vector. -/
 theorem fld_hom_space (S T : V →ₗ[F] W) (c : F) (v : V) :
     (S + T) v = S v + T v ∧ (c • T) v = c • T v :=
   ⟨rfl, rfl⟩
@@ -305,6 +322,12 @@ multiples `c v` only for `c` in `F`, is a space over `F`.
 
 In Lean: `K` is an `F`-algebra, and the space over `F` is `RestrictScalars F K V`. -/
 @[book "def:fld-restriction-of-scalars"]
+abbrev FldRestrict (F K V : Type*) [Field F] [Field K] [Algebra F K] [AddCommGroup V]
+    [Module K V] : Type _ :=
+  RestrictScalars F K V
+
+/-- In `RestrictScalars F K V`, the multiple `c v` is the multiple by the image of `c` in
+`K`. -/
 theorem fld_restriction_of_scalars (F K V : Type*) [Field F] [Field K] [Algebra F K]
     [AddCommGroup V] [Module K V] (c : F) (v : RestrictScalars F K V) :
     c • v = (RestrictScalars.addEquiv F K V).symm
@@ -317,7 +340,6 @@ noncomputable def fldDegree (F K : Type*) [Field F] [Field K] [Algebra F K] : Ca
   Module.rank F K
 
 /-- The extension is finite when its degree is finite. -/
-@[book "def:fld-extension-degree"]
 theorem fldDegree_lt_aleph0 (F K : Type*) [Field F] [Field K] [Algebra F K] :
     fldDegree F K < ℵ₀ ↔ FiniteDimensional F K :=
   Module.rank_lt_aleph0_iff

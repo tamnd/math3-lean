@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Fixed
+
+- A2 Chapter 1 ties each of its definitions to a Lean definition, as `mhb check` asks (L002): `fldChar`, `fldPrimeField`, `FldChain`, `FldHom` and `FldRestrict` are new, and the theorems `fld_characteristic`, `fld_prime_field`, `fldIndependent_iff`, `fldIsBasis_iff`, `fld_chain`, `fld_hom_space`, `fld_restriction_of_scalars` and `fldDegree_lt_aleph0` stay, without a tie. The chapter keeps its 20 labels.
+
 ## v0.2.12 (2026-12-17)
 
 ### Added
