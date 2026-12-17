@@ -10,6 +10,7 @@ import Math3.A2.Ch03Duality
 import Math3.A2.Ch04Invariant
 import Math3.A2.Ch05Polynomials
 import Math3.A2.Ch06Jordan
+import Math3.A2.Ch07Rational
 
 /-!
 # A2 Advanced Linear Algebra
