@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- A2 Chapter 5 in `Math3.A2`: division with remainder and its uniqueness, the greatest common divisor and Bezout's identity, irreducible polynomials with Euclid's lemma and unique factorization, the polynomial of an operator and its rules, the kernels of polynomials in `T`, polynomials on eigenvectors, the polynomials that kill an operator, the minimal polynomial with its roots, nilpotent operators, the Cayley-Hamilton theorem for matrices and operators, the kernel of a product of coprime polynomials with its projections, repeated roots and `gcd(m, m')`, and semisimple operators, with 19 ties, and the Lean exercise `exr:minp-lean`.
+
 ## v0.2.13 (2026-12-17)
 
 ### Added
