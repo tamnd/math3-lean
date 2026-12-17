@@ -17,6 +17,7 @@ import Math3.Solutions.A2.Ch04Invariant
 import Math3.Solutions.A2.Ch05Polynomials
 import Math3.Solutions.A2.Ch06Jordan
 import Math3.Solutions.A2.Ch07Rational
+import Math3.Solutions.A2.Ch08Complex
 import Math3.Solutions.D1.Ch01Counting
 import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.D1.Ch03Binomial
