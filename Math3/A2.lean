@@ -7,6 +7,7 @@ import Math3.A2.Basic
 import Math3.A2.Ch01VectorSpaces
 import Math3.A2.Ch02Quotients
 import Math3.A2.Ch03Duality
+import Math3.A2.Ch04Invariant
 
 /-!
 # A2 Advanced Linear Algebra
