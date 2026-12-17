@@ -2,6 +2,12 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- P1 Chapter 13 in `Math3.P1`: pseudorandom generators and their period, RANDU, the inverse transform, the alias method and its correctness, the Monte Carlo estimator and its error, the chi-squared statistic and its mean, antithetic variables, the Metropolis algorithm and its stationary law, the Kolmogorov-Smirnov statistic that does not depend on the law, rejection sampling and its correctness, and the Box-Muller transform, with 21 ties, and the Lean exercises `exr:sim-lean`.
+
 ## v0.2.11 (2026-12-16)
 
 ### Added
