@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- A2 Chapter 2 in `Math3.A2`: cosets and their equality, the well-defined operations on cosets, the quotient space and the quotient map with its kernel, a basis of a quotient from a complement and the dimension of a quotient, the universal property, the first, second and third isomorphism theorems, the correspondence of subspaces, codimension, the basis of `F[x]/(p)` and its dimension, short exact sequences and their splitting, and the alternating sum of dimensions, with 16 ties, and the Lean exercises `exr:quo-lean-first-iso`.
+
 ### Fixed
 
 - A2 Chapter 1 ties each of its definitions to a Lean definition, as `mhb check` asks (L002): `fldChar`, `fldPrimeField`, `FldChain`, `FldHom` and `FldRestrict` are new, and the theorems `fld_characteristic`, `fld_prime_field`, `fldIndependent_iff`, `fldIsBasis_iff`, `fld_chain`, `fld_hom_space`, `fld_restriction_of_scalars` and `fldDegree_lt_aleph0` stay, without a tie. The chapter keeps its 20 labels.
