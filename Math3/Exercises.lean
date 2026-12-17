@@ -32,6 +32,10 @@ import Math3.Exercises.D1.Ch13ColoringsPlanar
 import Math3.Exercises.D1.Ch14Ramsey
 import Math3.Exercises.D1.Ch15Probability
 import Math3.Exercises.D1.Ch16Asymptotics
+import Math3.Exercises.D11.Ch01Attack
+import Math3.Exercises.D11.Ch02Invariants
+import Math3.Exercises.D11.Ch03Monovariants
+import Math3.Exercises.D11.Ch04Extremal
 import Math3.Exercises.F1.Ch01Statements
 import Math3.Exercises.F1.Ch02Quantifiers
 import Math3.Exercises.F1.Ch03Proofs
