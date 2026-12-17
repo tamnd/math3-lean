@@ -12,6 +12,7 @@ import Math3.A2.Ch05Polynomials
 import Math3.A2.Ch06Jordan
 import Math3.A2.Ch07Rational
 import Math3.A2.Ch08Complex
+import Math3.A2.Ch09Spectral
 
 /-!
 # A2 Advanced Linear Algebra
