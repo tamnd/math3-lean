@@ -136,11 +136,11 @@ lemma dbc_card_perm_apply (n : ℕ) (i j : Fin n) :
     #{σ : Equiv.Perm (Fin n) | σ i = j} = #{σ : Equiv.Perm (Fin n) | σ i = i} := by
   refine card_nbij' (fun σ => Equiv.swap i j * σ) (fun σ => Equiv.swap i j * σ) ?_ ?_ ?_ ?_
   · intro σ hσ
-    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
-    simp [hσ]
+    have h : σ i = j := by simpa using hσ
+    simp [h]
   · intro σ hσ
-    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
-    simp [hσ]
+    have h : σ i = i := by simpa using hσ
+    simp [h]
   · intro σ _
     simp [← mul_assoc]
   · intro σ _

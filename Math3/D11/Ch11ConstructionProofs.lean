@@ -7,6 +7,7 @@ import Mathlib.Data.List.Chain
 import Mathlib.Data.List.Nodup
 import Mathlib.Logic.Relation
 import Mathlib.Data.Set.Function
+import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.Ring
 import Math3.Core
 

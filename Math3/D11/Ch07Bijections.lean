@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Combinatorics.Derangements.Finite
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+import Mathlib.Tactic.Ring
 import Math3.Core
 
 /-!
@@ -30,11 +31,10 @@ such that `ε(φ(x)) = -ε(x)` whenever `φ(x) ≠ x`. Then
 
 In Lean: the signs `ε x` are integers, and `φ` maps `X` to itself. -/
 @[book "lem:bij-involution"]
-theorem bij_involution {α : Type*} (X : Finset α) (ε : α → ℤ) (φ : α → α)
+theorem bij_involution {α : Type*} [DecidableEq α] (X : Finset α) (ε : α → ℤ) (φ : α → α)
     (hmem : ∀ x ∈ X, φ x ∈ X) (hinv : ∀ x ∈ X, φ (φ x) = x)
     (hsign : ∀ x ∈ X, φ x ≠ x → ε (φ x) = -ε x) :
     ∑ x ∈ X, ε x = ∑ x ∈ X with φ x = x, ε x := by
-  classical
   rw [← sum_filter_add_sum_filter_not X (fun x => φ x = x), add_eq_left]
   refine sum_involution (fun x _ => φ x) (fun x hx => ?_) (fun x hx _ => ?_) (fun x hx => ?_)
     (fun x hx => ?_)

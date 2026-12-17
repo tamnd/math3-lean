@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Int.Even
 import Mathlib.Data.Int.Basic
 import Mathlib.Logic.Relation
@@ -67,18 +69,18 @@ theorem tile_balance {B : Finset (ℤ × ℤ)} {T : Finset (Finset (ℤ × ℤ))
     #{c ∈ B | Even (c.1 + c.2)} = #{c ∈ B | ¬Even (c.1 + c.2)} := by
   classical
   have hw := tile_weights hT (fun c => if Even (c.1 + c.2) then 1 else -1) ?_
-  · rw [sum_ite, sum_const, sum_const, smul_eq_mul, smul_eq_mul] at hw
+  · rw [sum_ite, sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul] at hw
     have : (#{c ∈ B | Even (c.1 + c.2)} : ℤ) = #{c ∈ B | ¬Even (c.1 + c.2)} := by linarith
     exact_mod_cast this
   · rintro t ⟨a, b, rfl | rfl⟩
     · rw [sum_pair (by simp)]
-      have : a + 1 + b = a + b + 1 := by ring
-      simp only [this, Int.even_add_one]
-      split_ifs <;> simp_all
+      dsimp only
+      simp only [show a + 1 + b = a + b + 1 by omega, Int.even_add_one]
+      by_cases h : Even (a + b) <;> simp [h]
     · rw [sum_pair (by simp)]
-      have : a + (b + 1) = a + b + 1 := by ring
-      simp only [this, Int.even_add_one]
-      split_ifs <;> simp_all
+      dsimp only
+      simp only [show a + (b + 1) = a + b + 1 by omega, Int.even_add_one]
+      by_cases h : Even (a + b) <;> simp [h]
 
 /-- **Definition (Polyomino).** A polyomino is a finite nonempty set of cells that is connected:
 any two of its cells are joined by a sequence of its cells in which consecutive cells have a

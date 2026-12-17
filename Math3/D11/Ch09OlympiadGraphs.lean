@@ -145,7 +145,7 @@ theorem ogr_king [Fintype V] [DecidableEq V] [DecidableRel beats] (hirr : ∀ v,
   push Not at hcon
   obtain ⟨hvw, hnot⟩ := hcon
   have hwv' : beats w v := (htot w v hwv).resolve_right hvw
-  have hsub : insert v ({u | beats v u} : Finset V) ⊆ {u | beats w u} := by
+  have hsub : insert v ({u | beats v u} : Finset V) ⊆ ({u | beats w u} : Finset V) := by
     intro u hu
     rw [mem_insert, mem_filter] at hu
     rw [mem_filter]

@@ -6,7 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 import Math3.Core
 
 /-!
@@ -24,6 +24,8 @@ This module states and proves the results of Chapter 12 of the volume D11.
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
 -/
+
+universe u
 
 namespace Math3.D11
 
@@ -54,11 +56,11 @@ In Lean: the two notions are defined together. A position is a P-position when e
 options is an N-position, and an N-position when it has an option that is a P-position. A
 terminal position is a P-position, since the player to move there has lost. -/
 @[book "def:cgt-p-position"]
-inductive CgtIsP {α : Type*} (opt : α → Set α) : α → Prop
+inductive CgtIsP {α : Type u} (opt : α → Set α) : α → Prop
   | intro (x : α) : (∀ y ∈ opt x, CgtIsN opt y) → CgtIsP opt x
 
 /-- A position is an N-position when it has an option that is a P-position. -/
-inductive CgtIsN {α : Type*} (opt : α → Set α) : α → Prop
+inductive CgtIsN {α : Type u} (opt : α → Set α) : α → Prop
   | intro (x y : α) : y ∈ opt x → CgtIsP opt y → CgtIsN opt x
 end
 
@@ -81,8 +83,8 @@ lemma cgtIsN_iff {x : α} : CgtIsN opt x ↔ ∃ y ∈ opt x, CgtIsP opt y := by
 
 lemma cgt_p_or_n (hwf : WellFounded fun y x => y ∈ opt x) (x : α) :
     CgtIsP opt x ∨ CgtIsN opt x := by
-  refine hwf.induction x ?_
-  intro x ih
+  induction x using hwf.induction
+  rename_i x ih
   by_cases h : ∃ y ∈ opt x, CgtIsP opt y
   · exact Or.inr (cgtIsN_iff.2 h)
   · push Not at h
@@ -90,8 +92,9 @@ lemma cgt_p_or_n (hwf : WellFounded fun y x => y ∈ opt x) (x : α) :
 
 lemma cgt_not_p_and_n (hwf : WellFounded fun y x => y ∈ opt x) (x : α) :
     ¬ (CgtIsP opt x ∧ CgtIsN opt x) := by
-  refine hwf.induction x ?_
-  intro x ih ⟨hP, hN⟩
+  induction x using hwf.induction
+  rename_i x ih
+  intro ⟨hP, hN⟩
   obtain ⟨y, hy, hPy⟩ := cgtIsN_iff.1 hN
   exact ih y hy ⟨hPy, cgtIsP_iff.1 hP y hy⟩
 
@@ -124,7 +127,6 @@ def cgtNimSum (a b : ℕ) : ℕ := a ^^^ b
 lemma cgt_nimSum_testBit (a b i : ℕ) :
     (cgtNimSum a b).testBit i = (a.testBit i != b.testBit i) := by
   rw [cgtNimSum, Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> rfl
 
 /-- The nim-sum of a list of heaps. -/
 def cgtNimSumList (l : List ℕ) : ℕ := l.foldr cgtNimSum 0
@@ -301,8 +303,8 @@ lemma cgtGrundy_eq (G : CgtGame α) (x : α) :
 /-- **Lemma (Value 0 means P).** A position `x` is a P-position exactly when `𝒢(x) = 0`. -/
 @[book "lem:cgt-grundy-zero"]
 theorem cgt_grundy_zero (G : CgtGame α) (x : α) : CgtIsP G.opt x ↔ cgtGrundy G x = 0 := by
-  refine G.wf.induction x ?_
-  intro x ih
+  induction x using G.wf.induction
+  rename_i x ih
   rw [cgtGrundy_eq, cgtMex_eq_zero_iff ((G.finite_opt x).image _)]
   constructor
   · rintro hP ⟨y, hy, hy0⟩
