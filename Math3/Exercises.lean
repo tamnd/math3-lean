@@ -10,6 +10,7 @@ import Math3.Exercises.A1.Ch11LeastSquares
 import Math3.Exercises.A1.Ch12Symmetric
 import Math3.Exercises.A1.Ch13Svd
 import Math3.Exercises.A1.Ch14DataPca
+import Math3.Exercises.A2.Ch01VectorSpaces
 import Math3.Exercises.D1.Ch01Counting
 import Math3.Exercises.D1.Ch02PermutationsCombinations
 import Math3.Exercises.D1.Ch03Binomial
