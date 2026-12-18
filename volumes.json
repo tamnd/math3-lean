@@ -8,6 +8,7 @@
     { "code": "D1", "title": "Discrete Mathematics", "level": "undergraduate", "year": 1, "requires": ["F1"] },
     { "code": "D11", "title": "Olympiad Combinatorics", "level": "undergraduate", "year": 1, "requires": ["D1"] },
     { "code": "P1", "title": "Probability", "level": "undergraduate", "year": 1, "requires": ["N1", "D1"] },
+    { "code": "F2", "title": "Logic", "level": "undergraduate", "year": 2, "requires": ["F1"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

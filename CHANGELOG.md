@@ -2,6 +2,15 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- F2 Chapter 1 in `Math3.F2`, a new library for the volume F2 Logic: propositional variables and formulas, formation trees, unique readability with its corollaries, induction and recursion on formulas, subformulas, truth assignments and their extension to all formulas, the coincidence lemma, satisfiable sets and semantic consequence with the deduction property, substitution and replacement, the count of truth functions and the Catalan count of formulas, with 24 ties.
+- F2 Chapter 2 in `Math3.F2`: literals, CNF and DNF with the normal form theorem, Boolean functions and functional completeness, the incompleteness of the monotone connectives, Boolean algebras with their laws and the Lindenbaum algebra, Boolean rings, atoms and the representation of finite Boolean algebras, homomorphisms, filters and ultrafilters with the ultrafilter lemma, the theorem of Stone, SAT and Horn formulas, with 25 ties.
+- F2 Chapter 3 in `Math3.F2`: derivability in natural deduction and its intuitionistic part, induction on derivations, weakening, finite assumptions, cut, the move of an assumption, excluded middle, double negation, Peirce's law, the laws of De Morgan, the Hilbert system with the deduction theorem and its equivalence to natural deduction, with 15 ties.
+- F2 Chapter 4 in `Math3.F2`: soundness, Peirce's law is not intuitionistic, consistent and maximal consistent sets, the countable set of formulas, the lemma of Lindenbaum by Zorn and by enumeration, the truth lemma, completeness and strong completeness, decidability, finite satisfiability and compactness, string trees, infinite paths and the lemma of König, with 22 ties.
+
 ## v0.2.14 (2026-12-19)
 
 ### Added
