@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Basic.Real.Basic
 import Mathlib.Order.WellFounded
+import Mathlib.Data.Finset.Basic
 import Math3.Core
 
 /-!

@@ -25,6 +25,6 @@ the largest element, and `WellFounded.min` of `<` on `ℕ` gives the least eleme
 theorem xtrLean : XtrLean := by
   refine ⟨fun s hs => s.exists_max_image id hs, fun s hs => ?_⟩
   refine ⟨wellFounded_lt.min s hs, wellFounded_lt.min_mem s hs, fun n hn => ?_⟩
-  exact not_lt.1 (wellFounded_lt.not_lt_min s hs hn)
+  exact not_lt.1 (wellFounded_lt.not_lt_min s hn)
 
 end Math3.Solutions.D11

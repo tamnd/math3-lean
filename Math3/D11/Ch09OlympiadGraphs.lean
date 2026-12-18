@@ -38,9 +38,10 @@ joined by a direct flight or by a route with exactly one change.
 In Lean: the cities are the vertices of a finite simple graph `G`, and each degree `d` has
 `n - 1 ≤ 2 d`. -/
 @[book "prop:ogr-close"]
-theorem ogr_close {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+theorem ogr_close {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hd : ∀ v, Fintype.card V - 1 ≤ 2 * G.degree v) (u v : V)
     (huv : u ≠ v) : G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v := by
+  classical
   by_cases hadj : G.Adj u v
   · exact Or.inl hadj
   right
@@ -115,9 +116,10 @@ lemma ogr_insert (v : V) (htot : ∀ x y, x ≠ y → beats x y ∨ beats y x) (
 In Lean: the players are a finite type `V`, and the path is a list `l` with no repeated player
 that holds every player, with `beats x y` for any two neighbours `x, y` of `l`. -/
 @[book "thm:ogr-redei"]
-theorem ogr_redei [Fintype V] (htot : ∀ x y, x ≠ y → beats x y ∨ beats y x) :
+theorem ogr_redei [Finite V] (htot : ∀ x y, x ≠ y → beats x y ∨ beats y x) :
     ∃ l : List V, l.Nodup ∧ (∀ v, v ∈ l) ∧ l.IsChain beats := by
   classical
+  have := Fintype.ofFinite V
   have key : ∀ s : Finset V, ∃ l : List V, l.Nodup ∧ (∀ v, v ∈ l ↔ v ∈ s) ∧ l.IsChain beats := by
     intro s
     induction s using Finset.induction_on with
@@ -136,10 +138,11 @@ theorem ogr_redei [Fintype V] (htot : ∀ x y, x ≠ y → beats x y ∨ beats y
 In Lean: the score of `v` is the number of players that `v` beats, and `v` is a king when it
 beats each other player `w` directly or through a helper `u` with `beats v u` and `beats u w`. -/
 @[book "prop:ogr-king"]
-theorem ogr_king [Fintype V] [DecidableEq V] [DecidableRel beats] (hirr : ∀ v, ¬ beats v v)
+theorem ogr_king [Fintype V] [DecidableRel beats] (hirr : ∀ v, ¬ beats v v)
     (htot : ∀ x y, x ≠ y → beats x y ∨ beats y x) (v : V)
     (hmax : ∀ w, #{u | beats w u} ≤ #{u | beats v u}) :
     ∀ w, w ≠ v → beats v w ∨ ∃ u, beats v u ∧ beats u w := by
+  classical
   intro w hwv
   by_contra hcon
   push Not at hcon
@@ -171,8 +174,9 @@ edges.
 In Lean: the bound is `n ^ 2 / 4` with division of natural numbers, which rounds down. The
 statement is the case `r = 2` of `SimpleGraph.CliqueFree.card_edgeFinset_le` of Mathlib. -/
 @[book "prop:ogr-triangle"]
-theorem ogr_triangle {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+theorem ogr_triangle {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (h : G.CliqueFree 3) : #G.edgeFinset ≤ Fintype.card V ^ 2 / 4 := by
+  classical
   simpa [SimpleGraph.turanNumber_two] using h.card_edgeFinset_le (r := 2)
 
 end Math3.D11

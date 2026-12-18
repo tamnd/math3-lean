@@ -218,10 +218,10 @@ theorem ivt_sign_eq {n : ℕ} (p : Perm (Fin n)) : sign p = (-1) ^ ivtInv p := b
   congr 1
   refine card_nbij' (fun x => (x.2, x.1)) (fun y => ⟨y.2, y.1⟩) ?_ ?_ ?_ ?_
   · intro x hx
-    simp [mem_finPairsLT] at hx ⊢
+    simp only [mem_finPairsLT, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hx ⊢
     exact ⟨hx.1, lt_of_le_of_ne hx.2 fun h => absurd (p.injective h) hx.1.ne'⟩
   · intro y hy
-    simp [mem_finPairsLT] at hy ⊢
+    simp only [mem_finPairsLT, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hy ⊢
     exact ⟨hy.1, hy.2.le⟩
   · intro x _; rfl
   · intro y _; rfl

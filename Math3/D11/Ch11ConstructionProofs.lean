@@ -108,9 +108,13 @@ lemma consGray_cyclic (d : ℕ) (hd : 1 ≤ d) :
     rw [h] at this
     simp at this
   | some w =>
-    simp [consGray, List.getLast?_append, List.head?_append, h] at hu hv
-    subst hu
-    subst hv
+    have h1 : (consGray (k + 1)).getLast? = some (true :: w) := by
+      simp [consGray, List.getLast?_append, h]
+    have h2 : (consGray (k + 1)).head? = some (false :: w) := by
+      simp [consGray, List.head?_append, h]
+    rw [h1, Option.mem_some_iff] at hu
+    rw [h2, Option.mem_some_iff] at hv
+    subst hu hv
     exact consAdj_symm (consAdj_head w)
 
 /-- **Proposition (The Gray code works).** For every `d ≥ 1`, the list `G_d` contains each binary

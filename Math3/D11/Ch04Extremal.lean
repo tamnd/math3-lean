@@ -72,10 +72,11 @@ theorem xtr_end {u w : V} (p : G.Walk u w) (hp : p.IsPath)
   simp at this
 
 /-- A finite graph with a vertex has a longest path. -/
-theorem xtr_exists_longest_path [Fintype V] [Nonempty V] :
+theorem xtr_exists_longest_path [Finite V] [Nonempty V] :
     ∃ (u w : V) (p : G.Walk u w), p.IsPath ∧
       ∀ (x y : V) (q : G.Walk x y), q.IsPath → q.length ≤ p.length := by
   classical
+  have := Fintype.ofFinite V
   let P : ℕ → Prop := fun n => ∃ (u w : V) (p : G.Walk u w), p.IsPath ∧ p.length = n
   have h0 : P 0 := let v := Classical.arbitrary V; ⟨v, v, .nil, by simp, rfl⟩
   obtain ⟨u, w, p, hp, hlen⟩ : P (Nat.findGreatest P (Fintype.card V)) :=
