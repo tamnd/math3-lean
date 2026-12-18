@@ -20,6 +20,7 @@ import Math3.Solutions.A2.Ch07Rational
 import Math3.Solutions.A2.Ch08Complex
 import Math3.Solutions.A2.Ch09Spectral
 import Math3.Solutions.A2.Ch10Forms
+import Math3.Solutions.A2.Ch11Tensor
 import Math3.Solutions.D1.Ch01Counting
 import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.D1.Ch03Binomial
