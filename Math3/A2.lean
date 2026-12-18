@@ -13,6 +13,7 @@ import Math3.A2.Ch06Jordan
 import Math3.A2.Ch07Rational
 import Math3.A2.Ch08Complex
 import Math3.A2.Ch09Spectral
+import Math3.A2.Ch10Forms
 
 /-!
 # A2 Advanced Linear Algebra
