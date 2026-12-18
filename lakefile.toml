@@ -1,6 +1,6 @@
 name = "Math3"
 version = "0.2.0"
-defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "D11", "P1", "S1", "S11", "S23"]
+defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "D11", "P1", "F2", "S1", "S11", "S23"]
 # The files are plain Lean files, not files of the module system, while Mathlib uses the module
 # system. This option keeps Lake from a warning on each import of Mathlib.
 allowNonModules = true
@@ -67,6 +67,11 @@ roots = ["Math3.P1"]
 globs = ["Math3.P1.*"]
 
 # The volumes of the school shelf. Each has the same layout as a volume of the first year.
+[[lean_lib]]
+name = "F2"
+roots = ["Math3.F2"]
+globs = ["Math3.F2.*"]
+
 [[lean_lib]]
 name = "S1"
 roots = ["Math3.S1"]
