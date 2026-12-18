@@ -16,6 +16,7 @@ import Math3.A2.Ch09Spectral
 import Math3.A2.Ch10Forms
 import Math3.A2.Ch11Tensor
 import Math3.A2.Ch12Exterior
+import Math3.A2.Ch13MatrixAnalysis
 
 /-!
 # A2 Advanced Linear Algebra
