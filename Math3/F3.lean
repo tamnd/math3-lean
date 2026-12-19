@@ -13,6 +13,7 @@ import Math3.F3.Ch07AxiomOfChoice
 import Math3.F3.Ch08CofinalityKonig
 import Math3.F3.Ch09FiltersClubs
 import Math3.F3.Ch10CumulativeHierarchy
+import Math3.F3.Ch11SetsInLean
 
 /-!
 # F3 Set Theory

@@ -35,26 +35,26 @@ open Cardinal Ordinal ZFSet
 `α`, are defined by transfinite recursion: `V_0 = ∅`, `V_{α + 1} = 𝒫(V_α)`, and
 `V_λ = ⋃_{α < λ} V_α` for a limit ordinal `λ`.
 
-In Lean: the stage is the stage `ZFSet.vonNeumann` of Mathlib; `stage_zero`, `stage_add_one` and
-`stage_limit` give the three equations of the recursion. -/
+In Lean: `cumStage o` is the stage `ZFSet.vonNeumann o` of Mathlib; `cumStage_zero`,
+`cumStage_add_one` and `cumStage_limit` give the three equations of the recursion. -/
 @[book "def:cum-stage"]
-noncomputable def stage (o : Ordinal.{u}) : ZFSet.{u} :=
+noncomputable def cumStage (o : Ordinal.{u}) : ZFSet.{u} :=
   vonNeumann o
 
 /-- **Definition (Stage of the cumulative hierarchy).** The cumulative hierarchy is the class `V`
 of the sets `x` with `x ∈ V_α` for some ordinal `α`. -/
 @[book "def:cum-stage"]
 def InCumulativeHierarchy (x : ZFSet.{u}) : Prop :=
-  ∃ o : Ordinal.{u}, x ∈ stage o
+  ∃ o : Ordinal.{u}, x ∈ cumStage o
 
-theorem stage_zero : stage.{u} 0 = ∅ :=
+theorem cumStage_zero : cumStage.{u} 0 = ∅ :=
   vonNeumann_zero
 
-theorem stage_add_one (o : Ordinal.{u}) : stage (o + 1) = powerset (stage o) :=
+theorem cumStage_add_one (o : Ordinal.{u}) : cumStage (o + 1) = powerset (cumStage o) :=
   vonNeumann_add_one o
 
-theorem stage_limit {o : Ordinal.{u}} (ho : Order.IsSuccLimit o) :
-    stage o = ZFSet.iUnion fun a : Set.Iio o => stage a :=
+theorem cumStage_limit {o : Ordinal.{u}} (ho : Order.IsSuccLimit o) :
+    cumStage o = ZFSet.iUnion fun a : Set.Iio o => cumStage a :=
   vonNeumann_of_isSuccPrelimit ho.isSuccPrelimit
 
 /-- **Proposition (The stages are transitive and grow).** For all ordinals `α` and `β`:
@@ -63,8 +63,9 @@ theorem stage_limit {o : Ordinal.{u}} (ho : Order.IsSuccLimit o) :
 2. if `β ≤ α`, then `V_β ⊆ V_α`;
 3. if `β < α`, then `V_β ∈ V_α`. -/
 @[book "prop:cum-stage-transitive"]
-theorem stage_transitive (α β : Ordinal.{u}) :
-    (stage α).IsTransitive ∧ (β ≤ α → stage β ⊆ stage α) ∧ (β < α → stage β ∈ stage α) :=
+theorem cumStage_transitive (α β : Ordinal.{u}) :
+    (cumStage α).IsTransitive ∧ (β ≤ α → cumStage β ⊆ cumStage α) ∧
+      (β < α → cumStage β ∈ cumStage α) :=
   ⟨isTransitive_vonNeumann α, vonNeumann_subset_vonNeumann_iff.2,
     vonNeumann_mem_vonNeumann_iff.2⟩
 
@@ -79,18 +80,18 @@ ordinal `α`.
 
 In Lean: the codes of the members of `V_n` are not formalised here. -/
 @[book "prop:cum-stage-sizes"]
-theorem stage_sizes :
-    (∀ n : ℕ, (stage (n : Ordinal.{u})).card = tower n) ∧ (stage.{u} ω).card = ℵ₀ ∧
-      ∀ α : Ordinal.{u}, (stage (ω + α)).card = ℶ_ α := by
+theorem cumStage_sizes :
+    (∀ n : ℕ, (cumStage (n : Ordinal.{u})).card = tower n) ∧ (cumStage.{u} ω).card = ℵ₀ ∧
+      ∀ α : Ordinal.{u}, (cumStage (ω + α)).card = ℶ_ α := by
   have ht : ∀ n, (fun m : ℕ => 2 ^ m)^[n] 0 = tower n := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih => rw [Function.iterate_succ_apply', ih]; rfl
   refine ⟨fun n => ?_, ?_, fun α => ?_⟩
-  · rw [stage, card_vonNeumann, preBeth_natCast, ht]
-  · rw [stage, card_vonNeumann, preBeth_omega]
-  · rw [stage, card_vonNeumann, ← beth_eq_preBeth]
+  · rw [cumStage, card_vonNeumann, preBeth_natCast, ht]
+  · rw [cumStage, card_vonNeumann, preBeth_omega]
+  · rw [cumStage, card_vonNeumann, ← beth_eq_preBeth]
 
 /-! ### The transitive closure -/
 
@@ -123,12 +124,14 @@ theorem inCumulativeHierarchy (x : ZFSet.{u}) : InCumulativeHierarchy x :=
 /-- **Definition (Rank).** The rank of a set `x` is the least ordinal `α` with `x ⊆ V_α`. -/
 @[book "def:cum-rank"]
 noncomputable def rankOf (x : ZFSet.{u}) : Ordinal.{u} :=
-  sInf {o | x ⊆ stage o}
+  sInf {o | x ⊆ cumStage o}
 
 /-- The rank of the book is the rank `ZFSet.rank` of Mathlib. -/
 theorem rankOf_eq (x : ZFSet.{u}) : rankOf x = ZFSet.rank x := by
-  simp only [rankOf, stage, subset_vonNeumann]
-  exact csInf_Ici
+  have h : {o | x ⊆ cumStage o} = Set.Ici (ZFSet.rank x) := by
+    ext o
+    exact subset_vonNeumann
+  rw [rankOf, h, csInf_Ici]
 
 /-- **Proposition (Properties of the rank).** For all sets `x`, `y` and each ordinal `α`:
 
@@ -138,10 +141,10 @@ theorem rankOf_eq (x : ZFSet.{u}) : rankOf x = ZFSet.rank x := by
 4. `rank(α) = α`. -/
 @[book "prop:cum-rank-properties"]
 theorem rank_properties (x y : ZFSet.{u}) (α : Ordinal.{u}) :
-    (x ∈ stage α ↔ rankOf x < α) ∧ (y ∈ x → rankOf y < rankOf x) ∧
+    (x ∈ cumStage α ↔ rankOf x < α) ∧ (y ∈ x → rankOf y < rankOf x) ∧
       IsLUB {o | ∃ z ∈ x, o = rankOf z + 1} (rankOf x) ∧ rankOf α.toZFSet = α := by
   refine ⟨?_, fun h => ?_, ⟨?_, fun b hb => ?_⟩, ?_⟩
-  · rw [rankOf_eq, stage, mem_vonNeumann]
+  · rw [rankOf_eq, cumStage, mem_vonNeumann]
   · rw [rankOf_eq, rankOf_eq]
     exact rank_lt_of_mem h
   · rintro o ⟨z, hz, rfl⟩

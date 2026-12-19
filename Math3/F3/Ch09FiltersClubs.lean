@@ -43,7 +43,7 @@ open Cardinal Ordinal Set
 4. If `A ∈ F` and `B ∈ F`, then `A ∩ B ∈ F`. -/
 @[book "def:club-filter"]
 structure IsFilterOn {S : Type u} (F : Set (Set S)) : Prop where
-  univ_mem : univ ∈ F
+  univ_mem : Set.univ ∈ F
   empty_notMem : ∅ ∉ F
   mono : ∀ A B, A ∈ F → A ⊆ B → B ∈ F
   inter_mem : ∀ A B, A ∈ F → B ∈ F → A ∩ B ∈ F
@@ -70,11 +70,11 @@ def frechetFilter (S : Type u) : Set (Set S) :=
 theorem isFilterOn_frechetFilter (S : Type u) [Infinite S] : IsFilterOn (frechetFilter S) where
   univ_mem := by simp [frechetFilter]
   empty_notMem h := by
-    simp only [frechetFilter, mem_setOf_eq, compl_empty] at h
+    simp only [frechetFilter, mem_ofPred_eq, compl_empty] at h
     exact infinite_univ h
   mono A B hA hAB := hA.subset (compl_subset_compl.2 hAB)
   inter_mem A B hA hB := by
-    simp only [frechetFilter, mem_setOf_eq, compl_inter]
+    simp only [frechetFilter, mem_ofPred_eq, compl_inter]
     exact hA.union hB
 
 /-- **Definition (Ideal).** An ideal on `S` is a family `I ⊆ 𝒫(S)` such that `∅ ∈ I` and `S ∉ I`,
@@ -82,7 +82,7 @@ each subset of a member of `I` is in `I`, and the union of two members of `I` is
 @[book "def:club-ideal"]
 structure IsIdealOn {S : Type u} (I : Set (Set S)) : Prop where
   empty_mem : ∅ ∈ I
-  univ_notMem : univ ∉ I
+  univ_notMem : Set.univ ∉ I
   mono : ∀ A B, B ∈ I → A ⊆ B → A ∈ I
   union_mem : ∀ A B, A ∈ I → B ∈ I → A ∪ B ∈ I
 
@@ -117,7 +117,7 @@ theorem ultrafilter_char {S : Type u} {U : Set (Set S)} (hU : IsFilterOn U) :
     push Not at hno
     let G : Set (Set S) := {B | ∃ X ∈ U, X ∩ A ⊆ B}
     have hG : IsFilterOn G := by
-      refine ⟨⟨univ, hU.1, subset_univ _⟩, ?_, ?_, ?_⟩
+      refine ⟨⟨Set.univ, hU.1, subset_univ _⟩, ?_, ?_, ?_⟩
       · rintro ⟨X, hX, hXA⟩
         refine hno.2 (hU.mono X Aᶜ hX fun x hx hxA => ?_)
         exact hXA ⟨hx, hxA⟩
@@ -126,7 +126,7 @@ theorem ultrafilter_char {S : Type u} {U : Set (Set S)} (hU : IsFilterOn U) :
       · rintro B B' ⟨X, hX, hXB⟩ ⟨Y, hY, hYB⟩
         refine ⟨X ∩ Y, hU.inter_mem X Y hX hY, fun x hx => ⟨hXB ⟨hx.1.1, hx.2⟩, hYB ⟨hx.1.2, hx.2⟩⟩⟩
     have hUG : U ⊆ G := fun X hX => ⟨X, hX, inter_subset_left⟩
-    have hAG : A ∈ G := ⟨univ, hU.1, inter_subset_right⟩
+    have hAG : A ∈ G := ⟨Set.univ, hU.1, inter_subset_right⟩
     exact hno.1 (h G hG hUG ▸ hAG)
   · rcases h.2 A with hA | hA
     · exact Or.inl hA
@@ -136,7 +136,7 @@ theorem ultrafilter_char {S : Type u} {U : Set (Set S)} (hU : IsFilterOn U) :
         have h4 : Aᶜ ∩ Bᶜ ∩ (A ∪ B) = ∅ :=
           eq_empty_iff_forall_notMem.2 fun x ⟨⟨h1, h2⟩, h3⟩ => h3.elim h1 h2
         rw [h4] at h3
-        exact hU.empty_notMem h3
+        exact absurd h3 hU.empty_notMem
 
 /-- **Proposition (Principal ultrafilters).** An ultrafilter `U` on `S` is principal if and only if
 it contains a finite set. Then `U = ⟨{a}⟩` for a point `a ∈ S`. In particular, each ultrafilter on
@@ -162,7 +162,7 @@ theorem principal_iff_finite {S : Type u} {U : Set (Set S)} (hU : IsUltrafilterO
   have hprin : ∀ a : S, {a} ∈ U → U = principalFilter {a} := by
     intro a ha
     ext B
-    simp only [principalFilter, mem_setOf_eq, singleton_subset_iff]
+    simp only [principalFilter, mem_ofPred_eq, singleton_subset_iff]
     constructor
     · intro hB
       by_contra haB
@@ -179,10 +179,10 @@ theorem principal_iff_finite {S : Type u} {U : Set (Set S)} (hU : IsUltrafilterO
     · exact absurd ((show A ⊆ {a}ᶜ from h) haA) (by simp)
   refine ⟨⟨fun h => ?_, fun ⟨A, hA, hfin⟩ => ?_⟩, hfwd, fun _ => ?_⟩
   · obtain ⟨a, ha⟩ := hfwd h
-    exact ⟨{a}, by rw [ha]; exact subset_rfl, finite_singleton a⟩
+    exact ⟨{a}, by rw [ha]; exact Set.Subset.refl _, finite_singleton a⟩
   · obtain ⟨a, ha⟩ := hsing A hfin hA
     exact ⟨{a}, singleton_nonempty a, hprin a ha⟩
-  · obtain ⟨a, ha⟩ := hsing univ (Set.toFinite univ) hU.1.1
+  · obtain ⟨a, ha⟩ := hsing Set.univ (Set.toFinite Set.univ) hU.1.1
     exact ⟨{a}, singleton_nonempty a, hprin a ha⟩
 
 /-- **Theorem (Ultrafilter lemma).** Assume the axiom of choice. Each filter `F` on `S` is contained
@@ -211,11 +211,13 @@ theorem ramsey_step (c : ℕ → ℕ → Bool) (X : Set ℕ) (hX : X.Infinite) :
   have hX' : (X \ Iic a).Infinite := hX.sdiff (finite_Iic a)
   have hsplit : X \ Iic a = {j ∈ X \ Iic a | c a j = true} ∪ {j ∈ X \ Iic a | c a j = false} := by
     ext j
-    cases c a j <;> simp
+    cases hc : c a j <;> simp [hc]
   rw [hsplit, infinite_union] at hX'
   rcases hX' with h | h
-  · exact ⟨a, ha, true, _, fun j hj => hj.1.1, h, fun j hj => ⟨not_le.1 hj.1.2, hj.2⟩⟩
-  · exact ⟨a, ha, false, _, fun j hj => hj.1.1, h, fun j hj => ⟨not_le.1 hj.1.2, hj.2⟩⟩
+  · exact ⟨a, ha, true, {j ∈ X \ Iic a | c a j = true}, fun j hj => hj.1.1, h,
+      fun j hj => ⟨not_le.1 hj.1.2, hj.2⟩⟩
+  · exact ⟨a, ha, false, {j ∈ X \ Iic a | c a j = false}, fun j hj => hj.1.1, h,
+      fun j hj => ⟨not_le.1 hj.1.2, hj.2⟩⟩
 
 /-- **Theorem (Ramsey's theorem for pairs).** For each colouring `c : [ω]² → {0, 1}` there is an
 infinite set `H ⊆ ω` that is homogeneous for `c`.
@@ -227,7 +229,7 @@ theorem ramsey_pairs (c : ℕ → ℕ → Bool) :
     ∃ H : Set ℕ, H.Infinite ∧ ∃ b : Bool, ∀ i ∈ H, ∀ j ∈ H, i < j → c i j = b := by
   choose a ha b Y hYX hY hYc using fun X : {X : Set ℕ // X.Infinite} => ramsey_step c X.1 X.2
   let next : {X : Set ℕ // X.Infinite} → {X : Set ℕ // X.Infinite} := fun X => ⟨Y X, hY X⟩
-  let seq : ℕ → {X : Set ℕ // X.Infinite} := fun n => Nat.rec ⟨univ, infinite_univ⟩
+  let seq : ℕ → {X : Set ℕ // X.Infinite} := fun n => Nat.rec ⟨Set.univ, infinite_univ⟩
     (fun _ X => next X) n
   have hsub : ∀ n m, n ≤ m → (seq m).1 ⊆ (seq n).1 := by
     intro n m hnm
@@ -327,7 +329,8 @@ theorem nonempty_toType_of_isRegular (hκ : κ.IsRegular) : Nonempty κ.ord.ToTy
   by_contra h
   rw [not_nonempty_iff] at h
   have hle := Order.cof_le (s := (∅ : Set κ.ord.ToType)) fun x => isEmptyElim x
-  rw [cof_toType_of_isRegular hκ, mk_emptyCollection] at hle
+  have h0 : #(∅ : Set κ.ord.ToType) = 0 := by simp
+  rw [cof_toType_of_isRegular hκ, h0] at hle
   exact absurd (hκ.aleph0_le.trans hle) (by simp)
 
 /-- A regular cardinal `κ` has no largest element. -/
@@ -363,7 +366,7 @@ theorem club_filter (hκ : κ.IsRegular) (hκ' : ℵ₀ < κ) :
     refine IsClub.iInter hne ?_ fun i => isClubIn_iff.1 (hC i)
     rw [Cardinal.lift_lt, cof_toType_of_isRegular hκ]
     exact hι
-  refine ⟨hinter, ⟨⟨univ, isClubIn_iff.2 IsClub.univ, subset_rfl⟩, ?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨hinter, ⟨⟨Set.univ, isClubIn_iff.2 IsClub.univ, subset_rfl⟩, ?_, ?_, ?_⟩, ?_, ?_⟩
   · rintro ⟨C, hC, hC0⟩
     have := nonempty_toType_of_isRegular hκ
     obtain ⟨x, hx⟩ := (isClubIn_iff.1 hC).nonempty
