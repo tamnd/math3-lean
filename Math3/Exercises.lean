@@ -53,6 +53,10 @@ import Math3.Exercises.F3.Ch11SetsInLean
 import Math3.Exercises.F4.Ch01LeanAndTheEditor
 import Math3.Exercises.F4.Ch02TermsAndTypes
 import Math3.Exercises.F4.Ch03TacticAndTermProofs
+import Math3.Exercises.F4.Ch04StructuresAndClasses
+import Math3.Exercises.F4.Ch05MathlibLayout
+import Math3.Exercises.F4.Ch06LemmaSearch
+import Math3.Exercises.F4.Ch07Automation
 import Math3.Exercises.P1.Ch01ProbabilitySpaces
 import Math3.Exercises.P1.Ch02ConditionalProbability
 import Math3.Exercises.P1.Ch03RandomVariables

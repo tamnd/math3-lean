@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.F4.Ch02TermsAndTypes
+import Math3.F4.Ch04StructuresAndClasses
+import Math3.F4.Ch05MathlibLayout
+import Math3.F4.Ch07Automation
 
 /-!
 # F4 Formal Mathematics
