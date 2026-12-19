@@ -66,6 +66,7 @@ import Math3.Solutions.P1.Ch10LawsOfLargeNumbers
 import Math3.Solutions.P1.Ch11CentralLimitTheorem
 import Math3.Solutions.P1.Ch12MarkovChains
 import Math3.Solutions.P1.Ch13Simulation
+import Math3.Solutions.N2.Ch01Rn
 
 /-!
 # Solutions
