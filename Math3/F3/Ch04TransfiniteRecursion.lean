@@ -185,7 +185,7 @@ theorem recursion_three {X : Type v} (a : X) (G₁ : X → X)
   rcases Ordinal.zero_or_succ_or_isSuccLimit o with rfl | ⟨p, rfl⟩ | hl
   · rw [h0, Ordinal.limitRecOn_zero]
   · rw [Order.succ_eq_add_one, h1, Ordinal.limitRecOn_add_one,
-      ih p (by rw [← Order.succ_eq_add_one]; exact Order.lt_succ p)]
+      ih p (Order.lt_succ p)]
   · rw [h2 o hl, Ordinal.limitRecOn_limit _ _ _ _ hl]
     congr 1
     funext β hβ

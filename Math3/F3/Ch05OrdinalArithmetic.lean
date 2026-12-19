@@ -174,7 +174,7 @@ theorem mulRec_eq (α β : Ordinal.{u}) : mulRec α β = α * β := by
     rw [mulRec_limit α hl]
     rcases eq_or_ne α 0 with rfl | hα
     · rw [zero_mul]
-      refine le_antisymm (Ordinal.iSup_le fun γ => ?_) (zero_le _)
+      refine le_antisymm (Ordinal.iSup_le fun γ => ?_) (by simp)
       rw [ih γ.1 γ.2, zero_mul]
     · rw [(isNormal_mul_right (pos_iff_ne_zero.2 hα)).apply_of_isSuccLimit hl]
       exact iSup_congr fun γ => ih γ.1 γ.2
@@ -229,7 +229,7 @@ theorem mul_laws (α β γ : Ordinal.{u}) :
   refine ⟨⟨zero_mul α, one_mul α, mul_one α⟩, mul_assoc α β γ, mul_add α β γ,
     fun h hβγ => (isNormal_mul_right h).strictMono hβγ,
     fun h e => (isNormal_mul_right h).strictMono.injective e, fun h => by gcongr,
-    fun h => mul_eq_zero'.1 h, fun S hne hbdd => ?_⟩
+    fun h => mul_eq_zero.1 h, fun S hne hbdd => ?_⟩
   rcases eq_or_ne α 0 with rfl | hα
   · simp only [zero_mul]
     rw [hne.image_const, csSup_singleton]
@@ -268,8 +268,8 @@ theorem opowRec_eq (α β : Ordinal.{u}) : opowRec α β = α ^ β := by
   | limit l hl ih =>
     rw [opowRec_limit α hl]
     rcases eq_or_ne α 0 with rfl | hα
-    · rw [if_pos rfl, zero_opow (Order.IsSuccLimit.ne_bot hl)]
-    · rw [if_neg hα, opow_limit hα hl]
+    · rw [ite_eq_left rfl, zero_opow (Order.IsSuccLimit.ne_bot hl)]
+    · rw [ite_eq_right hα, opow_limit hα hl]
       exact iSup_congr fun γ => ih γ.1 γ.2
 
 /-- **Proposition (Laws of exponentiation).** For all ordinals `α`, `β` and `γ`:
@@ -312,8 +312,8 @@ theorem sub_div_unique :
     (∀ α γ : Ordinal.{u}, α ≤ γ → ∃! β, α + β = γ) ∧
       ∀ α β : Ordinal.{u}, 0 < β → ∃! qr : Ordinal.{u} × Ordinal.{u},
         α = β * qr.1 + qr.2 ∧ qr.2 < β := by
-  refine ⟨fun α γ h => ⟨γ - α, add_sub_cancel_of_le h, fun β hβ =>
-    (isNormal_add_right α).strictMono.injective (hβ.trans (add_sub_cancel_of_le h).symm)⟩,
+  refine ⟨fun α γ h => ⟨γ - α, Ordinal.add_sub_cancel_of_le h, fun β hβ =>
+    (isNormal_add_right α).strictMono.injective (hβ.trans (Ordinal.add_sub_cancel_of_le h).symm)⟩,
     fun α β hβ => ⟨(α / β, α % β), ⟨(div_add_mod α β).symm, mod_lt α hβ.ne'⟩, ?_⟩⟩
   rintro ⟨q, r⟩ ⟨he, hr⟩
   have hq : α / β = q := by
@@ -372,7 +372,7 @@ theorem normalForm_bound {b α e c : Ordinal.{u}} {l : List (Ordinal.{u} × Ordi
   have hy := normalForm_lt hb l _ e hnf hl
   refine ⟨(le_mul_left _ hc0).trans le_self_add, ?_, ?_⟩
   · rw [mul_add_one]
-    exact (add_lt_add_iff_left' _).2 hy
+    exact (add_lt_add_iff_left _).2 hy
   · rw [opow_add_one]
     have : c + 1 ≤ b := by
       rw [← Order.succ_eq_add_one]
@@ -453,7 +453,7 @@ theorem normalForm_arith :
         exact (mul_lt_omega0_opow (by simp) hα' (natCast_lt_omega0 m)).le
       · rw [opow_add_one]
         gcongr
-    obtain ⟨γ, rfl⟩ : ∃ γ, β = 1 + γ := ⟨β - 1, (add_sub_cancel_of_le hβ).symm⟩
+    obtain ⟨γ, rfl⟩ : ∃ γ, β = 1 + γ := ⟨β - 1, (Ordinal.add_sub_cancel_of_le hβ).symm⟩
     rw [opow_add ω 1 γ, opow_one, ← mul_assoc, hω, ← opow_add ω (β₁ + 1) γ, add_assoc]
 
 /-! ### Epsilon numbers -/
@@ -482,7 +482,7 @@ theorem epsilon_zero :
     (isNormalFunction_iff _).2 (isNormal_opow one_lt_omega0)
   obtain ⟨⟨h1, -, h3⟩, -, -⟩ := normal_fixed_point hf 0
   have hleast : ∀ ε : Ordinal.{u}, IsEpsilonNumber ε → epsilonZero ≤ ε :=
-    fun ε hε => h3 ε (zero_le _) hε
+    fun ε hε => h3 ε (by simp) hε
   refine ⟨⟨h1, hleast⟩, fun α hα hlt x hx => (CNF.fst_le_log hx).trans_lt ?_⟩
   by_contra h
   have hle : ω ^ α ≤ α :=
