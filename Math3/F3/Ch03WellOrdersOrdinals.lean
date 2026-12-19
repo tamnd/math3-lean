@@ -215,7 +215,8 @@ theorem segments_distinct (r : α → α → Prop) [IsWellOrder α r] {a b : α}
 of these holds: `A ≅ B`; `A ≅ B_b` for some `b ∈ B`; `A_a ≅ B` for some `a ∈ A`. In each case the
 isomorphism is unique, and in case 2 or 3 the point `b` or `a` is unique. -/
 @[book "thm:wo-comparison"]
-theorem comparison (r : α → α → Prop) (s : β → β → Prop) [IsWellOrder α r] [IsWellOrder β s] :
+theorem comparison {α β : Type u} (r : α → α → Prop) (s : β → β → Prop) [IsWellOrder α r]
+    [IsWellOrder β s] :
     (Nonempty (r ≃r s) ∨ (∃ b, Nonempty (r ≃r Subrel s (· ∈ segBelow s b))) ∨
         ∃ a, Nonempty (Subrel r (· ∈ segBelow r a) ≃r s)) ∧
       ¬(Nonempty (r ≃r s) ∧ ∃ b, Nonempty (r ≃r Subrel s (· ∈ segBelow s b))) ∧
@@ -255,7 +256,7 @@ theorem comparison (r : α → α → Prop) (s : β → β → Prop) [IsWellOrde
   · rintro ⟨⟨b, hb⟩, a, ha⟩
     have e2 := (h2 b).1 hb
     have e3 := (h3 a).1 ha
-    have := (hr a).trans_eq (e2.trans_lt (hs b))
+    have := ((hr a).trans_eq e2).trans (hs b)
     rw [e3] at this
     exact this.false
   · intro b b' hb hb'
@@ -406,11 +407,14 @@ theorem ordinal_type {α : Type u} (r : α → α → Prop) [IsWellOrder α r] :
     exact ⟨a, rfl⟩
   let e := RelIso.ofSurjective g hg
   refine ⟨⟨(type r).toZFSet, ⟨hX, ⟨e⟩⟩, fun x ⟨hx, ⟨f⟩⟩ => ?_⟩, e,
-    fun f => (iso_unique _ _).1 f e, fun a => ⟨hX.mem (e a).2, ?_⟩⟩
-  · exact (eq_of_relIso_ordinal hx hX (f.symm.trans e)).symm
+    fun f => (iso_unique r (Subrel (· ∈ ·) (· ∈ (type r).toZFSet))).1 f e,
+    fun a => ⟨hX.mem (e a).2, ?_⟩⟩
+  · exact eq_of_relIso_ordinal hx hX (f.symm.trans e)
   · let h : Subrel r (· ∈ segBelow r a) ↪r Subrel (· ∈ ·) (· ∈ (e a).1) :=
       { toFun := fun x => ⟨(e x.1).1, e.map_rel_iff.2 x.2⟩
-        inj' := fun x y hxy => Subtype.ext (e.injective (Subtype.ext (congrArg Subtype.val hxy)))
+        inj' := fun x y hxy => by
+          have h1 := congrArg Subtype.val hxy
+          exact Subtype.ext (e.injective (Subtype.ext h1))
         map_rel_iff' := fun {x y} => e.map_rel_iff }
     refine ⟨RelIso.ofSurjective h fun z => ?_⟩
     have hz' : z.1 ∈ (type r).toZFSet := hX.mem_trans z.2 (e a).2
@@ -420,7 +424,8 @@ theorem ordinal_type {α : Type u} (r : α → α → Prop) [IsWellOrder α r] :
       change (e (e.symm ⟨z.1, hz'⟩)).1 ∈ (e a).1
       rw [hx]
       exact z.2
-    exact ⟨⟨_, hra⟩, Subtype.ext (congrArg Subtype.val hx)⟩
+    have h2 := congrArg Subtype.val hx
+    exact ⟨⟨_, hra⟩, Subtype.ext h2⟩
 
 /-- **Definition (Order type).** The order type of a well-ordered set `W` is the unique ordinal
 isomorphic to `W`. We write it `type(W)`.
@@ -527,7 +532,6 @@ theorem three_kinds {α : ZFSet.{u}} (hα : α.IsOrdinal) :
       refine ⟨hne, fun β hβ => ?_⟩
       rw [h] at hβ
       obtain ⟨γ, hγ, hβγ⟩ := mem_sUnion.1 hβ
-      rw [← h] at hγ
       have hγo := hα.mem hγ
       have hβo := hγo.mem hβγ
       have hsub : succ β ⊆ γ := by
@@ -535,7 +539,8 @@ theorem three_kinds {α : ZFSet.{u}} (hα : α.IsOrdinal) :
         rcases mem_succ.1 hz with hzβ | rfl
         exacts [hγo.mem_trans hzβ hβγ, hβγ]
       rcases ((isOrdinal_succ hβo).subset_iff_eq_or_mem hγo).1 hsub with e | hm
-      · rw [e]
+      · have e' : succ β = γ := e
+        rw [e']
         exact hγ
       · exact hα.mem_trans hm hγ
 
@@ -576,9 +581,9 @@ theorem isSetClass_iff_bounded (C : ZFSet.{u} → Prop) (hC : ∀ x, C x → x.I
 
 /-! ### Countable orders -/
 
-/-- **Theorem (Countable orders embed in ℚ).** Let `(A, <)` be a countable linear order. Then there is
-an increasing map `f : A → ℚ`. Its image is a subset of `ℚ` isomorphic to `A`. In particular, each
-countable ordinal is the order type of a well-ordered subset of `ℚ`, and even of `ℚ ∩ (0, 1)`.
+/-- **Theorem (Countable orders embed in ℚ).** Let `(A, <)` be a countable linear order. Then there
+is an increasing map `f : A → ℚ`. Its image is a subset of `ℚ` isomorphic to `A`. In particular,
+each countable ordinal is the order type of a well-ordered subset of `ℚ`, and even of `ℚ ∩ (0, 1)`.
 
 In Lean: a countable ordinal is an ordinal `o` with `card o ≤ ℵ₀`. -/
 @[book "thm:wo-countable-in-q"]
@@ -600,7 +605,9 @@ theorem countable_embeds_in_rat :
     let g : o.ToType → ℚ := fun x => (e x).1
     have hg : StrictMono g := fun x y h => e.strictMono h
     let iso := hg.orderIso
-    refine ⟨Set.range g, ?_, iso.symm.toRelIsoLT.toRelEmbedding.isWellOrder, ?_⟩
+    have hwo : IsWellOrder (Set.range g) (· < ·) :=
+      iso.symm.toRelIsoLT.toRelEmbedding.isWellOrder
+    refine ⟨Set.range g, ?_, hwo, ?_⟩
     · rintro _ ⟨x, rfl⟩
       exact (e x).2
     · exact (type_eq.2 ⟨iso.symm.toRelIsoLT⟩).trans (type_toType o)

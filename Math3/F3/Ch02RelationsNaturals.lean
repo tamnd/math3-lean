@@ -240,8 +240,8 @@ theorem omega_induction {A : ZFSet.{u}} (hA : A ⊆ omega) (h0 : ∅ ∈ A)
 theorem succ_mem_omega {n : ZFSet.{u}} (hn : n ∈ omega) : succ n ∈ omega :=
   isInductive_omega'.2 n hn
 
-/-- **Theorem (omega is a Peano system).** Let `s = {(n, S(n)) : n ∈ ω}`. Then `s` is a function from
-`ω` to `ω`, and `(ω, 0, s)` is a Peano system.
+/-- **Theorem (omega is a Peano system).** Let `s = {(n, S(n)) : n ∈ ω}`. Then `s` is a function
+from `ω` to `ω`, and `(ω, 0, s)` is a Peano system.
 
 In Lean: the set `s` is cut out of `ω × ω` by separation. The Peano system is the one of F1 on the
 type of the elements of `ω`, with the start `0 = ∅` and the step `n ↦ S(n)`. -/

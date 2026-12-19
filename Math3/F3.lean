@@ -6,6 +6,8 @@ Authors: Duc-Tam Nguyen
 import Math3.F3.Ch01Axioms
 import Math3.F3.Ch02RelationsNaturals
 import Math3.F3.Ch03WellOrdersOrdinals
+import Math3.F3.Ch04TransfiniteRecursion
+import Math3.F3.Ch05OrdinalArithmetic
 
 /-!
 # F3 Set Theory
