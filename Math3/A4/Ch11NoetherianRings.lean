@@ -150,7 +150,7 @@ polynomials in `I` of degree at most `d`. -/
 theorem leadingSet_eq (I : Ideal R[X]) (d : ℕ) :
     leadingSet I d = (I.leadingCoeffNth d : Set R) := by
   ext x
-  simp only [leadingSet, Set.mem_union, Set.mem_singleton_iff, Set.mem_setOf_eq,
+  simp only [leadingSet, Set.mem_union, Set.mem_singleton_iff, Set.mem_ofPred_eq,
     SetLike.mem_coe, Ideal.mem_leadingCoeffNth]
   constructor
   · rintro (rfl | ⟨f, hf, hdeg, rfl⟩)
@@ -160,13 +160,14 @@ theorem leadingSet_eq (I : Ideal R[X]) (d : ℕ) :
     by_cases hx : p.leadingCoeff = 0
     · exact Or.inl hx
     · right
+      have : Nontrivial R := ⟨⟨p.leadingCoeff, 0, hx⟩⟩
       have hp0 : p ≠ 0 := leadingCoeff_ne_zero.mp hx
       have hnat : p.natDegree ≤ d := natDegree_le_iff_degree_le.mpr hdeg
       refine ⟨p * X ^ (d - p.natDegree), I.mul_mem_right _ hp, ?_, leadingCoeff_mul_X_pow⟩
       have hq0 : p * X ^ (d - p.natDegree) ≠ 0 := by
         rw [← leadingCoeff_ne_zero, leadingCoeff_mul_X_pow]
         exact hx
-      rw [degree_eq_natDegree hq0, natDegree_mul_X_pow hp0]
+      rw [degree_eq_natDegree hq0, natDegree_mul_X_pow _ hp0]
       exact_mod_cast (by omega : p.natDegree + (d - p.natDegree) = d)
 
 /-- Each `L_d(I)` is an ideal of `R`, and `L_0(I) ⊆ L_1(I) ⊆ L_2(I) ⊆ ⋯`. -/
@@ -263,8 +264,8 @@ theorem noeth_dickson :
       · intro hp
         obtain ⟨a, ha, rfl⟩ := hts hp
         exact ⟨a, ⟨ha, hp⟩, rfl⟩
-    rw [himg, hspan]
-    rfl
+    rw [himg]
+    exact hspan.symm
 
 end Monomials
 

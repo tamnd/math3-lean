@@ -9,6 +9,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.PrincipalIdealDomain
+import Mathlib.Tactic.LinearCombination
 import Math3.A4.Ch08Modules
 
 /-!
