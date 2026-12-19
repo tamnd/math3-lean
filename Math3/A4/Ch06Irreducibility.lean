@@ -194,7 +194,7 @@ theorem X_pow_sub_prime_irreducible {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) :
       split_ifs <;> first | omega | simp
     · rw [hmon.leadingCoeff]
       exact hpZ.not_dvd_one
-    · have hc0 : (X ^ n - C (p : ℤ)).coeff 0 = -p := by
+    · have hc0 : (X ^ n - C (p : ℤ)).coeff 0 = -(p : ℤ) := by
         simp [coeff_X_pow, show (0 : ℕ) ≠ n by omega]
       rw [hc0, dvd_neg, sq]
       intro h

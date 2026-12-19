@@ -491,7 +491,8 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
       have hc0 := congrArg (fun q : (ZMod p)[X] => q.coeff 0) h0
       have hc1 := congrArg (fun q : (ZMod p)[X] => q.coeff 1) h0
       simp only [coeff_add, coeff_C_zero, coeff_C_mul, coeff_X_zero, coeff_X_one,
-        coeff_C_ne_zero one_ne_zero, mul_zero, mul_one, add_zero, zero_add, coeff_zero] at hc0 hc1
+        coeff_C_of_ne_zero one_ne_zero, mul_zero, mul_one, add_zero, zero_add,
+        coeff_zero] at hc0 hc1
       exact ⟨hc0, hc1⟩
     · rintro ⟨h1, h2⟩
       rw [h1, h2]

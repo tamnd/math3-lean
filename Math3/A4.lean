@@ -11,6 +11,8 @@ import Math3.A4.Ch05PolynomialRings
 import Math3.A4.Ch06Irreducibility
 import Math3.A4.Ch07ChineseRemainderRings
 import Math3.A4.Ch08Modules
+import Math3.A4.Ch09PidModules
+import Math3.A4.Ch10CanonicalForms
 
 /-!
 # A4 Rings

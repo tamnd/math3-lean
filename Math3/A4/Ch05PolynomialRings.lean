@@ -220,8 +220,7 @@ theorem idealXY_spec :
       rw [h0, h1]
       ring
     have hev := congrArg (MvPolynomial.eval ![(1 : F), 0]) hkey
-    simp at hev
-    exact hb hev
+    exact hb (by simpa using hev)
 
 end TwoVariables
 
@@ -405,6 +404,7 @@ theorem irreducible_C_iff' (a : R) : Irreducible (C a) ↔ Irreducible a := by
 
 variable [UniqueFactorizationMonoid R]
 
+omit [NormalizedGCDMonoid R] in
 /-- The irreducible elements of `R[x]` over a UFD: the irreducible constants of `R`, and the
 primitive polynomials of degree at least `1` that are irreducible in `K[x]`. Each is prime. -/
 @[book "prop:pring-irreducibles"]

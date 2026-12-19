@@ -8,6 +8,7 @@ import Mathlib.Algebra.Module.Projective
 import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FreeModule.Basic
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -27,7 +28,7 @@ The statements `prop:modh-hom-cyclic`, `prop:modh-operator-presentation` and
 
 namespace Math3.A4
 
-open Function
+open Function Matrix
 
 section Basic
 
@@ -131,7 +132,7 @@ theorem isomorphism_theorems (φ : M →ₗ[R] N) (A B T L : Submodule R M) (hTL
       Nonempty (Submodule R (M ⧸ T) ≃o Set.Ici T) := by
   refine ⟨fun m => by rw [LinearMap.quotKerEquivRange_apply_mk], ?_,
     ⟨Submodule.quotientQuotientEquivQuotient T L hTL⟩, ⟨Submodule.comapMkQRelIso T⟩⟩
-  have e := (Submodule.quotientInfEquivSupQuotient A B).symm
+  have e := (LinearMap.quotientInfEquivSupQuotient A B).symm
   rw [Submodule.comap_subtype_self, top_inf_eq] at e
   exact ⟨e⟩
 
@@ -180,7 +181,7 @@ theorem internal (S K : Submodule R M) (h1 : S ⊔ K = ⊤) (h2 : S ⊓ K = ⊥)
 theorem summand (S : Submodule R M) :
     ((∃ K : Submodule R M, IsCompl S K) ↔ ∃ p : M →ₗ[R] S, ∀ n : S, p n = n) ∧
       ∀ p : M →ₗ[R] S, (∀ n : S, p n = n) → IsCompl S (LinearMap.ker p) := by
-  refine ⟨⟨fun ⟨K, h⟩ => ⟨Submodule.projectionOnto K h,
+  refine ⟨⟨fun ⟨K, h⟩ => ⟨Submodule.projectionOnto S K h,
     fun n => Submodule.projectionOnto_apply_left h n⟩,
     fun ⟨p, hp⟩ => ⟨LinearMap.ker p, LinearMap.isCompl_of_proj hp⟩⟩,
     fun p hp => LinearMap.isCompl_of_proj hp⟩
@@ -193,7 +194,7 @@ def IsFreeModule (M : Type*) [AddCommGroup M] [Module R M] : Prop :=
 
 /-- A free module of the book is `Module.Free R M` of Mathlib. -/
 theorem isFreeModule_iff : IsFreeModule R M ↔ Module.Free R M :=
-  Module.free_iff_set.symm
+  (Module.free_iff_set R M).symm
 
 /-- A homomorphism from a free module is fixed by its values on a basis, and these values can be
 any family. -/
@@ -210,7 +211,7 @@ theorem quotient_of_free {ι F : Type*} [AddCommGroup F] [Module R F] (b : Modul
     (m : ι → M) (hm : Submodule.span R (Set.range m) = ⊤) :
     Surjective (b.constr R m) ∧ Nonempty ((F ⧸ LinearMap.ker (b.constr R m)) ≃ₗ[R] M) := by
   have hs : Surjective (b.constr R m) := by
-    rw [← LinearMap.range_eq_top, Basis.constr_range, hm]
+    rw [← LinearMap.range_eq_top, Module.Basis.constr_range, hm]
   exact ⟨hs, ⟨(b.constr R m).quotKerEquivOfSurjective hs⟩⟩
 
 /-- A module spanned by `n` elements is `R^n / K` for a submodule `K`. -/
@@ -249,7 +250,8 @@ have the same number of elements. -/
 theorem rank_unique (m n : ℕ) :
     ((Fin m → R) ≃ₗ[R] (Fin n → R)) → m = n := by
   intro e
-  simpa using e.finrank_eq
+  have := e.finrank_eq
+  rwa [Module.finrank_fin_fun, Module.finrank_fin_fun] at this
 
 /-- Two finite bases of a free module have the same number of elements. -/
 @[book "thm:modh-rank"]
@@ -276,7 +278,7 @@ end Rank
 @[book "prop:modh-q-not-free"]
 theorem q_not_free : ¬ Module.Free ℤ ℚ := by
   intro h
-  obtain ⟨S, ⟨b⟩⟩ := Module.free_iff_set.mp h
+  obtain ⟨S, ⟨b⟩⟩ := (Module.free_iff_set ℤ ℚ).mp h
   obtain ⟨i⟩ := b.index_nonempty
   have h2 : b i = (2 : ℤ) • (b i / 2) := by
     rw [zsmul_eq_mul]
@@ -334,7 +336,8 @@ theorem free_splits [Module.Free R P] (f : N →ₗ[R] M) (g : M →ₗ[R] P) (h
     (hf : Injective f) (hg : Surjective g) :
     Splits f g ∧ Nonempty (M ≃ₗ[R] N × P) := by
   obtain ⟨s, hs⟩ := Module.projective_lifting_property g LinearMap.id hg
-  obtain ⟨e, -⟩ := ((h.split_tfae hf hg).out 0 2).mp ⟨s, hs⟩
+  have key := (h.split_tfae hf hg).out 1 3
+  obtain ⟨e, -⟩ := key.mp ⟨s, hs⟩
   exact ⟨⟨s, hs⟩, ⟨e⟩⟩
 
 end Split
@@ -350,12 +353,12 @@ theorem cyclic (m : M) :
       Nonempty (Submodule.span R {m} ≃ₗ[R] R ⧸ I)) ∧
       (IsCyclicModule R M → ∃ I : Ideal R, Nonempty (M ≃ₗ[R] R ⧸ I) ∧
         ∀ r, r ∈ I ↔ ∀ x : M, r • x = 0) := by
-  refine ⟨⟨Submodule.torsionOf R M m, fun r => Submodule.mem_torsionOf_iff m r,
-    ⟨(Submodule.quotTorsionOfEquivSpanSingleton R M m).symm⟩⟩, ?_⟩
+  refine ⟨⟨Ideal.torsionOf R M m, fun r => Ideal.mem_torsionOf_iff m r,
+    ⟨(Ideal.quotTorsionOfEquivSpanSingleton R M m).symm⟩⟩, ?_⟩
   rintro ⟨g, hg⟩
-  refine ⟨Submodule.torsionOf R M g, ⟨((Submodule.quotTorsionOfEquivSpanSingleton R M g).trans
+  refine ⟨Ideal.torsionOf R M g, ⟨((Ideal.quotTorsionOfEquivSpanSingleton R M g).trans
     ((LinearEquiv.ofEq _ _ hg.symm).trans Submodule.topEquiv)).symm⟩, fun r => ?_⟩
-  rw [Submodule.mem_torsionOf_iff]
+  rw [Ideal.mem_torsionOf_iff]
   refine ⟨fun hr x => ?_, fun hr => hr g⟩
   have hx : x ∈ Submodule.span R {g} := hg ▸ Submodule.mem_top
   obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hx
@@ -443,7 +446,7 @@ theorem change_presentation {n k : ℕ} (A : Matrix (Fin n) (Fin k) R)
     (P : Matrix (Fin n) (Fin n) R) (Q : Matrix (Fin k) (Fin k) R) (hP : IsUnit P)
     (hQ : IsUnit Q) : Nonempty (PresentedModule A ≃ₗ[R] PresentedModule (P * A * Q)) := by
   have hPd : IsUnit P.det := (Matrix.isUnit_iff_isUnit_det P).mp hP
-  let e : (Fin n → R) ≃ₗ[R] (Fin n → R) := LinearEquiv.ofLinear P.mulVecLin P⁻¹.mulVecLin
+  let e : (Fin n → R) ≃ₗ[R] (Fin n → R) := LinearEquiv.ofLinearMap P.mulVecLin P⁻¹.mulVecLin
     (by rw [← Matrix.mulVecLin_mul, Matrix.mul_nonsing_inv P hPd, Matrix.mulVecLin_one])
     (by rw [← Matrix.mulVecLin_mul, Matrix.nonsing_inv_mul P hPd, Matrix.mulVecLin_one])
   have hQ' : LinearMap.range Q.mulVecLin = ⊤ :=

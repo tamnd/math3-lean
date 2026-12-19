@@ -134,11 +134,13 @@ theorem prodRing_ops (x y : ProdRing R) (i : ι) :
 /-- In a product of rings: the units are the tuples of units, so `P^× ≅ ∏ R_i^×`; each ideal is
 a product of ideals `I_i` of the factors; and the idempotents are the tuples of idempotents. -/
 @[book "prop:rcrt-units-product"]
-theorem units_product [Fintype ι] [DecidableEq ι] :
+theorem units_product [Finite ι] :
     (∀ x : ProdRing R, IsUnit x ↔ ∀ i, IsUnit (x i)) ∧
       Nonempty ((ProdRing R)ˣ ≃* ∀ i, (R i)ˣ) ∧
       (∀ I : Ideal (ProdRing R), ∃ J : ∀ i, Ideal (R i), ∀ x, x ∈ I ↔ ∀ i, x i ∈ J i) ∧
       ∀ x : ProdRing R, IsIdempotentElem x ↔ ∀ i, IsIdempotentElem (x i) := by
+  classical
+  have := Fintype.ofFinite ι
   refine ⟨fun x => Pi.isUnit_iff, ⟨MulEquiv.piUnits⟩, fun I => ?_, fun x => ?_⟩
   · refine ⟨fun i => I.map (Pi.evalRingHom R i),
       fun x => ⟨fun hx i => Ideal.mem_map_of_mem _ hx, fun h => ?_⟩⟩
