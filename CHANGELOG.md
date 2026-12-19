@@ -2,6 +2,14 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
+## Unreleased
+
+### Added
+
+- F4 Chapter 1, for the volume F4 Formal Mathematics: its 12 Lean exercises in `Math3.Exercises.F4.Ch01LeanAndTheEditor` with their solutions in `Math3.Solutions.F4.Ch01LeanAndTheEditor`. The chapter has no tie, since its notions are parts of the editor and of Lean.
+- F4 Chapter 2 in `Math3.F4`, a new library for the volume F4 Formal Mathematics: proof irrelevance, the types of lists and binary trees, the recursor of the natural numbers with its two equations and its uniqueness, and `0 + n = n` by the recursor and by induction, with 3 ties, and its 13 Lean exercises in `Math3.Exercises.F4.Ch02TermsAndTypes` with their solutions in `Math3.Solutions.F4.Ch02TermsAndTypes`.
+- F4 Chapter 3: its 14 Lean exercises in `Math3.Exercises.F4.Ch03TacticAndTermProofs` with their solutions in `Math3.Solutions.F4.Ch03TacticAndTermProofs`. The chapter has no tie, since its statements are about Lean or are given a reason `lean="none"` in the book.
+
 ## v0.2.15 (2026-12-20)
 
 ### Added
