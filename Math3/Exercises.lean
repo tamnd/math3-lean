@@ -49,6 +49,7 @@ import Math3.Exercises.F1.Ch08Integers
 import Math3.Exercises.F1.Ch09PrimesCongruences
 import Math3.Exercises.F1.Ch10Cardinality
 import Math3.Exercises.F1.Ch11NToQ
+import Math3.Exercises.F3.Ch11SetsInLean
 import Math3.Exercises.P1.Ch01ProbabilitySpaces
 import Math3.Exercises.P1.Ch02ConditionalProbability
 import Math3.Exercises.P1.Ch03RandomVariables

@@ -8,6 +8,12 @@ import Math3.F3.Ch02RelationsNaturals
 import Math3.F3.Ch03WellOrdersOrdinals
 import Math3.F3.Ch04TransfiniteRecursion
 import Math3.F3.Ch05OrdinalArithmetic
+import Math3.F3.Ch06Cardinals
+import Math3.F3.Ch07AxiomOfChoice
+import Math3.F3.Ch08CofinalityKonig
+import Math3.F3.Ch09FiltersClubs
+import Math3.F3.Ch10CumulativeHierarchy
+import Math3.F3.Ch11SetsInLean
 
 /-!
 # F3 Set Theory
