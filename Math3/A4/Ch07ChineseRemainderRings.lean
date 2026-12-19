@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Group.Pi.Units
 import Mathlib.Data.ZMod.QuotientRing
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.RingTheory.Coprime.Lemmas
@@ -18,6 +19,8 @@ version for integers is `ZMod.prodEquivPi`. Lagrange interpolation is `Lagrange.
 -/
 
 namespace Math3.A4
+
+open Function
 
 section Coprime
 
@@ -61,7 +64,8 @@ theorem product_inter {ι : Type*} :
     (∀ I J : Ideal R, AreCoprimeIdeals I J → I * J = I ⊓ J) ∧
       ∀ (s : Finset ι) (I : ι → Ideal R), (s : Set ι).Pairwise (fun i j => AreCoprimeIdeals (I i)
         (I j)) → ∏ i ∈ s, I i = ⨅ i ∈ s, I i := by
-  refine ⟨fun I J h => Ideal.mul_eq_inf_of_coprime h, fun s I h => ?_⟩
+  refine ⟨fun I J h => Ideal.mul_eq_inf_of_isCoprime ((areCoprimeIdeals_iff _ _).mp h),
+    fun s I h => ?_⟩
   exact Ideal.prod_eq_iInf_of_pairwise_isCoprime fun i hi j hj hij =>
     (areCoprimeIdeals_iff _ _).mp (h hi hj hij)
 
@@ -148,7 +152,7 @@ theorem units_product [Fintype ι] [DecidableEq ι] :
         by_cases hj : j = i
         · subst hj
           simp [← hyx]
-        · simp [Pi.single_apply, hj]
+        · simp [hj]
       rw [hxy]
       exact I.mul_mem_left _ hy
     rw [← Finset.univ_sum_single x]
@@ -178,11 +182,11 @@ theorem idempotent_split {e : R} (he : IsIdempotentElem e) :
   have h0 : e * (1 - e) = 0 := by rw [mul_sub, mul_one, he.eq, sub_self]
   have hcop : IsCoprime (Ideal.span {1 - e}) (Ideal.span {e}) := by
     rw [Ideal.isCoprime_iff_sup_eq, Ideal.eq_top_iff_one]
-    have : (1 : R) = (1 - e) + e := by ring
-    rw [this]
-    exact Ideal.add_mem_sup (Ideal.mem_span_singleton_self _) (Ideal.mem_span_singleton_self _)
+    have := Submodule.add_mem_sup (Ideal.mem_span_singleton_self (1 - e))
+      (Ideal.mem_span_singleton_self e)
+    rwa [sub_add_cancel] at this
   have hinf : Ideal.span {1 - e} ⊓ Ideal.span {e} = (⊥ : Ideal R) := by
-    rw [← Ideal.mul_eq_inf_of_coprime (Ideal.isCoprime_iff_sup_eq.mp hcop),
+    rw [← Ideal.mul_eq_inf_of_isCoprime hcop,
       Ideal.span_singleton_mul_span_singleton, mul_comm, h0, Ideal.span_singleton_eq_bot]
   refine ⟨⟨he.one_sub, h0⟩, ⟨(RingEquiv.quotientBot R).symm.trans
     ((Ideal.quotEquivOfEq hinf.symm).trans (Ideal.quotientInfEquivQuotientProd _ _ hcop))⟩,
@@ -236,8 +240,9 @@ theorem interpolation {F : Type*} [Field F] (n : ℕ) (a : Fin (n + 1) → F)
   have hinj : Set.InjOn a (Finset.univ : Finset (Fin (n + 1))) := ha.injOn
   have hcard : (Finset.univ : Finset (Fin (n + 1))).card = n + 1 := by simp
   refine ⟨⟨Lagrange.interpolate Finset.univ a b, ⟨?_, fun i => ?_⟩, ?_⟩, ?_⟩
-  · rw [← hcard]
-    exact Lagrange.degree_interpolate_lt hinj
+  · have := (Lagrange.degree_interpolate_lt b hinj :
+      (Lagrange.interpolate Finset.univ a b).degree < _)
+    rwa [hcard] at this
   · exact Lagrange.eval_interpolate_at_node b hinj (Finset.mem_univ i)
   · rintro f ⟨hf, hev⟩
     exact Lagrange.eq_interpolate_of_eval_eq b hinj (by rwa [hcard]) fun i _ => hev i

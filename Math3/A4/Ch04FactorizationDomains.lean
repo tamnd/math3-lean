@@ -357,7 +357,7 @@ theorem polynomial_field_ideals (F : Type*) [Field F] :
     rintro rfl
     exact hP (by rw [hg, Ideal.span_singleton_eq_bot])
   have hgp : Prime g := (Ideal.span_singleton_prime hg0).mp (hg ▸ hprime)
-  refine ⟨⟨g, hgp.irreducible, hg⟩, Ideal.IsPrime.to_maximal_ideal hP, ?_⟩
+  refine ⟨⟨g, hgp.irreducible, hg⟩, IsPrime.to_maximal_ideal hP, ?_⟩
   refine ⟨g * C g.leadingCoeff⁻¹, ⟨monic_mul_leadingCoeff_inv hg0, ?_⟩, ?_⟩
   · rw [hg, Ideal.span_singleton_mul_right_unit]
     exact isUnit_C.mpr (IsUnit.mk0 _ (inv_ne_zero (leadingCoeff_ne_zero.mpr hg0)))
@@ -416,8 +416,8 @@ theorem ufd_of_irreducible_prime
   · obtain ⟨f, hf, hfa⟩ := hfac a ha hu
     exact ⟨f, fun p hp => hprime p (hf p hp), hfa ▸ Associated.refl _⟩
 
-/-- In a PID an ascending chain of ideals is stationary. -/
 omit [IsDomain R] in
+/-- In a PID an ascending chain of ideals is stationary. -/
 @[book "lem:ufd-ascending-principal"]
 theorem pid_ascending_chain [IsPrincipalIdealRing R] (I : ℕ →o Ideal R) :
     ∃ n, ∀ m, n ≤ m → I n = I m :=
@@ -451,8 +451,9 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
     rw [hf, ← C_1]
     exact natDegree_X_pow_add_C
   have hr : AdjoinRoot.root f * AdjoinRoot.root f = ((-1 : ℤ) : AdjoinRoot f) := by
-    have h := AdjoinRoot.eval₂_root f
-    rw [hf] at h
+    have h : eval₂ (AdjoinRoot.of f) (AdjoinRoot.root f) (X ^ 2 + 1) = 0 := by
+      rw [← hf]
+      exact AdjoinRoot.eval₂_root f
     simp only [eval₂_add, eval₂_X_pow, eval₂_one] at h
     push_cast
     linear_combination h
@@ -487,9 +488,10 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
           compute_degree
         omega
       have h0 := eq_zero_of_dvd_of_natDegree_lt h hle
-      have hc0 := congrArg (Polynomial.coeff · 0) h0
-      have hc1 := congrArg (Polynomial.coeff · 1) h0
-      simp at hc0 hc1
+      have hc0 := congrArg (fun q : (ZMod p)[X] => q.coeff 0) h0
+      have hc1 := congrArg (fun q : (ZMod p)[X] => q.coeff 1) h0
+      simp only [coeff_add, coeff_C_zero, coeff_C_mul, coeff_X_zero, coeff_X_one,
+        coeff_C_ne_zero one_ne_zero, mul_zero, mul_one, add_zero, zero_add, coeff_zero] at hc0 hc1
       exact ⟨hc0, hc1⟩
     · rintro ⟨h1, h2⟩
       rw [h1, h2]
@@ -530,7 +532,8 @@ theorem gaussian_primes (p : ℕ) [hp : Fact p.Prime] :
       (p % 4 = 1 → ∃ π : GaussianInt, Prime π ∧ (p : GaussianInt) = π * star π ∧
         π.norm = p ∧ ¬Associated π (star π)) := by
   refine ⟨⟨by ext <;> simp [sq], gaussian_prime_of_norm_prime _ (by
-    simp [Zsqrtd.norm_def]; norm_num)⟩, fun h3 => prime_of_nat_prime_of_mod_four_eq_three p h3,
+    simpa [Zsqrtd.norm_def] using Nat.prime_two)⟩,
+    fun h3 => prime_of_nat_prime_of_mod_four_eq_three p h3,
     fun h1 => ?_⟩
   obtain ⟨a, b, hab⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
   have hn : (⟨a, b⟩ : GaussianInt).norm = p := by
@@ -560,8 +563,7 @@ theorem gaussian_primes (p : ℕ) [hp : Fact p.Prime] :
           have hb : b * b = p := by rw [← hab]; ring
           have := hp.out
           rw [← hb] at this
-          have := Nat.prime_mul_iff.mp this
-          omega
+          rcases Nat.prime_mul_iff.mp this with ⟨-, hb1⟩ | ⟨-, hb1⟩ <;> subst hb1 <;> omega
         · have := Nat.le_of_dvd ha h
           nlinarith
 

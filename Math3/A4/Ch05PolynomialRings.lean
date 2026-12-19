@@ -47,7 +47,7 @@ theorem degree_rules (f g : R[X]) :
       (f * g).coeff (f.natDegree + g.natDegree) = f.leadingCoeff * g.leadingCoeff ∧
       (f.leadingCoeff * g.leadingCoeff ≠ 0 →
         (f * g).natDegree = f.natDegree + g.natDegree) :=
-  ⟨natDegree_add_le f g, natDegree_mul_le, coeff_mul_natDegree_add_natDegree f g,
+  ⟨natDegree_add_le f g, natDegree_mul_le, coeff_mul_degree_add_degree f g,
     natDegree_mul'⟩
 
 /-- Over a domain, `deg(fg) = deg f + deg g` for nonzero `f` and `g`, and `R[x]` is a
@@ -86,10 +86,11 @@ a unit `u`, divide by the monic `g u⁻¹`. -/
 theorem poly_division [Nontrivial R] (f g : R[X]) (hg : g.Monic) :
     ∃! qr : R[X] × R[X], f = qr.1 * g + qr.2 ∧ qr.2.degree < g.degree := by
   refine ⟨(f /ₘ g, f %ₘ g), ⟨?_, degree_modByMonic_lt f hg⟩, ?_⟩
-  · conv_lhs => rw [← modByMonic_add_div f hg]
+  · conv_lhs => rw [← modByMonic_add_div f g]
     ring
   · rintro ⟨q, r⟩ ⟨h1, h2⟩
-    obtain ⟨hq, hr⟩ := div_modByMonic_unique q r hg ⟨by rw [h1]; ring, h2⟩
+    dsimp only at h1 h2
+    obtain ⟨hq, hr⟩ := div_modByMonic_unique (f := f) q r hg ⟨by rw [h1]; ring, h2⟩
     rw [hq, hr]
 
 /-- The factor theorem: `f = (x - c)q + f(c)`; `x - c ∣ f` exactly when `f(c) = 0`; the kernel
@@ -101,7 +102,7 @@ theorem factor_theorem (f : R[X]) (c : R) :
       Nonempty ((R[X] ⧸ Ideal.span {X - C c}) ≃+* R) := by
   refine ⟨⟨f /ₘ (X - C c), ?_⟩, dvd_iff_isRoot, ker_evalRingHom c,
     ⟨(quotientSpanXSubCAlgEquiv c).toRingEquiv⟩⟩
-  conv_lhs => rw [← modByMonic_add_div f (monic_X_sub_C c)]
+  conv_lhs => rw [← modByMonic_add_div f (X - C c)]
   rw [modByMonic_X_sub_C_eq_C_eval]
   ring
 
@@ -141,7 +142,7 @@ theorem several_domain (n : ℕ) :
     rw [hq, totalDegree_one] at hdeg
     have hpC := totalDegree_eq_zero_iff_eq_C.mp (by omega : p.totalDegree = 0)
     have hqC := totalDegree_eq_zero_iff_eq_C.mp (by omega : q.totalDegree = 0)
-    refine ⟨p.coeff 0, isUnit_of_mul_eq_one _ (q.coeff 0) ?_, hpC⟩
+    refine ⟨p.coeff 0, isUnit_iff_exists_inv.mpr ⟨q.coeff 0, ?_⟩, hpC⟩
     apply MvPolynomial.C_injective (Fin n) R
     rw [MvPolynomial.C_mul, ← hpC, ← hqC, hq, MvPolynomial.C_1]
   · rintro ⟨a, ha, rfl⟩
@@ -172,7 +173,7 @@ theorem mem_idealXY (p : MvPolynomial (Fin 2) F) :
     exact hi rfl
   · intro h m hm
     by_contra hne
-    push_neg at hne
+    push Not at hne
     have hm0 : m = 0 := Finsupp.ext fun i => hne i (Set.mem_univ i)
     subst hm0
     exact (mem_support_iff.mp hm) h
@@ -233,6 +234,7 @@ variable {R : Type*} [CommRing R] [IsDomain R] [NormalizedGCDMonoid R]
 def cont (f : R[X]) : R :=
   f.content
 
+omit [IsDomain R] in
 /-- The content divides each coefficient, and each common divisor of the coefficients divides
 the content. -/
 theorem cont_isGcd (f : R[X]) :
@@ -248,14 +250,14 @@ def IsPrimitivePoly (f : R[X]) : Prop :=
 
 /-- A primitive polynomial of the book is `IsPrimitive` of Mathlib. -/
 theorem isPrimitivePoly_iff (f : R[X]) : IsPrimitivePoly f ↔ f.IsPrimitive := by
-  rw [isPrimitive_iff_content_eq_one, IsPrimitivePoly, cont, ← normalize_content,
-    normalize_eq_one]
+  rw [isPrimitive_iff_content_eq_one, IsPrimitivePoly, cont, ← normalize_eq_one,
+    normalize_content]
   constructor
   · exact fun h => h.2
   · intro h
     refine ⟨fun h0 => ?_, h⟩
     rw [h0, content_zero] at h
-    exact not_isUnit_zero h
+    exact zero_ne_one h
 
 /-- Each nonzero `f` is `cont(f) f₁` with `f₁` primitive, and this is unique up to a unit. -/
 @[book "prop:pring-content-primitive"]
@@ -328,16 +330,17 @@ theorem content_fraction_unique {c d : K} (hc : c ≠ 0) (hd : d ≠ 0) {f g : R
   refine ⟨hu.unit⁻¹, ?_, ?_⟩
   · rw [← hU, Polynomial.map_mul, map_C, mul_comm (f.map _), ← mul_assoc, ← C_mul] at h
     have hcd := C_injective (mul_right_cancel₀ hfK h)
-    rw [hcd, mul_assoc, ← map_mul, Units.val_inv_eq_inv_val, IsUnit.unit_spec,
-      mul_inv_cancel₀ hu.ne_zero, map_one, mul_one]
+    rw [hcd, mul_assoc, ← map_mul, IsUnit.mul_val_inv, map_one, mul_one]
   · rw [inv_inv, IsUnit.unit_spec, ← hU, mul_comm]
 
+omit [IsDomain R] in
 /-- Gauss's lemma: over a UFD the product of two primitive polynomials is primitive. -/
 @[book "thm:pring-gauss-lemma"]
 theorem gauss_lemma {f g : R[X]} (hf : f.IsPrimitive) (hg : g.IsPrimitive) :
     (f * g).IsPrimitive :=
   hf.mul hg
 
+omit [IsDomain R] in
 /-- `cont(fg) ∼ cont(f) cont(g)`. -/
 @[book "prop:pring-content-product"]
 theorem content_product (f g : R[X]) : Associated (f * g).content (f.content * g.content) :=
@@ -375,23 +378,24 @@ theorem irreducible_over_fraction {f : R[X]} (hf : f.IsPrimitive) :
   · rw [natDegree_C_mul u.ne_zero, natDegree_C_mul hc, natDegree_map_eq_of_injective hinj]
   · rw [natDegree_C_mul hd, natDegree_map_eq_of_injective hinj]
 
+omit [NormalizedGCDMonoid R] in
 /-- Over a domain, a constant `C a` is irreducible in `R[x]` exactly when `a` is irreducible
 in `R`. -/
 theorem irreducible_C_iff' (a : R) : Irreducible (C a) ↔ Irreducible a := by
   simp only [irreducible_iff, Polynomial.isUnit_C]
   refine ⟨fun ⟨h1, h2⟩ => ⟨h1, fun x y hxy => ?_⟩, fun ⟨h1, h2⟩ => ⟨h1, fun f g hfg => ?_⟩⟩
-  · have := h2 (C x) (C y) (by rw [hxy, C_mul])
+  · have := h2 (show C a = C x * C y by rw [hxy, C_mul])
     simpa only [Polynomial.isUnit_C] using this
   · have ha : a ≠ 0 := by
       rintro rfl
-      rcases h2 0 0 (by simp) with h | h <;> exact not_isUnit_zero h
+      rcases h2 (show (0 : R) = 0 * 0 by simp) with h | h <;> exact not_isUnit_zero h
     have hf : f ≠ 0 := by rintro rfl; rw [zero_mul, C_eq_zero] at hfg; exact ha hfg
     have hg : g ≠ 0 := by rintro rfl; rw [mul_zero, C_eq_zero] at hfg; exact ha hfg
     have hdeg := congrArg natDegree hfg
     rw [natDegree_C, natDegree_mul hf hg] at hdeg
     rw [eq_C_of_natDegree_eq_zero (by omega : f.natDegree = 0),
       eq_C_of_natDegree_eq_zero (by omega : g.natDegree = 0), ← C_mul, C_inj] at hfg
-    rcases h2 _ _ hfg with h | h
+    rcases h2 hfg with h | h
     · left
       rw [eq_C_of_natDegree_eq_zero (by omega : f.natDegree = 0)]
       exact h.map C
@@ -438,7 +442,7 @@ theorem mvpoly_ufd (R : Type*) [CommRing R] [IsDomain R] [UniqueFactorizationMon
       UniqueFactorizationMonoid (MvPolynomial (Fin n) F) ∧
       ¬IsPrincipalIdealRing ℤ[X] ∧ ¬IsPrincipalIdealRing (MvPolynomial (Fin 2) F) :=
   ⟨inferInstance, inferInstance, inferInstance,
-    fun _ => Int.not_isField IsField.of_isPrincipalIdealRing_polynomial,
+    fun _ => Int.not_isField Ideal.IsField.of_isPrincipalIdealRing_polynomial,
     fun h => idealXY_spec.2.2 (h.principal _)⟩
 
 section RationalRoots

@@ -8,7 +8,9 @@ import Math3.A4.Ch02QuotientRings
 import Math3.A4.Ch03DomainsFractions
 import Math3.A4.Ch04FactorizationDomains
 import Math3.A4.Ch05PolynomialRings
+import Math3.A4.Ch06Irreducibility
 import Math3.A4.Ch07ChineseRemainderRings
+import Math3.A4.Ch08Modules
 
 /-!
 # A4 Rings

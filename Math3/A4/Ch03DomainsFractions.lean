@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.CharP.Reduced
+import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Zsqrtd.Basic
 import Mathlib.RingTheory.LittleWedderburn
@@ -103,7 +104,7 @@ end Domain
 @[book "lem:idom-binomial-mod-p"]
 theorem prime_dvd_choose {p k : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : k < p) :
     p ∣ p.choose k :=
-  (Nat.prime_iff.mp hp).dvd_choose_self hk.ne' hkp
+  Nat.Prime.dvd_choose_self hp hk.ne' hkp
 
 section Quadratic
 
