@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.N2.Basic
 import Math3.N2.Ch01Rn
+import Math3.N2.Ch02OpenSets
 
 /-!
 # N2 Multivariable Calculus
