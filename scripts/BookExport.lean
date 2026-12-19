@@ -136,7 +136,7 @@ def ppStatement (n : Name) : MetaM String := do
 /-- The root modules that `bookexport` imports when the command line names none. -/
 def defaultRoots : List Name :=
   [`Math3.Core, `Math3.F1, `Math3.A1, `Math3.A2, `Math3.N1, `Math3.N2, `Math3.D1, `Math3.D11,
-    `Math3.P1, `Math3.F2, `Math3.F3, `Math3.S1, `Math3.S11, `Math3.S23,
+    `Math3.P1, `Math3.F2, `Math3.F3, `Math3.A4, `Math3.S1, `Math3.S11, `Math3.S23,
     `Math3.Exercises, `Math3.Solutions]
 
 /-- The path of the source file of a module of the package, as `Math3/A1/Ch05Rank.lean`. -/
