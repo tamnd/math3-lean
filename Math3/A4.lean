@@ -6,10 +6,12 @@ Authors: Duc-Tam Nguyen
 import Math3.A4.Ch01RingsIdeals
 import Math3.A4.Ch02QuotientRings
 import Math3.A4.Ch03DomainsFractions
+import Math3.A4.Ch04FactorizationDomains
+import Math3.A4.Ch05PolynomialRings
+import Math3.A4.Ch07ChineseRemainderRings
 
 /-!
 # A4 Rings
 
 The root of the library `A4`. It imports each module of the volume and nothing else.
 -/
-import Math3.A4.Ch04FactorizationDomains

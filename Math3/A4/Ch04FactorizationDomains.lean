@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.NumberTheory.SumTwoSquares
 import Mathlib.NumberTheory.Zsqrtd.QuadraticReciprocity
 import Mathlib.RingTheory.Noetherian.Defs
+import Mathlib.RingTheory.PrincipalIdealDomain
 import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
 import Math3.A4.Ch01RingsIdeals
 
@@ -79,7 +80,8 @@ theorem isIrreducibleElem_iff [IsDomain R] (p : R) : IsIrreducibleElem p ↔ Irr
   · rintro ⟨-, h1, h2⟩
     exact ⟨h1, fun a b h => h2 a b h⟩
   · intro h
-    exact ⟨fun h0 => not_irreducible_zero (h0 ▸ irreducible_iff.mpr h), h.1, fun a b => h.2⟩
+    exact ⟨fun h0 => not_irreducible_zero (h0 ▸ irreducible_iff.mpr h), h.1,
+      fun a b hab => h.2 hab⟩
 
 /-- `p` is prime when it is not zero and not a unit, and `p ∣ ab` gives `p ∣ a` or `p ∣ b`. -/
 @[book "def:ufd-prime"]
@@ -113,12 +115,16 @@ theorem norm_ne_two_three (x : ℤ√(-5)) : x.norm ≠ 2 ∧ x.norm ≠ 3 := by
     · left; rw [h, mul_zero]
     · right; nlinarith [mul_self_pos.mpr h]
   rcases h1 with h1 | h1
-  · have hre : x.re ≤ 1 ∨ 2 ≤ x.re ∨ x.re ≤ -2 ∨ (-1 ≤ x.re ∧ x.re ≤ 1) := by omega
-    constructor <;> intro h <;> rcases hre with h2 | h2 | h2 | ⟨h2, h3⟩ <;>
-      first
-      | nlinarith
-      | (have : x.re * x.re ≤ 1 := by nlinarith
-         nlinarith)
+  · have key : ∀ r : ℤ, r * r ≠ 2 ∧ r * r ≠ 3 := by
+      intro r
+      rcases le_or_gt r (-2) with h2 | h2
+      · constructor <;> intro h <;> nlinarith
+      rcases le_or_gt 2 r with h3 | h3
+      · constructor <;> intro h <;> nlinarith
+      interval_cases r <;> norm_num
+    have h' : x.re * x.re - -5 * x.im * x.im = x.re * x.re := by linear_combination 5 * h1
+    rw [h']
+    exact key x.re
   · constructor <;> intro h <;> nlinarith [mul_self_nonneg x.re]
 
 /-- A unit of `ℤ[√-5]` is an element of norm `1`. -/
@@ -140,7 +146,9 @@ theorem irreducible_of_norm (x : ℤ√(-5)) (h : x.norm = 4 ∨ x.norm = 9 ∨ 
   have hle : a.norm ≤ 9 := by
     rcases eq_or_lt_of_le hb with hb0 | hb0
     · rw [← hb0, mul_zero] at hn; omega
-    · nlinarith
+    · have hb1 : 1 ≤ b.norm := by omega
+      have := mul_le_mul_of_nonneg_left hb1 ha
+      rcases h with h | h | h <;> linarith
   have hpos : 1 ≤ a.norm := by
     rcases eq_or_lt_of_le ha with ha0 | ha0
     · rw [← ha0, zero_mul] at hn; omega
@@ -285,7 +293,7 @@ theorem isPID_iff : IsPID R ↔ IsDomain R ∧ IsPrincipalIdealRing R := by
 theorem euclidean_isPID [IsDomain R] (δ : R → ℕ) (hδ : IsEuclideanFn δ) : IsPID R := by
   refine ⟨inferInstance, fun I => ?_⟩
   by_cases hI : I = ⊥
-  · exact ⟨0, by rw [hI, Ideal.span_singleton_eq_bot]⟩
+  · exact ⟨0, by rw [hI]; exact (Ideal.span_singleton_eq_bot.mpr rfl).symm⟩
   have hex : ∃ n, ∃ x ∈ I, x ≠ 0 ∧ δ x = n := by
     obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI
     exact ⟨δ x, x, hx, hx0, rfl⟩
@@ -294,18 +302,16 @@ theorem euclidean_isPID [IsDomain R] (δ : R → ℕ) (hδ : IsEuclideanFn δ) :
   refine ⟨d, le_antisymm (fun a ha => ?_) ((Ideal.span_singleton_le_iff_mem I).mpr hd)⟩
   obtain ⟨q, r, hqr, hr⟩ := hδ a d hd0
   rw [Ideal.mem_span_singleton]
-  rcases hr with hr | hr
-  · exact ⟨q, by rw [hqr, hr, add_zero, mul_comm]⟩
-  · exfalso
-    have hrI : r ∈ I := by
-      have : r = a - q * d := by rw [hqr]; ring
-      rw [this]
-      exact I.sub_mem ha (I.mul_mem_left q hd)
-    have hr0 : r ≠ 0 := by
-      rintro rfl
-      simp at hr
-    have := Nat.find_min' hex ⟨r, hrI, hr0, rfl⟩
-    omega
+  by_cases hr0 : r = 0
+  · exact ⟨q, by rw [hqr, hr0, add_zero, mul_comm]⟩
+  exfalso
+  have hrI : r ∈ I := by
+    have : r = a - q * d := by rw [hqr]; ring
+    rw [this]
+    exact I.sub_mem ha (I.mul_mem_left q hd)
+  have := Nat.find_min' hex ⟨r, hrI, hr0, rfl⟩
+  have hlt := hr.resolve_left hr0
+  omega
 
 /-- In a PID, a generator `d` of `(a, b)` is a gcd of `a` and `b`, and `d = sa + tb`. -/
 @[book "prop:ufd-pid-bezout"]
@@ -376,19 +382,19 @@ def IsUFD (R : Type*) [CommRing R] [IsDomain R] : Prop :=
 theorem isUFD_of_ufm [UniqueFactorizationMonoid R] : IsUFD R := by
   refine ⟨fun a ha hu => ?_, fun f g hf hg h =>
     UniqueFactorizationMonoid.factors_unique hf hg (h ▸ Associated.refl _)⟩
-  obtain ⟨f, hf, ⟨u, hu⟩⟩ := WfDvdMonoid.exists_factors a ha
+  obtain ⟨f, hf, ⟨u, hfu⟩⟩ := WfDvdMonoid.exists_factors a ha
   induction f using Multiset.induction_on with
   | empty =>
     exfalso
     apply hu
-    rw [← hu, Multiset.prod_zero, one_mul]
+    rw [← hfu, Multiset.prod_zero, one_mul]
     exact u.isUnit
   | cons p f _ =>
     refine ⟨(p * u) ::ₘ f, fun q hq => ?_, ?_⟩
     · rcases Multiset.mem_cons.mp hq with rfl | hq
-      · exact (irreducible_mul_units u p).mpr (hf p (Multiset.mem_cons_self p f))
+      · exact (irreducible_mul_units u).mpr (hf p (Multiset.mem_cons_self p f))
       · exact hf q (Multiset.mem_cons_of_mem hq)
-    · rw [Multiset.prod_cons, ← hu, Multiset.prod_cons]
+    · rw [Multiset.prod_cons, ← hfu, Multiset.prod_cons]
       ring
 
 /-- In a UFD every irreducible element is prime. -/
@@ -411,6 +417,7 @@ theorem ufd_of_irreducible_prime
     exact ⟨f, fun p hp => hprime p (hf p hp), hfa ▸ Associated.refl _⟩
 
 /-- In a PID an ascending chain of ideals is stationary. -/
+omit [IsDomain R] in
 @[book "lem:ufd-ascending-principal"]
 theorem pid_ascending_chain [IsPrincipalIdealRing R] (I : ℕ →o Ideal R) :
     ∃ n, ∀ m, n ≤ m → I n = I m :=
@@ -436,6 +443,7 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
       e (Ideal.Quotient.mk _ ⟨0, 1⟩) = AdjoinRoot.root _ := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   set f : (ZMod p)[X] := X ^ 2 + 1 with hf
+  clear_value f
   have hmon : f.Monic := by
     rw [hf, ← C_1]
     exact monic_X_pow_add_C 1 two_ne_zero
@@ -452,7 +460,7 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
   have hφ : ∀ z : GaussianInt,
       φ z = AdjoinRoot.mk f (C (z.re : ZMod p) + C (z.im : ZMod p) * X) := by
     intro z
-    simp [φ, Zsqrtd.lift, AdjoinRoot.mk_C, AdjoinRoot.mk_X]
+    simp [φ, Zsqrtd.lift, AdjoinRoot.mk_X]
   have hsurj : Function.Surjective φ := by
     intro y
     obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective y
@@ -461,7 +469,7 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
         intro h1; rw [h1, natDegree_one] at hdeg; omega)
       omega
     have hg := eq_X_add_C_of_natDegree_le_one hlt
-    have hdiv := modByMonic_add_div g hmon
+    have hdiv := modByMonic_add_div g f
     refine ⟨⟨((g %ₘ f).coeff 0).val, ((g %ₘ f).coeff 1).val⟩, ?_⟩
     rw [hφ, AdjoinRoot.mk_eq_mk]
     refine ⟨-(g /ₘ f), ?_⟩
@@ -479,8 +487,8 @@ theorem gaussian_mod_p (p : ℕ) [Fact p.Prime] :
           compute_degree
         omega
       have h0 := eq_zero_of_dvd_of_natDegree_lt h hle
-      have hc0 := congrArg (coeff · 0) h0
-      have hc1 := congrArg (coeff · 1) h0
+      have hc0 := congrArg (Polynomial.coeff · 0) h0
+      have hc1 := congrArg (Polynomial.coeff · 1) h0
       simp at hc0 hc1
       exact ⟨hc0, hc1⟩
     · rintro ⟨h1, h2⟩

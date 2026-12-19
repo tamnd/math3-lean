@@ -92,8 +92,8 @@ theorem finite_domain_card [IsDomain A] [Finite A] :
     (CharP.char_is_prime_or_zero A (ringChar A)).resolve_right
       (CharP.char_ne_zero_of_finite A (ringChar A))
   refine ⟨finite_domain_isField, ringChar A, hp, inferInstance, ?_⟩
-  letI : Field A := (finite_domain_isField (A := A)).toField
-  letI : Fintype A := Fintype.ofFinite A
+  let _ : Field A := (finite_domain_isField (A := A)).toField
+  let _ : Fintype A := Fintype.ofFinite A
   obtain ⟨k, -, hk⟩ := FiniteField.card A (ringChar A)
   exact ⟨k, k.pos, by rw [Nat.card_eq_fintype_card, hk]⟩
 
@@ -103,7 +103,7 @@ end Domain
 @[book "lem:idom-binomial-mod-p"]
 theorem prime_dvd_choose {p k : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : k < p) :
     p ∣ p.choose k :=
-  hp.dvd_choose_self hk.ne' hkp
+  (Nat.prime_iff.mp hp).dvd_choose_self hk.ne' hkp
 
 section Quadratic
 
@@ -169,6 +169,7 @@ theorem eq_pow_of_norm (b : ℕ) :
     rcases Nat.eq_zero_or_pos b with hb | hb
     · subst hb
       have : a = 1 := by
+        push_cast at hn
         rcases hn with h | h <;> nlinarith
       subst this
       exact ⟨0, by ext <;> simp⟩
@@ -184,7 +185,8 @@ theorem eq_pow_of_norm (b : ℕ) :
         · left; nlinarith)
       refine ⟨m + 1, ?_⟩
       rw [pow_succ, Units.val_mul, ← hm]
-      ext <;> simp [unitSqrt2, hc] <;> ring
+      change _ = (⟨2 * b - a, c⟩ : ℤ√2) * ⟨1, 1⟩
+      ext <;> simp only [Zsqrtd.re_mul, Zsqrtd.im_mul] <;> rw [hc] <;> ring
 
 /-- A unit `a + b√2` with `a ≥ 1` is `±(1 + √2)^n` for an integer `n`. -/
 theorem eq_zpow_of_pos (a b : ℤ) (ha : 1 ≤ a)
@@ -199,16 +201,17 @@ theorem eq_zpow_of_pos (a b : ℤ) (ha : 1 ≤ a)
       neg_sq])
     rw [Int.toNat_of_nonneg (by omega)] at hm
     have hprod : (⟨a, b⟩ : ℤ√2) * ⟨a, -b⟩ = ((a ^ 2 - 2 * b ^ 2 : ℤ) : ℤ√2) := by
-      ext <;> simp <;> ring
+      ext <;> simp only [Zsqrtd.re_mul, Zsqrtd.im_mul, Zsqrtd.re_intCast, Zsqrtd.im_intCast] <;>
+        ring
     refine ⟨-(m : ℤ), ?_⟩
     rw [zpow_neg, zpow_natCast]
     rcases hn with h | h
     · left
       rw [h, Int.cast_one, hm] at hprod
-      exact Units.eq_inv_of_mul_eq_one_left hprod
+      exact Units.eq_inv_of_mul_eq_one_right hprod
     · right
       rw [h, Int.cast_neg, Int.cast_one, hm] at hprod
-      rw [← Units.eq_inv_of_mul_eq_one_left (a := -(⟨a, b⟩ : ℤ√2))
+      rw [← Units.eq_inv_of_mul_eq_one_right (a := -(⟨a, b⟩ : ℤ√2))
         (by rw [neg_mul, hprod, neg_neg]), neg_neg]
 
 /-- The units of `ℤ[√2]` are the numbers `±(1 + √2)^n` with `n ∈ ℤ`. -/
@@ -313,7 +316,7 @@ abbrev Frac (A : Type*) [CommRing A] [IsDomain A] : Type _ :=
 
 /-- The class `a/b` in `Frac A`. -/
 @[book "def:idom-field-of-fractions"]
-def frac (a b : A) : Frac A :=
+noncomputable def frac (a b : A) : Frac A :=
   algebraMap A (Frac A) a / algebraMap A (Frac A) b
 
 /-- `Frac A` is a field, `a ↦ a/1` is a one to one ring homomorphism, and each element is
@@ -341,7 +344,7 @@ theorem fraction_universal {K : Type*} [Field K] (φ : A →+* K) (hφ : Functio
 theorem fraction_lift_spec {K : Type*} [Field K] (φ : A →+* K) (hφ : Function.Injective φ) :
     (∀ a b : A, IsFractionRing.lift hφ (frac a b) = φ a * (φ b)⁻¹) ∧
       Function.Injective (IsFractionRing.lift (K := Frac A) hφ) := by
-  refine ⟨fun a b => ?_, (IsFractionRing.lift hφ).injective⟩
+  refine ⟨fun a b => ?_, (IsFractionRing.lift (K := Frac A) hφ).injective⟩
   rw [frac, map_div₀, IsFractionRing.lift_algebraMap, IsFractionRing.lift_algebraMap,
     div_eq_mul_inv]
 
@@ -369,7 +372,8 @@ theorem smallest_field {K : Type*} [Field K] (R : Subring K) :
   · rintro _ ⟨a, ha, b, hb, -, rfl⟩
     exact F.mul_mem (hF ha) (F.inv_mem (hF hb))
   · have hinj : Function.Injective R.subtype := Subtype.val_injective
-    refine ⟨IsFractionRing.lift hinj, (IsFractionRing.lift hinj).injective, ?_⟩
+    refine ⟨IsFractionRing.lift hinj,
+      (IsFractionRing.lift (K := FractionRing R) hinj).injective, ?_⟩
     ext x
     constructor
     · rintro ⟨z, rfl⟩
@@ -460,6 +464,5 @@ theorem localZ_spec (p : ℕ) [Fact p.Prime] :
       Subsemigroup.mem_mk, Set.mem_compl_iff, SetLike.mem_coe, Ideal.mem_span_singleton]
   · rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (Ideal.span {(p : ℤ)}), Ideal.map_span,
       Set.image_singleton]
-    simp
 
 end Math3.A4
