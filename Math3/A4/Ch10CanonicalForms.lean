@@ -73,7 +73,7 @@ theorem canf_submodules_invariant (T : Module.End F V) :
       Module.Finite F[X] (CanfModule T) ∧ Module.rank F[X] (CanfModule T) = 0) := by
   refine ⟨fun W => ⟨fun h => ?_, fun ⟨N, hN⟩ w hw => ?_⟩, fun v w => ?_, fun _ => ?_⟩
   · have hW : W ∈ (Algebra.lsmul F F V T).invtSubmodule :=
-      Module.End.mem_invtSubmodule.mpr fun w hw => h w hw
+      (Module.End.mem_invtSubmodule _).mpr fun w hw => h w hw
     refine ⟨Module.AEval.mapSubmodule F V T ⟨W, hW⟩, fun v => ?_⟩
     rw [Module.AEval.mem_mapSubmodule_apply]
     rfl
@@ -176,10 +176,14 @@ theorem canf_companion_basis (d : F[X]) (hd : d.Monic) :
       (AdjoinRoot.powerBasis' hd).basis i = AdjoinRoot.root d ^ (i : ℕ) := fun i => by
     simp only [PowerBasis.coe_basis, AdjoinRoot.powerBasis'_gen]
   refine ⟨hb, ?_⟩
+  have hb' : ∀ i : Fin d.natDegree,
+      AdjoinRoot.powerBasisAux' hd i = AdjoinRoot.root d ^ (i : ℕ) := fun i => hb i
+  change LinearMap.toMatrix (AdjoinRoot.powerBasisAux' hd) (AdjoinRoot.powerBasisAux' hd)
+    (LinearMap.mulLeft F (AdjoinRoot.root d)) = _
   ext i j
-  rw [LinearMap.toMatrix_apply, hb j, LinearMap.mulLeft_apply, ← pow_succ',
-    ← AdjoinRoot.mk_X, ← map_pow, AdjoinRoot.powerBasis'_basis,
-    AdjoinRoot.powerBasisAux'_repr_apply_to_fun, AdjoinRoot.modByMonicHom_mk]
+  rw [LinearMap.toMatrix_apply, hb' j, LinearMap.mulLeft_apply, ← pow_succ',
+    ← AdjoinRoot.mk_X, ← map_pow, AdjoinRoot.powerBasisAux'_repr_apply_to_fun,
+    AdjoinRoot.modByMonicHom_mk]
   simp only [Math3.A2.rcfCompanion, Matrix.of_apply]
   have hj := j.isLt
   have hi := i.isLt
