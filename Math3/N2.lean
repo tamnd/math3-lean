@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.N2.Basic
+import Math3.N2.Ch01Rn
 
 /-!
 # N2 Multivariable Calculus
