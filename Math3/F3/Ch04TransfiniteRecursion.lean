@@ -100,7 +100,7 @@ In Lean: a class is a predicate `C`, and `m ∩ C = ∅` says that no element of
 theorem mem_wellFounded :
     (∀ A : ZFSet.{u}, IsWellFoundedRel (Subrel (· ∈ ·) (· ∈ A))) ∧
       ∀ C : ZFSet.{u} → Prop, (∃ x, C x) → ∃ m, C m ∧ ∀ y ∈ m, ¬C y := by
-  refine ⟨fun A => (isWellFoundedRel_iff _).2 (InvImage.wf _ ZFSet.mem_wf), ?_⟩
+  refine ⟨fun A => (isWellFoundedRel_iff _).2 (InvImage.wf Subtype.val ZFSet.mem_wf), ?_⟩
   rintro C ⟨x, hx⟩
   obtain ⟨m, hm, h⟩ := ZFSet.mem_wf.has_min {x | C x} ⟨x, hx⟩
   exact ⟨m, hm, fun y hy hC => h y hC hy⟩
@@ -127,7 +127,7 @@ theorem recursion_unique_of_wellFounded {α : Type u} {X : Sort v} {R : α → �
     (hR : WellFounded R) (G : (x : α) → ((y : α) → R y x → X) → X) {F F' : α → X}
     (hF : ∀ x, F x = G x fun y _ => F y) (hF' : ∀ x, F' x = G x fun y _ => F' y) : F = F' := by
   funext x
-  refine hR.induction x fun x ih => ?_
+  refine hR.induction (C := fun x => F x = F' x) x fun x ih => ?_
   rw [hF x, hF' x]
   congr 1
   funext y hy
@@ -180,11 +180,12 @@ theorem recursion_three {X : Type v} (a : X) (G₁ : X → X)
     fun l hl => Ordinal.limitRecOn_limit _ _ _ _ hl⟩, ?_⟩
   rintro F ⟨h0, h1, h2⟩
   funext o
-  refine wellFounded_lt.induction o fun o ih => ?_
+  refine wellFounded_lt.induction (C := fun o => F o = Ordinal.limitRecOn (motive := fun _ => X)
+    o a (fun _ x => G₁ x) (fun l _ ih => G₂ l ih)) o fun o ih => ?_
   rcases Ordinal.zero_or_succ_or_isSuccLimit o with rfl | ⟨p, rfl⟩ | hl
   · rw [h0, Ordinal.limitRecOn_zero]
-  · rw [← Ordinal.add_one_eq_succ, h1, Ordinal.limitRecOn_add_one,
-      ih p (by rw [Ordinal.add_one_eq_succ]; exact Order.lt_succ p)]
+  · rw [Order.succ_eq_add_one, h1, Ordinal.limitRecOn_add_one,
+      ih p (by rw [← Order.succ_eq_add_one]; exact Order.lt_succ p)]
   · rw [h2 o hl, Ordinal.limitRecOn_limit _ _ _ _ hl]
     congr 1
     funext β hβ
@@ -316,7 +317,7 @@ theorem mostowski {α : Type u} {R : α → α → Prop} (hR : WellFounded R)
     exact hw
   · have heq : ∀ x, π x = collapse hR x := by
       intro x
-      refine hR.induction x fun x ih => ?_
+      refine hR.induction (C := fun x => π x = collapse hR x) x fun x ih => ?_
       rw [collapse_eq]
       refine ZFSet.ext fun z => ?_
       rw [mem_range]

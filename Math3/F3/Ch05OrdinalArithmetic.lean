@@ -375,7 +375,7 @@ theorem normalForm_bound {b α e c : Ordinal.{u}} {l : List (Ordinal.{u} × Ordi
     exact (add_lt_add_iff_left' _).2 hy
   · rw [opow_add_one]
     have : c + 1 ≤ b := by
-      rw [Ordinal.add_one_eq_succ]
+      rw [← Order.succ_eq_add_one]
       exact Order.succ_le_of_lt hc
     gcongr
 
