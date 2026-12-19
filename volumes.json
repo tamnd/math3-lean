@@ -10,6 +10,7 @@
     { "code": "P1", "title": "Probability", "level": "undergraduate", "year": 1, "requires": ["N1", "D1"] },
     { "code": "F2", "title": "Logic", "level": "undergraduate", "year": 2, "requires": ["F1"] },
     { "code": "F3", "title": "Set Theory", "level": "undergraduate", "year": 2, "requires": ["F1"] },
+    { "code": "F4", "title": "Formal Mathematics", "level": "undergraduate", "year": 2, "requires": ["F1", "A1"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

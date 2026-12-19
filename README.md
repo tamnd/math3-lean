@@ -28,6 +28,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `P1` | `Math3.P1`, `Math3/P1/` | `Math3.P1` | P1 Probability |
 | `F2` | `Math3.F2`, `Math3/F2/` | `Math3.F2` | F2 Logic |
 | `F3` | `Math3.F3`, `Math3/F3/` | `Math3.F3` | F3 Set Theory |
+| `F4` | `Math3.F4`, `Math3/F4/` | `Math3.F4` | F4 Formal Mathematics |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |

@@ -26,10 +26,12 @@ if grep -rnP '[\x{2013}\x{2014}]' Math3 Math3Test scripts tests; then
   echo "an em dash or an en dash" >&2
   exit 1
 fi
+# A line that holds only a comment or only the label of the book, such as
+# `@[book "exr:ide-sorry-hunt"]`, is not an escape hatch.
 libs="Math3/Core Math3/Core.lean Math3/Solutions Math3/Solutions.lean $(ls -d Math3/[A-Z][0-9]*)"
 # shellcheck disable=SC2086
 if grep -rnE '\bsorry\b|\badmit\b|^\s*(private |protected )?(axiom|opaque) |native_decide|decide \+native|implemented_by|@\[extern' $libs \
-    | grep -vE ':[0-9]+:\s*(--|/-)'; then
+    | grep -vE ':[0-9]+:\s*(--|/-|@\[book "[^"]*"\]\s*$)'; then
   echo "an escape hatch in a main library or in Solutions" >&2
   exit 1
 fi
@@ -49,7 +51,7 @@ grep -q "8 problem(s)" build/checkimports-bad.log || { cat build/checkimports-ba
 
 step "build the main libraries"
 timed lake build --wfail Math3Core
-for v in F1 A1 A2 N1 N2 D1 D11 P1 F2 F3 S1 S11 S23; do
+for v in F1 A1 A2 N1 N2 D1 D11 P1 F2 F3 F4 S1 S11 S23; do
   timed lake build --wfail "$v"
 done
 
