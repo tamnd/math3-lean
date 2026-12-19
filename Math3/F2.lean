@@ -7,6 +7,13 @@ import Math3.F2.Ch01Formulas
 import Math3.F2.Ch02BooleanAlgebras
 import Math3.F2.Ch03NaturalDeduction
 import Math3.F2.Ch04PropCompleteness
+import Math3.F2.Ch05FirstOrder
+import Math3.F2.Ch06FirstOrderDeduction
+import Math3.F2.Ch07Henkin
+import Math3.F2.Ch08Compactness
+import Math3.F2.Ch09Theories
+import Math3.F2.Ch10Arithmetic
+import Math3.F2.Ch11Incompleteness
 
 /-!
 # F2 Logic
