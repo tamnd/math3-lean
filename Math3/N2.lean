@@ -14,6 +14,7 @@ import Math3.N2.Ch07Extrema
 import Math3.N2.Ch08InverseImplicit
 import Math3.N2.Ch10MultipleIntegrals
 import Math3.N2.Ch11ChangeOfVariables
+import Math3.N2.Ch12LineIntegrals
 
 /-!
 # N2 Multivariable Calculus
