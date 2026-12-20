@@ -2,7 +2,7 @@
 
 All notable changes to math3-lean are in this file. The versions follow the milestones of the handbook.
 
-## Unreleased
+## v0.2.16 (2026-12-21)
 
 ### Added
 
