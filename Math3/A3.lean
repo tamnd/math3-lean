@@ -10,6 +10,9 @@ import Math3.A3.Ch04GroupActions
 import Math3.A3.Ch05Sylow
 import Math3.A3.Ch06SymmetricAlternating
 import Math3.A3.Ch07Products
+import Math3.A3.Ch08AbelianGroups
+import Math3.A3.Ch09CompositionSeries
+import Math3.A3.Ch10SolvableNilpotent
 
 /-!
 # A3 Groups
