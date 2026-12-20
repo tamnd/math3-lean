@@ -26,6 +26,9 @@ import Math3.Exercises.A3.Ch01Symmetries
 import Math3.Exercises.A3.Ch02SubgroupsCosets
 import Math3.Exercises.A3.Ch03HomomorphismsQuotients
 import Math3.Exercises.A3.Ch04GroupActions
+import Math3.Exercises.A3.Ch05Sylow
+import Math3.Exercises.A3.Ch06SymmetricAlternating
+import Math3.Exercises.A3.Ch07Products
 import Math3.Exercises.D1.Ch01Counting
 import Math3.Exercises.D1.Ch02PermutationsCombinations
 import Math3.Exercises.D1.Ch03Binomial
