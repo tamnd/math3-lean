@@ -1,0 +1,1 @@
+- N2 Chapter 16 in `Math3.N2`: differential forms of degree `k`, 1-forms and their integrals along curves, the exterior derivative from `extDeriv` with `d (d ω) = 0`, closed and exact forms, the pullback with `φ^*(dω) = d(φ^* ω)`, singular cubes and the integral of a form over a cube, with 11 ties and the Lean exercise `exr:df-lean`.

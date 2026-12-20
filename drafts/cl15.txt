@@ -1,0 +1,1 @@
+- N2 Chapter 15 in `Math3.N2`: the curl and the divergence, the curl as the antisymmetric part of the derivative, Gauss's theorem for a box from the divergence theorem of Mathlib, elementary solids, a continuous function with zero integrals over all boxes, and the identities `curl ∇f = 0` and `div curl F = 0`, with 8 ties and the Lean exercise `exr:sg-gauss-lean`.
