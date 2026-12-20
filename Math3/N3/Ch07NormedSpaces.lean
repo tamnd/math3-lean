@@ -52,7 +52,7 @@ def IsNormOn {E : Type*} [AddCommGroup E] [Module ℝ E] (N : E → ℝ) : Prop 
 /-- The norm of a normed space of Mathlib is a norm in the sense of the book. -/
 theorem isNormOn_norm : IsNormOn (fun x : V => ‖x‖) :=
   ⟨norm_nonneg, fun _ => norm_eq_zero.mp, fun c x => by
-    show ‖c • x‖ = |c| * ‖x‖; rw [norm_smul, Real.norm_eq_abs],
+    change ‖c • x‖ = |c| * ‖x‖; rw [norm_smul, Real.norm_eq_abs],
     norm_add_le⟩
 
 /-- Let `V` be a normed space. Then `d(x, y) = ‖x - y‖` is a metric on `V`. For all `x, y, z ∈ V`

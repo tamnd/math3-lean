@@ -144,7 +144,7 @@ theorem parameter {P : Type*} [MetricSpace P] {K : NNReal} (f : X → P → X)
     have h := (hf μ).dist_le_of_fixedPoint (p ν) (hp μ)
     rw [dist_comm]
     refine h.trans_eq ?_
-    show dist (p ν) (f (p ν) μ) / (1 - K) = _
+    change dist (p ν) (f (p ν) μ) / (1 - K) = _
     rw [hp ν, dist_comm]
   refine ⟨bound, continuous_iff_continuousAt.2 fun ν => ?_, fun M hM μ ν => ?_⟩
   · refine tendsto_iff_dist_tendsto_zero.2 <|
