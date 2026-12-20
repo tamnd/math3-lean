@@ -110,6 +110,10 @@ import Math3.Solutions.N3.Ch11BanachDerivatives
 import Math3.Solutions.N3.Ch12BoundedVariation
 import Math3.Solutions.N3.Ch13Lebesgue
 import Math3.Solutions.N3.Ch14StoneWeierstrass
+import Math3.Solutions.N4.Ch01FirstOrder
+import Math3.Solutions.N4.Ch02LinearSystems
+import Math3.Solutions.N4.Ch03ExistenceUniqueness
+import Math3.Solutions.N4.Ch04Dependence
 
 /-!
 # Solutions
