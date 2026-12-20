@@ -11,6 +11,10 @@ import Math3.G1.Ch05Compact
 import Math3.G1.Ch06CountabilitySeparation
 import Math3.G1.Ch07UrysohnTietze
 import Math3.G1.Ch08FiltersNets
+import Math3.G1.Ch09Tychonoff
+import Math3.G1.Ch10Metrization
+import Math3.G1.Ch11CompleteBaire
+import Math3.G1.Ch12FunctionSpaces
 
 /-!
 # G1 Topology
