@@ -94,7 +94,7 @@ theorem isConj_iff_cycleTypePartition {σ τ : Perm α} :
 of `σ` has `∏_k k^{m_k} m_k!` elements. In Mathlib `σ.cycleType` lists the lengths `k ≥ 2`, so the
 factor for the fixed points is `(n - σ.cycleType.sum)!`. -/
 @[book "prop:alt-class-size"]
-theorem class_size (σ : Perm α) :
+theorem perm_class_size (σ : Perm α) :
     Nat.card {τ : Perm α | IsConj σ τ} *
         ((Fintype.card α - σ.cycleType.sum).factorial * σ.cycleType.prod *
           ∏ n ∈ σ.cycleType.toFinset, (σ.cycleType.count n).factorial) =
@@ -116,10 +116,11 @@ fixes all other points. In Mathlib it is `Equiv.Perm.IsSwap`. -/
 abbrev IsTransposition (σ : Perm α) : Prop :=
   σ.IsSwap
 
+omit [Fintype α] in
 /-- **Proposition (Transpositions generate).** The transpositions generate `S_n`, and every
 permutation of `{0, ..., n}` is a product of the adjacent transpositions `(i i+1)`. -/
 @[book "prop:alt-transpositions-generate"]
-theorem transpositions_generate :
+theorem transpositions_generate [Finite α] :
     Subgroup.closure {σ : Perm α | IsTransposition σ} = ⊤ ∧
       ∀ n : ℕ, Submonoid.closure (Set.range fun i : Fin n => swap i.castSucc i.succ) = ⊤ :=
   ⟨closure_isSwap, mclosure_swap_castSucc_succ⟩
@@ -132,7 +133,7 @@ theorem sign_hom (σ τ : Perm α) :
     sign (σ * τ) = sign σ * sign τ ∧ (∀ {a b : α}, a ≠ b → sign (swap a b) = -1) ∧
       (∀ l : List (Perm α), (∀ g ∈ l, g.IsSwap) → sign l.prod = (-1) ^ l.length) ∧
       ∀ c : Perm α, c.IsCycle → sign c = (-1) ^ (#c.support - 1) := by
-  refine ⟨sign_mul σ τ, fun h => sign_swap h, fun l hl => sign_prod_list_swap hl, ?_⟩
+  refine ⟨Perm.sign_mul σ τ, fun h => sign_swap h, fun l hl => sign_prod_list_swap hl, ?_⟩
   intro c hc
   obtain ⟨k, hk⟩ : ∃ k, #c.support = k + 1 :=
     ⟨#c.support - 1, by have := hc.two_le_card_support; omega⟩
@@ -167,7 +168,7 @@ theorem class_split_of_odd {σ g : Perm α} (hg : g ∈ Subgroup.centralizer {σ
   rcases Int.units_eq_one_or (sign c) with h | h
   · exact ⟨c, h, rfl⟩
   · refine ⟨c * g, ?_, ?_⟩
-    · rw [mem_altGroup_iff, sign_mul, h, hodd, neg_one_mul, neg_neg]
+    · rw [mem_altGroup_iff, Perm.sign_mul, h, hodd, neg_one_mul, neg_neg]
     · calc c * g * σ * (c * g)⁻¹ = c * (g * σ) * g⁻¹ * c⁻¹ := by group
         _ = c * σ * c⁻¹ := by rw [hc.eq]; group
 

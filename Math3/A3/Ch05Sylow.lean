@@ -36,6 +36,8 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.A3
 
+open scoped Pointwise
+
 variable {G : Type*} [Group G]
 
 /-- If `n = p^k m` with `p` prime and `p ∤ m`, then the exponent of `p` in `n` is `k`. -/

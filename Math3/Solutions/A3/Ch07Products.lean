@@ -41,7 +41,7 @@ theorem sdpNormalSylow : SdpNormalSylow := by
     rw [Sylow.card_eq_multiplicity, factorization_eq_of_eq_pow_mul hq.out hG hqP]
   refine Subgroup.isComplement'_of_card_mul_and_disjoint ?_ ?_
   · rw [hQ, hG, mul_comm]
-  · exact IsPGroup.disjoint_of_ne p q hpq _ _ P.isPGroup' Q.isPGroup'
+  · exact IsPGroup.disjoint_of_ne p q hpq _ _ P.isPGroup Q.isPGroup
 
 /-- Solution of the exercise `exr:sdp-coprime-split`. Write `1 = um + vn`. Then
 `g = (g^m)^u (g^n)^v`, which is `e` when `g^m = g^n = e`. In general `g = g^{vn} g^{um}`, and

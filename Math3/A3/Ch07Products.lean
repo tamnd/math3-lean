@@ -75,7 +75,7 @@ variable {G : Type*} [Group G]
 `K` when `H` and `K` are normal, `H ∩ K = {e}` and `HK = G`. -/
 @[book "def:sdp-internal-direct"]
 def IsInternalDirect (H K : Subgroup G) : Prop :=
-  H.Normal ∧ K.Normal ∧ H ⊓ K = ⊥ ∧ (H : Set G) * K = Set.univ
+  H.Normal ∧ K.Normal ∧ H ⊓ K = ⊥ ∧ (H : Set G) * (K : Set G) = Set.univ
 
 /-- **Lemma (Normal subgroups that meet only in the identity).** If `H` and `K` are normal and
 `H ∩ K = {e}`, then `hk = kh` for all `h ∈ H` and `k ∈ K`. -/
@@ -108,7 +108,7 @@ variable {G : Type*} [Group G]
 `N ∩ H = {e}` and `NH = G`. -/
 @[book "def:sdp-complement"]
 def IsComplementOf (N H : Subgroup G) : Prop :=
-  N ⊓ H = ⊥ ∧ (N : Set G) * H = Set.univ
+  N ⊓ H = ⊥ ∧ (N : Set G) * (H : Set G) = Set.univ
 
 /-- A complement in the sense of the book is a complement in the sense of Mathlib. -/
 theorem IsComplementOf.isComplement' {N H : Subgroup G} (h : IsComplementOf N H) :
