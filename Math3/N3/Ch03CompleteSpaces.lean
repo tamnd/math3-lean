@@ -248,7 +248,7 @@ theorem padic_completion (p : ℕ) [Fact p.Prime] :
 
 /-- The number `5` is prime. -/
 local instance factPrimeFive : Fact (Nat.Prime 5) :=
-  ⟨by norm_num⟩
+  ⟨Nat.prime_five⟩
 
 /-- There are integers `x_1 = 2`, `x_2 = 7`, `x_3 = 57`, `x_4 = 182`, ... with
 `x_k^2 + 1 ≡ 0 (mod 5^k)` and `x_{k+1} ≡ x_k (mod 5^k)` for each `k`. They form a Cauchy sequence
@@ -269,19 +269,24 @@ theorem hensel_five :
     refine le_antisymm (PadicInt.norm_le_one _) (not_lt.mp fun h => ?_)
     have := (PadicInt.norm_int_lt_one_iff_dvd (p := 5) 4).mp (by exact_mod_cast h)
     omega
+  have hF : Polynomial.aeval (2 : ℤ_[5]) (Polynomial.X ^ 2 + 1 : Polynomial ℤ_[5]) = 5 := by
+    simp only [map_add, map_pow, Polynomial.aeval_X, map_one]
+    norm_num
+  have hF' : Polynomial.aeval (2 : ℤ_[5])
+      (Polynomial.derivative (Polynomial.X ^ 2 + 1 : Polynomial ℤ_[5])) = 4 := by
+    rw [Polynomial.derivative_add, Polynomial.derivative_X_sq, Polynomial.derivative_one,
+      add_zero]
+    simp only [map_mul, Polynomial.aeval_C, Polynomial.aeval_X, Algebra.algebraMap_self,
+      RingHom.id_apply]
+    norm_num
   obtain ⟨z, hz, hza, -, -⟩ := hensels_lemma (p := 5)
-    (F := Polynomial.X ^ 2 + 1) (a := 2) (by
-      simp only [Polynomial.aeval_add, Polynomial.aeval_X_pow, Polynomial.aeval_one,
-        Polynomial.derivative_add, Polynomial.derivative_X_pow, Polynomial.derivative_one,
-        Polynomial.aeval_mul, Polynomial.aeval_C, Polynomial.aeval_X, add_zero]
-      norm_num [h5, h4])
+    (F := (Polynomial.X ^ 2 + 1 : Polynomial ℤ_[5])) (a := 2) (by
+      rw [hF, hF', h5, h4]
+      norm_num)
   refine ⟨z, ?_, ?_⟩
-  · simp only [Polynomial.aeval_add, Polynomial.aeval_X_pow, Polynomial.aeval_one] at hz
+  · simp only [map_add, map_pow, Polynomial.aeval_X, map_one] at hz
     linear_combination hz
-  · simp only [Polynomial.derivative_add, Polynomial.derivative_X_pow, Polynomial.derivative_one,
-      Polynomial.aeval_add, Polynomial.aeval_mul, Polynomial.aeval_C, Polynomial.aeval_X,
-      add_zero] at hza
-    norm_num [h4] at hza
+  · rw [hF', h4] at hza
     exact hza
 
 end Math3.N3
