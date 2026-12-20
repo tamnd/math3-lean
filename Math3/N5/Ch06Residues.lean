@@ -99,17 +99,17 @@ theorem gaussian_fourier (ξ : ℝ) :
   have h := fourierIntegral_gaussian (b := 1) (by simp) (-(ξ : ℂ))
   have hs : ((Real.pi : ℂ) / 1) ^ (1 / 2 : ℂ) = (Real.sqrt Real.pi : ℂ) := by
     rw [div_one, Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
-    push_cast
-    rfl
+    norm_num
   calc (∫ x : ℝ, Complex.exp (-(x : ℂ) ^ 2) * Complex.exp (-Complex.I * ξ * x))
       = ∫ x : ℝ, Complex.exp (Complex.I * -(ξ : ℂ) * x) * Complex.exp (-1 * (x : ℂ) ^ 2) := by
         congr 1
         funext x
         rw [mul_comm]
-        ring_nf
+        congr 2 <;> ring
     _ = _ := by
         rw [h, hs]
-        ring_nf
+        congr 2
+        ring
 
 /-- **Proposition (the sum of the reciprocal squares).** `∑_{n ≥ 1} 1 / n² = π² / 6`.
 
