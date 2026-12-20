@@ -55,7 +55,7 @@ theorem gronwall_affine_book {u : ℝ → ℝ} {a b C L ε : ℝ} (hu : Continuo
     fun t => ((hc.integral_hasStrictDerivAt a t).hasDerivAt).const_add C
   have key := le_gronwallBound_of_liminf_deriv_right_le
     (f := fun t => C + ∫ s in a..t, (L * u s + ε)) (f' := fun t => L * u t + ε)
-    (δ := C) (K := L) (ε := ε) (b := b)
+    (δ := C) (K := L) (ε := ε) (a := a) (b := b)
     (fun t _ => (hw t).continuousAt.continuousWithinAt)
     (fun x _ r hr => ((hw x).hasDerivWithinAt.liminf_right_slope_le hr).mono
       fun z hz => by simpa only [slope, vsub_eq_sub, smul_eq_mul] using hz)
@@ -281,10 +281,13 @@ theorem lorenz_deriv_book {σ ρ β : ℝ} {x y z : ℝ → ℝ} {t : ℝ}
     (hz : HasDerivAt z (x t * y t - β * z t) t) :
     HasDerivAt (fun s => x s ^ 2 + y s ^ 2 + (z s - σ - ρ) ^ 2)
       (-2 * (σ * x t ^ 2 + y t ^ 2 + β * z t ^ 2 - β * (σ + ρ) * z t)) t := by
-  have h := ((hx.pow 2).add (hy.pow 2)).add (((hz.sub_const σ).sub_const ρ).pow 2)
+  have hz' := (hz.sub_const σ).sub_const ρ
+  have h := ((hx.mul hx).add (hy.mul hy)).add (hz'.mul hz')
   convert h using 1
-  push_cast
-  ring
+  · funext s
+    simp only [Pi.add_apply, Pi.mul_apply]
+    ring
+  · ring
 
 /-- Let `A` be an invariant set of a flow `φ` on which all solutions exist for `t ≥ 0`. The flow has
 sensitive dependence on initial conditions on `A` if there is a `δ > 0` such that for each `ξ ∈ A`

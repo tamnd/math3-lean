@@ -78,13 +78,13 @@ noncomputable def mulVecCLMBook (v : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ
     { toFun := fun M => M *ᵥ v
       map_add' := fun M N => Matrix.add_mulVec M N v
       map_smul' := fun c M => Matrix.smul_mulVec c M v }
-    ‖v‖ (fun M => by simpa only [mul_comm] using Matrix.linfty_opNorm_mulVec M v)
+    ‖v‖ (fun M => by rw [mul_comm]; exact Matrix.linfty_opNorm_mulVec M v)
 
 /-- The map `x ↦ A x` is Lipschitz with the constant `‖A‖`. -/
 theorem lipschitzWith_mulVec_book (A : Matrix (Fin n) (Fin n) ℝ) :
     LipschitzWith ‖A‖₊ (fun x : Fin n → ℝ => A *ᵥ x) := by
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
-  rw [dist_eq_norm, dist_eq_norm, ← Matrix.mulVec_sub, coe_nnnorm]
+  rw [dist_eq_norm, dist_eq_norm, ← Matrix.mulVec_sub, coe_nnNorm]
   exact Matrix.linfty_opNorm_mulVec A (x - y)
 
 /-- Let `A` be a real `n × n` matrix, `t₀ ∈ ℝ` and `x₀ ∈ ℝ^n`. The function
@@ -105,7 +105,8 @@ theorem exp_solution_book (A : Matrix (Fin n) (Fin n) ℝ) (t₀ : ℝ) (x₀ : 
     have h1 := (hasDerivAt_exp_smul_const' A (t - t₀)).comp_sub_const t t₀
     have h2 := (mulVecCLMBook x₀).hasFDerivAt.comp_hasDerivAt t h1
     convert h2 using 1
-    simp [mulVecCLMBook, Matrix.mulVec_mulVec]
+    · rfl
+    · exact Matrix.mulVec_mulVec _ _ _
   have h0 : exp ((t₀ - t₀) • A) *ᵥ x₀ = x₀ := by simp
   refine ⟨fun t _ => by simpa using hx t, h0, fun a b y ht hy hy₀ => ?_⟩
   refine ODE_solution_unique_of_mem_Ioo (v := fun _ x => A *ᵥ x) (s := fun _ => univ)
@@ -166,9 +167,11 @@ theorem classification_book (A : Matrix (Fin 2) (Fin 2) ℝ) :
     intro h
     have hs := Real.sq_sqrt (sub_nonneg.mpr h)
     set s := √(T ^ 2 - 4 * D)
-    rw [hc, show T = (T - s) / 2 + (T + s) / 2 by ring,
-      show D = (T - s) / 2 * ((T + s) / 2) by linear_combination hs / 4]
-    simp only [C_add, C_mul]
+    have e1 : (C T : ℝ[X]) = C ((T - s) / 2) + C ((T + s) / 2) := by
+      rw [← C_add]; congr 1; ring
+    have e2 : (C D : ℝ[X]) = C ((T - s) / 2) * C ((T + s) / 2) := by
+      rw [← C_mul]; congr 1; linear_combination hs / 4
+    rw [hc, e1, e2]
     ring
   refine ⟨fun hD => ?_, fun hD hDT => ?_, fun hDT hT => ?_, fun hD hT => ?_⟩
   · have h : 4 * D ≤ T ^ 2 := by nlinarith [sq_nonneg T]
@@ -182,9 +185,11 @@ theorem classification_book (A : Matrix (Fin 2) (Fin 2) ℝ) :
   · have hpos : 0 < D - T ^ 2 / 4 := by linarith
     refine ⟨T / 2, √(D - T ^ 2 / 4), div_ne_zero hT two_ne_zero,
       (Real.sqrt_pos.mpr hpos).ne', ?_⟩
-    rw [hc, Real.sq_sqrt hpos.le, show T = 2 * (T / 2) by ring,
-      show D = (T / 2) ^ 2 + (D - T ^ 2 / 4) by ring]
-    simp only [C_add, C_mul, C_pow, C_ofNat]
+    have e1 : (C T : ℝ[X]) = C (T / 2) + C (T / 2) := by
+      rw [← C_add]; congr 1; ring
+    have e2 : (C D : ℝ[X]) = C (T / 2) * C (T / 2) + C (D - T ^ 2 / 4) := by
+      rw [← C_mul, ← C_add]; congr 1; ring
+    rw [hc, Real.sq_sqrt hpos.le, e1, e2]
     ring
   · refine ⟨√D, (Real.sqrt_pos.mpr hD).ne', ?_⟩
     rw [hc, Real.sq_sqrt hD.le, hT]
