@@ -47,9 +47,11 @@ def IsContraction (f : X → X) : Prop :=
 theorem isContraction_iff {f : X → X} : IsContraction f ↔ ∃ K : NNReal, ContractingWith K f := by
   constructor
   · rintro ⟨L, hL0, hL1, h⟩
-    refine ⟨⟨L, hL0⟩, ?_, LipschitzWith.of_dist_le_mul (K := ⟨L, hL0⟩) h⟩
-    rw [← NNReal.coe_lt_coe, NNReal.coe_one]
-    exact hL1
+    refine ⟨L.toNNReal, NNReal.coe_lt_coe.1 ?_, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+    · rw [Real.coe_toNNReal L hL0, NNReal.coe_one]
+      exact hL1
+    · rw [Real.coe_toNNReal L hL0]
+      exact h x y
   · rintro ⟨K, hK⟩
     exact ⟨K, K.2, by exact_mod_cast hK.1, hK.2.dist_le_mul⟩
 
@@ -101,7 +103,7 @@ In Lean: the case `‖T‖ < 1`. The book also allows each `T` with `∑ ‖T^k�
 @[book "prop:cmap-neumann"]
 theorem neumann [CompleteSpace V] (T : V →L[ℝ] V) (hT : ‖T‖ < 1) :
     (1 - T) * ∑' k : ℕ, T ^ k = 1 ∧ (∑' k : ℕ, T ^ k) * (1 - T) = 1 ∧
-      Function.Bijective (1 - T) ∧ ‖∑' k : ℕ, T ^ k‖ ≤ (1 - ‖T‖)⁻¹ := by
+      Function.Bijective ⇑(1 - T) ∧ ‖∑' k : ℕ, T ^ k‖ ≤ (1 - ‖T‖)⁻¹ := by
   have h1 := mul_neg_geom_series T hT
   have h2 := geom_series_mul_neg T hT
   refine ⟨h1, h2, ?_, ?_⟩
@@ -163,8 +165,9 @@ noncomputable def hausdorffDistBook (A B : Set X) : ℝ :=
 
 /-- On nonempty compact sets, the Hausdorff distance of the book is `hausdorffDist` of Mathlib,
 which is the distance of `NonemptyCompacts X`. -/
-theorem hausdorffDistBook_eq (A B : NonemptyCompacts X) : hausdorffDistBook A B = dist A B := by
-  rw [NonemptyCompacts.dist_eq]
+theorem hausdorffDistBook_eq (A B : NonemptyCompacts X) :
+    hausdorffDistBook (A : Set X) B = dist A B := by
+  rw [TopologicalSpace.NonemptyCompacts.dist_eq]
   have fin : hausdorffEDist (A : Set X) B ≠ ⊤ := hausdorffEDist_ne_top_of_nonempty_of_bounded
     A.nonempty B.nonempty A.isCompact.isBounded B.isCompact.isBounded
   have bA : BddAbove ((infDist · (B : Set X)) '' A) :=
@@ -187,7 +190,7 @@ theorem hausdorffDistBook_eq (A B : NonemptyCompacts X) : hausdorffDistBook A B 
 /-- The Hausdorff distance is a metric on `𝒦(X)`. -/
 @[book "prop:cmap-hausdorff-metric"]
 theorem hausdorff_metric (A B C : NonemptyCompacts X) :
-    dist A B = hausdorffDistBook A B ∧ (dist A B = 0 ↔ A = B) ∧ dist A B = dist B A ∧
+    dist A B = hausdorffDistBook (A : Set X) B ∧ (dist A B = 0 ↔ A = B) ∧ dist A B = dist B A ∧
       dist A C ≤ dist A B + dist B C :=
   ⟨(hausdorffDistBook_eq A B).symm, dist_eq_zero, dist_comm _ _, dist_triangle _ _ _⟩
 
