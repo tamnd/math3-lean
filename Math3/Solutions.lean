@@ -92,6 +92,7 @@ import Math3.Solutions.N2.Ch13Green
 import Math3.Solutions.N2.Ch09Lagrange
 import Math3.Solutions.N2.Ch14Surfaces
 import Math3.Solutions.N2.Ch15StokesGauss
+import Math3.Solutions.N2.Ch16DifferentialForms
 import Math3.Solutions.N3.Ch01MetricSpaces
 import Math3.Solutions.N3.Ch02OpenClosed
 import Math3.Solutions.N3.Ch03CompleteSpaces
