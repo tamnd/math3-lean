@@ -87,6 +87,11 @@ import Math3.Solutions.N3.Ch02OpenClosed
 import Math3.Solutions.N3.Ch03CompleteSpaces
 import Math3.Solutions.N3.Ch04Compactness
 import Math3.Solutions.N3.Ch05ContinuousMaps
+import Math3.Solutions.N3.Ch06Connectedness
+import Math3.Solutions.N3.Ch07NormedSpaces
+import Math3.Solutions.N3.Ch08Contractions
+import Math3.Solutions.N3.Ch09Baire
+import Math3.Solutions.N3.Ch10ArzelaAscoli
 
 /-!
 # Solutions
