@@ -11,6 +11,7 @@ import Math3.G3.Ch05GaussMap
 import Math3.G3.Ch06GaussCurvature
 import Math3.G3.Ch07TheoremaEgregium
 import Math3.G3.Ch08Geodesics
+import Math3.G3.Ch09LocalGaussBonnet
 
 /-!
 # G3 Curves and Surfaces

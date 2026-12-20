@@ -144,6 +144,7 @@ import Math3.Solutions.G3.Ch05GaussMap
 import Math3.Solutions.G3.Ch06GaussCurvature
 import Math3.Solutions.G3.Ch07TheoremaEgregium
 import Math3.Solutions.G3.Ch08Geodesics
+import Math3.Solutions.G3.Ch09LocalGaussBonnet
 import Math3.Solutions.N5.Ch01Holomorphic
 import Math3.Solutions.N5.Ch02PowerSeries
 import Math3.Solutions.N5.Ch03Cauchy
