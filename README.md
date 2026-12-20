@@ -29,6 +29,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `F2` | `Math3.F2`, `Math3/F2/` | `Math3.F2` | F2 Logic |
 | `F3` | `Math3.F3`, `Math3/F3/` | `Math3.F3` | F3 Set Theory |
 | `F4` | `Math3.F4`, `Math3/F4/` | `Math3.F4` | F4 Formal Mathematics |
+| `A3` | `Math3.A3`, `Math3/A3/` | `Math3.A3` | A3 Groups |
 | `A4` | `Math3.A4`, `Math3/A4/` | `Math3.A4` | A4 Rings |
 | `N3` | `Math3.N3`, `Math3/N3/` | `Math3.N3` | N3 Real Analysis |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
