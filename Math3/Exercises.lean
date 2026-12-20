@@ -136,6 +136,7 @@ import Math3.Exercises.G3.Ch01SpaceCurves
 import Math3.Exercises.G3.Ch02GlobalPlaneCurves
 import Math3.Exercises.G3.Ch03RegularSurfaces
 import Math3.Exercises.G3.Ch04FirstFundamentalForm
+import Math3.Exercises.G3.Ch05GaussMap
 
 /-!
 # Exercises
