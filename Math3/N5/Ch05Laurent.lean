@@ -87,7 +87,11 @@ theorem bernoulli_numbers :
     bernoulli 0 = 1 ∧
       (∀ n ≥ 1, ∑ k ∈ Finset.range (n + 1), ((n + 1).choose k : ℚ) * bernoulli k = 0) ∧
       bernoulli 1 = -1 / 2 ∧ ∀ n, Odd n → 3 ≤ n → bernoulli n = 0 :=
-  ⟨bernoulli_zero, fun n hn => by rw [sum_bernoulli, if_neg (by omega)], bernoulli_one,
+  ⟨bernoulli_zero, fun n hn => by
+      rw [sum_bernoulli]
+      split_ifs with h
+      · omega
+      · rfl, bernoulli_one,
     fun _ ho h3 => bernoulli_eq_zero_of_odd ho (by omega)⟩
 
 /-! ### Isolated singularities -/
@@ -190,7 +194,7 @@ def IsMeromorphicBook (f : ℂ → ℂ) (U : Set ℂ) : Prop :=
 
 /-- The singularity of `f` at `∞` is the singularity at `0` of `g(w) = f(1/w)`. -/
 @[book "def:laur-infinity"]
-def atInftyBook (f : ℂ → ℂ) : ℂ → ℂ :=
+noncomputable def atInftyBook (f : ℂ → ℂ) : ℂ → ℂ :=
   fun w => f w⁻¹
 
 end Math3.N5
