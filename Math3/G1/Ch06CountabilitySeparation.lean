@@ -44,7 +44,6 @@ def IsFirstCountableBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The first countable spaces of the book are the spaces with `FirstCountableTopology X` in
 Mathlib. -/
-@[book "def:sax-first-countable"]
 theorem isFirstCountableBook_iff : IsFirstCountableBook X ↔ FirstCountableTopology X := by
   constructor
   · intro h
@@ -66,7 +65,6 @@ def IsSecondCountableBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The second countable spaces of the book are the spaces with `SecondCountableTopology X` in
 Mathlib. -/
-@[book "def:sax-second-countable"]
 theorem isSecondCountableBook_iff : IsSecondCountableBook X ↔ SecondCountableTopology X := by
   constructor
   · rintro ⟨B, hBc, hB⟩
@@ -82,7 +80,6 @@ def IsLindelofBook (X : Type u) [TopologicalSpace X] : Prop :=
     ∃ t : Set ι, t.Countable ∧ ⋃ i ∈ t, U i = univ
 
 /-- The Lindelöf spaces of the book are the spaces with `LindelofSpace X` in Mathlib. -/
-@[book "def:sax-lindelof"]
 theorem isLindelofBook_iff (X : Type u) [TopologicalSpace X] :
     IsLindelofBook X ↔ LindelofSpace X := by
   rw [← isLindelof_univ_iff, isLindelof_iff_countable_subcover]
@@ -126,7 +123,6 @@ def IsT0Book (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ x y : X, x ≠ y → ∃ U : Set X, IsOpen U ∧ ((x ∈ U ∧ y ∉ U) ∨ (y ∈ U ∧ x ∉ U))
 
 /-- The `T₀` spaces of the book are the spaces with `T0Space X` in Mathlib. -/
-@[book "def:sax-t0"]
 theorem isT0Book_iff : IsT0Book X ↔ T0Space X := by
   rw [t0Space_iff_exists_isOpen_xor_mem]
   rfl
@@ -138,7 +134,6 @@ def IsT1Book (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ x y : X, x ≠ y → ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ y ∉ U
 
 /-- The `T₁` spaces of the book are the spaces with `T1Space X` in Mathlib. -/
-@[book "def:sax-t1"]
 theorem isT1Book_iff : IsT1Book X ↔ T1Space X := by
   rw [t1Space_iff_exists_open]
   rfl
@@ -163,7 +158,6 @@ def IsRegularBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The regular spaces of the book are the spaces with `T1Space X` and `RegularSpace X` in
 Mathlib. -/
-@[book "def:sax-regular"]
 theorem isRegularBook_iff : IsRegularBook X ↔ T1Space X ∧ RegularSpace X := by
   refine and_congr_right fun _ => ⟨fun h => ⟨fun {s a} hs ha => ?_⟩, fun h F x hF hx => ?_⟩
   · obtain ⟨U, V, hU, hV, hsU, haV, hUV⟩ := h s a hs ha
@@ -183,7 +177,6 @@ def IsNormalBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The normal spaces of the book are the spaces with `T1Space X` and `NormalSpace X` in
 Mathlib. -/
-@[book "def:sax-normal"]
 theorem isNormalBook_iff : IsNormalBook X ↔ T1Space X ∧ NormalSpace X :=
   and_congr_right fun _ => ⟨fun h => ⟨h⟩, fun h => h.normal⟩
 
