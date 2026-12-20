@@ -146,7 +146,10 @@ theorem surfSphere_normal_dot (a φ θ : ℝ) :
     surfNormal (surfSphere a) (φ, θ) ⬝ᵥ surfNormal (surfSphere a) (φ, θ) =
       (a ^ 2 * sin φ) ^ 2 := by
   have hd : DifferentiableAt ℝ (surfSphere a) (φ, θ) :=
-    differentiableAt_pi.2 fun i => by fin_cases i <;> simp [surfSphere] <;> fun_prop
+    differentiableAt_pi.2 fun i => by
+      fin_cases i <;>
+        simp only [surfSphere, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+          cons_val_zero, cons_val_one, cons_val] <;> fun_prop
   have e1 : surfRu (surfSphere a) (φ, θ) = ![a * cos φ * cos θ, a * cos φ * sin θ, a * -sin φ] :=
     (surf_hasDerivAt_u hd).unique (surf_hasDerivAt_vec
       (((hasDerivAt_sin φ).const_mul a).mul_const (cos θ))
@@ -200,8 +203,9 @@ theorem graph_surface_area {D : Set (ℝ × ℝ)} (hD : MeasurableSet D) {f : �
   have hfp := hf (u, v) hp
   have hd : DifferentiableAt ℝ (surfGraph f) (u, v) :=
     differentiableAt_pi.2 fun i => by
-      fin_cases i <;> simp [surfGraph]
-      fun_prop
+      fin_cases i <;>
+        simp only [surfGraph, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+          cons_val_zero, cons_val_one, cons_val] <;> fun_prop
   have e1 : surfRu (surfGraph f) (u, v) = ![1, 0, fderiv ℝ f (u, v) (1, 0)] :=
     (surf_hasDerivAt_u hd).unique
       (surf_hasDerivAt_vec (hasDerivAt_id' u) (hasDerivAt_const u v) (surf_hasDerivAt_u hfp))
