@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G3 Chapter 7 in `Math3.G3`: the Christoffel symbols and their linear systems, the formula of Brioschi in orthogonal and in isothermal coordinates, intrinsic properties, abstract surfaces, and the algorithms of the Christoffel symbols and of the formula of Brioschi, with 8 ties, and the Lean exercise `exr:egr-lean` in `Math3.Exercises.G3.Ch07TheoremaEgregium` with its solution in `Math3.Solutions.G3.Ch07TheoremaEgregium`.
+
 ## v0.2.17 (2026-12-21)
 
 ### Added

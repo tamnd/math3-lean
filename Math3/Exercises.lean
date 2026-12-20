@@ -142,6 +142,7 @@ import Math3.Exercises.G3.Ch03RegularSurfaces
 import Math3.Exercises.G3.Ch04FirstFundamentalForm
 import Math3.Exercises.G3.Ch05GaussMap
 import Math3.Exercises.G3.Ch06GaussCurvature
+import Math3.Exercises.G3.Ch07TheoremaEgregium
 import Math3.Exercises.N5.Ch01Holomorphic
 import Math3.Exercises.N5.Ch02PowerSeries
 import Math3.Exercises.N5.Ch03Cauchy
