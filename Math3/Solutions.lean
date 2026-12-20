@@ -78,6 +78,11 @@ import Math3.Solutions.N2.Ch01Rn
 import Math3.Solutions.N2.Ch02OpenSets
 import Math3.Solutions.N2.Ch03Curves
 import Math3.Solutions.N2.Ch04TotalDerivative
+import Math3.Solutions.N3.Ch01MetricSpaces
+import Math3.Solutions.N3.Ch02OpenClosed
+import Math3.Solutions.N3.Ch03CompleteSpaces
+import Math3.Solutions.N3.Ch04Compactness
+import Math3.Solutions.N3.Ch05ContinuousMaps
 
 /-!
 # Solutions
