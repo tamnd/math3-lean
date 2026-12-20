@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.LagrangeMultipliers
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -272,7 +273,7 @@ theorem lag_am_gm (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) :
     fun h i _ j _ => h i j⟩⟩
 
 /-- The quadratic form `Q(x) = x · T x` of a linear map `T` of `ℝ^n`. -/
-def lagQuadForm (T : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
+noncomputable def lagQuadForm (T : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪x, T x⟫_ℝ
 
@@ -360,8 +361,11 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
   refine ⟨l, hl, ?_⟩
   obtain ⟨v, hv⟩ : ∃ v, fderiv ℝ g a v ≠ 0 := by
     by_contra h
-    push_neg at h
-    exact hg0 (ContinuousLinearMap.ext h)
+    refine hg0 (ContinuousLinearMap.ext fun v => ?_)
+    have h' : fderiv ℝ g a v = 0 := by
+      by_contra hv
+      exact h ⟨v, hv⟩
+    simpa using h'
   set y := -(fderiv ℝ g a v) • v with hy
   have hd : fderiv ℝ g a y < 0 := by
     have := mul_self_pos.2 hv
@@ -387,14 +391,13 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
   have h1 := hψ.tendsto_slope_zero_right.eventually_lt_const hd
   have hin : ∀ᶠ t in 𝓝[>] (0 : ℝ), a + t • y ∈ U ∩ {x | g x ≤ c} := by
     filter_upwards [h1, eventually_mem_nhdsWithin,
-      hlim.mono_left nhdsWithin_le_nhds (hU.mem_nhds ha)] with t ht ht0 htU
+      (hlim.mono_left nhdsWithin_le_nhds).eventually (hU.eventually_mem ha)] with t ht ht0 htU
     refine ⟨htU, ?_⟩
     simp only [Function.comp_apply, zero_add, zero_smul, add_zero, smul_eq_mul] at ht
     have ht0' : (0 : ℝ) < t := ht0
     have hpos : 0 < t⁻¹ := inv_pos.2 ht0'
     change g (a + t • y) ≤ c
-    by_contra hX
-    push_neg at hX
+    refine not_lt.1 fun hX => ?_
     have := mul_pos hpos (show 0 < g (a + t • y) - g a by linarith)
     linarith
   have htend : Tendsto (fun t : ℝ => a + t • y) (𝓝[>] 0) (𝓝[U ∩ {x | g x ≤ c}] a) :=
@@ -406,11 +409,13 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
     filter_upwards [hle, eventually_mem_nhdsWithin] with t ht ht0
     simp only [Function.comp_apply, zero_add, zero_smul, add_zero, smul_eq_mul]
     have ht0' : (0 : ℝ) < t := ht0
-    nlinarith [inv_pos.2 ht0']
+    exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 ht0').le (sub_nonpos.2 ht)
   have hDl : fderiv ℝ f a y = l * fderiv ℝ g a y := by
     rw [hl]
     rfl
-  nlinarith
+  by_contra hneg
+  have := mul_pos_of_neg_of_neg (not_le.1 hneg) hd
+  linarith
 
 /-- The sign of the multiplier: let `f` and `g` be of class `C^1` on an open set `U` of `ℝ^n`, and
 let `D = {x ∈ U : g(x) ≤ c}`. Suppose that `f` has a local maximum on `D` at a point `a` with
@@ -427,7 +432,7 @@ theorem lag_boundary_sign {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       ∃ l : ℝ, fderiv ℝ f a = l • fderiv ℝ g a ∧ l ≤ 0) := by
   refine ⟨lag_boundary_sign_max hU hf hg ha hga hg0, fun hmin => ?_⟩
   obtain ⟨l, hl, hl0⟩ := lag_boundary_sign_max hU hf.neg hg ha hga hg0 hmin.neg
-  rw [fderiv_neg] at hl
+  rw [fderiv_fun_neg] at hl
   refine ⟨-l, ?_, by linarith⟩
   rw [neg_smul, ← hl, neg_neg]
 
