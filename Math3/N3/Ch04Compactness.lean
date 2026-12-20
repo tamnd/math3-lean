@@ -128,9 +128,9 @@ theorem sequential_complete :
     (IsSeqCompact (univ : Set X) → CompleteSpace X) ∧
     ∀ K : Set X, IsSeqCompact K → CompleteSpace K := by
   refine ⟨fun h => ?_, fun K h => ?_⟩
-  · haveI : CompactSpace X := isCompact_univ_iff.mp h.isCompact
+  · have : CompactSpace X := isCompact_univ_iff.mp h.isCompact
     infer_instance
-  · haveI : CompactSpace K := isCompact_iff_compactSpace.mp h.isCompact
+  · have : CompactSpace K := isCompact_iff_compactSpace.mp h.isCompact
     infer_instance
 
 /-! ### Totally bounded sets -/
@@ -169,7 +169,7 @@ theorem net_inside (A : Set X) :
     · intro y hy
       simp only [Finset.coe_image, Finset.coe_filter, mem_image, mem_ofPred_eq] at hy
       obtain ⟨s, ⟨-, hs⟩, rfl⟩ := hy
-      simp only [f, dif_pos hs]
+      simp only [f, hs, ↓reduceDIte]
       exact hs.some_mem.2
     · exact Finset.card_image_le.trans (Finset.card_filter_le _ _)
     · intro x hx
@@ -177,7 +177,7 @@ theorem net_inside (A : Set X) :
       have hne : (ball s ε ∩ A).Nonempty := ⟨x, hxs, hx⟩
       refine mem_iUnion₂.mpr ⟨f s, ?_, ?_⟩
       · exact Finset.mem_image_of_mem f (Finset.mem_filter.mpr ⟨hs, hne⟩)
-      · simp only [f, dif_pos hne]
+      · simp only [f, hne, ↓reduceDIte]
         have h1 : dist x s < ε := hxs
         have h2 : dist hne.some s < ε := hne.some_mem.1
         rw [mem_ball]
@@ -285,11 +285,12 @@ theorem compact_fip :
     rw [← isCompact_univ_iff]
     refine isCompact_of_finite_subfamily_closed fun {ι} t ht hempty => ?_
     by_contra hne
-    push_neg at hne
     have hfip : HasFIP t := fun u => by
-      simpa [nonempty_iff_ne_empty] using hne u
+      by_contra h'
+      rw [not_nonempty_iff_eq_empty] at h'
+      exact hne ⟨u, by rw [h']; exact disjoint_empty _⟩
     obtain ⟨x, hx⟩ := h ι t ht hfip
-    exact (eq_empty_iff_forall_notMem.mp hempty) x ⟨mem_univ x, hx⟩
+    exact hempty.ne_of_mem (mem_univ x) hx rfl
 
 /-- Let `K_1 ⊇ K_2 ⊇ ⋯` be nonempty compact sets of `X`. Then `⋂ K_n` is nonempty and compact. -/
 @[book "cor:cpt-nested-compact"]

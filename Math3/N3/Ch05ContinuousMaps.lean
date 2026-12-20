@@ -137,7 +137,12 @@ theorem topological (f : X ≃ₜ Y) :
     (TopologicalSpace.SeparableSpace X ↔ TopologicalSpace.SeparableSpace Y) ∧
     (CompactSpace X ↔ CompactSpace Y) := by
   have hdense : ∀ A : Set X, Dense A ↔ Dense (f '' A) := fun A => by
-    simp only [← closure_eq_univ_iff, ← f.image_closure, image_eq_univ_iff_of_bijective f.bijective]
+    rw [dense_iff_closure_eq, dense_iff_closure_eq, ← f.image_closure]
+    constructor
+    · intro h
+      rw [h, image_univ, f.surjective.range_eq]
+    · intro h
+      rw [← f.injective.preimage_image (closure A), h, preimage_univ]
   refine ⟨fun u x => f.isInducing.tendsto_nhds_iff, fun A => ⟨f.isOpen_image.symm,
     f.isClosed_image.symm, hdense A, f.image_closure A⟩, fun x => ?_, ?_, ?_⟩
   · rw [← f.isOpen_image, image_singleton]
@@ -207,7 +212,7 @@ def IsUniformlyContinuous (f : X → Y) : Prop :=
 /-- The uniformly continuous maps of the book are those of Mathlib. -/
 theorem isUniformlyContinuous_iff (f : X → Y) : IsUniformlyContinuous f ↔ UniformContinuous f := by
   rw [Metric.uniformContinuous_iff]
-  exact forall₂_congr fun ε _ => exists₂_congr fun δ _ => ⟨fun h x y => h x y, fun h x y => h⟩
+  exact Iff.rfl
 
 /-- Let `K` be a compact metric space. Each continuous map `f : K → Y` is uniformly continuous. -/
 @[book "thm:mcont-heine-cantor"]
