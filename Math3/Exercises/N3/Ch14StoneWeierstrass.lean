@@ -3,7 +3,8 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
-import Mathlib.Topology.ContinuousMap.Polynomial
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.ContinuousMap.Weierstrass
 import Math3.Core
 
 /-!
@@ -25,7 +26,7 @@ some polynomial `p` satisfies `|p(x) - |x|| < 1/100` for all `x ∈ [-1, 1]`, an
 `polynomialFunctions (Set.Icc (0 : ℝ) 1)` is the whole space. -/
 @[book "exr:sw-lean"]
 def SwLean : Prop :=
-  (∃ p : ℝ[X], ∀ x ∈ Icc (-1 : ℝ) 1, |p.eval x - |x|| < 1 / 100) ∧
+  (∃ p : ℝ[X], ∀ x ∈ Icc (-1 : ℝ) 1, |p.eval x - abs x| < 1 / 100) ∧
     (polynomialFunctions (Icc (0 : ℝ) 1)).topologicalClosure = ⊤
 
 /-- Replace `sorry` by your proof. -/

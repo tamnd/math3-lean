@@ -52,6 +52,7 @@ def IsFunctionAlgebraBook (A : Set C(K, ℝ)) : Prop :=
   0 ∈ A ∧ (∀ f ∈ A, ∀ g ∈ A, f + g ∈ A) ∧ (∀ (c : ℝ), ∀ f ∈ A, c • f ∈ A) ∧
     ∀ f ∈ A, ∀ g ∈ A, f * g ∈ A
 
+omit [CompactSpace K] in
 /-- A subalgebra of Mathlib is an algebra of functions in the sense of the book. -/
 theorem subalgebra_isFunctionAlgebraBook (A : Subalgebra ℝ C(K, ℝ)) :
     IsFunctionAlgebraBook (A : Set C(K, ℝ)) :=
@@ -79,6 +80,7 @@ has `f(x) ≠ 0`. -/
 def VanishesAtNoPointBook (A : Set C(K, ℝ)) : Prop :=
   ∀ x : K, ∃ f ∈ A, f x ≠ 0
 
+omit [CompactSpace K] in
 /-- For a subalgebra, separating points in the sense of the book is `SeparatesPoints` of Mathlib. -/
 theorem separatesPointsBook_iff (A : Subalgebra ℝ C(K, ℝ)) :
     SeparatesPointsBook (A : Set C(K, ℝ)) ↔ A.SeparatesPoints := by
@@ -90,20 +92,23 @@ theorem separatesPointsBook_iff (A : Subalgebra ℝ C(K, ℝ)) :
     obtain ⟨_, ⟨f, hf, rfl⟩, hne⟩ := H h
     exact ⟨f, hf, hne⟩
 
+omit [CompactSpace K] in
 /-- A subalgebra of Mathlib contains the constant `1`, so it vanishes at no point. -/
 theorem subalgebra_vanishesAtNoPointBook (A : Subalgebra ℝ C(K, ℝ)) :
     VanishesAtNoPointBook (A : Set C(K, ℝ)) :=
   fun _ => ⟨1, A.one_mem, one_ne_zero⟩
 
+omit [CompactSpace K] in
 /-- Let `A` be a subalgebra of `C(K)` that separates points and vanishes at no point. Let `x₁ ≠ x₂`
 be points of `K`, and let `c₁, c₂ ∈ ℝ`. Then some `f ∈ A` has `f(x₁) = c₁` and `f(x₂) = c₂`. -/
 @[book "lem:sw-two-points"]
 theorem two_points (A : Subalgebra ℝ C(K, ℝ)) (hA : SeparatesPointsBook (A : Set C(K, ℝ)))
     {x₁ x₂ : K} (hx : x₁ ≠ x₂) (c₁ c₂ : ℝ) : ∃ f ∈ A, f x₁ = c₁ ∧ f x₂ = c₂ := by
+  classical
   obtain ⟨f, hf, h1, h2⟩ :=
     ((separatesPointsBook_iff A).1 hA).strongly (fun z => if z = x₁ then c₁ else c₂) x₁ x₂
-  rw [if_pos rfl] at h1
-  rw [if_neg hx.symm] at h2
+  simp only [ite_true] at h1
+  simp only [hx.symm, ite_false] at h2
   exact ⟨f, hf, h1, h2⟩
 
 /-- Let `A` be a subalgebra of `C(K)`. If `f ∈ closure A`, then `|f| ∈ closure A`. -/

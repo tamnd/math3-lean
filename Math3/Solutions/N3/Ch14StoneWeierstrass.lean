@@ -26,7 +26,7 @@ since the polynomials separate points (`polynomialFunctions_separatesPoints`). -
 theorem swLean : SwLean :=
   ⟨exists_polynomial_near_of_continuousOn (-1) 1 (fun x => |x|) continuous_abs.continuousOn
       (1 / 100) (by norm_num),
-    ContinuousMap.subalgebra_topologicalClosure_eq_top_of_separatesPoints _
-      (polynomialFunctions_separatesPoints _)⟩
+    ContinuousMap.subalgebra_topologicalClosure_eq_top_of_separatesPoints
+      (polynomialFunctions (Icc (0 : ℝ) 1)) (polynomialFunctions_separatesPoints (Icc (0 : ℝ) 1))⟩
 
 end Math3.Solutions.N3

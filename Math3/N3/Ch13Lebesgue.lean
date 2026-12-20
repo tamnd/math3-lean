@@ -77,7 +77,7 @@ theorem hasMeasureZeroBook_iff (A : Set ℝ) : HasMeasureZeroBook A ↔ volume A
           (le_tsum (fun i => StieltjesFunction.id.length (t i)) n)
       have hlt : StieltjesFunction.id.length (t n) < StieltjesFunction.id.length (t n) + η n :=
         ENNReal.lt_add_right hfin (by exact_mod_cast (hη0 n).ne')
-      have hlt' : (⨅ (a) (b) (_ : t n \ StieltjesFunction.botSet ⊆ Ioc a b),
+      have hlt' : (⨅ (a) (b) (_ : t n \ botSet ⊆ Ioc a b),
           ENNReal.ofReal (StieltjesFunction.id b - StieltjesFunction.id a)) <
             StieltjesFunction.id.length (t n) + η n := by
         rw [← StieltjesFunction.length_eq]
