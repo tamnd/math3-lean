@@ -11,6 +11,7 @@ import Math3.N2.Ch04TotalDerivative
 import Math3.N2.Ch05ChainRule
 import Math3.N2.Ch06HigherDerivatives
 import Math3.N2.Ch07Extrema
+import Math3.N2.Ch08InverseImplicit
 
 /-!
 # N2 Multivariable Calculus
