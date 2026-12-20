@@ -42,7 +42,6 @@ def IsCompactSpaceBook (X : Type u) [TopologicalSpace X] : Prop :=
 
 /-- The compact spaces of the book are the spaces with `CompactSpace X` in Mathlib, and a subset
 `K` is compact as a subspace exactly when `IsCompact K`. -/
-@[book "def:tcpt-compact"]
 theorem isCompactSpaceBook_iff (X : Type u) [TopologicalSpace X] :
     (IsCompactSpaceBook X ↔ CompactSpace X) ∧ ∀ K : Set X, IsCompactSpaceBook K ↔ IsCompact K := by
   have key : ∀ (Z : Type u) [TopologicalSpace Z], IsCompactSpaceBook Z ↔ CompactSpace Z := by
@@ -79,7 +78,6 @@ def IsHausdorffBook (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ x y : X, x ≠ y → ∃ U V : Set X, IsOpen U ∧ IsOpen V ∧ x ∈ U ∧ y ∈ V ∧ Disjoint U V
 
 /-- The Hausdorff spaces of the book are the spaces with `T2Space X` in Mathlib. -/
-@[book "def:tcpt-hausdorff"]
 theorem isHausdorffBook_iff : IsHausdorffBook X ↔ T2Space X :=
   ⟨fun h => ⟨fun x y hxy => h x y hxy⟩, fun h _ _ hxy => h.t2 hxy⟩
 
@@ -163,7 +161,6 @@ def IsCountablyCompactBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The countably compact spaces of the book are the spaces with `CountablyCompactSpace X` in
 Mathlib. -/
-@[book "def:tcpt-countably-compact"]
 theorem isCountablyCompactBook_iff : IsCountablyCompactBook X ↔ CountablyCompactSpace X := by
   rw [← isCountablyCompact_univ_iff, isCountablyCompact_iff_countable_open_cover]
   simp only [univ_subset_iff]
@@ -202,7 +199,6 @@ def IsLocallyCompactBook (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-- The locally compact spaces of the book are the spaces with `WeaklyLocallyCompactSpace X` in
 Mathlib. -/
-@[book "def:tcpt-locally-compact"]
 theorem isLocallyCompactBook_iff : IsLocallyCompactBook X ↔ WeaklyLocallyCompactSpace X := by
   constructor
   · intro h
@@ -222,7 +218,6 @@ def onePointOpenBook (s : Set (OnePoint X)) : Prop :=
     ∃ K : Set X, IsClosed K ∧ IsCompact K ∧ s = ((↑) '' K)ᶜ
 
 /-- The open sets of the book are the open sets of `OnePoint X` in Mathlib. -/
-@[book "def:tcpt-one-point"]
 theorem onePointOpenBook_iff (s : Set (OnePoint X)) : onePointOpenBook s ↔ IsOpen s := by
   constructor
   · rintro (⟨U, hU, rfl⟩ | ⟨K, hK, hK', rfl⟩)
@@ -281,7 +276,6 @@ def IsProperBook (f : X → Y) : Prop :=
 
 /-- When `Y` is a locally compact Hausdorff space, the proper maps of the book are the maps with
 `IsProperMap f` in Mathlib. -/
-@[book "def:tcpt-proper"]
 theorem isProperBook_iff [T2Space Y] [WeaklyLocallyCompactSpace Y] (f : X → Y) :
     IsProperBook f ↔ IsProperMap f :=
   isProperMap_iff_isCompact_preimage.symm
