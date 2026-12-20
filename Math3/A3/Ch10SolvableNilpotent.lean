@@ -237,7 +237,7 @@ theorem lower_le_central {H : ℕ → Subgroup G} (hH : Subgroup.IsDescendingCen
 theorem central_le_upper {H : ℕ → Subgroup G} {n : ℕ} (hH : IsCentralSeries G H n) (i : ℕ) :
     H (n - i) ≤ Subgroup.upperCentralSeries G i :=
   Subgroup.ascending_central_series_le_upper _
-    (Subgroup.is_ascending_rev_series_of_is_descending hH.2 hH.1) i
+    (Subgroup.is_ascending_rev_series_of_is_descending (hn := hH.2) (hdesc := hH.1)) i
 
 /-- **Proposition (The two series and any central series), third part.** For each `c ≥ 0`,
 `γ_{c+1} = {e}` exactly when `Z_c = G`. -/

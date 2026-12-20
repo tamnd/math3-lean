@@ -30,7 +30,8 @@ index, and the index of `M` is the order of `G/M`. -/
 @[book "exr:solv-maximal-normal"]
 theorem solvMaximalNormal : SolvMaximalNormal := by
   intro G _ _ _ M hM
-  refine ⟨NormalizerCondition.normal_of_coatom M Group.normalizerCondition_of_isNilpotent hM, ?_⟩
+  refine ⟨Subgroup.NormalizerCondition.normal_of_coatom M
+    Group.normalizerCondition_of_isNilpotent hM, ?_⟩
   rw [← Subgroup.index_eq_card]
   exact (Subgroup.isCoatom_iff_index_prime M).mp hM
 

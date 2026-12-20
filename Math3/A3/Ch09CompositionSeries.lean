@@ -107,7 +107,7 @@ theorem quotient_isSimpleGroup_iff (N : Subgroup G) [N.Normal] (hN : N ≠ ⊤) 
   · intro h M hM hNM
     have hmap : (M.map (QuotientGroup.mk' N)).Normal :=
       hM.map _ (QuotientGroup.mk'_surjective N)
-    rcases h.eq_bot_or_eq_top_of_normal _ hmap with h1 | h1
+    rcases h.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' N)) with h1 | h1
     · left
       refine le_antisymm (fun x hx => ?_) hNM
       have hx' : (x : G ⧸ N) ∈ M.map (QuotientGroup.mk' N) := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
@@ -197,7 +197,7 @@ private theorem p_group_chain [Finite G] {p : ℕ} [Fact p.Prime] (m : ℕ) :
     have hKi : (L.comap (QuotientGroup.mk' H)).index = p ^ m := by
       have h1 := L.card_mul_index
       rw [hLcard, hQ, pow_succ'] at h1
-      rw [Subgroup.index_comap_of_surjective (QuotientGroup.mk'_surjective H)]
+      rw [L.index_comap_of_surjective (QuotientGroup.mk'_surjective H)]
       exact Nat.eq_of_mul_eq_mul_left (Fact.out : p.Prime).pos h1
     have hHK : H ≤ L.comap (QuotientGroup.mk' H) := by
       intro x hx
