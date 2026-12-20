@@ -9,6 +9,7 @@ import Math3.N2.Ch02OpenSets
 import Math3.N2.Ch03Curves
 import Math3.N2.Ch04TotalDerivative
 import Math3.N2.Ch05ChainRule
+import Math3.N2.Ch06HigherDerivatives
 
 /-!
 # N2 Multivariable Calculus
