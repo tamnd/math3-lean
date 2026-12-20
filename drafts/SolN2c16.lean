@@ -16,10 +16,11 @@ namespace Math3.Solutions.N2
 
 open Math3.Exercises.N2
 
-/-- Solution of the exercise `exr:df-lean`: apply `extDeriv_extDeriv`. Over `ℝ` the smoothness
-`minSmoothness ℝ 2` is `2`, and `2 ≤ ∞`, so `simp` closes the side condition. For `E = ℝ^3` this
+/-- Solution of the exercise `exr:df-lean`: apply `extDeriv_extDeriv`. A form of class `C^∞` is of
+class `C^2`, and over `ℝ` the smoothness `minSmoothness ℝ 2` is `2`. For `E = ℝ^3` this
 is the identity `div (curl F) = 0` of Chapter 15. -/
-theorem dfLean_solution : DfLean :=
-  fun _ _ _ _ h => extDeriv_extDeriv h (by simp)
+@[book "exr:df-lean"]
+theorem dfLean : DfLean :=
+  fun _ _ _ _ h => extDeriv_extDeriv (r := 2) (by simpa using contDiff_infty.1 h 2) (by simp)
 
 end Math3.Solutions.N2

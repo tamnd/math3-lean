@@ -25,8 +25,8 @@ and the divergence is continuous, so it is integrable on the compact box. -/
 theorem sgGaussLean : SgGaussLean := by
   intro F hF a b hab
   have hc : Continuous fun x => ∑ i, fderiv ℝ (F i) x (Pi.single i 1) :=
-    continuous_finset_sum _ fun i _ =>
-      ((hF i).continuous_fderiv le_rfl).clm_apply continuous_const
+    continuous_finsetSum _ fun i _ =>
+      ((hF i).continuous_fderiv one_ne_zero).clm_apply continuous_const
   exact integral_divergence_of_hasFDerivAt_off_countable' a b hab F
     (fun i x => fderiv ℝ (F i) x) ∅ countable_empty (fun i => (hF i).continuous.continuousOn)
     (fun x _ i => ((hF i).differentiable one_ne_zero x).hasFDerivAt)

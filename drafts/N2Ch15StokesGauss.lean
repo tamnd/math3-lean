@@ -115,7 +115,7 @@ theorem gauss_box {U : Set (Fin 3 → ℝ)} (hU : IsOpen U) {F : (Fin 3 → ℝ)
   have hd : ∀ x ∈ U, HasFDerivAt F (fderiv ℝ F x) x := fun x hx =>
     ((hF.contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero).hasFDerivAt
   have hc : ContinuousOn (fun x => ∑ i, fderiv ℝ F x (Pi.single i 1) i) U :=
-    continuousOn_finset_sum _ fun i _ =>
+    continuousOn_finsetSum _ fun i _ =>
       (continuous_apply i).comp_continuousOn
         ((hF.continuousOn_fderiv_of_isOpen hU le_rfl).clm_apply continuousOn_const)
   simp only [sgDiv, sgPartial]
@@ -138,7 +138,7 @@ boundary are not part of the definition. -/
 def SgElementarySolid (E : Set (Fin 3 → ℝ)) : Prop :=
   ∀ k : Fin 3, ∃ (D : Set (Fin 2 → ℝ)) (φ ψ : (Fin 2 → ℝ) → ℝ), IsCompact D ∧
     ContinuousOn φ D ∧ ContinuousOn ψ D ∧ (∀ y ∈ D, φ y ≤ ψ y) ∧
-    E = {x | k.removeNth x ∈ D ∧ φ (k.removeNth x) ≤ x k ∧ x k ≤ ψ (k.removeNth x)}
+    E = {x | (k.removeNth x : Fin 2 → ℝ) ∈ D ∧ φ (k.removeNth x) ≤ x k ∧ x k ≤ ψ (k.removeNth x)}
 
 /-! ### Applications -/
 
@@ -179,7 +179,8 @@ theorem sg_zero_integral {U : Set (Fin 3 → ℝ)} (hU : IsOpen U) {g : (Fin 3 �
     (fun x hx => le_of_lt (show g p / 2 < g x from (hsub hx).2))
     ((hg.mono fun x hx => (hsub hx).1).integrableOn_compact isCompact_Icc)
   rw [h _ _ fun x hx => (hsub hx).1, Measure.real, Real.volume_Icc_pi_toReal hle] at hint
-  have hprod : 0 < ∏ i : Fin 3, ((p + fun _ => δ) i - (p - fun _ => δ) i) :=
+  have hprod :
+      0 < ∏ i : Fin 3, ((p + fun _ => δ : Fin 3 → ℝ) i - (p - fun _ => δ : Fin 3 → ℝ) i) :=
     Finset.prod_pos fun i _ => by
       simp only [Pi.sub_apply, Pi.add_apply]
       linarith
@@ -200,7 +201,8 @@ theorem sg_partial_grad {f : (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ}
     refine hasFDerivAt_pi.2 fun i => ?_
     have := hf.hasFDerivAt.clm_apply (hasFDerivAt_const (Pi.single i 1 : Fin 3 → ℝ) x)
     simpa using this
-  rw [sgPartial, sgGrad, h.fderiv]
+  unfold sgPartial sgGrad
+  rw [h.fderiv]
   rfl
 
 /-- The curl of a gradient is zero: let `f` be of class `C^2` on an open set `U ⊆ ℝ^3`. Then
@@ -265,7 +267,7 @@ theorem div_curl_zero {U : Set (Fin 3 → ℝ)} (hU : IsOpen U) {F : (Fin 3 → 
   rw [sg_partial_of_hasFDerivAt hG 0 0 (fun y => by simp [sgCurl]) ((p 2 1).sub (p 1 2)),
     sg_partial_of_hasFDerivAt hG 1 1 (fun y => by simp [sgCurl]) ((p 0 2).sub (p 2 0)),
     sg_partial_of_hasFDerivAt hG 2 2 (fun y => by simp [sgCurl]) ((p 1 0).sub (p 0 1))]
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+  simp only [sub_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.flip_apply, ContinuousLinearMap.proj_apply]
   rw [hs (Pi.single 0 1) (Pi.single 1 1), hs (Pi.single 0 1) (Pi.single 2 1),
     hs (Pi.single 1 1) (Pi.single 2 1)]

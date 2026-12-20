@@ -40,8 +40,6 @@ attribute `@[book "<label>"]` with the label of the book.
 namespace Math3.N2
 
 open MeasureTheory Set ContinuousAlternatingMap
-open scoped ContDiff
-
 /-! ### Forms of degree `k` and 1-forms -/
 
 /-- Differential form of degree k: let `k ≥ 1`. A differential form of degree `k` on `U` is an
@@ -118,12 +116,12 @@ def DfClosed {n k : ℕ} (ω : DfForm n k) : Prop :=
 In Lean: the form `η` is smooth, as are all the forms of the chapter when no class is named. -/
 @[book "def:exact-form"]
 def DfExact {n k : ℕ} (ω : DfForm n (k + 1)) : Prop :=
-  ∃ η : DfForm n k, ContDiff ℝ ∞ η ∧ dfD η = ω
+  ∃ η : DfForm n k, ContDiff ℝ (⊤ : ℕ∞) η ∧ dfD η = ω
 
 /-- Each exact form is closed. -/
 theorem DfExact.closed {n k : ℕ} {ω : DfForm n (k + 1)} (h : DfExact ω) : DfClosed ω := by
   obtain ⟨η, hη, rfl⟩ := h
-  exact d_squared_zero (hη.of_le (by exact_mod_cast le_top))
+  exact d_squared_zero (by simpa using contDiff_infty.1 hη 2)
 
 /-! ### The pullback -/
 
@@ -160,7 +158,8 @@ In Lean: a map `c` on `ℝ^k` that is smooth on an open set that contains `[0, 1
 `[0, 1]^k` into `U`. -/
 @[book "def:singular-cube"]
 def DfSingularCube {n k : ℕ} (U : Set (Fin n → ℝ)) (c : (Fin k → ℝ) → Fin n → ℝ) : Prop :=
-  ∃ V : Set (Fin k → ℝ), IsOpen V ∧ Icc 0 1 ⊆ V ∧ ContDiffOn ℝ ∞ c V ∧ MapsTo c (Icc 0 1) U
+  ∃ V : Set (Fin k → ℝ), IsOpen V ∧ Icc 0 1 ⊆ V ∧ ContDiffOn ℝ (⊤ : ℕ∞) c V ∧
+    MapsTo c (Icc 0 1) U
 
 /-- Integral of a form over a cube: let `ω` be a continuous `k`-form on `U` and `c` a singular
 `k`-cube in `U`. The integral of `ω` over `c` is `∫_c ω = ∫_{[0, 1]^k} c^* ω`.
