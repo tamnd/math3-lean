@@ -11,6 +11,10 @@ import Math3.N4.Ch05VariableCoefficients
 import Math3.N4.Ch06SeriesSolutions
 import Math3.N4.Ch07BoundaryValue
 import Math3.N4.Ch08SturmLiouville
+import Math3.N4.Ch09Linearization
+import Math3.N4.Ch10Lyapunov
+import Math3.N4.Ch11PhasePlane
+import Math3.N4.Ch12PoincareBendixson
 
 /-!
 # N4 Ordinary Differential Equations
