@@ -17,6 +17,7 @@ import Math3.N2.Ch11ChangeOfVariables
 import Math3.N2.Ch12LineIntegrals
 import Math3.N2.Ch13Green
 import Math3.N2.Ch09Lagrange
+import Math3.N2.Ch14Surfaces
 
 /-!
 # N2 Multivariable Calculus
