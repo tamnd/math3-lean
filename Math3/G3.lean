@@ -8,6 +8,7 @@ import Math3.G3.Ch02GlobalPlaneCurves
 import Math3.G3.Ch03RegularSurfaces
 import Math3.G3.Ch04FirstFundamentalForm
 import Math3.G3.Ch05GaussMap
+import Math3.G3.Ch06GaussCurvature
 
 /-!
 # G3 Curves and Surfaces
