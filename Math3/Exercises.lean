@@ -128,6 +128,10 @@ import Math3.Exercises.G1.Ch01SpacesBases
 import Math3.Exercises.G1.Ch02MapsHomeomorphisms
 import Math3.Exercises.G1.Ch03SubspacesProducts
 import Math3.Exercises.G1.Ch04Connected
+import Math3.Exercises.G1.Ch05Compact
+import Math3.Exercises.G1.Ch06CountabilitySeparation
+import Math3.Exercises.G1.Ch07UrysohnTietze
+import Math3.Exercises.G1.Ch08FiltersNets
 import Math3.Exercises.G3.Ch01SpaceCurves
 
 /-!
