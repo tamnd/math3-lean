@@ -72,6 +72,7 @@ import Math3.Exercises.P1.Ch12MarkovChains
 import Math3.Exercises.P1.Ch13Simulation
 import Math3.Exercises.N2.Ch01Rn
 import Math3.Exercises.N2.Ch02OpenSets
+import Math3.Exercises.N2.Ch03Curves
 
 /-!
 # Exercises
