@@ -7,6 +7,7 @@ import Math3.F4.Ch02TermsAndTypes
 import Math3.F4.Ch04StructuresAndClasses
 import Math3.F4.Ch05MathlibLayout
 import Math3.F4.Ch07Automation
+import Math3.F4.Ch08SetsFunctionsQuotients
 
 /-!
 # F4 Formal Mathematics

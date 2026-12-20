@@ -57,6 +57,10 @@ import Math3.Solutions.F4.Ch04StructuresAndClasses
 import Math3.Solutions.F4.Ch05MathlibLayout
 import Math3.Solutions.F4.Ch06LemmaSearch
 import Math3.Solutions.F4.Ch07Automation
+import Math3.Solutions.F4.Ch08SetsFunctionsQuotients
+import Math3.Solutions.F4.Ch09FormalizingLinearMaps
+import Math3.Solutions.F4.Ch10LargeProjects
+import Math3.Solutions.F4.Ch11Math3Lean
 import Math3.Solutions.P1.Ch01ProbabilitySpaces
 import Math3.Solutions.P1.Ch02ConditionalProbability
 import Math3.Solutions.P1.Ch03RandomVariables
