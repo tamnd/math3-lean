@@ -82,7 +82,7 @@ noncomputable def wronskianBook (y : Fin n → ℝ → ℝ) (t : ℝ) : ℝ :=
 `y_1(t) y_2'(t) - y_1'(t) y_2(t)`. -/
 theorem wronskianBook_two {y₁ y₂ : ℝ → ℝ} {d₁ d₂ t : ℝ} (h₁ : HasDerivAt y₁ d₁ t)
     (h₂ : HasDerivAt y₂ d₂ t) : wronskianBook ![y₁, y₂] t = y₁ t * d₂ - d₁ * y₂ t := by
-  simp [wronskianBook, Matrix.det_fin_two, iteratedDeriv_one, h₁.deriv, h₂.deriv]
+  simp [wronskianBook, Matrix.det_fin_two, iteratedDeriv_one, h₁.deriv, h₂.deriv, mul_comm]
 
 /-- Let `X` solve `X' = A(t) X` and `W = det X`. Then `W(t) = W(s) exp ∫_s^t tr A`. For `n`
 solutions of a homogeneous equation of order `n`, `W(t) = W(s) exp(-∫_s^t p_{n-1})`.
@@ -103,6 +103,7 @@ theorem abel_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Continuous p)
       (fun u => (y₁ u * d₂ u - d₁ u * y₂ u) * Real.exp (∫ r in s..u, p r)) 0 u := by
     intro u
     convert (((h₁ u).mul (h₂' u)).sub ((h₁' u).mul (h₂ u))).mul (hF u).exp using 1
+    simp only [Pi.sub_apply, Pi.mul_apply]
     ring
   have hc := is_const_of_deriv_eq_zero (fun u => (hg u).differentiableAt)
     (fun u => (hg u).deriv) t s
@@ -122,8 +123,7 @@ theorem wronskian_zero_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Contin
   by_cases h : ∃ s, wronskianBook ![y₁, y₂] s = 0
   · obtain ⟨s, hs⟩ := h
     exact Or.inl fun t => by rw [abel_book hp h₁ h₁' h₂ h₂' s t, hs, zero_mul]
-  · push_neg at h
-    exact Or.inr h
+  · exact Or.inr fun t ht => h ⟨t, ht⟩
 
 /-- Let `r_1`, `r_2` be the roots of `r(r - 1) + a r + b = 0`. A fundamental system of
 `t^2 y'' + a t y' + b y = 0` on `(0, ∞)` is `t^{r_1}`, `t^{r_2}` if `r_1 ≠ r_2` are real.
