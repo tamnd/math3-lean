@@ -34,6 +34,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `N3` | `Math3.N3`, `Math3/N3/` | `Math3.N3` | N3 Real Analysis |
 | `N4` | `Math3.N4`, `Math3/N4/` | `Math3.N4` | N4 Ordinary Differential Equations |
 | `G1` | `Math3.G1`, `Math3/G1/` | `Math3.G1` | G1 Topology |
+| `G3` | `Math3.G3`, `Math3/G3/` | `Math3.G3` | G3 Curves and Surfaces |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |

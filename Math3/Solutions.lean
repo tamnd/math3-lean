@@ -128,6 +128,7 @@ import Math3.Solutions.G1.Ch01SpacesBases
 import Math3.Solutions.G1.Ch02MapsHomeomorphisms
 import Math3.Solutions.G1.Ch03SubspacesProducts
 import Math3.Solutions.G1.Ch04Connected
+import Math3.Solutions.G3.Ch01SpaceCurves
 
 /-!
 # Solutions
