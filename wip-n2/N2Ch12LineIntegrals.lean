@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Convex.Star
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -145,8 +146,8 @@ theorem li_rules {F G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n
       |liIntegral F γ a b| ≤ M * ∫ t in a..b, ‖deriv γ t‖ := by
   refine ⟨?_, fun hbc => integral_add_adjacent_intervals hF hbc, fun M hab hM hL => ?_⟩
   · simp only [liIntegral, inner_add_left, real_inner_smul_left]
-    rw [integral_add hF (hG.const_mul r), integral_const_mul]
-  · rw [liIntegral, ← integral_const_mul, ← Real.norm_eq_abs]
+    rw [integral_add hF (hG.const_mul r), intervalIntegral.integral_const_mul]
+  · rw [liIntegral, ← intervalIntegral.integral_const_mul, ← Real.norm_eq_abs]
     refine norm_integral_le_of_norm_le hab (Eventually.of_forall fun t ht => ?_) (hL.const_mul M)
     rw [Real.norm_eq_abs]
     exact (abs_real_inner_le_norm _ _).trans
@@ -318,7 +319,7 @@ noncomputable def liWinding (γ : ℝ → ℝ × ℝ) (a b : ℝ) (p : ℝ × �
 /-- The unit circle goes once around the origin. -/
 theorem liWinding_circle : liWinding (fun t => (cos t, sin t)) 0 (2 * π) 0 = 1 := by
   have hd : ∀ t, deriv (fun t => (cos t, sin t)) t = (-sin t, cos t) := fun t =>
-    ((hasDerivAt_cos t).prodMk (hasDerivAt_sin t)).deriv
+    (HasDerivAt.prodMk (hasDerivAt_cos t) (hasDerivAt_sin t)).deriv
   have h1 : ∀ t : ℝ, (liAngleField ((cos t, sin t) - 0)).1 *
       (deriv (fun t => (cos t, sin t)) t).1 + (liAngleField ((cos t, sin t) - 0)).2 *
       (deriv (fun t => (cos t, sin t)) t).2 = 1 := by
@@ -327,7 +328,7 @@ theorem liWinding_circle : liWinding (fun t => (cos t, sin t)) 0 (2 * π) 0 = 1 
     simp only [liAngleField, cos_sq_add_sin_sq, div_one]
     nlinarith [sin_sq_add_cos_sq t]
   unfold liWinding
-  rw [integral_congr (g := fun _ => (1 : ℝ)) fun t _ => h1 t, integral_const, sub_zero,
-    smul_eq_mul, mul_one, inv_mul_cancel₀ (by positivity)]
+  rw [integral_congr (g := fun _ => (1 : ℝ)) fun t _ => h1 t, intervalIntegral.integral_const,
+    sub_zero, smul_eq_mul, mul_one, inv_mul_cancel₀ (by positivity)]
 
 end Math3.N2

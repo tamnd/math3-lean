@@ -354,9 +354,10 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
     {c : ℝ} {a : EuclideanSpace ℝ (Fin n)} (ha : a ∈ U) (hga : g a = c)
     (hg0 : fderiv ℝ g a ≠ 0) (hmax : IsLocalMaxOn f (U ∩ {x | g x ≤ c}) a) :
     ∃ l : ℝ, fderiv ℝ f a = l • fderiv ℝ g a ∧ 0 ≤ l := by
+  have hsub : U ∩ {x | g x = c} ⊆ U ∩ {x | g x ≤ c} :=
+    inter_subset_inter_right U fun x (hx : g x = c) => le_of_eq hx
   have hS : IsLocalExtrOn f (U ∩ {x | g x = c}) a :=
-    Or.inr (IsMaxFilter.filter_mono hmax (nhdsWithin_mono a
-      (inter_subset_inter_right U fun x (hx : g x = c) => hx.le)))
+    Or.inr (hmax.filter_mono (nhdsWithin_mono a hsub))
   obtain ⟨l, hl, -⟩ := lagrange_one_constraint hU hf hg ha hga hS hg0
   refine ⟨l, hl, ?_⟩
   obtain ⟨v, hv⟩ : ∃ v, fderiv ℝ g a v ≠ 0 := by
@@ -366,11 +367,10 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
       by_contra hv
       exact h ⟨v, hv⟩
     simpa using h'
-  set y := -(fderiv ℝ g a v) • v with hy
-  have hd : fderiv ℝ g a y < 0 := by
-    have := mul_self_pos.2 hv
-    rw [hy, map_smul, smul_eq_mul, neg_mul]
-    linarith
+  obtain ⟨y, hd⟩ : ∃ y, fderiv ℝ g a y < 0 := by
+    refine ⟨-(fderiv ℝ g a v) • v, ?_⟩
+    rw [map_smul, smul_eq_mul, neg_mul, neg_lt_zero]
+    exact mul_self_pos.2 hv
   have hline : HasDerivAt (fun t : ℝ => a + t • y) y 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const y).const_add a
   have hlim : Tendsto (fun t : ℝ => a + t • y) (𝓝 0) (𝓝 a) := by
@@ -411,11 +411,10 @@ theorem lag_boundary_sign_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpe
     have ht0' : (0 : ℝ) < t := ht0
     exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 ht0').le (sub_nonpos.2 ht)
   have hDl : fderiv ℝ f a y = l * fderiv ℝ g a y := by
-    rw [hl]
-    rfl
-  by_contra hneg
-  have := mul_pos_of_neg_of_neg (not_le.1 hneg) hd
-  linarith
+    rw [hl, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  refine not_lt.1 fun hneg => ?_
+  rw [hDl] at hD
+  exact absurd hD (not_le.2 (mul_pos_of_neg_of_neg hneg hd))
 
 /-- The sign of the multiplier: let `f` and `g` be of class `C^1` on an open set `U` of `ℝ^n`, and
 let `D = {x ∈ U : g(x) ≤ c}`. Suppose that `f` has a local maximum on `D` at a point `a` with

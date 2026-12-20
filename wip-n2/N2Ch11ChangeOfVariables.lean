@@ -173,7 +173,7 @@ noncomputable def covOmega (n : ℕ) : ℝ :=
 
 /-- The volume of the unit ball by the Gamma function, from `EuclideanSpace.volume_ball`. -/
 theorem covOmega_eq {n : ℕ} (hn : 0 < n) : covOmega n = √π ^ n / Gamma (n / 2 + 1) := by
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   rw [covOmega, Measure.real, EuclideanSpace.volume_ball, Fintype.card_fin,
     ENNReal.ofReal_one, one_pow, one_mul, ENNReal.toReal_ofReal]
   exact div_nonneg (by positivity) (Gamma_pos_of_pos (by positivity)).le
