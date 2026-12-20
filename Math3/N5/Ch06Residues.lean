@@ -100,16 +100,12 @@ theorem gaussian_fourier (ξ : ℝ) :
   have hs : ((Real.pi : ℂ) / 1) ^ (1 / 2 : ℂ) = (Real.sqrt Real.pi : ℂ) := by
     rw [div_one, Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
     norm_num
-  calc (∫ x : ℝ, Complex.exp (-(x : ℂ) ^ 2) * Complex.exp (-Complex.I * ξ * x))
-      = ∫ x : ℝ, Complex.exp (Complex.I * -(ξ : ℂ) * x) * Complex.exp (-1 * (x : ℂ) ^ 2) := by
-        congr 1
-        funext x
-        rw [mul_comm]
-        congr 2 <;> ring
-    _ = _ := by
-        rw [h, hs]
-        congr 2
-        ring
+  have hf : (fun x : ℝ => Complex.exp (-(x : ℂ) ^ 2) * Complex.exp (-Complex.I * ξ * x)) =
+      fun x : ℝ => Complex.exp (Complex.I * -(ξ : ℂ) * x) * Complex.exp (-1 * (x : ℂ) ^ 2) := by
+    funext x
+    rw [mul_comm]
+    congr 2 <;> ring
+  rw [hf, h, hs, neg_sq, mul_one]
 
 /-- **Proposition (the sum of the reciprocal squares).** `∑_{n ≥ 1} 1 / n² = π² / 6`.
 
