@@ -150,6 +150,9 @@ import Math3.Solutions.G3.Ch11MinimalSurfaces
 import Math3.Solutions.N5.Ch01Holomorphic
 import Math3.Solutions.N5.Ch02PowerSeries
 import Math3.Solutions.N5.Ch03Cauchy
+import Math3.Solutions.N5.Ch04IntegralFormula
+import Math3.Solutions.N5.Ch05Laurent
+import Math3.Solutions.N5.Ch06Residues
 
 /-!
 # Solutions
