@@ -42,8 +42,7 @@ variable {G X : Type*} [Group G]
 abbrev Action (G X : Type*) [Group G] : Type _ :=
   MulAction G X
 
-/-- **Definition (Action).** The two laws of an action. -/
-@[book "def:act-action"]
+/-- The two laws of an action. -/
 theorem action_laws [MulAction G X] :
     (∀ x : X, (1 : G) • x = x) ∧ ∀ (g h : G) (x : X), g • h • x = (g * h) • x :=
   ⟨one_smul G, fun g h x => smul_smul g h x⟩
@@ -58,9 +57,8 @@ theorem action_hom [MulAction G X] (g : G) :
       ∀ x : X, MulAction.toPermHom G X g x = g • x :=
   ⟨MulAction.bijective g, (map_inv _ g).symm, fun _ => rfl⟩
 
-/-- **Proposition (Actions and homomorphisms).** Conversely, a homomorphism `ρ : G → S_X` gives
+/-- A homomorphism `ρ : G → S_X` gives
 an action `g • x = ρ(g)(x)`. -/
-@[book "prop:act-action-hom"]
 abbrev actionOfHom (ρ : G →* Equiv.Perm X) : MulAction G X :=
   MulAction.compHom X ρ
 
@@ -78,15 +76,13 @@ abbrev actionKernel (G X : Type*) [Group G] [MulAction G X] : Subgroup G :=
   (MulAction.toPermHom G X).ker
 
 /-- An element is in the kernel of the action when it fixes every point. -/
-@[book "def:act-faithful"]
 theorem mem_actionKernel_iff [MulAction G X] (g : G) :
     g ∈ actionKernel G X ↔ ∀ x : X, g • x = x := by
   rw [MonoidHom.mem_ker, Equiv.Perm.ext_iff]
   exact Iff.rfl
 
-/-- **Definition (Faithful action).** The action is faithful when its kernel is `{e}`. In Mathlib
+/-- The action is faithful when its kernel is `{e}`. In Mathlib
 a faithful action is the class `FaithfulSMul G X`. -/
-@[book "def:act-faithful"]
 theorem faithful_iff [MulAction G X] : FaithfulSMul G X ↔ actionKernel G X = ⊥ := by
   rw [MonoidHom.ker_eq_bot_iff]
   refine ⟨fun _ => MulAction.toPerm_injective, fun h => ⟨fun {g₁ g₂} hg => h ?_⟩⟩
@@ -99,7 +95,6 @@ abbrev orbit (G : Type*) [Group G] [MulAction G X] (x : X) : Set X :=
   MulAction.orbit G x
 
 /-- A point is in the orbit of `x` when it is `g • x` for some `g`. -/
-@[book "def:act-orbit"]
 theorem mem_orbit_iff' [MulAction G X] (x y : X) : y ∈ orbit G x ↔ ∃ g : G, g • x = y :=
   MulAction.mem_orbit_iff
 
@@ -125,7 +120,6 @@ abbrev stabilizer (G : Type*) [Group G] [MulAction G X] (x : X) : Subgroup G :=
   MulAction.stabilizer G x
 
 /-- An element is in the stabilizer of `x` when it fixes `x`. -/
-@[book "def:act-stabilizer"]
 theorem mem_stabilizer_iff' [MulAction G X] (x : X) (g : G) :
     g ∈ stabilizer G x ↔ g • x = x :=
   MulAction.mem_stabilizer_iff
@@ -158,7 +152,6 @@ abbrev IsTransitive (G X : Type*) [Group G] [MulAction G X] : Prop :=
   MulAction.IsPretransitive G X
 
 /-- The fixed points and the transitive actions of the book are those of Mathlib. -/
-@[book "def:act-fixed-points"]
 theorem fixed_points_iff [MulAction G X] (g : G) (x : X) :
     (x ∈ fixedSet X g ↔ g • x = x) ∧ (x ∈ fixedSetAll G X ↔ ∀ h : G, h • x = x) ∧
       (IsTransitive G X ↔ ∀ x y : X, ∃ h : G, h • x = y) :=
@@ -238,7 +231,6 @@ abbrev conjClass (x : G) : Set G :=
   conjugatesOf x
 
 /-- An element is in the class of `x` when it is `gxg⁻¹` for some `g`. -/
-@[book "def:act-conjugacy-class"]
 theorem mem_conjClass_iff (x y : G) : y ∈ conjClass x ↔ ∃ g : G, g * x * g⁻¹ = y :=
   isConj_iff
 
@@ -249,7 +241,6 @@ abbrev centralizerOf (x : G) : Subgroup G :=
   Subgroup.centralizer {x}
 
 /-- An element is in the centralizer of `x` when it commutes with `x`. -/
-@[book "def:act-centralizer"]
 theorem mem_centralizerOf_iff (x g : G) : g ∈ centralizerOf x ↔ g * x = x * g :=
   Subgroup.mem_centralizer_singleton_iff
 
@@ -260,7 +251,6 @@ abbrev normalizerOf (H : Subgroup G) : Subgroup G :=
   Subgroup.normalizer (H : Set G)
 
 /-- An element is in the normalizer of `H` when `gHg⁻¹ = H`. -/
-@[book "def:act-centralizer"]
 theorem mem_normalizerOf_iff (H : Subgroup G) (g : G) :
     g ∈ normalizerOf H ↔ H.map (MulAut.conj g).toMonoidHom = H :=
   Subgroup.mem_normalizer_iff_map_conj_eq

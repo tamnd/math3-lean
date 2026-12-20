@@ -43,11 +43,12 @@ theorem actOrderPCubed : ActOrderPCubed := by
   · have hq := (Subgroup.center G).card_eq_card_quotient_mul_card_subgroup
     rw [hG, hk] at hq
     have hq' : Nat.card (G ⧸ Subgroup.center G) = p := by
-      apply Nat.eq_of_mul_eq_mul_right (by positivity : 0 < p ^ 2)
+      apply Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos 2)
       rw [← hq]
       ring
     have := isCyclic_of_prime_card hq'
-    exact hna fun a b => (isMulCommutative_of_isCyclic_quotient_center_self G).is_comm.comm a b
+    have hc := isMulCommutative_of_isCyclic_quotient_center_self G
+    exact (hna fun a b => hc.is_comm.comm a b).elim
   · exact absurd (hab_of_top (Subgroup.eq_top_of_card_eq _ (hk.trans hG.symm))) hna
 
 /-- Solution of the exercise `exr:act-smallest-prime-proof`, by the theorem
