@@ -13,6 +13,8 @@ import Math3.A3.Ch07Products
 import Math3.A3.Ch08AbelianGroups
 import Math3.A3.Ch09CompositionSeries
 import Math3.A3.Ch10SolvableNilpotent
+import Math3.A3.Ch11FreeGroups
+import Math3.A3.Ch12SmallGroups
 
 /-!
 # A3 Groups

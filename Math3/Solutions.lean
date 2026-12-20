@@ -32,6 +32,8 @@ import Math3.Solutions.A3.Ch07Products
 import Math3.Solutions.A3.Ch08AbelianGroups
 import Math3.Solutions.A3.Ch09CompositionSeries
 import Math3.Solutions.A3.Ch10SolvableNilpotent
+import Math3.Solutions.A3.Ch11FreeGroups
+import Math3.Solutions.A3.Ch12SmallGroups
 import Math3.Solutions.D1.Ch01Counting
 import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.D1.Ch03Binomial
