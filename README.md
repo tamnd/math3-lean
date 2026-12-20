@@ -32,6 +32,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `A3` | `Math3.A3`, `Math3/A3/` | `Math3.A3` | A3 Groups |
 | `A4` | `Math3.A4`, `Math3/A4/` | `Math3.A4` | A4 Rings |
 | `N3` | `Math3.N3`, `Math3/N3/` | `Math3.N3` | N3 Real Analysis |
+| `N4` | `Math3.N4`, `Math3/N4/` | `Math3.N4` | N4 Ordinary Differential Equations |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
