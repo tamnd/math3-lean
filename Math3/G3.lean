@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.G3.Ch01SpaceCurves
+import Math3.G3.Ch02GlobalPlaneCurves
 
 /-!
 # G3 Curves and Surfaces
