@@ -7,6 +7,10 @@ import Math3.N4.Ch01FirstOrder
 import Math3.N4.Ch02LinearSystems
 import Math3.N4.Ch03ExistenceUniqueness
 import Math3.N4.Ch04Dependence
+import Math3.N4.Ch05VariableCoefficients
+import Math3.N4.Ch06SeriesSolutions
+import Math3.N4.Ch07BoundaryValue
+import Math3.N4.Ch08SturmLiouville
 
 /-!
 # N4 Ordinary Differential Equations
