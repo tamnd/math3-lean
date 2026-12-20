@@ -171,9 +171,9 @@ theorem hausdorffDistBook_eq (A B : NonemptyCompacts X) :
   have fin : hausdorffEDist (A : Set X) B ≠ ⊤ := hausdorffEDist_ne_top_of_nonempty_of_bounded
     A.nonempty B.nonempty A.isCompact.isBounded B.isCompact.isBounded
   have bA : BddAbove ((infDist · (B : Set X)) '' A) :=
-    (A.isCompact.image continuous_infDist_pt).bddAbove
+    (A.isCompact.image (continuous_infDist_pt (B : Set X))).bddAbove
   have bB : BddAbove ((infDist · (A : Set X)) '' B) :=
-    (B.isCompact.image continuous_infDist_pt).bddAbove
+    (B.isCompact.image (continuous_infDist_pt (A : Set X))).bddAbove
   obtain ⟨a, ha⟩ := A.nonempty
   refine le_antisymm (max_le ?_ ?_) (hausdorffDist_le_of_infDist ?_ ?_ ?_)
   · refine csSup_le (A.nonempty.image _) ?_

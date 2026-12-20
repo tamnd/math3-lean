@@ -27,6 +27,7 @@ theorem cmapLean : CmapLean := by
   have : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, le_rfl, zero_le_one⟩⟩
   refine ⟨ContractingWith.fixedPoint g hc, ?_,
     fun q hq => hc.fixedPoint_unique (Subtype.ext ((hg q).trans hq))⟩
+  show Real.cos _ = _
   rw [← hg]
   exact congrArg Subtype.val hc.fixedPoint_isFixedPt
 
