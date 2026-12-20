@@ -22,6 +22,10 @@ import Math3.Solutions.A2.Ch09Spectral
 import Math3.Solutions.A2.Ch10Forms
 import Math3.Solutions.A2.Ch11Tensor
 import Math3.Solutions.A2.Ch12Exterior
+import Math3.Solutions.A3.Ch01Symmetries
+import Math3.Solutions.A3.Ch02SubgroupsCosets
+import Math3.Solutions.A3.Ch03HomomorphismsQuotients
+import Math3.Solutions.A3.Ch04GroupActions
 import Math3.Solutions.D1.Ch01Counting
 import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.D1.Ch03Binomial

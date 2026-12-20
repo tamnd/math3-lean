@@ -51,7 +51,7 @@ grep -q "8 problem(s)" build/checkimports-bad.log || { cat build/checkimports-ba
 
 step "build the main libraries"
 timed lake build --wfail Math3Core
-for v in F1 A1 A2 N1 N2 D1 D11 P1 F2 F3 F4 A4 N3 S1 S11 S23; do
+for v in F1 A1 A2 N1 N2 D1 D11 P1 F2 F3 F4 A3 A4 N3 S1 S11 S23; do
   timed lake build --wfail "$v"
 done
 

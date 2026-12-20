@@ -11,6 +11,7 @@
     { "code": "F2", "title": "Logic", "level": "undergraduate", "year": 2, "requires": ["F1"] },
     { "code": "F3", "title": "Set Theory", "level": "undergraduate", "year": 2, "requires": ["F1"] },
     { "code": "F4", "title": "Formal Mathematics", "level": "undergraduate", "year": 2, "requires": ["F1", "A1"] },
+    { "code": "A3", "title": "Groups", "level": "undergraduate", "year": 2, "requires": ["F1", "A1"] },
     { "code": "A4", "title": "Rings", "level": "undergraduate", "year": 2, "requires": ["A2"] },
     { "code": "N3", "title": "Real Analysis", "level": "undergraduate", "year": 2, "requires": ["N1"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
