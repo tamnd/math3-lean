@@ -1,0 +1,3 @@
+  intro A B C hAB _ _
+  have h := angle_add_angle_add_angle_eq_pi C hAB.symm
+  linarith

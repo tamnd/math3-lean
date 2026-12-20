@@ -1,0 +1,3 @@
+  ∀ a z : ℝ, a ≠ 0 →
+    a * Real.cosh (z / a) * (Real.cosh (z / a) / a) = 1 + Real.sinh (z / a) ^ 2 ∧
+      deriv (fun t => a * Real.cosh (t / a)) z = Real.sinh (z / a)

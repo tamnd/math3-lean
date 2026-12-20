@@ -1,0 +1,6 @@
+  intro a b u v
+  refine ⟨?_, ?_⟩
+  · rw [det_fin_two_of]
+    simp only [dotProduct, Fin.sum_univ_three]
+    ring
+  · linear_combination (sin u ^ 2 + cos u ^ 2) * cosh_sq (x := v) + sin_sq_add_cos_sq u

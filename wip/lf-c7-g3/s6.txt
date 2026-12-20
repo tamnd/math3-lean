@@ -1,0 +1,6 @@
+  intro a b c d t H K hK
+  refine ⟨?_, ?_⟩
+  · rw [det_fin_two, trace_fin_two, det_fin_two_of]
+    simp
+    ring
+  · linear_combination -Real.sq_sqrt (sub_nonneg.2 hK)

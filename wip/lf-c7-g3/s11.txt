@@ -1,0 +1,6 @@
+  intro a z ha
+  refine ⟨?_, ?_⟩
+  · rw [show a * cosh (z / a) * (cosh (z / a) / a) = cosh (z / a) ^ 2 by field_simp]
+    linear_combination Real.cosh_sq_sub_sinh_sq (z / a)
+  · rw [(((hasDerivAt_id' (x := z)).div_const a).cosh.const_mul a).deriv]
+    field_simp

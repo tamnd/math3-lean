@@ -1,0 +1,2 @@
+  ∀ A B C : EuclideanSpace ℝ (Fin 2), A ≠ B → B ≠ C → C ≠ A →
+    (Real.pi - ∠ C A B) + (Real.pi - ∠ A B C) + (Real.pi - ∠ B C A) = 2 * Real.pi

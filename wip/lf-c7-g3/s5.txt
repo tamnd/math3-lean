@@ -1,0 +1,6 @@
+  intro a b c k₁ k₂ θ
+  refine ⟨?_, ?_⟩
+  · rw [trace_fin_two_of, det_fin_two_of]
+    nlinarith [sq_nonneg (a - c), sq_nonneg b]
+  · rw [cos_add_pi_div_two, sin_add_pi_div_two]
+    linear_combination (k₁ + k₂) * sin_sq_add_cos_sq θ

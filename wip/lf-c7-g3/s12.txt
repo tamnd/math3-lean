@@ -1,0 +1,4 @@
+  intro a b c d ha ha' hb hb' hc hc' hd hd'
+  refine ⟨by linarith, by linarith, fun x => ?_⟩
+  rw [← Real.sin_two_mul]
+  ring_nf

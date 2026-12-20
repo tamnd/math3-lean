@@ -1,0 +1,6 @@
+  intro u v
+  have hD : u ^ 2 + v ^ 2 + 1 ≠ 0 := by positivity
+  refine ⟨?_, fun t w => ?_⟩
+  · field_simp
+    ring
+  · linear_combination (1 + w ^ 2) * sin_sq_add_cos_sq t

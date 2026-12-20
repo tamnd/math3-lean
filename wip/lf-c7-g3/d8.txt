@@ -1,0 +1,5 @@
+  (∀ v a : ℝ → EuclideanSpace ℝ (Fin 3), (∀ t, HasDerivAt v (a t) t) →
+      (∀ t, inner ℝ (v t) (a t) = 0) → ∀ s t : ℝ, ‖v s‖ = ‖v t‖) ∧
+    ∀ v w a b : ℝ → EuclideanSpace ℝ (Fin 3), (∀ t, HasDerivAt v (a t) t) →
+      (∀ t, HasDerivAt w (b t) t) → (∀ t, inner ℝ (a t) (w t) + inner ℝ (v t) (b t) = 0) →
+      ∀ s t : ℝ, inner ℝ (v s) (w s) = inner ℝ (v t) (w t)

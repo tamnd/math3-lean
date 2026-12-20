@@ -1,0 +1,5 @@
+  intro V E F hV hF hχ hK
+  have hE : E = 3 * V := by omega
+  refine ⟨hE, ?_⟩
+  subst hE
+  nlinarith

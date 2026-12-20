@@ -1,0 +1,2 @@
+cd ~/math3/lean-lf-c7-logs/scratch/g3
+python3 mkex.py 10 GlobalGaussBonnet Mathlib.Tactic.Linarith,Mathlib.Tactic.Ring "open Int" "the torus in Lean" "A triangulation of the torus has \`3F = 2E\` and \`V - E + F = 0\`, and each pair of vertices is joined by at most one edge. Prove that \`E = 3V\` and \`V ≥ 7\`. The tactics \`omega\` and \`nlinarith\` help." exr:ggb-lean GgbLean ggbLean d10.txt "the two linear equations give \`E = 3V\` by \`omega\`. Then \`6V ≤ V(V - 1)\` with \`V > 0\` gives \`V ≥ 7\` by \`nlinarith\`." s10.txt

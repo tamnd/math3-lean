@@ -1,0 +1,6 @@
+  ∀ (a b : Fin 3 → ℝ) (u v : ℝ),
+    !![a ⬝ᵥ a, a ⬝ᵥ b; a ⬝ᵥ b, b ⬝ᵥ b].det
+        = (a 1 * b 2 - a 2 * b 1) ^ 2 + (a 2 * b 0 - a 0 * b 2) ^ 2 +
+          (a 0 * b 1 - a 1 * b 0) ^ 2 ∧
+      (-(cosh v * sin u)) ^ 2 + (cosh v * cos u) ^ 2
+        = (-(sinh v * sin u)) ^ 2 + (sinh v * cos u) ^ 2 + 1

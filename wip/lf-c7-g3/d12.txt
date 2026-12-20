@@ -1,0 +1,4 @@
+  ∀ a b c d : ℝ, 0 < a → a < Real.pi → 0 < b → b < Real.pi → 0 < c → c < Real.pi → 0 < d →
+    d < Real.pi →
+    -(2 * Real.pi) < a - b - c + d ∧ a - b - c + d < 2 * Real.pi ∧
+      ∀ x : ℝ, 2 * Real.sin (x / 2) * Real.cos (x / 2) = Real.sin x

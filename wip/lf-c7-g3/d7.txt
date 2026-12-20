@@ -1,0 +1,9 @@
+  (∀ E F G e f g : ℝ, E * G - F ^ 2 ≠ 0 →
+      e * ((f * F - g * E) / (E * G - F ^ 2)) - f * ((e * F - f * E) / (E * G - F ^ 2))
+          = -E * ((e * g - f ^ 2) / (E * G - F ^ 2)) ∧
+        e * ((g * F - f * G) / (E * G - F ^ 2)) - f * ((f * F - e * G) / (E * G - F ^ 2))
+          = F * ((e * g - f ^ 2) / (E * G - F ^ 2))) ∧
+    ∀ E G Eu Ev Gu Gv Evv Guu : ℝ,
+      det !![-Evv / 2 - Guu / 2, Eu / 2, -Ev / 2; -Gu / 2, E, 0; Gv / 2, 0, G]
+          - det !![0, Ev / 2, Gu / 2; Ev / 2, E, 0; Gu / 2, 0, G]
+        = -(Evv + Guu) * E * G / 2 + (Eu * Gu * G + Ev * Gv * E + Ev ^ 2 * G + Gu ^ 2 * E) / 4
