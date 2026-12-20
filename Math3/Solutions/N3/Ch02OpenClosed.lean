@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Math3.Exercises.N3.Ch02OpenClosed
 
 /-!

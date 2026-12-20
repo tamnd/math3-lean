@@ -20,7 +20,7 @@ open Math3.Exercises.N3
 `Metric.continuous_iff`. -/
 @[book "exr:mcont-lean"]
 theorem mcontLean : McontLean :=
-  fun _ _ _ _ => ⟨fun p => continuous_id.dist continuous_const, continuous_dist,
+  fun _ _ _ _ => ⟨fun _ => continuous_id.dist continuous_const, continuous_dist,
     fun _ _ hf => hf.continuous, fun _ hf => Metric.continuous_iff.mp hf⟩
 
 end Math3.Solutions.N3
