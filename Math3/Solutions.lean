@@ -29,6 +29,9 @@ import Math3.Solutions.A3.Ch04GroupActions
 import Math3.Solutions.A3.Ch05Sylow
 import Math3.Solutions.A3.Ch06SymmetricAlternating
 import Math3.Solutions.A3.Ch07Products
+import Math3.Solutions.A3.Ch08AbelianGroups
+import Math3.Solutions.A3.Ch09CompositionSeries
+import Math3.Solutions.A3.Ch10SolvableNilpotent
 import Math3.Solutions.D1.Ch01Counting
 import Math3.Solutions.D1.Ch02PermutationsCombinations
 import Math3.Solutions.D1.Ch03Binomial
