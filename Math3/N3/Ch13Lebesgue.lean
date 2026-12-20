@@ -47,7 +47,7 @@ def HasMeasureZeroBook (A : Set ℝ) : Prop :=
 theorem hasMeasureZeroBook_iff (A : Set ℝ) : HasMeasureZeroBook A ↔ volume A = 0 := by
   constructor
   · intro h
-    refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) (zero_le _)
+    refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) zero_le
     obtain ⟨c, d, hA, hs⟩ := h ε (NNReal.coe_pos.2 hε)
     rw [zero_add]
     calc volume A ≤ volume (⋃ k, Ioo (c k) (d k)) := measure_mono hA
@@ -73,7 +73,8 @@ theorem hasMeasureZeroBook_iff (A : Set ℝ) : HasMeasureZeroBook A ↔ volume A
         ENNReal.ofReal (b - a) < StieltjesFunction.id.length (t n) + η n := by
       intro n
       have hfin : StieltjesFunction.id.length (t n) ≠ ∞ :=
-        ne_top_of_le_ne_top (ne_top_of_lt hts) (ENNReal.le_tsum n)
+        ne_top_of_le_ne_top (ne_top_of_lt hts)
+          (le_tsum (fun i => StieltjesFunction.id.length (t i)) n)
       have hlt : StieltjesFunction.id.length (t n) < StieltjesFunction.id.length (t n) + η n :=
         ENNReal.lt_add_right hfin (by exact_mod_cast (hη0 n).ne')
       have hlt' : (⨅ (a) (b) (_ : t n \ StieltjesFunction.botSet ⊆ Ioc a b),
@@ -92,7 +93,7 @@ theorem hasMeasureZeroBook_iff (A : Set ℝ) : HasMeasureZeroBook A ↔ volume A
       exact mem_iUnion.2 ⟨n, hx'.1, by linarith [hx'.2, NNReal.coe_pos.2 (hη0 n)]⟩
     · calc ∑' n, ENNReal.ofReal (b n + η n - a n)
           ≤ ∑' n, (StieltjesFunction.id.length (t n) + ((η n : ℝ≥0∞) + η n)) :=
-            ENNReal.tsum_le_tsum fun n => by
+            tsum_le_tsum fun n => by
               calc ENNReal.ofReal (b n + η n - a n) = ENNReal.ofReal ((b n - a n) + η n) := by
                     congr 1
                     ring
@@ -104,7 +105,7 @@ theorem hasMeasureZeroBook_iff (A : Set ℝ) : HasMeasureZeroBook A ↔ volume A
                 _ = _ := add_assoc _ _ _
         _ = ∑' n, StieltjesFunction.id.length (t n) +
               (∑' n, (η n : ℝ≥0∞) + ∑' n, (η n : ℝ≥0∞)) := by
-            rw [ENNReal.tsum_add, ENNReal.tsum_add]
+            rw [tsum_add, tsum_add]
         _ < e / 2 + (e / 2 / 2 + e / 2 / 2) := ENNReal.add_lt_add hts (ENNReal.add_lt_add hη hη)
         _ = e := by rw [ENNReal.add_halves, ENNReal.add_halves]
 
@@ -151,7 +152,7 @@ theorem oscillation_continuity {f : ℝ → ℝ} {a b x : ℝ} (hx : x ∈ Icc a
   rw [Metric.continuousWithinAt_iff]
   constructor
   · intro h
-    refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) (zero_le _)
+    refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) zero_le
     rw [zero_add]
     obtain ⟨δ, hδ, hf⟩ := h (ε / 2) (half_pos (NNReal.coe_pos.2 hε))
     refine (iInf₂_le δ hδ).trans (Metric.ediam_le ?_)

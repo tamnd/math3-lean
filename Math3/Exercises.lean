@@ -97,6 +97,10 @@ import Math3.Exercises.N3.Ch07NormedSpaces
 import Math3.Exercises.N3.Ch08Contractions
 import Math3.Exercises.N3.Ch09Baire
 import Math3.Exercises.N3.Ch10ArzelaAscoli
+import Math3.Exercises.N3.Ch11BanachDerivatives
+import Math3.Exercises.N3.Ch12BoundedVariation
+import Math3.Exercises.N3.Ch13Lebesgue
+import Math3.Exercises.N3.Ch14StoneWeierstrass
 
 /-!
 # Exercises
