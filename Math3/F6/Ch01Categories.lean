@@ -52,7 +52,6 @@ In Lean: Mathlib's class `Category.{v} C`, with the objects in the type `C` and 
 abbrev CategoryBook (C : Type u) : Type (max u (v + 1)) := Category.{v} C
 
 /-- The axioms of a category: associativity and the two identity laws. -/
-@[book "def:cat-category"]
 theorem category_axioms {C : Type u} [Category.{v} C] {W X Y Z : C} (f : W ⟶ X) (g : X ⟶ Y)
     (h : Y ⟶ Z) : (f ≫ g) ≫ h = f ≫ (g ≫ h) ∧ 𝟙 W ≫ f = f ∧ f ≫ 𝟙 X = f :=
   ⟨Category.assoc f g h, Category.id_comp f, Category.comp_id f⟩

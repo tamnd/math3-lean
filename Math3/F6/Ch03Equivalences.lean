@@ -148,7 +148,6 @@ abbrev EquivalenceBook (C : Type u) [Category.{v} C] (D : Type u') [Category.{v'
 
 /-- The data `F`, `G`, `η` and `ε` of the book give an equivalence of Mathlib with the functors
 `F` and `G`. -/
-@[book "def:eqv-equivalence"]
 theorem equivalence_mk {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     (F : C ⥤ D) (G : D ⥤ C) (η : 𝟭 C ≅ F ⋙ G) (ε : G ⋙ F ≅ 𝟭 D) :
     ∃ e : C ≌ D, e.functor = F ∧ e.inverse = G :=
