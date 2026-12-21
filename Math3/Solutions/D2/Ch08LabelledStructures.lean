@@ -22,14 +22,21 @@ open scoped Nat
 natural numbers. -/
 @[book "exr:lbl-involutions-small"]
 theorem lblInvolutionsSmall : LblInvolutionsSmall :=
-  by decide
+  by
+    delta LblInvolutionsSmall
+    decide +kernel
 
 /-- Solution of the exercise `exr:lbl-no-fixed-maps`. Each `i` has `n - 1` choices of `f(i) ≠ i`,
 and the choices are independent. -/
 @[book "exr:lbl-no-fixed-maps"]
 theorem lblNoFixedMaps : LblNoFixedMaps :=
   fun n => by
-    rw [Fintype.card_congr (Equiv.subtypePiEquivPi), Fintype.card_pi]
-    simp [Fintype.card_subtype_compl]
+    have e : {f : Fin n → Fin n // ∀ i, f i ≠ i} ≃ ∀ i : Fin n, {j : Fin n // j ≠ i} :=
+      Equiv.subtypePiEquivPi (p := fun i j => j ≠ i)
+    rw [Fintype.card_congr e, Fintype.card_pi]
+    have h : ∀ i : Fin n, Fintype.card {j : Fin n // j ≠ i} = n - 1 := fun i => by
+      rw [Fintype.card_subtype, Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _),
+        Finset.card_univ, Fintype.card_fin]
+    simp only [h, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 end Math3.Solutions.D2
