@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D3 Chapter 9 in `Math3.D3`: the degree sum of a digraph, acyclic digraphs and topological orders, strongly connected digraphs, strong components and the condensation, strong orientations, tournaments, transitive tournaments, kings, score sequences, Eulerian digraphs, de Bruijn graphs and semi-kernels, with 18 ties.
+- D3 Chapter 10 in `Math3.D3`: the spectrum of a graph, cospectral graphs, arborescences, the Tutte matrix and the algebraic connectivity, with 7 ties.
+- D3 Chapter 11 in `Math3.D3`: strongly regular graphs, their complements, the relation of the parameters, the matrix equation, conference graphs, Paley graphs, Moore graphs and windmill graphs, with 8 ties.
+- D3 Chapter 12 in `Math3.D3`: subdivisions, minors and rotation systems, with 3 ties.
 - D3 Chapter 5 in `Math3.D3`: degenerate graphs and the degeneracy, interval graphs, the girth, the Mycielskian, critical graphs, the chromatic polynomial, perfect graphs, chordal graphs, simplicial vertices and perfect elimination orderings, with 11 ties.
 - D3 Chapter 6 in `Math3.D3`: line graphs, edge colorings as vertex colorings of the line graph, the chromatic index, the bound `Δ(G) ≤ χ'(G)` of Vizing's theorem, Vizing fans, graphs of class one and class two, overfull graphs, snarks and Tait colorings, with 12 ties.
 - D3 Chapter 7 in `Math3.D3`: list assignments and list colorings, choosable graphs, the choice number and the bound `χ(G) ≤ ch(G)`, orientations, kernels, kernel-perfect digraphs and the list chromatic index, with 9 ties.
