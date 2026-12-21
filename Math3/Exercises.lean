@@ -146,6 +146,7 @@ import Math3.Exercises.G3.Ch07TheoremaEgregium
 import Math3.Exercises.G3.Ch08Geodesics
 import Math3.Exercises.G3.Ch09LocalGaussBonnet
 import Math3.Exercises.G3.Ch10GlobalGaussBonnet
+import Math3.Exercises.G3.Ch11MinimalSurfaces
 import Math3.Exercises.N5.Ch01Holomorphic
 import Math3.Exercises.N5.Ch02PowerSeries
 import Math3.Exercises.N5.Ch03Cauchy
