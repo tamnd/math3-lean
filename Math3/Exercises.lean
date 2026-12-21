@@ -154,6 +154,9 @@ import Math3.Exercises.N5.Ch03Cauchy
 import Math3.Exercises.N5.Ch04IntegralFormula
 import Math3.Exercises.N5.Ch05Laurent
 import Math3.Exercises.N5.Ch06Residues
+import Math3.Exercises.N5.Ch07ArgumentPrinciple
+import Math3.Exercises.N5.Ch08Harmonic
+import Math3.Exercises.N5.Ch09Conformal
 
 /-!
 # Exercises

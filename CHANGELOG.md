@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- N5 Chapter 7 in `Math3.N5`: the logarithmic derivative and its simple poles at the zeros, the open mapping theorem, and univalent functions, with 4 ties, and the Lean exercise `exr:argp-lean` in `Math3.Exercises.N5.Ch07ArgumentPrinciple` with its solution in `Math3.Solutions.N5.Ch07ArgumentPrinciple`.
+- N5 Chapter 8 in `Math3.N5`: harmonic conjugates, the real and imaginary parts of holomorphic functions, the existence of a conjugate on a disc, the mean value property, the Dirichlet problem, the Poisson kernel and its properties, the Poisson formula and the Poisson integral, and the complex potential, with 11 ties, and the Lean exercise `exr:harm-lean` in `Math3.Exercises.N5.Ch08Harmonic` with its solution in `Math3.Solutions.N5.Ch08Harmonic`.
+- N5 Chapter 9 in `Math3.N5`: conformal maps and holomorphic functions, conformal equivalence, Möbius maps, the cross ratio, symmetric points, the Cayley map, the automorphisms of the disc, the Schwarz lemma, the hyperbolic distance, and the Joukowski map, with 15 ties, and the Lean exercise `exr:conf-lean` in `Math3.Exercises.N5.Ch09Conformal` with its solution in `Math3.Solutions.N5.Ch09Conformal`.
+
 ## v0.2.18 (2026-12-21)
 
 ### Added
