@@ -11,6 +11,10 @@ import Math3.T1.Ch05ArithmeticFunctions
 import Math3.T1.Ch06SumsOfSquares
 import Math3.T1.Ch07ContinuedFractions
 import Math3.T1.Ch08Pell
+import Math3.T1.Ch09Diophantine
+import Math3.T1.Ch10ChebyshevBertrand
+import Math3.T1.Ch11PrimalityFactoring
+import Math3.T1.Ch12OlympiadMethods
 
 /-!
 # T1 Elementary Number Theory
