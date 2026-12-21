@@ -16,8 +16,7 @@ namespace Math3.Solutions.D2
 
 open Math3.Exercises.D2
 
-/-- Solution of the exercise `exr:invol-ring-weights`.
-The points that `ι` moves have the sum 0 by
+/-- Solution of the exercise `exr:invol-ring-weights`. The points that `ι` moves have the sum 0 by
 `Finset.sum_involution`, since `g a + g (ι a) = 0` for each of them. -/
 @[book "exr:invol-ring-weights"]
 theorem involRingWeights : InvolRingWeights :=

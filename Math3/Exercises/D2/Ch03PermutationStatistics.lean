@@ -9,9 +9,9 @@ import Math3.Core
 /-!
 # D2 Combinatorics, Chapter 3: exercises
 
-The Lean form of the Lean exercises of Chapter 3 of D2 Combinatorics. Each exercise is a `def` of type
-`Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill in.
-The solutions are in `Math3.Solutions.D2.Ch03PermutationStatistics`.
+The Lean form of the Lean exercises of Chapter 3 of D2 Combinatorics. Each exercise is a `def` of
+type `Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill
+in. The solutions are in `Math3.Solutions.D2.Ch03PermutationStatistics`.
 -/
 
 namespace Math3.Exercises.D2

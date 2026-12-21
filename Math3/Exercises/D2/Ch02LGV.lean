@@ -9,9 +9,9 @@ import Math3.Core
 /-!
 # D2 Combinatorics, Chapter 2: exercises
 
-The Lean form of the Lean exercise of Chapter 2 of D2 Combinatorics. Each exercise is a `def` of type
-`Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill in.
-The solution is in `Math3.Solutions.D2.Ch02LGV`.
+The Lean form of the Lean exercise of Chapter 2 of D2 Combinatorics. Each exercise is a `def` of
+type `Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill
+in. The solution is in `Math3.Solutions.D2.Ch02LGV`.
 -/
 
 namespace Math3.Exercises.D2
@@ -22,9 +22,9 @@ paths, and swap the tails of the two paths with the least indices through `v`. S
 an involution that keeps the weight and reverses the sign.
 
 In Lean: the core step. Two paths `p` and `q` through `v` are lists of vertices. The swap at the
-first visit to `v` gives `p.takeWhile (· ≠ v) ++ q.dropWhile (· ≠ v)` and
-`q.takeWhile (· ≠ v) ++ p.dropWhile (· ≠ v)`, and the swap of these two lists at `v` gives `p` and `q`
-back. The choice of `v`, the weights and the signs are not stated. -/
+first visit to `v` gives `p.takeWhile (· ≠ v) ++ q.dropWhile (· ≠ v)` and `q.takeWhile (· ≠ v) ++
+p.dropWhile (· ≠ v)`, and the swap of these two lists at `v` gives `p` and `q` back. The choice of
+`v`, the weights and the signs are not stated. -/
 @[book "exr:lgv-other-involution"]
 def LgvOtherInvolution : Prop :=
   ∀ (V : Type) [DecidableEq V] (v : V) (p q : List V), v ∈ p → v ∈ q →

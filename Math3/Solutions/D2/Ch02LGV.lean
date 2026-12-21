@@ -16,9 +16,8 @@ namespace Math3.Solutions.D2
 
 open Math3.Exercises.D2
 
-/-- Solution of the exercise `exr:lgv-other-involution`.
-Write `p = A ++ v :: B` with `v ∉ A`, and the same for `q`.
-Then `takeWhile` and `dropWhile` cut each new list at the same place. -/
+/-- Solution of the exercise `exr:lgv-other-involution`. Write `p = A ++ v :: B` with `v ∉ A`, and
+the same for `q`. Then `takeWhile` and `dropWhile` cut each new list at the same place. -/
 @[book "exr:lgv-other-involution"]
 theorem lgvOtherInvolution : LgvOtherInvolution :=
   fun V _ v p q hp hq => by
@@ -30,6 +29,7 @@ theorem lgvOtherInvolution : LgvOtherInvolution :=
       | cons a A ih =>
         have ha : a ≠ v := hA a List.mem_cons_self
         obtain ⟨h1, h2⟩ := ih fun x hx => hA x (List.mem_cons_of_mem a hx)
+        simp only [ne_eq, decide_not] at h1 h2
         simp [ha, h1, h2]
     have split : ∀ p : List V, v ∈ p → ∃ A B, (∀ x ∈ A, x ≠ v) ∧ p = A ++ v :: B := by
       intro p hp

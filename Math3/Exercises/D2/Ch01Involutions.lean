@@ -10,16 +10,16 @@ import Math3.Core
 /-!
 # D2 Combinatorics, Chapter 1: exercises
 
-The Lean form of the Lean exercise of Chapter 1 of D2 Combinatorics. Each exercise is a `def` of type
-`Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill in.
-The solution is in `Math3.Solutions.D2.Ch01Involutions`.
+The Lean form of the Lean exercise of Chapter 1 of D2 Combinatorics. Each exercise is a `def` of
+type `Prop` that carries the label of the book, and next to it a stub with `sorry` for you to fill
+in. The solution is in `Math3.Solutions.D2.Ch01Involutions`.
 -/
 
 namespace Math3.Exercises.D2
 
-/-- **Exercise (involutions with weights in a ring).** Let `ι` be an involution of a finite set
-`A`, and let `g : A → R` be a function into a commutative ring with `g (ι a) = -g a` for each `a`
-that `ι` moves. Prove that the sum of `g` over `A` is the sum of `g` over the fixed points of `ι`.
+/-- **Exercise (involutions with weights in a ring).** Let `ι` be an involution of a finite set `A`,
+and let `g : A → R` be a function into a commutative ring with `g (ι a) = -g a` for each `a` that
+`ι` moves. Prove that the sum of `g` over `A` is the sum of `g` over the fixed points of `ι`.
 
 In Lean: the explanation of the special cases is not stated. -/
 @[book "exr:invol-ring-weights"]

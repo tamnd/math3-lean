@@ -178,7 +178,7 @@ theorem q_to_one_book (n k : ℕ) :
     (qIntBook n).eval 1 = n ∧ (qFactBook n).eval 1 = n ! ∧ (gaussBook n k).eval 1 = n.choose k := by
   have hI : ∀ m, (qIntBook m).eval 1 = m := by
     intro m
-    simp [qIntBook, eval_finset_sum]
+    simp [qIntBook, eval_finsetSum]
   refine ⟨hI n, ?_, ?_⟩
   · induction n with
     | zero => simp [qFactBook_zero]

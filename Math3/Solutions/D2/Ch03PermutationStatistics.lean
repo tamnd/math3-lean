@@ -17,9 +17,8 @@ namespace Math3.Solutions.D2
 open Math3.Exercises.D2
 open Finset Equiv
 
-/-- Solution of the exercise `exr:pst-sign-sum`.
-Multiplication on the left by the transposition of `0` and `1`
-is a bijection that changes the sign. -/
+/-- Solution of the exercise `exr:pst-sign-sum`. Multiplication on the left by the transposition of
+`0` and `1` is a bijection that changes the sign. -/
 @[book "exr:pst-sign-sum"]
 theorem pstSignSum : PstSignSum :=
   fun n hn => by
@@ -39,9 +38,8 @@ theorem pstSignSum : PstSignSum :=
     · intro w _
       exact swap_mul_self_mul _ _ _
 
-/-- Solution of the exercise `exr:pst-inverse-inversions`.
-The map `(i, j) ↦ (w⁻¹ j, w⁻¹ i)` sends the inversions of `w⁻¹`
-to the inversions of `w`, and `(i, j) ↦ (w j, w i)` is its inverse. -/
+/-- Solution of the exercise `exr:pst-inverse-inversions`. The map `(i, j) ↦ (w⁻¹ j, w⁻¹ i)` sends
+the inversions of `w⁻¹` to the inversions of `w`, and `(i, j) ↦ (w j, w i)` is its inverse. -/
 @[book "exr:pst-inverse-inversions"]
 theorem pstInverseInversions : PstInverseInversions :=
   fun n w => by
