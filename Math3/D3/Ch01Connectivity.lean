@@ -8,6 +8,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Order.Lattice.Nat
 import Math3.Core
 
 /-!
