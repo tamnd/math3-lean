@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- C5 Chapter 11 in `Math3.C5`: positive semidefinite kernels, the Schur product theorem, the closure properties of kernels, the Gaussian kernel, reproducing kernel Hilbert spaces, the continuity of evaluation, the theorem of Moore and Aronszajn, the representer theorem, kernel ridge regression, the hinge loss and the soft margin support vector machine, weak duality for its dual, support vectors, kernel principal components and centring, and random Fourier features with their phase average, with 17 ties, and the Lean exercise `exr:krn-lean-gram` in `Math3.Exercises.C5.Ch11KernelMethods` with its solution in `Math3.Solutions.C5.Ch11KernelMethods`.
+- C5 Chapter 12 in `Math3.C5`: the nuclear norm, singular value thresholding, the sampling operator, a matrix that its observed entries do not determine, incoherence, soft-impute and its descent under the proximal inequality of thresholding, alternating least squares, its ridge steps and its descent, with 10 ties, and the Lean exercise `exr:mcp-lean-rank` in `Math3.Exercises.C5.Ch12MatrixCompletion` with its solution in `Math3.Solutions.C5.Ch12MatrixCompletion`.
 - A2 Chapter 9 in `Math3.A2`: Schur's theorem for operators and matrices, the triangular normal matrix, and the complex spectral theorem for operators and matrices, with 5 ties.
 - A2 Chapter 13 in `Math3.A2`: the theorem of Perron and Frobenius for irreducible and primitive matrices and the bounds of Collatz and Wielandt, with 2 ties.
 
