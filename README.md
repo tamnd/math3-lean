@@ -33,6 +33,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `A4` | `Math3.A4`, `Math3/A4/` | `Math3.A4` | A4 Rings |
 | `N3` | `Math3.N3`, `Math3/N3/` | `Math3.N3` | N3 Real Analysis |
 | `N4` | `Math3.N4`, `Math3/N4/` | `Math3.N4` | N4 Ordinary Differential Equations |
+| `D2` | `Math3.D2`, `Math3/D2/` | `Math3.D2` | D2 Combinatorics |
 | `G1` | `Math3.G1`, `Math3/G1/` | `Math3.G1` | G1 Topology |
 | `G3` | `Math3.G3`, `Math3/G3/` | `Math3.G3` | G3 Curves and Surfaces |
 | `N5` | `Math3.N5`, `Math3/N5/` | `Math3.N5` | N5 Complex Analysis |
