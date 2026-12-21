@@ -180,6 +180,10 @@ import Math3.Exercises.C5.Ch01DataMatrices
 import Math3.Exercises.C5.Ch02LinearModels
 import Math3.Exercises.C5.Ch03PrincipalComponents
 import Math3.Exercises.C5.Ch04RidgeLasso
+import Math3.Exercises.C5.Ch07KMeans
+import Math3.Exercises.C5.Ch08MixtureModels
+import Math3.Exercises.C5.Ch09SpectralClustering
+import Math3.Exercises.C5.Ch10RandomProjections
 
 /-!
 # Exercises
