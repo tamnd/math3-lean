@@ -47,7 +47,6 @@ abbrev FunctorBook (C : Type u) [Category.{v} C] (D : Type u') [Category.{v'} D]
   C ⥤ D
 
 /-- The two laws of a functor. -/
-@[book "def:fnt-functor"]
 theorem functor_laws {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] (F : C ⥤ D)
     {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     F.map (𝟙 X) = 𝟙 (F.obj X) ∧ F.map (f ≫ g) = F.map f ≫ F.map g :=
@@ -93,8 +92,13 @@ theorem hom_functors_map {C : Type u} [Category.{v} C] (X : C) :
 these maps is surjective, and fully faithful when each of these maps is bijective.
 
 In Lean: Mathlib's classes `F.Faithful` and `F.Full`, and the structure `F.FullyFaithful` that
-holds the inverse maps. -/
+holds the inverse maps. The three conditions are `full_faithful_iff`. -/
 @[book "def:fnt-full-faithful"]
+abbrev FullyFaithfulBook {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+    (F : C ⥤ D) :=
+  F.FullyFaithful
+
+/-- Faithful, full and fully faithful functors in terms of the maps on morphisms. -/
 theorem full_faithful_iff {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     (F : C ⥤ D) :
     (F.Faithful ↔ ∀ X Y : C, Function.Injective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y))) ∧
@@ -140,7 +144,7 @@ theorem matToModule_full_faithful (K : Type u) [Field K] :
     ⟨fun h => Matrix.toLin'.injective (congrArg ModuleCat.Hom.hom h)⟩⟩
 
 /-- A functor `F : BG → Set` gives the action `g • x = F(g)(x)` of `G` on `F(∗)`. -/
-@[book "prop:fnt-actions", instance_reducible]
+@[instance_reducible]
 def actionOfFunctor {G : Type u} [Group G] (F : SingleObj G ⥤ Type v) :
     MulAction G (F.obj (SingleObj.star G)) where
   smul g x := F.map (X := SingleObj.star G) (Y := SingleObj.star G) g x
@@ -152,12 +156,8 @@ def actionOfFunctor {G : Type u} [Group G] (F : SingleObj G ⥤ Type v) :
     congrArg (fun k : F.obj (SingleObj.star G) ⟶ F.obj (SingleObj.star G) => k x)
       (F.map_comp (X := SingleObj.star G) (Y := SingleObj.star G) (Z := SingleObj.star G) h g)
 
-/-- **Proposition (actions are functors).** An action of `G` on `X` gives the functor
-`F : BG → Set` with `F(∗) = X` and `F(g) = (x ↦ g • x)`.
-
-In Lean: `BG` is Mathlib's `SingleObj G`. The two constructions are `actionOfFunctor` and
-`functorOfAction`, and `functorOfAction_actionOfFunctor` shows that they give back the action. -/
-@[book "prop:fnt-actions"]
+/-- An action of `G` on `X` gives the functor `F : BG → Set` with `F(∗) = X` and
+`F(g) = (x ↦ g • x)`. -/
 def functorOfAction (G : Type u) [Group G] (X : Type v) [MulAction G X] :
     SingleObj G ⥤ Type v where
   obj _ := X
@@ -169,7 +169,14 @@ def functorOfAction (G : Type u) [Group G] (X : Type v) [MulAction G X] :
     ext x
     exact mul_smul g f x
 
-/-- The action of the functor of an action is the action. -/
+/-- **Proposition (actions are functors).** An action of `G` on `X` gives the functor
+`F : BG → Set` with `F(∗) = X` and `F(g) = (x ↦ g • x)`, and a functor `F : BG → Set` gives an
+action of `G` on `F(∗)`.
+
+In Lean: `BG` is Mathlib's `SingleObj G`. The two constructions are `actionOfFunctor` and
+`functorOfAction`, and this theorem shows that the action of the functor of an action is the
+action. -/
+@[book "prop:fnt-actions"]
 theorem functorOfAction_actionOfFunctor (G : Type u) [Group G] (X : Type v) [MulAction G X]
     (g : G) (x : X) :
     (actionOfFunctor (functorOfAction G X)).smul g x = g • x :=
