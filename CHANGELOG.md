@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.19 (2026-12-21)
+
+### Added
+
 - D3 Chapter 9 in `Math3.D3`: the degree sum of a digraph, acyclic digraphs and topological orders, strongly connected digraphs, strong components and the condensation, strong orientations, tournaments, transitive tournaments, kings, score sequences, Eulerian digraphs, de Bruijn graphs and semi-kernels, with 18 ties.
 - D3 Chapter 10 in `Math3.D3`: the spectrum of a graph, cospectral graphs, arborescences, the Tutte matrix and the algebraic connectivity, with 7 ties.
 - D3 Chapter 11 in `Math3.D3`: strongly regular graphs, their complements, the relation of the parameters, the matrix equation, conference graphs, Paley graphs, Moore graphs and windmill graphs, with 8 ties.
