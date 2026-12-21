@@ -11,6 +11,8 @@ import Math3.C5.Ch07KMeans
 import Math3.C5.Ch08MixtureModels
 import Math3.C5.Ch09SpectralClustering
 import Math3.C5.Ch10RandomProjections
+import Math3.C5.Ch11KernelMethods
+import Math3.C5.Ch12MatrixCompletion
 
 /-!
 # C5 Data Analysis
