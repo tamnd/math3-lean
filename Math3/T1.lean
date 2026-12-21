@@ -7,6 +7,10 @@ import Math3.T1.Ch01IntegersModN
 import Math3.T1.Ch02PrimitiveRoots
 import Math3.T1.Ch03QuadraticResidues
 import Math3.T1.Ch04Reciprocity
+import Math3.T1.Ch05ArithmeticFunctions
+import Math3.T1.Ch06SumsOfSquares
+import Math3.T1.Ch07ContinuedFractions
+import Math3.T1.Ch08Pell
 
 /-!
 # T1 Elementary Number Theory
