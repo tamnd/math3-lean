@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- C5 Chapter 7 in `Math3.C5`: the k-means objective, the mean as the best centre of a cluster, Voronoi partitions and their optimality for given centres, Lloyd's algorithm and its termination, the `D²` weights of k-means++ and the expected cost of the first centre, linkages, Ward's linkage, the update of Lance and Williams, the silhouette, the adjusted Rand index and Kleinberg's impossibility theorem, with 14 ties, and the Lean exercise `exr:kmc-lean-midpoint` in `Math3.Exercises.C5.Ch07KMeans` with its solution in `Math3.Solutions.C5.Ch07KMeans`.
+- C5 Chapter 8 in `Math3.C5`: finite and Gaussian mixtures, label switching, the unbounded likelihood of a Gaussian mixture, responsibilities, the complete likelihood, the EM algorithm and its ascent, the evidence lower bound, EM as coordinate ascent, the weights of the M step, and the limit of the responsibilities as `σ → 0`, with 13 ties, and the Lean exercise `exr:gmm-lean-log` in `Math3.Exercises.C5.Ch08MixtureModels` with its solution in `Math3.Solutions.C5.Ch08MixtureModels`.
+- C5 Chapter 9 in `Math3.C5`: similarity graphs, the three graph Laplacians and their quadratic forms, their eigenvalues and null spaces, the range of their spectra, the ratio cut and the normalized cut and their relaxations, conductance, the easy half and the lower bound of the Cheeger inequality, the spectral embedding and spectral clustering in the ideal case, with 14 ties, and the Lean exercise `exr:spc-lean-ones` in `Math3.Exercises.C5.Ch09SpectralClustering` with its solution in `Math3.Solutions.C5.Ch09SpectralClustering`.
+- C5 Chapter 10 in `Math3.C5`: random projections, sub-Gaussian variables, normal, bounded and sign variables as sub-Gaussian, the sub-Gaussian tail bound and the sum of independent sub-Gaussian variables, subspace embeddings, sketched least squares and the theorem of Sarlós, with 8 ties, and the Lean exercise `exr:jll-lean-mgf` in `Math3.Exercises.C5.Ch10RandomProjections` with its solution in `Math3.Solutions.C5.Ch10RandomProjections`.
+
 ## v0.2.20 (2026-12-21)
 
 ### Added
