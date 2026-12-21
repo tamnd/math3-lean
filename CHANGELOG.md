@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.18 (2026-12-21)
+
+### Added
+
 - G3 Chapter 7 in `Math3.G3`: the Christoffel symbols and their linear systems, the formula of Brioschi in orthogonal and in isothermal coordinates, intrinsic properties, abstract surfaces, and the algorithms of the Christoffel symbols and of the formula of Brioschi, with 8 ties, and the Lean exercise `exr:egr-lean` in `Math3.Exercises.G3.Ch07TheoremaEgregium` with its solution in `Math3.Solutions.G3.Ch07TheoremaEgregium`.
 - G3 Chapter 8 in `Math3.G3`: the covariant derivative and its rules, parallel fields and parallel transport, the geodesic curvature, geodesics and their constant speed, the geodesic equations, the great circles of the sphere, the relation of Clairaut, the exponential map, the intrinsic distance, the energy of a curve, the formula of Bertrand, Diguet and Puiseux, and the algorithms of a geodesic, of shooting and of parallel transport, with 21 ties, and the Lean exercise `exr:geo-lean` in `Math3.Exercises.G3.Ch08Geodesics` with its solution in `Math3.Solutions.G3.Ch08Geodesics`.
 - G3 Chapter 9 in `Math3.G3`: the algebraic value of the covariant derivative in a positive frame, the derivative of the angle between two unit fields, curvilinear polygons and their exterior angles, the geodesic curvature of the equator, the angle sum of a geodesic polygon, the theorem of Girard, the holonomy angle and its algorithm, with 10 ties, and the Lean exercise `exr:lgb-lean` in `Math3.Exercises.G3.Ch09LocalGaussBonnet` with its solution in `Math3.Solutions.G3.Ch09LocalGaussBonnet`.
