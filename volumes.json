@@ -18,6 +18,7 @@
     { "code": "G1", "title": "Topology", "level": "undergraduate", "year": 2, "requires": ["N3", "F3"] },
     { "code": "G3", "title": "Curves and Surfaces", "level": "undergraduate", "year": 2, "requires": ["N2", "A2"] },
     { "code": "N5", "title": "Complex Analysis", "level": "undergraduate", "year": 2, "requires": ["N2", "N3"] },
+    { "code": "D2", "title": "Combinatorics", "level": "undergraduate", "year": 2, "requires": ["D1", "A1"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

@@ -124,6 +124,10 @@ import Math3.Solutions.N4.Ch09Linearization
 import Math3.Solutions.N4.Ch10Lyapunov
 import Math3.Solutions.N4.Ch11PhasePlane
 import Math3.Solutions.N4.Ch12PoincareBendixson
+import Math3.Solutions.D2.Ch01Involutions
+import Math3.Solutions.D2.Ch02LGV
+import Math3.Solutions.D2.Ch03PermutationStatistics
+import Math3.Solutions.D2.Ch04QAnalogues
 import Math3.Solutions.G1.Ch01SpacesBases
 import Math3.Solutions.G1.Ch02MapsHomeomorphisms
 import Math3.Solutions.G1.Ch03SubspacesProducts
