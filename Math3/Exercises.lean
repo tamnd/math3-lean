@@ -176,6 +176,10 @@ import Math3.Exercises.F6.Ch03Equivalences
 import Math3.Exercises.F6.Ch04Yoneda
 import Math3.Exercises.F6.Ch05Limits
 import Math3.Exercises.F6.Ch06Adjunctions
+import Math3.Exercises.C5.Ch01DataMatrices
+import Math3.Exercises.C5.Ch02LinearModels
+import Math3.Exercises.C5.Ch03PrincipalComponents
+import Math3.Exercises.C5.Ch04RidgeLasso
 
 /-!
 # Exercises
