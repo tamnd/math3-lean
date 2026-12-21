@@ -169,6 +169,9 @@ import Math3.Exercises.N5.Ch10RiemannMapping
 import Math3.Exercises.N5.Ch11Entire
 import Math3.Exercises.N5.Ch12GammaZeta
 import Math3.Exercises.N5.Ch13Elliptic
+import Math3.Exercises.F6.Ch01Categories
+import Math3.Exercises.F6.Ch02Functors
+import Math3.Exercises.F6.Ch03Equivalences
 
 /-!
 # Exercises
