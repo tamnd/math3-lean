@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D3 Chapter 1 in `Math3.D3`, a new library for the volume D3 Graph Theory: separating sets, the vertex and edge connectivity, `k`-connected graphs, the inequality `κ'(G) ≤ δ(G)` of Whitney, cut vertices, blocks and the block graph, ear decompositions, contractions, wheels, disjoint paths, directed graphs and residual graphs, with 20 ties.
+- D3 Chapter 2 in `Math3.D3`: the deficiency, Tutte's theorem with Mathlib's proof, the theorem of Hall for bipartite graphs, barriers, factor-critical graphs, odd ears, the Gallai-Edmonds sets, blossoms and edge covers, with 13 ties.
+- D3 Chapter 3 in `Math3.D3`: factors, `k`-factors, factorizations, Hamiltonian decompositions, claw-free graphs and `f`-factors, with 8 ties.
+- D3 Chapter 4 in `Math3.D3`: Hamiltonian paths and graphs, toughness, the toughness of a Hamiltonian graph, and the closure, with 7 ties.
 - N5 Chapter 7 in `Math3.N5`: the logarithmic derivative and its simple poles at the zeros, the open mapping theorem, and univalent functions, with 4 ties, and the Lean exercise `exr:argp-lean` in `Math3.Exercises.N5.Ch07ArgumentPrinciple` with its solution in `Math3.Solutions.N5.Ch07ArgumentPrinciple`.
 - N5 Chapter 8 in `Math3.N5`: harmonic conjugates, the real and imaginary parts of holomorphic functions, the existence of a conjugate on a disc, the mean value property, the Dirichlet problem, the Poisson kernel and its properties, the Poisson formula and the Poisson integral, and the complex potential, with 11 ties, and the Lean exercise `exr:harm-lean` in `Math3.Exercises.N5.Ch08Harmonic` with its solution in `Math3.Solutions.N5.Ch08Harmonic`.
 - N5 Chapter 9 in `Math3.N5`: conformal maps and holomorphic functions, conformal equivalence, Möbius maps, the cross ratio, symmetric points, the Cayley map, the automorphisms of the disc, the Schwarz lemma, the hyperbolic distance, and the Joukowski map, with 15 ties, and the Lean exercise `exr:conf-lean` in `Math3.Exercises.N5.Ch09Conformal` with its solution in `Math3.Solutions.N5.Ch09Conformal`.
