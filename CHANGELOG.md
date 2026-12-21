@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D3 Chapter 5 in `Math3.D3`: degenerate graphs and the degeneracy, interval graphs, the girth, the Mycielskian, critical graphs, the chromatic polynomial, perfect graphs, chordal graphs, simplicial vertices and perfect elimination orderings, with 11 ties.
+- D3 Chapter 6 in `Math3.D3`: line graphs, edge colorings as vertex colorings of the line graph, the chromatic index, the bound `Δ(G) ≤ χ'(G)` of Vizing's theorem, Vizing fans, graphs of class one and class two, overfull graphs, snarks and Tait colorings, with 12 ties.
+- D3 Chapter 7 in `Math3.D3`: list assignments and list colorings, choosable graphs, the choice number and the bound `χ(G) ≤ ch(G)`, orientations, kernels, kernel-perfect digraphs and the list chromatic index, with 9 ties.
+- D3 Chapter 8 in `Math3.D3`: the extremal number, Mantel's theorem, complete multipartite graphs, the Turán graph and its number of edges, Turán's theorem and its uniqueness part, Zykov symmetrization, polarity graphs and the Turán density, with 11 ties.
 - D3 Chapter 1 in `Math3.D3`, a new library for the volume D3 Graph Theory: separating sets, the vertex and edge connectivity, `k`-connected graphs, the inequality `κ'(G) ≤ δ(G)` of Whitney, cut vertices, blocks and the block graph, ear decompositions, contractions, wheels, disjoint paths, directed graphs and residual graphs, with 20 ties.
 - D3 Chapter 2 in `Math3.D3`: the deficiency, Tutte's theorem with Mathlib's proof, the theorem of Hall for bipartite graphs, barriers, factor-critical graphs, odd ears, the Gallai-Edmonds sets, blossoms and edge covers, with 13 ties.
 - D3 Chapter 3 in `Math3.D3`: factors, `k`-factors, factorizations, Hamiltonian decompositions, claw-free graphs and `f`-factors, with 8 ties.

@@ -7,6 +7,10 @@ import Math3.D3.Ch01Connectivity
 import Math3.D3.Ch02Matchings
 import Math3.D3.Ch03Factors
 import Math3.D3.Ch04Hamiltonicity
+import Math3.D3.Ch05VertexColoring
+import Math3.D3.Ch06EdgeColoring
+import Math3.D3.Ch07ListColoring
+import Math3.D3.Ch08Turan
 
 /-!
 # D3 Graph Theory
