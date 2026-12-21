@@ -106,6 +106,11 @@ noncomputable def powerSetEquiv (X : Type u) : (X → Bool) ≃ Set X where
     ext x
     simp
 
+/-- The map `χ ↦ χ⁻¹(1)` is a bijection from the maps `X → {0, 1}` to the subsets of `X`. -/
+@[book "prop:yon-power-set"]
+theorem powerSet_bijective (X : Type u) : Function.Bijective (fun χ : X → Bool => χ ⁻¹' {true}) :=
+  (powerSetEquiv X).bijective
+
 /-- The bijections `powerSetEquiv` are natural: for `f : Y → X`, the subset of `χ ∘ f` is the
 preimage under `f` of the subset of `χ`. -/
 @[book "prop:yon-power-set"]
@@ -123,6 +128,14 @@ def opensEquiv (X : Type u) [TopologicalSpace X] : C(X, Prop) ≃ TopologicalSpa
   invFun U := ⟨(· ∈ U), continuous_Prop.mpr U.isOpen⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
+/-- The map `χ ↦ {x | χ x}` is a bijection from the continuous maps `X → S` to the open sets
+of `X`. -/
+@[book "prop:yon-sierpinski"]
+theorem opens_bijective (X : Type u) [TopologicalSpace X] :
+    Function.Bijective (fun χ : C(X, Prop) =>
+      (⟨{x | χ x}, continuous_Prop.mp χ.continuous⟩ : TopologicalSpace.Opens X)) :=
+  (opensEquiv X).bijective
 
 /-- The bijections `opensEquiv` are natural: for a continuous `g : Y → X`, the open set of
 `χ ∘ g` is the preimage under `g` of the open set of `χ`. -/
@@ -161,6 +174,13 @@ In Lean: Mathlib's `yonedaEquiv`. The formulas of the map and of its inverse are
 abbrev yonedaEquivBook {C : Type u} [Category.{v} C] {X : C} {F : Cᵒᵖ ⥤ Type v} :
     (yoneda.obj X ⟶ F) ≃ F.obj (op X) :=
   yonedaEquiv
+
+/-- The map `α ↦ α_X(1_X)` is a bijection from the natural transformations `Hom(-, X) ⇒ F` to
+`F(X)`. -/
+@[book "thm:yon-lemma"]
+theorem yoneda_app_id_bijective {C : Type u} [Category.{v} C] {X : C} {F : Cᵒᵖ ⥤ Type v} :
+    Function.Bijective (fun α : yoneda.obj X ⟶ F => α.app (op X) (𝟙 X)) :=
+  yonedaEquiv.bijective
 
 /-- The bijection of the Yoneda lemma sends `α` to `α_X(1_X)`. -/
 @[book "thm:yon-lemma"]
@@ -206,6 +226,13 @@ abbrev coyonedaEquivBook {C : Type u} [Category.{v} C] {A : C} {G : C ⥤ Type v
     (coyoneda.obj (op A) ⟶ G) ≃ G.obj A :=
   coyonedaEquiv
 
+/-- The map `α ↦ α_A(1_A)` is a bijection from the natural transformations `Hom(A, -) ⇒ G` to
+`G(A)`. -/
+@[book "cor:yon-covariant"]
+theorem coyoneda_app_id_bijective {C : Type u} [Category.{v} C] {A : C} {G : C ⥤ Type v} :
+    Function.Bijective (fun α : coyoneda.obj (op A) ⟶ G => α.app A (𝟙 A)) :=
+  coyonedaEquiv.bijective
+
 /-- The covariant bijection sends `α` to `α_A(1_A)`, and its inverse sends `a` to the
 transformation with the components `f ↦ G(f)(a)`. -/
 @[book "cor:yon-covariant"]
@@ -234,6 +261,12 @@ In Lean: Mathlib's `Yoneda.fullyFaithful`. -/
 def yonedaFullyFaithfulBook (C : Type u) [Category.{v} C] :
     (yoneda : C ⥤ Cᵒᵖ ⥤ Type v).FullyFaithful :=
   Yoneda.fullyFaithful
+
+/-- The Yoneda embedding is full and faithful. -/
+@[book "thm:yon-embedding"]
+theorem yoneda_full_faithful (C : Type u) [Category.{v} C] :
+    (yoneda : C ⥤ Cᵒᵖ ⥤ Type v).Full ∧ (yoneda : C ⥤ Cᵒᵖ ⥤ Type v).Faithful :=
+  ⟨inferInstance, inferInstance⟩
 
 /-- The map `h ↦ Hom(-, h)` is a bijection from `Hom(X, X')` to the natural transformations
 `Hom(-, X) ⇒ Hom(-, X')`. -/

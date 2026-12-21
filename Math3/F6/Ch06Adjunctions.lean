@@ -59,6 +59,11 @@ In Lean: Mathlib's `GrpCat.adj`. -/
 def freeGroupAdj : GrpCat.free ⊣ forget GrpCat.{u} :=
   GrpCat.adj
 
+/-- The free group functor is left adjoint to the forgetful functor `Grp → Set`. -/
+@[book "prop:adj-free-group"]
+theorem freeGroup_leftAdjoint : Nonempty (GrpCat.free ⊣ forget GrpCat.{u}) :=
+  ⟨freeGroupAdj⟩
+
 /-! ### Adjunctions -/
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
@@ -186,6 +191,12 @@ In Lean: Mathlib's `GrpCat.abelianizeAdj`. -/
 def abelianizationAdj : GrpCat.abelianize ⊣ forget₂ CommGrpCat.{u} GrpCat.{u} :=
   GrpCat.abelianizeAdj
 
+/-- The abelianization is left adjoint to the inclusion `Ab → Grp`. -/
+@[book "prop:adj-abelianization"]
+theorem abelianization_leftAdjoint :
+    Nonempty (GrpCat.abelianize ⊣ forget₂ CommGrpCat.{u} GrpCat.{u}) :=
+  ⟨abelianizationAdj⟩
+
 /-- The bijection `h ↦ h ∘ π_G` from the homomorphisms `G^ab → A` to the homomorphisms
 `G → A`. -/
 @[book "prop:adj-abelianization"]
@@ -216,6 +227,13 @@ theorem discrete_indiscrete_adjunctions :
 /-- The exponential law for sets: the maps `X × Y → Z` are the maps `X → Z^Y`. -/
 def curryEquivBook (X Y Z : Type u) : (X × Y → Z) ≃ (X → Y → Z) :=
   Equiv.curry X Y Z
+
+/-- The currying `f ↦ (x ↦ (y ↦ f(x, y)))` is a bijection from the maps `X × Y → Z` to the
+maps `X → Z^Y`. -/
+@[book "prop:adj-exponential"]
+theorem curry_bijective (X Y Z : Type u) :
+    Function.Bijective (Function.curry : (X × Y → Z) → X → Y → Z) :=
+  (curryEquivBook X Y Z).bijective
 
 /-- The currying of sets is natural in `X` and in `Z`. -/
 @[book "prop:adj-exponential"]
@@ -346,6 +364,12 @@ In Lean: Mathlib's `Adjunction.comp`. -/
 def adjunctionComp {E : Type u₃} [Category.{v₃} E] {F : C ⥤ D} {G : D ⥤ C} {F' : D ⥤ E}
     {G' : E ⥤ D} (adj : F ⊣ G) (adj' : F' ⊣ G') : F ⋙ F' ⊣ G' ⋙ G :=
   adj.comp adj'
+
+/-- The composite of two adjunctions `F ⊣ G` and `F' ⊣ G'` is an adjunction `F ⋙ F' ⊣ G' ⋙ G`. -/
+@[book "prop:adj-compose"]
+theorem adjunction_comp {E : Type u₃} [Category.{v₃} E] {F : C ⥤ D} {G : D ⥤ C} {F' : D ⥤ E}
+    {G' : E ⥤ D} (adj : F ⊣ G) (adj' : F' ⊣ G') : Nonempty (F ⋙ F' ⊣ G' ⋙ G) :=
+  ⟨adjunctionComp adj adj'⟩
 
 /-- The bijection of the composite adjunction is the composite of the two bijections. -/
 @[book "prop:adj-compose"]
