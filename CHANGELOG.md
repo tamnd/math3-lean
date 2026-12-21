@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- T1 Chapter 1 in `Math3.T1`, a new library for the volume T1 Elementary Number Theory: complete residue systems, the ring `ℤ/nℤ`, zero divisors and units, the units as the residues coprime to `n`, the number `φ(n)` of units, reduced systems, linear congruences, the Chinese remainder theorem, the roots of a polynomial modulo `n`, Lagrange's theorem and Wilson's theorem, with 14 ties.
+- T1 Chapter 2 in `Math3.T1`: the order of a unit and its rules, the order divides `φ(n)`, the order of a power, the sum of `φ(d)` over the divisors `d` of `n`, primitive roots, their existence modulo a prime, the moduli with a primitive root, indices, power residues and Carmichael's function, with 11 ties.
+- T1 Chapter 3 in `Math3.T1`: quadratic residues and nonresidues, the Legendre symbol, Euler's criterion, the product rule, the infinitely many primes `p ≡ 1 (mod 4)`, Gauss's lemma, the two supplements and the square roots modulo a prime `p ≡ 3 (mod 4)`, with 9 ties.
+- T1 Chapter 4 in `Math3.T1`: the law of quadratic reciprocity, Eisenstein's lemma, the count of lattice points, the Gauss sum, the Jacobi symbol with its product rule and its reciprocity, and the primes that divide `x^2 + 1`, with 8 ties.
+
 ## v0.2.19 (2026-12-21)
 
 ### Added
