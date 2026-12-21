@@ -6,6 +6,9 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- A2 Chapter 9 in `Math3.A2`: Schur's theorem for operators and matrices, the triangular normal matrix, and the complex spectral theorem for operators and matrices, with 5 ties.
+- A2 Chapter 13 in `Math3.A2`: the theorem of Perron and Frobenius for irreducible and primitive matrices and the bounds of Collatz and Wielandt, with 2 ties.
+
 ## v0.2.21 (2026-12-22)
 
 ### Added
