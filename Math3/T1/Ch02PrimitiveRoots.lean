@@ -3,7 +3,6 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
-import Mathlib.GroupTheory.Exponent
 import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
 import Mathlib.RingTheory.ZMod.UnitsCyclic
 import Math3.T1.Ch01IntegersModN
@@ -12,8 +11,8 @@ import Math3.T1.Ch01IntegersModN
 # T1 Chapter 2: Primitive Roots
 
 The statements of Chapter 2 of T1 Elementary Number Theory. The order `ord_n(a)` of a class `a`
-of `ℤ/nℤ` is Mathlib's `orderOf a`, and Carmichael's function is the exponent of the group
-`(ℤ/nℤ)ˣ`, Mathlib's `Monoid.exponent`.
+of `ℤ/nℤ` is Mathlib's `orderOf a`, and Carmichael's function is Mathlib's
+`ArithmeticFunction.carmichael`.
 
 These statements are not stated here: the part of `prop:ord-divides` on `a^i ≡ a^j`,
 `prop:ord-count-of-order-d`, the count and the list of the primitive roots in
