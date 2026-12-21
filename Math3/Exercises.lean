@@ -132,6 +132,7 @@ import Math3.Exercises.D2.Ch05PartitionIdentities
 import Math3.Exercises.D2.Ch06TransferMatrices
 import Math3.Exercises.D2.Ch07SymbolicMethod
 import Math3.Exercises.D2.Ch08LabelledStructures
+import Math3.Exercises.D2.Ch09MobiusInversion
 import Math3.Exercises.G1.Ch01SpacesBases
 import Math3.Exercises.G1.Ch02MapsHomeomorphisms
 import Math3.Exercises.G1.Ch03SubspacesProducts

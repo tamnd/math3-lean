@@ -11,6 +11,10 @@ import Math3.D2.Ch05PartitionIdentities
 import Math3.D2.Ch06TransferMatrices
 import Math3.D2.Ch07SymbolicMethod
 import Math3.D2.Ch08LabelledStructures
+import Math3.D2.Ch09MobiusInversion
+import Math3.D2.Ch10Polya
+import Math3.D2.Ch11CoefficientAsymptotics
+import Math3.D2.Ch12LagrangeInversion
 
 /-!
 # D2 Combinatorics
