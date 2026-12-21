@@ -32,6 +32,6 @@ theorem qanAlternatingSum : QanAlternatingSum :=
     convert (show (-1 : ℤ[X]) ^ k * X ^ k.choose 2 * Math3.D2.gaussBook n k =
         X ^ k.choose 2 * aeval X (Math3.D2.gaussBook n k) * (-1) ^ k by
       rw [aeval_X_left_apply]
-      ring)
+      ring) <;> exact Subsingleton.elim _ _
 
 end Math3.Solutions.D2
