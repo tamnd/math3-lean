@@ -131,7 +131,7 @@ abbrev convolutionBook {R : Type*} [Semiring R] (f g : ArithmeticFunction R) :
 /-- The value of the convolution is a sum over the pairs `(d, e)` with `de = n`. -/
 theorem convolution_apply {R : Type*} [Semiring R] (f g : ArithmeticFunction R) (n : ℕ) :
     convolutionBook f g n = ∑ x ∈ n.divisorsAntidiagonal, f x.1 * g x.2 :=
-  mul_apply
+  ArithmeticFunction.mul_apply
 
 /-- **Proposition (rules of the product).** The convolution is commutative and associative, `ε`
 is its unit, and it distributes over the sum. -/

@@ -42,13 +42,11 @@ theorem sq_add_sq_iff_mod_four {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
   · intro h
     exact Nat.Prime.sq_add_sq (by omega)
 
-/-- **Proposition.** `(a^2 + b^2)(c^2 + d^2) = (ac - bd)^2 + (ad + bc)^2`.
-
-In Lean: Mathlib's `sq_add_sq_mul_sq_add_sq`. -/
+/-- **Proposition.** `(a^2 + b^2)(c^2 + d^2) = (ac - bd)^2 + (ad + bc)^2`. -/
 @[book "prop:sqs-brahmagupta"]
 theorem brahmagupta {R : Type*} [CommRing R] (a b c d : R) :
-    (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) = (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2 :=
-  sq_add_sq_mul_sq_add_sq
+    (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) = (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2 := by
+  ring
 
 /-- **Lemma.** Let `q ≡ 3 (mod 4)` be prime. If `q ∣ x^2 + y^2`, then `q ∣ x` and `q ∣ y`. -/
 @[book "lem:sqs-divides-both"]
@@ -58,7 +56,7 @@ theorem dvd_of_dvd_sq_add_sq {q : ℕ} [Fact q.Prime] (hq : q % 4 = 3) {x y : �
   rw [Int.cast_add, Int.cast_pow, Int.cast_pow] at h'
   have hx : (x : ZMod q) = 0 := by
     by_contra hx
-    refine ZMod.exists_sq_eq_neg_one_iff.1 ⟨y / x, ?_⟩ hq
+    refine ZMod.exists_sq_eq_neg_one_iff.1 ⟨(y : ZMod q) / (x : ZMod q), ?_⟩ hq
     rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hx hx)]
     linear_combination -1 * h'
   have hy : (y : ZMod q) = 0 := by
