@@ -56,7 +56,6 @@ abbrev IsInitialBook {C : Type u} [Category.{v} C] (I : C) :=
   IsInitial I
 
 /-- An object is terminal exactly when each object has exactly one morphism to it. -/
-@[book "def:lim-terminal"]
 theorem nonempty_isTerminal_iff {C : Type u} [Category.{v} C] (T : C) :
     Nonempty (IsTerminal T) ↔ ∀ X : C, Nonempty (Unique (X ⟶ T)) := by
   constructor
@@ -91,7 +90,6 @@ abbrev IsProductBook {C : Type u} [Category.{v} C] {β : Type w} {X : β → C} 
 
 /-- In a product, each family of morphisms `f_i : T → X_i` factors through the projections in
 exactly one way. -/
-@[book "def:lim-product"]
 theorem fan_existsUnique {C : Type u} [Category.{v} C] {β : Type w} {X : β → C} {c : Fan X}
     (hc : IsLimit c) (T : C) (f : ∀ i, T ⟶ X i) :
     ∃! u : T ⟶ c.pt, ∀ i, u ≫ c.proj i = f i :=
@@ -105,7 +103,6 @@ abbrev IsCoproductBook {C : Type u} [Category.{v} C] {β : Type w} {X : β → C
 
 /-- In a coproduct, each family of morphisms `f_i : X_i → T` factors through the inclusions in
 exactly one way. -/
-@[book "def:lim-product"]
 theorem cofan_existsUnique {C : Type u} [Category.{v} C] {β : Type w} {X : β → C} {c : Cofan X}
     (hc : IsColimit c) (T : C) (f : ∀ i, X i ⟶ T) :
     ∃! v : c.pt ⟶ T, ∀ i, c.inj i ≫ v = f i :=
@@ -121,7 +118,6 @@ abbrev IsEqualizerBook {C : Type u} [Category.{v} C] {X Y : C} {f g : X ⟶ Y} (
   IsLimit s
 
 /-- Through an equalizer, each `h` with `f ∘ h = g ∘ h` factors in exactly one way. -/
-@[book "def:lim-equalizer"]
 theorem fork_existsUnique {C : Type u} [Category.{v} C] {X Y : C} {f g : X ⟶ Y} {s : Fork f g}
     (hs : IsLimit s) {T : C} (h : T ⟶ X) (hh : h ≫ f = h ≫ g) :
     ∃! u : T ⟶ s.pt, u ≫ s.ι = h :=
@@ -169,7 +165,6 @@ abbrev IsPushoutBook {C : Type u} [Category.{v} C] {A B C' S : C} (f : A ⟶ B) 
 
 /-- Through a pullback square, each pair `a : T → X`, `b : T → Y` with `f ∘ a = g ∘ b` factors
 in exactly one way. -/
-@[book "def:lim-pullback"]
 theorem isPullback_existsUnique {C : Type u} [Category.{v} C] {P X Y Z : C} {p₁ : P ⟶ X}
     {p₂ : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (hP : IsPullback p₁ p₂ f g) {T : C} (a : T ⟶ X)
     (b : T ⟶ Y) (w : a ≫ f = b ≫ g) : ∃! u : T ⟶ P, u ≫ p₁ = a ∧ u ≫ p₂ = b :=
@@ -233,7 +228,6 @@ abbrev IsColimitBook {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C
   IsColimit c
 
 /-- Each cone over `D` factors through a limit in exactly one way. -/
-@[book "def:lim-limit"]
 theorem isLimit_existsUnique {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C]
     {D : J ⥤ C} {L : Cone D} (hL : IsLimit L) (T : Cone D) :
     ∃! u : T.pt ⟶ L.pt, ∀ i, u ≫ L.π.app i = T.π.app i :=
@@ -257,18 +251,27 @@ theorem limit_unique {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C
 In Lean: Mathlib's `IsLimit.homEquiv`, where a cone with apex `T` is a natural transformation
 from the constant functor at `T` to `D`. The converse, that a universal element of
 `Cone(-, D)` is a limit, is not stated. -/
-@[book "prop:lim-representation"]
 noncomputable abbrev limitHomEquivBook {J : Type w} [SmallCategory J] {C : Type u}
     [Category.{v} C] {D : J ⥤ C} {L : Cone D} (hL : IsLimit L) (T : C) :
     (T ⟶ L.pt) ≃ ((Functor.const J).obj T ⟶ D) :=
   hL.homEquiv
+
+/-- For a limit `L` of `D`, the map `u ↦ p ∘ u` is a bijection from `Hom(T, L)` to the cones
+over `D` with apex `T`. -/
+@[book "prop:lim-representation"]
+theorem limit_comp_bijective {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C]
+    {D : J ⥤ C} {L : Cone D} (hL : IsLimit L) (T : C) :
+    Function.Bijective (fun u : T ⟶ L.pt => (Functor.const J).map u ≫ L.π) := by
+  refine ⟨fun u u' h => hL.hom_ext fun j => ?_, fun α => ⟨hL.lift ⟨T, α⟩, ?_⟩⟩
+  · simpa using NatTrans.congr_app h j
+  · ext j
+    simp
 
 /-- **Proposition (limits and colimits of sets), part 1.** The point of a limit of a diagram of
 sets is in bijection with the compatible families, the sections of the diagram.
 
 In Lean: Mathlib's `Types.isLimitEquivSections`, where the compatible families are
 `D.sections`. -/
-@[book "prop:lim-set"]
 noncomputable abbrev limitSetsEquivSections {J : Type v} [SmallCategory J] {D : J ⥤ Type v}
     {c : Cone D} (hc : IsLimit c) : c.pt ≃ D.sections :=
   Types.isLimitEquivSections hc
@@ -412,9 +415,14 @@ theorem coyoneda_preservesLimits {C : Type u} [Category.{v} C] (X : C) :
 /-- **Proposition (the forgetful functor of groups creates limits).**
 
 In Lean: Mathlib's instance `GrpCat.forget_createsLimitsOfSize`. -/
-@[book "prop:lim-grp-creates", instance_reducible]
+@[instance_reducible]
 noncomputable def grpForgetCreatesLimits : CreatesLimits (forget GrpCat.{u}) :=
   inferInstance
+
+/-- The forgetful functor `Grp → Set` creates limits. -/
+@[book "prop:lim-grp-creates"]
+theorem grpForget_createsLimits : Nonempty (CreatesLimits (forget GrpCat.{u})) :=
+  ⟨grpForgetCreatesLimits⟩
 
 /-- **Theorem (limits in a functor category).** When `E` has the limits of shape `J`, so does
 the functor category `C ⥤ E`, and the evaluation at each object preserves them.
@@ -459,7 +467,6 @@ abbrev IsFilteredBook (J : Type w) [Category.{v} J] : Prop :=
   IsFiltered J
 
 /-- A category is filtered exactly when the three conditions of the book hold. -/
-@[book "def:lim-filtered"]
 theorem isFiltered_iff_book (J : Type w) [Category.{v} J] :
     IsFiltered J ↔ Nonempty J ∧ (∀ i j : J, ∃ (k : J) (_ : i ⟶ k) (_ : j ⟶ k), True) ∧
       ∀ ⦃i j : J⦄ (u v : i ⟶ j), ∃ (k : J) (w : j ⟶ k), u ≫ w = v ≫ w := by
