@@ -51,7 +51,7 @@ theorem eq_one_of_dvd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) (h : n ∣ 2 ^ n 
     refine Nat.coprime_of_dvd fun k hk hkn hkp => ?_
     have h1 : n.minFac ≤ k := Nat.minFac_le_of_dvd hk.two_le hkn
     have hk2 : k ≤ n.minFac - 1 := Nat.le_of_dvd (by have := hp.two_le; omega) hkp
-    omega
+    exact absurd (h1.trans hk2) (Nat.not_le.2 (Nat.sub_one_lt hp.ne_zero))
   have h1 := pow_gcd_eq_one.2 ⟨h2, ZMod.pow_card_sub_one_eq_one h2ne⟩
   rw [hg, pow_one] at h1
   have h' : (2 : ZMod n.minFac) - 1 = 0 := by rw [h1, sub_self]

@@ -95,7 +95,7 @@ theorem lucas_lehmer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     obtain ⟨p', rfl⟩ : ∃ p', p = p' + 2 := ⟨p - 2, by omega⟩
     rw [LucasLehmer.LucasLehmerTest, LucasLehmer.lucasLehmerResidue, Nat.add_sub_cancel,
       LucasLehmer.sZMod_eq_s, ZMod.intCast_zmod_eq_zero_iff_dvd, mersenne]
-  exact ⟨fun h => key.1 (LucasLehmer.lucas_lehmer_necessity p h3 h),
+  exact ⟨fun h => key.1 (lucas_lehmer_necessity p h3 h),
     fun h => lucas_lehmer_sufficiency p (by omega) (key.2 h)⟩
 
 /-! ### Factoring -/
