@@ -215,8 +215,7 @@ def IsSketchSolJll (S : Matrix (Fin m) (Fin n) ℝ) (X : Matrix (Fin n) (Fin p) 
     (y : Fin n → ℝ) (b : Fin p → ℝ) : Prop :=
   ∀ b', S *ᵥ (X *ᵥ b - y) ⬝ᵥ S *ᵥ (X *ᵥ b - y) ≤ S *ᵥ (X *ᵥ b' - y) ⬝ᵥ S *ᵥ (X *ᵥ b' - y)
 
-/-- **Definition (sketch and solve).** `S(X b - y) = (S X) b - S y`. -/
-@[book "def:jll-sketch"]
+/-- The sketch of `def:jll-sketch`: `S(X b - y) = (S X) b - S y`. -/
 theorem sketch_eq_jll (S : Matrix (Fin m) (Fin n) ℝ) (X : Matrix (Fin n) (Fin p) ℝ)
     (y : Fin n → ℝ) (b : Fin p → ℝ) : S *ᵥ (X *ᵥ b - y) = (S * X) *ᵥ b - S *ᵥ y := by
   rw [mulVec_sub, mulVec_mulVec]

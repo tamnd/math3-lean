@@ -147,8 +147,8 @@ theorem isqrt_sq_mul_spc {W : Matrix (Fin n) (Fin n) ℝ} (hd : ∀ i, 0 < degSp
       = (√(degSpc W i))⁻¹ * (√(degSpc W i) * √(degSpc W i)) * (√(degSpc W i))⁻¹ := by rw [hs]
     _ = 1 := by field_simp
 
-/-- The second forms `L_sym = I - D^(-1/2) W D^(-1/2)` and `L_rw = I - D^(-1) W`. -/
-@[book "def:spc-normalized-laplacian"]
+/-- The second forms `L_sym = I - D^(-1/2) W D^(-1/2)` and `L_rw = I - D^(-1) W` of the normalized
+Laplacians of `def:spc-normalized-laplacian`. -/
 theorem lapSym_eq_spc {W : Matrix (Fin n) (Fin n) ℝ} (hd : ∀ i, 0 < degSpc W i) :
     lapSymSpc W = 1 - diagonal (isqrtDegSpc W) * W * diagonal (isqrtDegSpc W) ∧
       lapRwSpc W = 1 - diagonal (fun i => (degSpc W i)⁻¹) * W := by
