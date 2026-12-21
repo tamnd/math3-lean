@@ -147,6 +147,7 @@ import Math3.Solutions.G3.Ch08Geodesics
 import Math3.Solutions.G3.Ch09LocalGaussBonnet
 import Math3.Solutions.G3.Ch10GlobalGaussBonnet
 import Math3.Solutions.G3.Ch11MinimalSurfaces
+import Math3.Solutions.G3.Ch12ConstantCurvature
 import Math3.Solutions.N5.Ch01Holomorphic
 import Math3.Solutions.N5.Ch02PowerSeries
 import Math3.Solutions.N5.Ch03Cauchy
