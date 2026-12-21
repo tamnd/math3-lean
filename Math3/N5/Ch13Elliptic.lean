@@ -56,10 +56,10 @@ here. -/
 @[book "prop:ell-lattice-sum"]
 theorem lattice_sum (L : PeriodPair) {s : ℝ} (hs : 2 < s) :
     Summable fun l : L.lattice => ‖(l : ℂ)‖ ^ (-s) :=
-  ZLattice.summable_norm_rpow _ (by
-    rw [ZLattice.rank ℝ L.lattice, Complex.finrank_real_complex]
-    push_cast
-    linarith)
+  ZLattice.summable_norm_rpow L.lattice (-s) (by
+    first
+      | (rw [ZLattice.rank ℝ L.lattice, Complex.finrank_real_complex]; push_cast; linarith)
+      | (simp; linarith))
 
 /-- An elliptic function for `Λ`: a meromorphic function `f` on `ℂ` with `f(z + ω) = f(z)` for
 all `z` and all `ω ∈ Λ`. -/
