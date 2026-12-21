@@ -14,6 +14,7 @@ import Math3.G3.Ch08Geodesics
 import Math3.G3.Ch09LocalGaussBonnet
 import Math3.G3.Ch10GlobalGaussBonnet
 import Math3.G3.Ch11MinimalSurfaces
+import Math3.G3.Ch12ConstantCurvature
 
 /-!
 # G3 Curves and Surfaces
