@@ -5,8 +5,9 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Data.ENNReal.Basic
+import Mathlib.Basic.ENNReal.Basic
 import Mathlib.Data.Int.Log
 import Math3.Core
 
@@ -172,9 +173,11 @@ theorem flp_rounding {β p : ℕ} (hβ : 2 ≤ β) (hp : 1 ≤ p) {emin emax : �
   have he1 : emin ≤ e := (Int.zpow_le_iff_le_log hb1 hax).1 hx1
   -- a number of the system within half an ulp
   have hnearz : ∃ z ∈ flpSystem β p emin emax, |z - x| ≤ (β : ℝ) ^ (e - p + 1) / 2 := by
-    obtain ⟨z, hz, hzx⟩ := flp_exists_near hβ hp hx1 hx2
+    obtain ⟨z, hz, hzx⟩ : ∃ z ∈ flpSystem β p emin emax,
+        |z - |x|| ≤ (β : ℝ) ^ (e - p + 1) / 2 := flp_exists_near hβ hp hx1 hx2
     rcases le_or_gt 0 x with h0 | h0
-    · exact ⟨z, hz, by rwa [abs_of_nonneg h0] at hzx ⊢⟩
+    · rw [abs_of_nonneg h0] at hzx
+      exact ⟨z, hz, hzx⟩
     · refine ⟨-z, flpSystem_neg hz, ?_⟩
       rw [abs_of_neg h0] at hzx
       rw [show -z - x = -(z - -x) by ring, abs_neg]; exact hzx
@@ -263,16 +266,16 @@ theorem flp_sterbenz {β p : ℕ} (hβ : 2 ≤ β) {emin emax : ℤ} {x y : ℝ}
   · obtain ⟨k, hk⟩ : ∃ k : ℕ, ey = ex + k := ⟨(ey - ex).toNat, by omega⟩
     have hz : (Mx : ℝ) * (β : ℝ) ^ (ex - p + 1) - My * (β : ℝ) ^ (ey - p + 1) =
         ((Mx - My * (β : ℤ) ^ k : ℤ) : ℝ) * (β : ℝ) ^ (ex - p + 1) := by
-      rw [hk, show ex + k - p + 1 = (k : ℤ) + (ex - p + 1) by ring, zpow_add₀ hb0.ne',
-        zpow_natCast]
+      rw [hk, show ex + k - p + 1 = (k : ℤ) + (ex - p + 1) by ring,
+        zpow_add₀ hb0.ne' (k : ℤ) (ex - p + 1), zpow_natCast]
       push_cast; ring
     rw [hz] at hxy ⊢
     exact flp_mem_of_abs_le hβ hex1 hex2 hMx (hxy.trans (le_abs_self _))
   · obtain ⟨k, hk⟩ : ∃ k : ℕ, ex = ey + k := ⟨(ex - ey).toNat, by omega⟩
     have hz : (Mx : ℝ) * (β : ℝ) ^ (ex - p + 1) - My * (β : ℝ) ^ (ey - p + 1) =
         ((Mx * (β : ℤ) ^ k - My : ℤ) : ℝ) * (β : ℝ) ^ (ey - p + 1) := by
-      rw [hk, show ey + k - p + 1 = (k : ℤ) + (ey - p + 1) by ring, zpow_add₀ hb0.ne',
-        zpow_natCast]
+      rw [hk, show ey + k - p + 1 = (k : ℤ) + (ey - p + 1) by ring,
+        zpow_add₀ hb0.ne' (k : ℤ) (ey - p + 1), zpow_natCast]
       push_cast; ring
     rw [hz] at hyx ⊢
     exact flp_mem_of_abs_le hβ hey1 hey2 hMy (hyx.trans (le_abs_self _))
@@ -286,8 +289,8 @@ theorem flp_factor_step {u a d : ℝ} {k : ℕ} (hu : 0 ≤ u) (ha : |a| ≤ (1 
     (hd : |d| ≤ u) : |(1 + a) * (1 + d) - 1| ≤ (1 + u) ^ (k + 1) - 1 := by
   have hA : 0 ≤ (1 + u) ^ k - 1 := le_trans (abs_nonneg a) ha
   rw [show (1 + a) * (1 + d) - 1 = a + d + a * d by ring]
-  calc |a + d + a * d| ≤ |a| + |d| + |a * d| :=
-      (abs_add_le _ _).trans (add_le_add_right (abs_add_le a d) _)
+  calc |a + d + a * d| ≤ |a| + |d| + |a * d| := by
+      linarith [abs_add_le (a + d) (a * d), abs_add_le a d]
     _ = |a| + |d| + |a| * |d| := by rw [abs_mul]
     _ ≤ ((1 + u) ^ k - 1) + u + ((1 + u) ^ k - 1) * u := by
       have := mul_le_mul ha hd (abs_nonneg d) hA
@@ -333,15 +336,14 @@ theorem flp_recSum_aux {u : ℝ} (hu : 0 ≤ u) {fadd : ℝ → ℝ → ℝ}
     refine ⟨fun i => if i = n + 1 then δ else (1 + θ i) * (1 + δ) - 1, ?_, ?_⟩
     · change fadd (flpRecSum fadd x n) (x (n + 1)) = _
       rw [hfd, hs, sum_range_succ _ (n + 1)]
-      simp only [ite_eq_left, if_true]
-      rw [show (∑ i ∈ range (n + 1), x i * (1 + θ i) + x (n + 1)) * (1 + δ) =
-        ∑ i ∈ range (n + 1), x i * (1 + θ i) * (1 + δ) + x (n + 1) * (1 + δ) by
-          rw [add_mul, sum_mul]]
+      dsimp only
+      rw [ite_eq_left (rfl : n + 1 = n + 1), add_mul, sum_mul]
       congr 1
       refine sum_congr rfl fun i hi => ?_
       have : i ≠ n + 1 := by simp at hi; omega
       rw [ite_eq_right this]; ring
     · intro i hi
+      dsimp only
       by_cases h : i = n + 1
       · rw [ite_eq_left h, show n + 1 + 1 - max i 1 = 1 by omega]; simpa using hδ
       · rw [ite_eq_right h]
@@ -415,7 +417,7 @@ theorem flp_kappa_derivative {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f
   simp only [Set.mem_Ioi] at hε
   rw [Real.dist_eq, sub_zero, abs_of_pos hε, lt_div_iff₀ (abs_pos.2 hx)] at hεd
   have hbound : ∀ Δ : ℝ, 0 < |Δ| → |Δ| ≤ ε * |x| →
-      |(|f (x + Δ) - f x| / |f x|) / (|Δ| / |x|) - |x * f' / f x|| ≤ η / 2 := by
+      |(|f (x + Δ) - f x| / |f x|) / (|Δ| / |x|) - |x * f' / f x| | ≤ η / 2 := by
     intro Δ h1 h2
     have hΔ : Δ ≠ 0 := abs_pos.1 h1
     have := hdl (x := Δ) hΔ (by rw [Real.dist_eq, sub_zero]; linarith)
@@ -465,8 +467,8 @@ theorem flp_forward_backward {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {x : ℝ}
     (hfx : f x ≠ 0) : ∃ C η₀ : ℝ, 0 < η₀ ∧ ∀ η, 0 ≤ η → η < η₀ → ∀ Δ, |Δ| ≤ η * |x| →
       flpForwardError (f (x + Δ)) (f x) ≤ |x * deriv f x / f x| * η + C * η ^ 2 := by
   have hd1 : ContDiff ℝ 1 (deriv f) := (show ContDiff ℝ (1 + 1) f from hf).deriv'
-  have hdf : Differentiable ℝ f := hf.differentiable (by norm_num)
-  have hdd : Differentiable ℝ (deriv f) := hd1.differentiable le_rfl
+  have hdf : Differentiable ℝ f := hf.differentiable two_ne_zero
+  have hdd : Differentiable ℝ (deriv f) := hd1.differentiable one_ne_zero
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := x - 1) (b := x + 1)).exists_bound_of_continuousOn
     (hd1.continuous_deriv le_rfl).continuousOn
   have hK0 : 0 ≤ K := le_trans (norm_nonneg _) (hK x (by constructor <;> linarith))
@@ -490,9 +492,9 @@ theorem flp_forward_backward {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {x : ℝ}
       intro t ht
       have ht' : |t - x| ≤ |Δ| := by
         rw [Set.mem_uIcc] at ht
-        rw [abs_le, abs_le] at *
+        rw [abs_le]
         rcases ht with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> constructor <;>
-          cases abs_cases Δ <;> linarith
+          rcases abs_cases Δ with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> linarith
       have htI : t ∈ Set.Icc (x - 1) (x + 1) := by
         rw [abs_le] at ht'; constructor <;> linarith [ht'.1, ht'.2]
       calc ‖deriv f t - deriv f x‖ ≤ K * ‖t - x‖ := hlip t htI
@@ -547,13 +549,15 @@ theorem flp_recurrence_unstable (I : ℕ → ℝ) (hI : ∀ n, I (n + 1) = 1 - (
   · obtain ⟨k, rfl⟩ : ∃ k, m = n + k := ⟨m - n, by omega⟩
     clear hn
     induction k generalizing n with
-    | zero => simp [hJm]
+    | zero =>
+      simp only [add_zero, Nat.sub_self, pow_zero, one_mul] at hJm ⊢
+      rw [hJm, mul_div_assoc, div_self (by positivity), mul_one]
     | succ k ih =>
-      have h := ih (n + 1) (by rw [hJm]; ring_nf)
-      rw [hJ n, show n + 1 + k = n + (k + 1) by ring] at *
-      rw [h, show n + (k + 1) - (n + 1) = k by omega, show n + (k + 1) - n = k + 1 by omega]
+      have h := ih (n + 1) (by rw [show n + 1 + k = n + (k + 1) by ring]; exact hJm)
+      rw [show n + 1 + k = n + (k + 1) by ring, show n + (k + 1) - (n + 1) = k by omega] at h
+      rw [hJ n, h, show n + (k + 1) - n = k + 1 by omega]
       have hIn : I n = (1 - I (n + 1)) / (n + 1) := by
-        rw [hI]; field_simp; ring
+        rw [hI, eq_div_iff (by positivity)]; ring
       rw [hIn, Nat.factorial_succ]
       have : ((n + (k + 1)).factorial : ℝ) ≠ 0 := by positivity
       push_cast
@@ -577,7 +581,7 @@ theorem flp_horner_exact (x : ℝ) (a : ℕ → ℝ) (n : ℕ) :
   | zero => simp [flpHorner]
   | succ n ih =>
     change x * flpHorner (· + ·) (· * ·) x (fun i => a (i + 1)) n + a 0 = _
-    rw [ih, sum_range_succ', mul_sum]
+    rw [ih, sum_range_succ' _ (n + 1), mul_sum]
     simp only [pow_zero, mul_one, pow_succ]
     congr 1
     refine sum_congr rfl fun i _ => ?_
@@ -598,14 +602,15 @@ theorem flp_horner_aux {u : ℝ} (hu : 0 ≤ u) {fadd fmul : ℝ → ℝ → ℝ
     obtain ⟨δ, hδ, hfd⟩ := hadd (fmul x (flpHorner fadd fmul x (fun i => a (i + 1)) n)) (a 0)
     refine ⟨fun i => if i = 0 then δ else (1 + θ (i - 1)) * (1 + ε) * (1 + δ) - 1, ?_, ?_⟩
     · change fadd (fmul x (flpHorner fadd fmul x (fun i => a (i + 1)) n)) (a 0) = _
-      rw [hfd, hfe, hs, sum_range_succ']
-      simp only [ite_eq_left, Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, pow_zero,
-        mul_one, if_true]
-      rw [mul_sum, sum_mul, sum_mul, add_mul, sum_mul]
+      rw [hfd, hfe, hs, sum_range_succ' _ (n + 1)]
+      dsimp only
+      simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, pow_zero, mul_one]
+      rw [ite_eq_left (rfl : (0 : ℕ) = 0), mul_sum, sum_mul, add_mul, sum_mul]
       congr 1
       refine sum_congr rfl fun i _ => ?_
       ring
     · intro i hi
+      dsimp only
       have h1u : 1 ≤ 1 + u := by linarith
       by_cases h : i = 0
       · rw [ite_eq_left h]
