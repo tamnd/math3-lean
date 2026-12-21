@@ -50,12 +50,14 @@ theorem isCompleteSystem_shift_scale {n : ℕ} {s : Set ℤ} (hs : IsCompleteSys
   refine ⟨fun _ _ => Set.mem_univ _, ?_, ?_⟩
   · rintro _ ⟨r, hr, rfl⟩ _ ⟨r', hr', rfl⟩ h
     have h' : (u : ZMod n) * r + b = u * r' + b := by simpa only [key] using h
-    exact congrArg _ (hs.2.1 hr hr' ((Units.mul_right_inj u).1 (add_right_cancel h')))
+    exact congrArg (fun r => a * r + b)
+      (hs.2.1 hr hr' ((Units.mul_right_inj u).1 (add_right_cancel h')))
   · intro y _
     obtain ⟨r, hr, hry⟩ := hs.2.2 (Set.mem_univ ((↑u⁻¹ : ZMod n) * (y - b)))
+    have hry' : (r : ZMod n) = ↑u⁻¹ * (y - b) := hry
     exact ⟨_, ⟨r, hr, rfl⟩, by
       change ((a * r + b : ℤ) : ZMod n) = y
-      rw [key, hry, Units.mul_inv_cancel_left, sub_add_cancel]⟩
+      rw [key, hry', Units.mul_inv_cancel_left, sub_add_cancel]⟩
 
 /-! ### The ring `ℤ/nℤ`, zero divisors and units -/
 
