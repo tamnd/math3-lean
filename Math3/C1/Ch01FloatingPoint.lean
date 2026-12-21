@@ -174,7 +174,7 @@ theorem flp_rounding {β p : ℕ} (hβ : 2 ≤ β) (hp : 1 ≤ p) {emin emax : �
   -- a number of the system within half an ulp
   have hnearz : ∃ z ∈ flpSystem β p emin emax, |z - x| ≤ (β : ℝ) ^ (e - p + 1) / 2 := by
     obtain ⟨z, hz, hzx⟩ : ∃ z ∈ flpSystem β p emin emax,
-        |z - |x|| ≤ (β : ℝ) ^ (e - p + 1) / 2 := flp_exists_near hβ hp hx1 hx2
+        |z - (|x|)| ≤ (β : ℝ) ^ (e - p + 1) / 2 := flp_exists_near hβ hp hx1 hx2
     rcases le_or_gt 0 x with h0 | h0
     · rw [abs_of_nonneg h0] at hzx
       exact ⟨z, hz, hzx⟩
@@ -289,8 +289,9 @@ theorem flp_factor_step {u a d : ℝ} {k : ℕ} (hu : 0 ≤ u) (ha : |a| ≤ (1 
     (hd : |d| ≤ u) : |(1 + a) * (1 + d) - 1| ≤ (1 + u) ^ (k + 1) - 1 := by
   have hA : 0 ≤ (1 + u) ^ k - 1 := le_trans (abs_nonneg a) ha
   rw [show (1 + a) * (1 + d) - 1 = a + d + a * d by ring]
-  calc |a + d + a * d| ≤ |a| + |d| + |a * d| := by
-      linarith [abs_add_le (a + d) (a * d), abs_add_le a d]
+  have h3 : |a + d + a * d| ≤ |a| + |d| + |a * d| := by
+    linarith [abs_add_le (a + d) (a * d), abs_add_le a d]
+  calc |a + d + a * d| ≤ |a| + |d| + |a * d| := h3
     _ = |a| + |d| + |a| * |d| := by rw [abs_mul]
     _ ≤ ((1 + u) ^ k - 1) + u + ((1 + u) ^ k - 1) * u := by
       have := mul_le_mul ha hd (abs_nonneg d) hA
@@ -417,7 +418,7 @@ theorem flp_kappa_derivative {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f
   simp only [Set.mem_Ioi] at hε
   rw [Real.dist_eq, sub_zero, abs_of_pos hε, lt_div_iff₀ (abs_pos.2 hx)] at hεd
   have hbound : ∀ Δ : ℝ, 0 < |Δ| → |Δ| ≤ ε * |x| →
-      |(|f (x + Δ) - f x| / |f x|) / (|Δ| / |x|) - |x * f' / f x| | ≤ η / 2 := by
+      |(|f (x + Δ) - f x| / |f x|) / (|Δ| / |x|) - (|x * f' / f x|)| ≤ η / 2 := by
     intro Δ h1 h2
     have hΔ : Δ ≠ 0 := abs_pos.1 h1
     have := hdl (x := Δ) hΔ (by rw [Real.dist_eq, sub_zero]; linarith)
@@ -604,8 +605,8 @@ theorem flp_horner_aux {u : ℝ} (hu : 0 ≤ u) {fadd fmul : ℝ → ℝ → ℝ
     · change fadd (fmul x (flpHorner fadd fmul x (fun i => a (i + 1)) n)) (a 0) = _
       rw [hfd, hfe, hs, sum_range_succ' _ (n + 1)]
       dsimp only
-      simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, pow_zero, mul_one]
-      rw [ite_eq_left (rfl : (0 : ℕ) = 0), mul_sum, sum_mul, add_mul, sum_mul]
+      simp only [Nat.add_one_ne_zero, ite_false, ite_true, Nat.add_sub_cancel, pow_zero, mul_one]
+      rw [mul_sum, sum_mul, add_mul, sum_mul]
       congr 1
       refine sum_congr rfl fun i _ => ?_
       ring

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.C1.Ch01FloatingPoint
+import Math3.C1.Ch02NonlinearEquations
 
 /-!
 # C1 Numerical Analysis
