@@ -56,7 +56,6 @@ theorem freeGroup_restrict_natural {S S' : Type u} {H H' : Type v} [Group H] [Gr
 /-- The free group functor is left adjoint to the forgetful functor `Grp → Set`.
 
 In Lean: Mathlib's `GrpCat.adj`. -/
-@[book "prop:adj-free-group"]
 def freeGroupAdj : GrpCat.free ⊣ forget GrpCat.{u} :=
   GrpCat.adj
 
@@ -73,20 +72,33 @@ abbrev AdjunctionBook (F : C ⥤ D) (G : D ⥤ C) :=
   F ⊣ G
 
 /-- The bijection of an adjunction is natural in both variables. -/
-@[book "def:adj-adjunction"]
 theorem homEquiv_natural {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) {X X' : C} {Y Y' : D}
     (u : X' ⟶ X) (h : F.obj X ⟶ Y) (k : Y ⟶ Y') :
     adj.homEquiv X' Y' (F.map u ≫ h ≫ k) = u ≫ adj.homEquiv X Y h ≫ G.map k := by
   rw [adj.homEquiv_naturality_left, adj.homEquiv_naturality_right]
 
-/-- The unit `η_X` is the transpose of the identity of `F(X)`. -/
+/-- The unit `η : 1_C ⇒ G F` of an adjunction.
+
+In Lean: Mathlib's `adj.unit`. Its component `η_X` is the transpose of the identity of `F(X)`,
+by `unit_app_eq`. -/
 @[book "def:adj-unit-counit"]
+abbrev unitBook {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) : 𝟭 C ⟶ F ⋙ G :=
+  adj.unit
+
+/-- The counit `ε : F G ⇒ 1_D` of an adjunction.
+
+In Lean: Mathlib's `adj.counit`. Its component `ε_Y` is the inverse transpose of the identity
+of `G(Y)`, by `counit_app_eq`. -/
+@[book "def:adj-unit-counit"]
+abbrev counitBook {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) : G ⋙ F ⟶ 𝟭 D :=
+  adj.counit
+
+/-- The unit `η_X` is the transpose of the identity of `F(X)`. -/
 theorem unit_app_eq {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (X : C) :
     adj.homEquiv X (F.obj X) (𝟙 _) = adj.unit.app X :=
   adj.homEquiv_id X
 
 /-- The counit `ε_Y` is the inverse transpose of the identity of `G(Y)`. -/
-@[book "def:adj-unit-counit"]
 theorem counit_app_eq {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (Y : D) :
     (adj.homEquiv (G.obj Y) Y).symm (𝟙 _) = adj.counit.app Y :=
   adj.homEquiv_symm_id Y
@@ -108,7 +120,6 @@ theorem homEquiv_eq_unit_counit {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) {X :
 
 /-- Two natural transformations `η` and `ε` with the triangle identities form an adjunction
 with the unit `η` and the counit `ε`. -/
-@[book "thm:adj-unit-counit"]
 def adjunctionOfUnitCounit {F : C ⥤ D} {G : D ⥤ C} (η : 𝟭 C ⟶ F ⋙ G) (ε : G ⋙ F ⟶ 𝟭 D)
     (left : ∀ X : C, F.map (η.app X) ≫ ε.app (F.obj X) = 𝟙 (F.obj X))
     (right : ∀ Y : D, η.app (G.obj Y) ≫ G.map (ε.app Y) = 𝟙 (G.obj Y)) : F ⊣ G where
@@ -116,6 +127,15 @@ def adjunctionOfUnitCounit {F : C ⥤ D} {G : D ⥤ C} (η : 𝟭 C ⟶ F ⋙ G)
   counit := ε
   left_triangle_components := left
   right_triangle_components := right
+
+/-- Two natural transformations `η` and `ε` with the triangle identities are the unit and the
+counit of an adjunction `F ⊣ G`. -/
+@[book "thm:adj-unit-counit"]
+theorem exists_adjunction_of_unit_counit {F : C ⥤ D} {G : D ⥤ C} (η : 𝟭 C ⟶ F ⋙ G)
+    (ε : G ⋙ F ⟶ 𝟭 D) (left : ∀ X : C, F.map (η.app X) ≫ ε.app (F.obj X) = 𝟙 (F.obj X))
+    (right : ∀ Y : D, η.app (G.obj Y) ≫ G.map (ε.app Y) = 𝟙 (G.obj Y)) :
+    ∃ adj : F ⊣ G, adj.unit = η ∧ adj.counit = ε :=
+  ⟨adjunctionOfUnitCounit η ε left right, rfl, rfl⟩
 
 /-! ### Universal arrows -/
 
@@ -163,7 +183,6 @@ theorem isRightAdjoint_of_universalArrows (G : D ⥤ C)
 /-- The abelianization is left adjoint to the inclusion `Ab → Grp`.
 
 In Lean: Mathlib's `GrpCat.abelianizeAdj`. -/
-@[book "prop:adj-abelianization"]
 def abelianizationAdj : GrpCat.abelianize ⊣ forget₂ CommGrpCat.{u} GrpCat.{u} :=
   GrpCat.abelianizeAdj
 
@@ -177,19 +196,24 @@ theorem abelianization_restrict_bijective (G : Type u) (A : Type v) [Group G] [C
 /-- The discrete space functor is left adjoint to the forgetful functor `Top → Set`.
 
 In Lean: Mathlib's `TopCat.adj₁`. -/
-@[book "prop:adj-discrete-indiscrete"]
 def discreteAdj : TopCat.discrete ⊣ forget TopCat.{u} :=
   TopCat.adj₁
 
 /-- The forgetful functor `Top → Set` is left adjoint to the indiscrete space functor.
 
 In Lean: Mathlib's `TopCat.adj₂`. -/
-@[book "prop:adj-discrete-indiscrete"]
 def indiscreteAdj : forget TopCat.{u} ⊣ TopCat.trivial :=
   TopCat.adj₂
 
+/-- The discrete space functor is left adjoint to the forgetful functor `Top → Set`, and the
+forgetful functor is left adjoint to the indiscrete space functor. -/
+@[book "prop:adj-discrete-indiscrete"]
+theorem discrete_indiscrete_adjunctions :
+    Nonempty (TopCat.discrete ⊣ forget TopCat.{u}) ∧
+      Nonempty (forget TopCat.{u} ⊣ TopCat.trivial) :=
+  ⟨⟨discreteAdj⟩, ⟨indiscreteAdj⟩⟩
+
 /-- The exponential law for sets: the maps `X × Y → Z` are the maps `X → Z^Y`. -/
-@[book "prop:adj-exponential"]
 def curryEquivBook (X Y Z : Type u) : (X × Y → Z) ≃ (X → Y → Z) :=
   Equiv.curry X Y Z
 
@@ -203,7 +227,6 @@ theorem curry_natural {X X' Y Z Z' : Type u} (u : X' → X) (f : X × Y → Z) (
 `X × Y → Z` are the continuous maps `X → C(Y, Z)`.
 
 The book asks `Y` to be a locally compact Hausdorff space; here `Y` is locally compact. -/
-@[book "prop:adj-exponential"]
 def continuousCurryEquiv (X Y Z : Type u) [TopologicalSpace X] [TopologicalSpace Y]
     [TopologicalSpace Z] [LocallyCompactSpace Y] : C(X × Y, Z) ≃ C(X, C(Y, Z)) where
   toFun f := f.curry
@@ -214,6 +237,14 @@ def continuousCurryEquiv (X Y Z : Type u) [TopologicalSpace X] [TopologicalSpace
   right_inv g := by
     ext x y
     rfl
+
+/-- The currying `f ↦ f.curry` is a bijection from the continuous maps `X × Y → Z` to the
+continuous maps `X → C(Y, Z)`, for a locally compact space `Y`. -/
+@[book "prop:adj-exponential"]
+theorem continuousCurry_bijective (X Y Z : Type u) [TopologicalSpace X] [TopologicalSpace Y]
+    [TopologicalSpace Z] [LocallyCompactSpace Y] :
+    Function.Bijective (fun f : C(X × Y, Z) => f.curry) :=
+  (continuousCurryEquiv X Y Z).bijective
 
 /-! ### Reflective subcategories -/
 
@@ -299,15 +330,19 @@ theorem leftAdjoint_existsUnique {F F' : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) 
 /-- Two right adjoints of a functor are naturally isomorphic.
 
 In Lean: Mathlib's `Adjunction.rightAdjointUniq`. -/
-@[book "thm:adj-unique"]
 def rightAdjointUniqBook {F : C ⥤ D} {G G' : D ⥤ C} (adj : F ⊣ G) (adj' : F ⊣ G') :
     G ≅ G' :=
   Adjunction.rightAdjointUniq adj adj'
 
+/-- Two right adjoints of a functor are naturally isomorphic. -/
+@[book "thm:adj-unique"]
+theorem rightAdjoint_unique {F : C ⥤ D} {G G' : D ⥤ C} (adj : F ⊣ G) (adj' : F ⊣ G') :
+    Nonempty (G ≅ G') :=
+  ⟨rightAdjointUniqBook adj adj'⟩
+
 /-- The composite of two adjunctions `F ⊣ G` and `F' ⊣ G'` is an adjunction `F ⋙ F' ⊣ G' ⋙ G`.
 
 In Lean: Mathlib's `Adjunction.comp`. -/
-@[book "prop:adj-compose"]
 def adjunctionComp {E : Type u₃} [Category.{v₃} E] {F : C ⥤ D} {G : D ⥤ C} {F' : D ⥤ E}
     {G' : E ⥤ D} (adj : F ⊣ G) (adj' : F' ⊣ G') : F ⋙ F' ⊣ G' ⋙ G :=
   adj.comp adj'
@@ -346,7 +381,6 @@ abbrev GaloisConnectionBook {P : Type u} {Q : Type v} [Preorder P] [Preorder Q] 
   GaloisConnection f g
 
 /-- The two maps of a Galois connection are monotone. -/
-@[book "def:adj-galois"]
 theorem galoisConnection_monotone {P : Type u} {Q : Type v} [Preorder P] [Preorder Q]
     {f : P → Q} {g : Q → P} (gc : GaloisConnection f g) : Monotone f ∧ Monotone g :=
   ⟨gc.monotone_l, gc.monotone_u⟩

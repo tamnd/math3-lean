@@ -84,7 +84,6 @@ abbrev IsRepresentableBook {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type v
   F.IsRepresentable
 
 /-- A presheaf is representable exactly when it is isomorphic to `Hom(-, A)` for some `A`. -/
-@[book "def:yon-representable"]
 theorem isRepresentable_iff_exists_iso {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type v) :
     F.IsRepresentable ↔ ∃ A : C, Nonempty (yoneda.obj A ≅ F) := by
   constructor
@@ -97,7 +96,6 @@ theorem isRepresentable_iff_exists_iso {C : Type u} [Category.{v} C] (F : Cᵒ�
 match the subsets of `X`, by `χ ↦ χ⁻¹(1)`.
 
 In Lean: the set `{0, 1}` is `Bool`. The naturality is `powerSetEquiv_naturality`. -/
-@[book "prop:yon-power-set"]
 noncomputable def powerSetEquiv (X : Type u) : (X → Bool) ≃ Set X where
   toFun χ := χ ⁻¹' {true}
   invFun s x := @decide (x ∈ s) (Classical.dec _)
@@ -120,7 +118,6 @@ continuous maps `X → S` to the Sierpiński space match the open sets of `X`.
 
 In Lean: the Sierpiński space is `Prop` with its topology, and the bijection sends `χ` to the
 open set `{x | χ x}`. The naturality is `opensEquiv_naturality`. -/
-@[book "prop:yon-sierpinski"]
 def opensEquiv (X : Type u) [TopologicalSpace X] : C(X, Prop) ≃ TopologicalSpace.Opens X where
   toFun χ := ⟨{x | χ x}, continuous_Prop.mp χ.continuous⟩
   invFun U := ⟨(· ∈ U), continuous_Prop.mpr U.isOpen⟩
@@ -161,7 +158,6 @@ theorem existsUnique_laurent_hom {R : Type u} [CommRing R] (u : Rˣ) :
 
 In Lean: Mathlib's `yonedaEquiv`. The formulas of the map and of its inverse are
 `yonedaEquiv_book_apply` and `yonedaEquiv_book_symm_app`. -/
-@[book "thm:yon-lemma"]
 abbrev yonedaEquivBook {C : Type u} [Category.{v} C] {X : C} {F : Cᵒᵖ ⥤ Type v} :
     (yoneda.obj X ⟶ F) ≃ F.obj (op X) :=
   yonedaEquiv
@@ -206,7 +202,6 @@ the map `α ↦ α_A(1_A)` is a bijection from the natural transformations `Hom(
 `G(A)`.
 
 In Lean: Mathlib's `coyonedaEquiv`, where `Hom(A, -)` is `coyoneda.obj (op A)`. -/
-@[book "cor:yon-covariant"]
 abbrev coyonedaEquivBook {C : Type u} [Category.{v} C] {A : C} {G : C ⥤ Type v} :
     (coyoneda.obj (op A) ⟶ G) ≃ G.obj A :=
   coyonedaEquiv
@@ -229,7 +224,6 @@ abbrev yonedaBook (C : Type u) [Category.{v} C] : C ⥤ Cᵒᵖ ⥤ Type v :=
   yoneda
 
 /-- The Yoneda embedding sends `h : X → X'` to the composite with `h`. -/
-@[book "def:yon-embedding"]
 theorem yoneda_map_app_book {C : Type u} [Category.{v} C] {X X' Y : C} (h : X ⟶ X')
     (g : Y ⟶ X) : (yoneda.map h).app (op Y) g = g ≫ h :=
   rfl
@@ -237,7 +231,6 @@ theorem yoneda_map_app_book {C : Type u} [Category.{v} C] {X X' Y : C} (h : X �
 /-- **Theorem (the Yoneda embedding is fully faithful).**
 
 In Lean: Mathlib's `Yoneda.fullyFaithful`. -/
-@[book "thm:yon-embedding"]
 def yonedaFullyFaithfulBook (C : Type u) [Category.{v} C] :
     (yoneda : C ⥤ Cᵒᵖ ⥤ Type v).FullyFaithful :=
   Yoneda.fullyFaithful
