@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.21 (2026-12-22)
+
+### Added
+
 - C5 Chapter 7 in `Math3.C5`: the k-means objective, the mean as the best centre of a cluster, Voronoi partitions and their optimality for given centres, Lloyd's algorithm and its termination, the `D²` weights of k-means++ and the expected cost of the first centre, linkages, Ward's linkage, the update of Lance and Williams, the silhouette, the adjusted Rand index and Kleinberg's impossibility theorem, with 14 ties, and the Lean exercise `exr:kmc-lean-midpoint` in `Math3.Exercises.C5.Ch07KMeans` with its solution in `Math3.Solutions.C5.Ch07KMeans`.
 - C5 Chapter 8 in `Math3.C5`: finite and Gaussian mixtures, label switching, the unbounded likelihood of a Gaussian mixture, responsibilities, the complete likelihood, the EM algorithm and its ascent, the evidence lower bound, EM as coordinate ascent, the weights of the M step, and the limit of the responsibilities as `σ → 0`, with 13 ties, and the Lean exercise `exr:gmm-lean-log` in `Math3.Exercises.C5.Ch08MixtureModels` with its solution in `Math3.Solutions.C5.Ch08MixtureModels`.
 - C5 Chapter 9 in `Math3.C5`: similarity graphs, the three graph Laplacians and their quadratic forms, their eigenvalues and null spaces, the range of their spectra, the ratio cut and the normalized cut and their relaxations, conductance, the easy half and the lower bound of the Cheeger inequality, the spectral embedding and spectral clustering in the ideal case, with 14 ties, and the Lean exercise `exr:spc-lean-ones` in `Math3.Exercises.C5.Ch09SpectralClustering` with its solution in `Math3.Solutions.C5.Ch09SpectralClustering`.
@@ -42,7 +46,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Fixed
 
-- F6 Chapters 1 to 3: each tie now has the Lean kind that its label asks for. The theorems `category_axioms`, `functor_laws` and `equivalence_mk` no longer carry the labels `def:cat-category`, `def:fnt-functor` and `def:eqv-equivalence`, and these labels have no tie for now. The label `def:fnt-full-faithful` now ties the abbrev `FullyFaithfulBook`, and `prop:fnt-actions` ties the theorem `functorOfAction_actionOfFunctor`.
+- F6 Chapters 1 to 3: each tie now has the Lean kind that its label asks for. The theorems `category_axioms`, `functor_laws` and `equivalence_mk` no longer carry the labels `def:cat-category`, `def:fnt-functor` and `def:eqv-equivalence`, and these labels keep their ties on the definitions. The label `def:fnt-full-faithful` now ties the abbrev `FullyFaithfulBook`, and `prop:fnt-actions` ties the theorem `functorOfAction_actionOfFunctor`.
 
 ## v0.2.19 (2026-12-21)
 
