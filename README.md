@@ -39,6 +39,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `N5` | `Math3.N5`, `Math3/N5/` | `Math3.N5` | N5 Complex Analysis |
 | `D3` | `Math3.D3`, `Math3/D3/` | `Math3.D3` | D3 Graph Theory |
 | `T1` | `Math3.T1`, `Math3/T1/` | `Math3.T1` | T1 Elementary Number Theory |
+| `C1` | `Math3.C1`, `Math3/C1/` | `Math3.C1` | C1 Numerical Analysis |
 | `F6` | `Math3.F6`, `Math3/F6/` | `Math3.F6` | F6 Category Theory |
 | `F7` | `Math3.F7`, `Math3/F7/` | `Math3.F7` | F7 Type Theory |
 | `C5` | `Math3.C5`, `Math3/C5/` | `Math3.C5` | C5 Data Analysis |
