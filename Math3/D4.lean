@@ -9,6 +9,12 @@ import Math3.D4.Ch03SecondMoment
 import Math3.D4.Ch04RandomGraphs
 import Math3.D4.Ch05LocalLemma
 import Math3.D4.Ch06DependentRandomChoice
+import Math3.D4.Ch07ExposureMartingales
+import Math3.D4.Ch08CorrelationInequalities
+import Math3.D4.Ch09Janson
+import Math3.D4.Ch10Discrepancy
+import Math3.D4.Ch11Derandomization
+import Math3.D4.Ch12Thresholds
 
 /-!
 # D4 Probabilistic Method
