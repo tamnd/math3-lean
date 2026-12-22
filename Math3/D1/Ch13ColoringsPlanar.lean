@@ -3,10 +3,14 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Convex.Segment
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Combinatorics.SimpleGraph.LineGraph
+import Mathlib.Topology.Connected.Basic
+import Mathlib.Topology.Path
 import Math3.D1.Ch10Connectivity
 import Math3.Core
 
@@ -22,10 +26,14 @@ This module states and proves the results of Chapter 13 of the volume D1.
   `min(deg(v_i) + 1, i)` behind the Welsh-Powell bound.
 * The chromatic number of a cycle, two-colorable graphs, bipartite graphs and odd cycles.
 * Kempe chains and the exchange of two colors on a chain.
-* Edge colorings, the chromatic index and the lower bound of Vizing's theorem.
+* Plane drawings with polygonal arcs, planar graphs and the faces of a drawing.
+* Edge colorings, the chromatic index, the lower bound of Vizing's theorem and the chromatic
+  index of the complete graphs.
 
-Mathlib has no plane drawings, so the results on plane graphs, faces, Euler's formula and the
-five color theorem are not stated here.
+Not stated here: Brooks's theorem and its case for graphs that are not regular, the Jordan curve
+theorem for polygons, Euler's formula, the edge bound for planar graphs, the graphs `K_5` and
+`K_{3,3}`, the vertex of degree at most five, Kuratowski's theorem and the six, five and four
+color theorems.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -457,6 +465,54 @@ theorem col_kempe_swap (G : SimpleGraph V) {α : Type*} [DecidableEq α] (c : V 
   · rw [ite_eq_right hx, ite_eq_left hy]; exact fun h => key y x hxy.symm hy hx h.symm
   · rw [ite_eq_right hx, ite_eq_right hy]; exact hc hxy
 
+/-! ### Plane graphs and faces -/
+
+/-- A set `A` in the plane is a **polygonal arc** from `p` to `q` when it is the image of an
+injective path from `p` to `q` and a finite union of segments. -/
+def ColIsPolygonalArc (A : Set (EuclideanSpace ℝ (Fin 2))) (p q : EuclideanSpace ℝ (Fin 2)) :
+    Prop :=
+  (∃ γ : Path p q, Function.Injective γ ∧ Set.range γ = A) ∧
+    ∃ s : Finset (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)),
+      A = ⋃ x ∈ s, segment ℝ x.1 x.2
+
+/-- A drawing of a graph `G` in the plane puts each vertex at a point, with distinct points for
+distinct vertices. It draws each edge `uv` as a polygonal arc from the point of `u` to the point
+of `v`. Two arcs may meet only at a common end, and an arc passes through no vertex other than its
+two ends. A **plane graph** is a graph together with such a drawing. A graph is a **planar
+graph** if it has a drawing in the plane.
+
+In Lean: the plane is `EuclideanSpace ℝ (Fin 2)`, and the arcs are indexed by the edges. -/
+@[book "def:plane-graph"]
+structure ColPlaneDrawing (G : SimpleGraph V) where
+  /-- The point of each vertex. -/
+  point : V → EuclideanSpace ℝ (Fin 2)
+  point_injective : Function.Injective point
+  /-- The arc of each edge. -/
+  arc : G.edgeSet → Set (EuclideanSpace ℝ (Fin 2))
+  isArc : ∀ u v (h : G.Adj u v), ColIsPolygonalArc (arc ⟨s(u, v), h⟩) (point u) (point v)
+  arc_inter : ∀ e f : G.edgeSet, e ≠ f →
+    arc e ∩ arc f ⊆ point '' {w | w ∈ (e : Sym2 V) ∧ w ∈ (f : Sym2 V)}
+  point_mem_arc : ∀ (e : G.edgeSet) (w : V), point w ∈ arc e → w ∈ (e : Sym2 V)
+
+/-- A graph is **planar** if it has a drawing in the plane. -/
+@[book "def:plane-graph"]
+def ColIsPlanar (G : SimpleGraph V) : Prop :=
+  Nonempty (ColPlaneDrawing G)
+
+/-- The points of the plane that a drawing uses: the points of the vertices and of the arcs. -/
+def colDrawingSet {G : SimpleGraph V} (D : ColPlaneDrawing G) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  Set.range D.point ∪ ⋃ e, D.arc e
+
+/-- The **faces** of a plane graph are the regions into which its drawing divides the rest of the
+plane. Exactly one face is unbounded; it is the outer face. The length of a face is the number of
+edges on its boundary, where an edge counts twice if the face lies on both of its sides.
+
+In Lean: the faces are the connected components of the complement of the drawing. The outer
+face and the length of a face are not stated here. -/
+@[book "def:face"]
+def colFaces {G : SimpleGraph V} (D : ColPlaneDrawing G) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
+  {F | ∃ x ∉ colDrawingSet D, F = connectedComponentIn (colDrawingSet D)ᶜ x}
+
 /-! ### Edge colorings -/
 
 /-- Let `G` be a graph and `k ≥ 1`. An **edge coloring** of `G` with `k` colors is a function
@@ -503,5 +559,127 @@ theorem col_vizing_lower [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
       have := hdeg v
       rw [← hm] at this
       exact_mod_cast this
+
+/-! ### Edge colorings of complete graphs -/
+
+/-- A symmetric key `κ` on the vertices of `K_n` whose values modulo `k` differ on two edges
+at a common vertex gives an edge coloring of `K_n` with `k` colors. -/
+theorem colTop_lineGraph_colorable {n k : ℕ} (hk : 0 < k) (κ : Fin n → Fin n → ℕ)
+    (hsymm : ∀ i j, κ i j = κ j i)
+    (hκ : ∀ v a b : Fin n, v ≠ a → v ≠ b → a ≠ b → ¬κ v a ≡ κ v b [MOD k]) :
+    (⊤ : SimpleGraph (Fin n)).lineGraph.Colorable k := by
+  let f : Sym2 (Fin n) → Fin k := fun e => ⟨Sym2.lift ⟨κ, hsymm⟩ e % k, Nat.mod_lt _ hk⟩
+  refine ⟨Coloring.mk (fun e => f e) fun {e e'} h => ?_⟩
+  obtain ⟨hne, v, hv, hv'⟩ := lineGraph_adj_iff_exists.1 h
+  obtain ⟨a, ha⟩ := Sym2.mem_iff_exists.1 hv
+  obtain ⟨b, hb⟩ := Sym2.mem_iff_exists.1 hv'
+  have hea := e.2
+  have heb := e'.2
+  rw [ha, mem_edgeSet, top_adj] at hea
+  rw [hb, mem_edgeSet, top_adj] at heb
+  have hab : a ≠ b := by
+    rintro rfl
+    exact hne (Subtype.ext (ha.trans hb.symm))
+  change f e ≠ f e'
+  rw [ha, hb]
+  intro hf
+  exact hκ v a b hea heb hab (congrArg Fin.val hf)
+
+/-- In an edge coloring of `K_n`, the edges at a vertex `u` have different colors. -/
+theorem colTop_coloring_injective {n k : ℕ} (C : (⊤ : SimpleGraph (Fin n)).lineGraph.Coloring
+    (Fin k)) (u : Fin n) :
+    Function.Injective fun w : {w // w ≠ u} => C ⟨s(u, w), (top_adj u w).2 w.2.symm⟩ := by
+  intro w w' h
+  by_contra hne
+  refine C.valid ?_ h
+  refine lineGraph_adj_iff_exists.2 ⟨fun he => hne (Subtype.ext ?_), u, Sym2.mem_mk_left _ _,
+    Sym2.mem_mk_left _ _⟩
+  exact Sym2.congr_right.1 (congrArg Subtype.val he)
+
+/-- For odd `n`, the graph `K_n` has no edge coloring with `n - 1` colors. -/
+theorem colTop_not_colorable {n : ℕ} (hn : Odd n) (h2 : 2 ≤ n) :
+    ¬(⊤ : SimpleGraph (Fin n)).lineGraph.Colorable (n - 1) := by
+  classical
+  rintro ⟨C⟩
+  let φ : (u : Fin n) → {w // w ≠ u} → Fin (n - 1) := fun u w =>
+    C ⟨s(u, w), (top_adj u w).2 w.2.symm⟩
+  have hinj : ∀ u, Function.Injective (φ u) := colTop_coloring_injective C
+  have hbij : ∀ u, Function.Bijective (φ u) := fun u =>
+    (Fintype.bijective_iff_injective_and_card _).2 ⟨hinj u, by simp⟩
+  let c0 : Fin (n - 1) := ⟨0, by omega⟩
+  let H : SimpleGraph (Fin n) :=
+    { Adj := fun u w => ∃ h : w ≠ u, φ u ⟨w, h⟩ = c0
+      symm := ⟨fun u w ⟨h, hc⟩ => ⟨h.symm, by
+        rw [← hc]
+        exact congrArg C (Subtype.ext Sym2.eq_swap)⟩⟩
+      loopless := ⟨fun _ ⟨h, _⟩ => h rfl⟩ }
+  have hdeg : ∀ u, H.degree u = 1 := by
+    intro u
+    obtain ⟨w, hw⟩ := (hbij u).2 c0
+    rw [← card_neighborFinset_eq_degree, Finset.card_eq_one]
+    refine ⟨w, Finset.eq_singleton_iff_unique_mem.2 ⟨?_, fun x hx => ?_⟩⟩
+    · rw [mem_neighborFinset]
+      exact ⟨w.2, hw⟩
+    · rw [mem_neighborFinset] at hx
+      obtain ⟨hx, hxc⟩ := hx
+      exact congrArg Subtype.val ((hinj u) (hxc.trans hw.symm))
+  have hsum := H.sum_degrees_eq_twice_card_edges
+  simp only [hdeg, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
+    mul_one] at hsum
+  exact Nat.not_even_iff_odd.2 hn ⟨#H.edgeFinset, by omega⟩
+
+/-- Let `n ≥ 2`. Then `χ'(K_n) = n - 1` when `n` is even, and `χ'(K_n) = n` when `n` is odd. -/
+@[book "prop:col-round-robin"]
+theorem col_round_robin (n : ℕ) (hn : 2 ≤ n) :
+    colChiIndex (⊤ : SimpleGraph (Fin n)) = if Even n then ((n - 1 : ℕ) : ℕ∞) else (n : ℕ∞) := by
+  have hlow : ((n - 1 : ℕ) : ℕ∞) ≤ colChiIndex (⊤ : SimpleGraph (Fin n)) := by
+    let u : Fin n := ⟨0, by omega⟩
+    refine le_chromaticNumber_of_pairwise_adj (by rw [Nat.card_eq_fintype_card]; simp)
+      (fun w : {w // w ≠ u} =>
+        (⟨s(u, w), (top_adj u w).2 w.2.symm⟩ : (⊤ : SimpleGraph (Fin n)).edgeSet))
+      fun a b hab => lineGraph_adj_iff_exists.2
+        ⟨fun h => hab (Subtype.ext (Sym2.congr_right.1 (congrArg Subtype.val h))), u,
+          Sym2.mem_mk_left _ _, Sym2.mem_mk_left _ _⟩
+  split_ifs with he
+  · -- even `n`: a round robin on `m = n - 1` with the extra vertex `m`
+    obtain ⟨t, ht⟩ := he
+    have hm : Nat.gcd (n - 1) 2 = 1 := by
+      have h1 : n - 1 = 2 * (t - 1) + 1 := by omega
+      have h2 : (2 * (t - 1) + 1) % 2 = 1 := by omega
+      rw [h1, Nat.gcd_comm, Nat.gcd_rec, h2, Nat.gcd_one_left]
+    refine le_antisymm (Colorable.chromaticNumber_le (colTop_lineGraph_colorable (by omega)
+      (fun i j => if i.val = n - 1 then 2 * j.val else if j.val = n - 1 then 2 * i.val
+        else i.val + j.val) (fun i j => by split_ifs <;> omega) ?_)) hlow
+    intro v a b hva hvb hab h
+    have hva' : v.val ≠ a.val := fun h => hva (Fin.ext h)
+    have hvb' : v.val ≠ b.val := fun h => hvb (Fin.ext h)
+    have hab' : a.val ≠ b.val := fun h => hab (Fin.ext h)
+    have hv := v.2
+    have ha := a.2
+    have hb := b.2
+    split_ifs at h <;> first
+      | omega
+      | exact hab' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.cancel_left_of_coprime hm h)
+          (by omega) (by omega))
+      | exact hvb' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val
+          (by rw [← two_mul]; exact h : v.val + v.val ≡ v.val + b.val [MOD n - 1]))
+          (by omega) (by omega))
+      | exact hva' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val
+          (by rw [← two_mul]; exact h.symm : v.val + v.val ≡ v.val + a.val [MOD n - 1]))
+          (by omega) (by omega))
+      | exact hab' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val h)
+          (by omega) (by omega))
+  · -- odd `n`: the colors `i + j` modulo `n`
+    have hcol : (⊤ : SimpleGraph (Fin n)).lineGraph.Colorable n :=
+      colTop_lineGraph_colorable (by omega) (fun i j => i.val + j.val) (fun _ _ => add_comm _ _)
+        fun v a b _ _ hab h => hab (Fin.ext (Nat.ModEq.eq_of_lt_of_lt
+          (Nat.ModEq.add_left_cancel' v.val h) a.2 b.2))
+    have e : ((n : ℕ) : ℕ∞) = ((n - 1 : ℕ) : ℕ∞) + 1 := by
+      rw [← Nat.cast_add_one, Nat.sub_add_cancel (by omega : 1 ≤ n)]
+    rw [e]
+    unfold colChiIndex
+    refine chromaticNumber_eq_iff_colorable_not_colorable.2
+      ⟨?_, colTop_not_colorable (Nat.not_even_iff_odd.1 he) hn⟩
+    rwa [Nat.sub_add_cancel (by omega : 1 ≤ n)]
 
 end Math3.D1
