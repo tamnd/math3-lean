@@ -121,7 +121,7 @@ theorem itpDivDiff_perm {k : ℕ} (f : ℝ → ℝ) {x : Fin (k + 1) → ℝ} (h
   have h : Lagrange.interpolate univ x (fun i => f (x i)) =
       Lagrange.interpolate univ (x ∘ σ) fun i => f ((x ∘ σ) i) :=
     itp_eq_interpolate (hx.comp σ.injective) (itp_degree_lt hx _)
-      fun i => Lagrange.eval_interpolate_at_node _ hx.injOn (mem_univ (σ i))
+      fun i => Lagrange.eval_interpolate_at_node (fun i => f (x i)) hx.injOn (mem_univ (σ i))
   unfold itpDivDiff
   rw [h]
 
@@ -261,7 +261,7 @@ theorem itpChebyshevPoint_injective {n : ℕ} (hn : 1 ≤ n) :
     nlinarith [Real.pi_pos]
   intro i j h
   have h2 := Real.injOn_cos (hmem i) (hmem j) h
-  rw [div_left_inj' hn'.ne', mul_left_inj' Real.pi_pos.ne'] at h2
+  rw [div_left_inj₀ hn'.ne', mul_left_inj' Real.pi_pos.ne'] at h2
   exact Fin.ext (by exact_mod_cast h2)
 
 /-! ### Hermite interpolation and splines -/
