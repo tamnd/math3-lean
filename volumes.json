@@ -23,6 +23,7 @@
     { "code": "T1", "title": "Elementary Number Theory", "level": "undergraduate", "year": 2, "requires": ["F1"] },
     { "code": "C1", "title": "Numerical Analysis", "level": "undergraduate", "year": 2, "requires": ["N2", "A2"] },
     { "code": "D12", "title": "Algorithms", "level": "undergraduate", "year": 2, "requires": ["P1"] },
+    { "code": "P2", "title": "Statistics", "level": "undergraduate", "year": 2, "requires": ["P1", "N2", "A2"] },
     { "code": "F6", "title": "Category Theory", "level": "undergraduate", "year": 3, "requires": ["A4", "G1"] },
     { "code": "F7", "title": "Type Theory", "level": "undergraduate", "year": 3, "requires": ["F2", "F4"] },
     { "code": "C5", "title": "Data Analysis", "level": "undergraduate", "year": 3, "requires": ["P2", "C3", "C4", "D3"] },
