@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D5 Chapter 12 in `Math3.D5`: Tanner graphs and LDPC codes and the bound on their rate, bipartite expanders and unique neighbours, the distance of an expander code, the flipping step of the decoder and the decoding algorithm of Tanner codes.
+- D5 Chapter 13 in `Math3.D5`: the list decoding radius and list decodable codes, the range of the Johnson bound, weighted degrees, the divisibility of an interpolating polynomial, Hasse derivatives, multiplicities of zeros and their behaviour under composition, and the parameters of the Guruswami-Sudan algorithm.
 - D5 Chapter 9 in `Math3.D5`: Reed-Muller codes as evaluations of polynomials of low degree, their dimension and duals, the `(u | u + v)` construction and its distance, the zeros of polynomials over a finite field, the Hadamard code, the weights of the first order code, the Walsh-Hadamard transform, nearest affine functions and local decoding.
 - D5 Chapter 10 in `Math3.D5`: the weight distribution and the weight enumerator, the probability of an undetected error, additive characters, their sums over a field and over a code, Krawtchouk polynomials and the first of them, and the distance distribution.
 - D5 Chapter 11 in `Math3.D5`: supports of codewords and the algorithm that lists them, the Fano plane from the Hamming code, `t`-designs and Steiner systems, the numbers `λ_s` of a design, the divisibility conditions, a check that a family is a design, designs from transitive automorphism groups and the designs of the Hamming codes.
