@@ -11,6 +11,11 @@ import Math3.F7.Ch05SystemF
 import Math3.F7.Ch06GirardNormalization
 import Math3.F7.Ch07DependentTypes
 import Math3.F7.Ch08Inductive
+import Math3.F7.Ch09CIC
+import Math3.F7.Ch10Universes
+import Math3.F7.Ch11Identity
+import Math3.F7.Ch12Kernel
+import Math3.F7.Ch13Strength
 
 /-!
 # F7 Type Theory

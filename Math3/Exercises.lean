@@ -190,6 +190,11 @@ import Math3.Exercises.F7.Ch04CutElimination
 import Math3.Exercises.F7.Ch05SystemF
 import Math3.Exercises.F7.Ch07DependentTypes
 import Math3.Exercises.F7.Ch08Inductive
+import Math3.Exercises.F7.Ch09CIC
+import Math3.Exercises.F7.Ch10Universes
+import Math3.Exercises.F7.Ch11Identity
+import Math3.Exercises.F7.Ch12Kernel
+import Math3.Exercises.F7.Ch13Strength
 import Math3.Exercises.C5.Ch01DataMatrices
 import Math3.Exercises.C5.Ch02LinearModels
 import Math3.Exercises.C5.Ch03PrincipalComponents
