@@ -412,13 +412,13 @@ theorem c1_implies_differentiable {U : Set (EuclideanSpace ℝ (Fin n))} (hU : I
     intro i
     refine hasFDerivAt_of_hasLineDerivAt_single (D := fun j x => totJacobian f x i j) _
       (fun j => ?_) hU ha (fun j x hx => ?_) (fun j => ?_)
-    · simp [EuclideanSpace.single_apply]
+    · simp [PiLp.single_apply]
     · exact (totHasPartial_iff _ _ _ _).1 ((hf i j).1 x hx)
     · exact (hf i j).2.continuousAt (hU.mem_nhds ha)
   have hd : DifferentiableAt ℝ f a := (tot_coordinates f a).1.2 fun i => (hi i).differentiableAt
   refine ⟨hd, fun h i => ?_⟩
   rw [(tot_coordinates f a).2 hd h i, (hi i).fderiv]
-  simp [mul_comm]
+  simp
 
 /-! ### The gradient -/
 
