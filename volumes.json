@@ -33,6 +33,7 @@
     { "code": "D5", "title": "Coding Theory", "level": "undergraduate", "year": 4, "requires": ["D2", "A5"] },
     { "code": "N7", "title": "Functional Analysis", "level": "undergraduate", "year": 3, "requires": ["N6", "A2"] },
     { "code": "N8", "title": "Fourier Analysis", "level": "undergraduate", "year": 4, "requires": ["N5", "N7"] },
+    { "code": "N9", "title": "Partial Differential Equations", "level": "undergraduate", "year": 4, "requires": ["N4", "N8"] },
     { "code": "G2", "title": "Classical Geometry", "level": "undergraduate", "year": 2, "requires": ["A2", "A3", "G24"] },
     { "code": "G6", "title": "Riemann Surfaces", "level": "undergraduate", "year": 4, "requires": ["N5", "G4", "G5"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
