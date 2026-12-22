@@ -44,7 +44,8 @@ theorem tgi_inverse {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
   refine ⟨h1, funext fun j => ?_⟩
   rw [h1 j, dft_apply, map_sum]
   refine congrArg (HMul.hMul (N : ℂ)⁻¹) (Finset.sum_congr rfl fun k _ => ?_)
-  rw [smul_eq_mul, map_mul, Complex.conj_conj, AddChar.map_neg_eq_conj, Complex.conj_conj]
+  rw [smul_eq_mul, map_mul (starRingEnd ℂ), Complex.conj_conj, AddChar.map_neg_eq_conj,
+    Complex.conj_conj]
 
 /-- The discrete coefficient `c̃_k = F_k / N` for an integer index `k`. -/
 noncomputable def tgiCoeff {N : ℕ} [NeZero N] (f : ZMod N → ℂ) (k : ℤ) : ℂ :=

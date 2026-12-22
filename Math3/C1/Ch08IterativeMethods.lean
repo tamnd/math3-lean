@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Matrix.Normed
@@ -229,10 +230,13 @@ theorem itm_quadratic {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
         dotProduct_comm b v]
       ring
     rw [he]
-    have h1 := ((hasDerivAt_id (0 : ℝ)).mul_const ((A *ᵥ y - b) ⬝ᵥ v)).const_add
-      (itmQuad A b y)
-    have h2 := (hasDerivAt_pow 2 (0 : ℝ)).mul_const (1 / 2 * (v ⬝ᵥ A *ᵥ v))
-    exact HasDerivAt.congr_deriv (HasDerivAt.add h1 h2) (by simp)
+    have h1 : HasDerivAt (fun t : ℝ => t * ((A *ᵥ y - b) ⬝ᵥ v)) (1 * ((A *ᵥ y - b) ⬝ᵥ v)) 0 :=
+      HasDerivAt.mul_const (hasDerivAt_id' 0) _
+    have h2 : HasDerivAt (fun t : ℝ => t ^ 2 * (1 / 2 * (v ⬝ᵥ A *ᵥ v)))
+        (((2 : ℕ) : ℝ) * 0 ^ (2 - 1) * (1 / 2 * (v ⬝ᵥ A *ᵥ v))) 0 :=
+      HasDerivAt.mul_const (hasDerivAt_pow 2 0) _
+    have h3 := HasDerivAt.add (HasDerivAt.const_add (itmQuad A b y) h1) h2
+    exact HasDerivAt.congr_deriv h3 (by norm_num)
   · have hp := hA.dotProduct_mulVec_pos (sub_ne_zero.mpr hy)
     rw [star_trivial] at hp
     linarith [hval y]
