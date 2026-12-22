@@ -16,10 +16,9 @@ the circle integrals `laurentCoeffBook`. Poles and their orders use Mathlib's `M
 `meromorphicOrderAt`, with values in `WithTop ℤ`: a pole of order `m` is the order `-m`.
 
 These statements are not stated here: Laurent's theorem `thm:laur-laurent`, the uniqueness of the
-Laurent series `prop:laur-uniqueness`, the theorems of Casorati and Weierstrass
-`thm:laur-casorati-weierstrass` and of Picard `thm:laur-picard`, the entire functions at infinity
-`thm:laur-entire-polynomial`, the meromorphic functions on the sphere `thm:laur-rational`, and the
-partial fractions `cor:laur-partial-fractions`.
+Laurent series `prop:laur-uniqueness`, Picard's theorem `thm:laur-picard`, the entire functions
+at infinity `thm:laur-entire-polynomial`, the meromorphic functions on the sphere
+`thm:laur-rational`, and the partial fractions `cor:laur-partial-fractions`.
 -/
 
 namespace Math3.N5
@@ -181,6 +180,44 @@ In Lean: Mathlib's `meromorphicOrderAt_inv`. For an analytic `h` the order is
 theorem reciprocal_order (f : ℂ → ℂ) (a : ℂ) :
     meromorphicOrderAt f⁻¹ a = -meromorphicOrderAt f a :=
   meromorphicOrderAt_inv
+
+/-- **Theorem (Casorati-Weierstrass theorem).** Let `f` have an essential singularity at `a`, and
+let `f` be holomorphic on `D'(a, r)`. Then for each `s` with `0 < s ≤ r`, the set of values
+`f(D'(a, s))` is dense in `ℂ`. -/
+@[book "thm:laur-casorati-weierstrass"]
+theorem casorati_weierstrass {f : ℂ → ℂ} {a : ℂ} {r s : ℝ} (he : IsEssentialBook f a)
+    (hd : DifferentiableOn ℂ f (ball a r \ {a})) (hs : 0 < s) (hsr : s ≤ r) :
+    Dense (f '' (ball a s \ {a})) := by
+  rw [Metric.dense_iff]
+  by_contra hD
+  push Not at hD
+  obtain ⟨w, ε, hε, hw⟩ := hD
+  have hfar : ∀ z ∈ ball a s \ {a}, ε ≤ ‖f z - w‖ := by
+    intro z hz
+    by_contra h
+    push Not at h
+    have hm : f z ∈ ball w ε ∩ f '' (ball a s \ {a}) :=
+      ⟨by rwa [mem_ball, dist_eq_norm], z, hz, rfl⟩
+    rw [hw] at hm
+    exact hm
+  have hne : ∀ z ∈ ball a s \ {a}, f z - w ≠ 0 := fun z hz h => by
+    have := hfar z hz
+    rw [h, norm_zero] at this
+    linarith
+  set h : ℂ → ℂ := fun z => (f z - w)⁻¹ with hh
+  have hdh : DifferentiableOn ℂ h (ball a s \ {a}) :=
+    ((hd.mono (sdiff_subset_sdiff_left (ball_subset_ball hsr))).sub_const w).inv hne
+  have hbd : BddAbove (norm ∘ h '' (ball a s \ {a})) := by
+    refine ⟨ε⁻¹, ?_⟩
+    rintro _ ⟨z, hz, rfl⟩
+    simp only [Function.comp, hh, norm_inv]
+    exact inv_anti₀ hε (hfar z hz)
+  have hg := Complex.differentiableOn_update_limUnder_of_bddAbove (ball_mem_nhds a hs) hdh hbd
+  have hga := hg.analyticAt (ball_mem_nhds a hs)
+  apply he.2
+  refine ((MeromorphicAt.const w a).add hga.meromorphicAt.inv).congr ?_
+  filter_upwards [sdiff_mem_nhdsWithin_compl (ball_mem_nhds a hs) {a}] with z hz
+  simp [Function.update_of_ne hz.2, hh]
 
 /-- A function `f` is meromorphic on an open set `U` when there is a set `P ⊆ U` without limit
 points in `U` such that `f` is holomorphic on `U \ P` and has a pole at each point of `P`.
