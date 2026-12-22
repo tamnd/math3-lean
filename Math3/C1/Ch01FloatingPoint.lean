@@ -7,8 +7,12 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Basic.ENNReal.Basic
+import Mathlib.Basic.Real.Sign
 import Mathlib.Data.Int.Log
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Math3.Core
 
 /-!
@@ -24,9 +28,10 @@ modelled for the operations. The constant `γ_n = n u / (1 - n u)` is `flpGamma 
 
 These statements are not stated here: the error of pairwise summation `prop:flp-pairwise`, the
 error of a sum in the system `lem:flp-two-sum`, the error of compensated summation
-`thm:flp-kahan`, the informal notion of a catastrophic cancellation `def:flp-cancellation`, the
-stable quadratic formula `prop:flp-quadratic-stable` (its bound has a term `O(u²)`), and the
-bounds `1/(n + 2) < I_n < 1/(n + 1)` of `prop:flp-recurrence-unstable`.
+`thm:flp-kahan`, and the bounds `1/(n + 2) < I_n < 1/(n + 1)` of
+`prop:flp-recurrence-unstable`. The cancellation `def:flp-cancellation` is given by its factor
+`(|x| + |y|) / |x - y|`, and the bound of `prop:flp-quadratic-stable` is given without its term
+`O(u² + ε_d²)`, as an explicit bound.
 -/
 
 namespace Math3.C1
@@ -380,6 +385,159 @@ theorem flp_recursive_sum {u : ℝ} (hu : 0 ≤ u) {fadd : ℝ → ℝ → ℝ}
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i hi => ?_)
     rw [show x i * (1 + θ i) - x i = x i * θ i by ring, abs_mul, mul_comm]
     exact mul_le_mul_of_nonneg_right (hall i (by simp at hi; omega)) (abs_nonneg _)
+
+/-! ### Cancellation -/
+
+/-- The factor `(|x| + |y|) / |x - y|` of a subtraction. A catastrophic cancellation is a
+subtraction of approximate numbers where this factor is large, so that the old relative errors
+of the inputs grow by this factor in the result.
+
+In Lean: the book's notion is informal, and the factor that measures it is the definition. -/
+@[book "def:flp-cancellation"]
+noncomputable def flpCancelFactor (x y : ℝ) : ℝ :=
+  (|x| + |y|) / |x - y|
+
+/-- The error of a subtraction of approximate numbers: if `x̂ = x (1 + δ₁)` and
+`ŷ = y (1 + δ₂)` with `|δ₁|, |δ₂| ≤ ε`, then the exact difference `x̂ - ŷ` has a relative error
+at most `ε (|x| + |y|) / |x - y|`. -/
+theorem flp_cancel {x y xh yh δ₁ δ₂ ε : ℝ} (hxy : x ≠ y) (hx : xh = x * (1 + δ₁))
+    (hy : yh = y * (1 + δ₂)) (h₁ : |δ₁| ≤ ε) (h₂ : |δ₂| ≤ ε) :
+    |(xh - yh) - (x - y)| / |x - y| ≤ ε * flpCancelFactor x y := by
+  have hpos : 0 < |x - y| := abs_pos.mpr (sub_ne_zero.mpr hxy)
+  have he : (xh - yh) - (x - y) = x * δ₁ - y * δ₂ := by rw [hx, hy]; ring
+  have hb1 : |x * δ₁| ≤ |x| * ε := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left h₁ (abs_nonneg x)
+  have hb2 : |y * δ₂| ≤ |y| * ε := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left h₂ (abs_nonneg y)
+  have hb : |x * δ₁ - y * δ₂| ≤ ε * (|x| + |y|) := by
+    have h1 := abs_le.mp hb1
+    have h2 := abs_le.mp hb2
+    rw [abs_le]
+    constructor <;> linarith
+  rw [he, flpCancelFactor, ← mul_div_assoc]
+  gcongr
+
+/-- The relative error of a product of two relative errors: `(1 + x) (1 + y) = 1 + z` with
+`|z| ≤ (1 + X) (1 + Y) - 1`. -/
+theorem flp_mul_err {x y X Y : ℝ} (hx : |x| ≤ X) (hy : |y| ≤ Y) :
+    |(1 + x) * (1 + y) - 1| ≤ (1 + X) * (1 + Y) - 1 := by
+  have hxy : |x * y| ≤ X * Y := by
+    rw [abs_mul]
+    exact mul_le_mul hx hy (abs_nonneg y) ((abs_nonneg x).trans hx)
+  have h1 := abs_le.mp hx
+  have h2 := abs_le.mp hy
+  have h3 := abs_le.mp hxy
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- A square root `r = √(1 + ε)` with `|ε| ≤ ε_d < 1` has `|r - 1| ≤ ε_d / (2 - ε_d)`. -/
+theorem flp_sqrt_err {r ε εd : ℝ} (hr : 0 ≤ r) (hr2 : r ^ 2 = 1 + ε) (hε : |ε| ≤ εd)
+    (hεd : εd < 1) : |r - 1| ≤ εd / (2 - εd) := by
+  have hεd0 : 0 ≤ εd := (abs_nonneg ε).trans hε
+  have hε' := abs_le.mp hε
+  have hge : 1 - εd ≤ r := by
+    by_contra h
+    have h' := not_le.mp h
+    nlinarith [mul_pos (sub_pos.mpr h') (show 0 < 1 - εd + r by linarith),
+      mul_nonneg hεd0 (show 0 ≤ 1 - εd by linarith)]
+  rw [le_div_iff₀ (show (0 : ℝ) < 2 - εd by linarith)]
+  have key : |r - 1| * |r + 1| = |ε| := by
+    rw [← abs_mul]
+    congr 1
+    linear_combination hr2
+  rw [abs_of_pos (show 0 < r + 1 by linarith)] at key
+  have := mul_le_mul_of_nonneg_left (show 2 - εd ≤ r + 1 by linarith) (abs_nonneg (r - 1))
+  linarith
+
+/-- The roots of the stable formula: with `q = -(b + sign(b) √d) / 2` and `d = b² - 4 a c > 0`,
+the numbers `q / a` and `c / q` are the roots of `a x² + b x + c`. The computed roots are
+`x̂₁ = q̂ / a (1 + δ₃)` and `x̂₂ = c / q̂ (1 + δ₄)`, where the computed `q̂` uses the computed
+discriminant `d (1 + ε)`, a rounded square root and a rounded sum.
+
+In Lean: the book's bound `ε_d / 2 + 3 u + O(u² + ε_d²)` is given as a bound without the
+`O` term. With `P = (1 + ε_d / (2 - ε_d)) (1 + u)² - 1 = ε_d / 2 + 2 u + O(u² + ε_d²)`, the
+relative error of `x̂₁` is at most `(1 + P) (1 + u) - 1`, and, if `P < 1`, the relative error of
+`x̂₂` is at most `(u + P) / (1 - P)`. Both bounds are `ε_d / 2 + 3 u` to first order. -/
+@[book "prop:flp-quadratic-stable"]
+theorem flp_quadratic_stable {a b c d q P ε εd u δ₁ δ₂ δ₃ δ₄ qh x₁ x₂ : ℝ} (ha : a ≠ 0)
+    (hb : b ≠ 0) (hd : d = b ^ 2 - 4 * a * c) (hd0 : 0 < d) (hε : |ε| ≤ εd) (hεd : εd < 1)
+    (h₁ : |δ₁| ≤ u) (h₂ : |δ₂| ≤ u) (h₃ : |δ₃| ≤ u) (h₄ : |δ₄| ≤ u)
+    (hq : q = -(b + Real.sign b * √d) / 2)
+    (hqh : qh = -(b + Real.sign b * (√(d * (1 + ε)) * (1 + δ₁))) * (1 + δ₂) / 2)
+    (hx₁ : x₁ = qh / a * (1 + δ₃)) (hx₂ : x₂ = c / qh * (1 + δ₄))
+    (hP : P = (1 + εd / (2 - εd)) * (1 + u) ^ 2 - 1) :
+    (a * (q / a) ^ 2 + b * (q / a) + c = 0 ∧ a * (c / q) ^ 2 + b * (c / q) + c = 0) ∧
+      (∃ ρ₁, x₁ = q / a * (1 + ρ₁) ∧ |ρ₁| ≤ (1 + P) * (1 + u) - 1) ∧
+      (P < 1 → ∃ ρ₂, x₂ = c / q * (1 + ρ₂) ∧ |ρ₂| ≤ (u + P) / (1 - P)) := by
+  have hσ : Real.sign b * b = |b| ∧ Real.sign b ^ 2 = 1 := by
+    rcases hb.lt_or_gt with h | h
+    · rw [Real.sign_of_neg h, abs_of_neg h]
+      constructor <;> ring
+    · rw [Real.sign_of_pos h, abs_of_pos h]
+      constructor <;> ring
+  obtain ⟨hσb, hσ2⟩ := hσ
+  generalize Real.sign b = σ at hσb hσ2 hq hqh
+  have ht0 : 0 < √d := Real.sqrt_pos.mpr hd0
+  have ht2 : √d ^ 2 = d := Real.sq_sqrt hd0.le
+  have hsqrt : √(d * (1 + ε)) = √d * √(1 + ε) := Real.sqrt_mul hd0.le (1 + ε)
+  generalize √d = t at ht0 ht2 hsqrt hq
+  have hbt : 0 < |b| + t := by linarith [abs_nonneg b]
+  have hσq : σ * q = -(|b| + t) / 2 := by
+    rw [hq]
+    linear_combination (-1 / 2) * hσb + (-t / 2) * hσ2
+  have hq0 : q ≠ 0 := by
+    intro h
+    rw [h, mul_zero] at hσq
+    linarith
+  have hroot : q ^ 2 + b * q + a * c = 0 := by
+    rw [hq]
+    linear_combination (t ^ 2 / 4) * hσ2 + (1 / 4) * ht2 + (1 / 4) * hd
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · have hx : q / a * a = q := div_mul_cancel₀ q ha
+    have h0 : a * (a * (q / a) ^ 2 + b * (q / a) + c) = 0 := by
+      linear_combination hroot + (a * (q / a) + q + b) * hx
+    exact (mul_eq_zero.mp h0).resolve_left ha
+  · have hy : c / q * q = c := div_mul_cancel₀ c hq0
+    have h0 : q ^ 2 * (a * (c / q) ^ 2 + b * (c / q) + c) = 0 := by
+      linear_combination c * hroot + (a * (c / q * q + c) + b * q) * hy
+    exact (mul_eq_zero.mp h0).resolve_left (pow_ne_zero 2 hq0)
+  have h1e : 0 ≤ 1 + ε := by linarith [(abs_le.mp hε).1]
+  have hr0 : 0 ≤ √(1 + ε) := Real.sqrt_nonneg _
+  have hr2 : √(1 + ε) ^ 2 = 1 + ε := Real.sq_sqrt h1e
+  generalize √(1 + ε) = r at hr0 hr2 hsqrt
+  have hη := flp_mul_err (flp_sqrt_err hr0 hr2 hε hεd) h₁
+  rw [show 1 + (r - 1) = r by ring] at hη
+  set θ := t / (|b| + t)
+  have hθ : θ * (|b| + t) = t := div_mul_cancel₀ t hbt.ne'
+  have hθ0 : 0 ≤ θ := div_nonneg ht0.le hbt.le
+  have hθ1 : θ ≤ 1 := (div_le_one hbt).mpr (by linarith [abs_nonneg b])
+  have hθη : |θ * (r * (1 + δ₁) - 1)| ≤ (1 + εd / (2 - εd)) * (1 + u) - 1 := by
+    rw [abs_mul, abs_of_nonneg hθ0]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hθ1).trans hη
+  have hρ := flp_mul_err hθη h₂
+  have hqform : q = -σ * (|b| + t) / 2 := by
+    linear_combination σ * hσq - q * hσ2
+  obtain ⟨ρ, hqρ, hρP⟩ : ∃ ρ, qh = q * (1 + ρ) ∧ |ρ| ≤ P := by
+    refine ⟨(1 + θ * (r * (1 + δ₁) - 1)) * (1 + δ₂) - 1, ?_, ?_⟩
+    · rw [hqh, hsqrt, hqform]
+      linear_combination ((1 + δ₂) / 2 * b) * hσ2 - ((1 + δ₂) / 2 * σ) * hσb +
+        (σ * (1 + δ₂) / 2 * (r * (1 + δ₁) - 1)) * hθ
+    · rw [hP]
+      linarith
+  refine ⟨⟨(1 + ρ) * (1 + δ₃) - 1, by rw [hx₁, hqρ]; ring, flp_mul_err hρP h₃⟩, fun hP1 => ?_⟩
+  have h1ρ : 1 - P ≤ 1 + ρ := by linarith [(abs_le.mp hρP).1]
+  have hpos : 0 < 1 - P := by linarith
+  have hne : 1 + ρ ≠ 0 := by linarith
+  refine ⟨(1 + δ₄) / (1 + ρ) - 1, ?_, ?_⟩
+  · rw [hx₂, hqρ]
+    field_simp
+  · rw [div_sub_one hne, show 1 + δ₄ - (1 + ρ) = δ₄ - ρ by ring, abs_div,
+      abs_of_pos (show 0 < 1 + ρ by linarith)]
+    have hs := abs_le.mp h₄
+    have hr := abs_le.mp hρP
+    refine div_le_div₀ (by linarith [abs_nonneg ρ]) ?_ hpos h1ρ
+    rw [abs_le]
+    constructor <;> linarith
 
 /-! ### Conditioning -/
 
