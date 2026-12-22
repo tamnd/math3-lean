@@ -7,6 +7,10 @@ import Math3.F7.Ch01Untyped
 import Math3.F7.Ch02SimpleTypes
 import Math3.F7.Ch03CurryHoward
 import Math3.F7.Ch04CutElimination
+import Math3.F7.Ch05SystemF
+import Math3.F7.Ch06GirardNormalization
+import Math3.F7.Ch07DependentTypes
+import Math3.F7.Ch08Inductive
 
 /-!
 # F7 Type Theory
