@@ -25,8 +25,9 @@ These statements are not stated here: the error of the Adams methods
 of a linear difference equation `thm:lmm-difference-equation`, the companion matrix and the root
 condition `lem:lmm-companion-norm`, Dahlquist's equivalence theorem `thm:lmm-equivalence`, the
 order of convergence `thm:lmm-order-convergence`, the first Dahlquist barrier
-`thm:lmm-first-barrier`, and the zero-stability of BDF `prop:lmm-bdf-zero-stable`. Of consistency `prop:lmm-consistency` the
-equivalence of `ρ(1) = 0`, `ρ'(1) = σ(1)` with `C_0 = C_1 = 0` is stated.
+`thm:lmm-first-barrier`, and the zero-stability of BDF `prop:lmm-bdf-zero-stable`. Of
+consistency `prop:lmm-consistency` the equivalence of `ρ(1) = 0`, `ρ'(1) = σ(1)` with
+`C_0 = C_1 = 0` is stated.
 -/
 
 namespace Math3.C1
@@ -88,13 +89,12 @@ theorem lmmConst_zero_one {k : ℕ} (M : LmmMethod k) :
     lmmConst M 0 = (lmmRho M).eval 1 ∧
       lmmConst M 1 = (derivative (lmmRho M)).eval 1 - (lmmSigma M).eval 1 := by
   constructor
-  · simp [lmmConst, lmmRho, eval_finset_sum]
-  · rw [lmmConst, if_neg one_ne_zero, sum_sub_distrib]
-    simp only [lmmRho, lmmSigma, derivative_sum, derivative_C_mul_X_pow, eval_finset_sum,
+  · simp [lmmConst, lmmRho, eval_finsetSum]
+  · rw [lmmConst, ite_eq_right one_ne_zero, sum_sub_distrib]
+    simp only [lmmRho, lmmSigma, derivative_sum, derivative_C_mul_X_pow, eval_finsetSum,
       eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one, pow_one, pow_zero,
       Nat.factorial_one, Nat.factorial_zero, Nat.cast_one, div_one, Nat.sub_self, one_mul]
-    congr 1
-    exact sum_congr rfl fun j _ => by ring
+    congr 1 <;> exact sum_congr rfl fun j _ => by ring
 
 /-- Consistency (`prop:lmm-consistency`): the conditions `ρ(1) = 0` and `ρ'(1) = σ(1)` of a
 consistent method hold if and only if `C_0 = C_1 = 0`.

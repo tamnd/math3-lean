@@ -33,7 +33,8 @@ eigenvalues, the positive definiteness, and the condition number are not stated.
 These statements are not stated here: the convergence of a splitting
 `thm:itm-splitting-converges`, Gauss-Seidel for positive definite matrices
 `prop:itm-gauss-seidel-spd`, the rates on the model problem `prop:itm-model-rates`, Kahan's
-bound `prop:itm-kahan-bound`, the Ostrowski-Reich theorem `thm:itm-ostrowski-reich`, the optimal relaxation parameter `prop:itm-optimal-omega`,
+bound `prop:itm-kahan-bound`, the Ostrowski-Reich theorem `thm:itm-ostrowski-reich`, the optimal
+relaxation parameter `prop:itm-optimal-omega`,
 the rate of steepest descent `thm:itm-descent-rate`, conjugate gradients and polynomials
 `prop:itm-cg-polynomial`, `cor:itm-cg-distinct` and `thm:itm-cg-chebyshev`, and preconditioned
 conjugate gradients `prop:itm-pcg`.
@@ -97,23 +98,23 @@ theorem itmLaplacian1_mulVec {m : ℕ} {V : ℕ → ℝ} (h0 : V 0 = 0) (hm : V 
   have h1 : ∑ j : Fin m, (if (j : ℕ) + 1 = i then V ((j : ℕ) + 1) else 0) = V i := by
     rcases Nat.eq_zero_or_pos (i : ℕ) with hi | hi
     · rw [hi, h0]
-      exact sum_eq_zero fun j _ => if_neg (by omega)
+      exact sum_eq_zero fun j _ => ite_eq_right (by omega)
     · have e : ∀ j : Fin m, (if (j : ℕ) + 1 = i then V ((j : ℕ) + 1) else 0) =
           if (j : ℕ) = (i : ℕ) - 1 then V ((j : ℕ) + 1) else 0 := fun j => by
         by_cases hj : (j : ℕ) = (i : ℕ) - 1
-        · rw [if_pos (show (j : ℕ) + 1 = i by omega), if_pos hj]
-        · rw [if_neg (show ¬((j : ℕ) + 1 = i) by omega), if_neg hj]
+        · rw [ite_eq_left (show (j : ℕ) + 1 = i by omega), ite_eq_left hj]
+        · rw [ite_eq_right (show ¬((j : ℕ) + 1 = i) by omega), ite_eq_right hj]
       rw [sum_congr rfl fun j _ => e j, hsum ((i : ℕ) - 1),
-        if_pos (show (i : ℕ) - 1 < m by omega),
+        ite_eq_left (show (i : ℕ) - 1 < m by omega),
         Nat.sub_add_cancel (show 1 ≤ (i : ℕ) by omega)]
   have h2 : ∑ j : Fin m, (if (j : ℕ) = (i : ℕ) + 1 then V ((j : ℕ) + 1) else 0) =
       V ((i : ℕ) + 2) := by
     rw [hsum ((i : ℕ) + 1)]
     by_cases hi : (i : ℕ) + 1 < m
-    · rw [if_pos hi]
-    · rw [if_neg hi, show (i : ℕ) + 2 = m + 1 by omega, hm]
+    · rw [ite_eq_left hi]
+    · rw [ite_eq_right hi, show (i : ℕ) + 2 = m + 1 by omega, hm]
   have h3 : ∑ j : Fin m, (if (j : ℕ) = i then V ((j : ℕ) + 1) else 0) = V ((i : ℕ) + 1) := by
-    rw [hsum i, if_pos i.isLt]
+    rw [hsum i, ite_eq_left i.isLt]
   rw [mulVec, dotProduct, sum_congr rfl fun j _ => hrow j, ← mul_sum, sum_sub_distrib,
     sum_sub_distrib, ← mul_sum, h1, h2, h3]
 

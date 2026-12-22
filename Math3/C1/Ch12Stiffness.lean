@@ -261,11 +261,11 @@ theorem stf_explicit_not_a_stable {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} {b 
   have h0 : (1 : Polynomial ℂ).coeff 1 = 0 := by simp
   have hc1 : P.coeff 1 = 1 := by
     rw [hP, Polynomial.coeff_add, h0, zero_add, Polynomial.finset_sum_coeff, sum_eq_single 0]
-    · rw [Polynomial.coeff_C_mul_X_pow, if_pos rfl, pow_zero, Matrix.one_mulVec]
+    · rw [Polynomial.coeff_C_mul_X_pow, ite_eq_left rfl, pow_zero, Matrix.one_mulVec]
       simp only [dotProduct, mul_one]
       exact_mod_cast hb
     · intro m _ hm
-      rw [Polynomial.coeff_C_mul_X_pow, if_neg (show ¬(1 = m + 1) by omega)]
+      rw [Polynomial.coeff_C_mul_X_pow, ite_eq_right (show ¬(1 = m + 1) by omega)]
     · intro h
       exact absurd (mem_range.mpr hs) h
   have h1 : 1 ≤ P.natDegree := Polynomial.le_natDegree_of_ne_zero (by rw [hc1]; exact one_ne_zero)

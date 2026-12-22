@@ -406,7 +406,7 @@ theorem dls_thomas {n : ℕ} {a b c d x : ℕ → ℝ} (hu : ∀ i < n, dlsThoma
     (hlast : x (n - 1) = dlsThomasY a b c d (n - 1) / dlsThomasU a b c (n - 1))
     (hback : ∀ i, i + 1 < n →
       x i = (dlsThomasY a b c d i - c i * x (i + 1)) / dlsThomasU a b c i) :
-    (dlsTridiagMatrix n a b c *ᵥ fun j => x j) = fun i => d i := by
+    (dlsTridiagMatrix n a b c *ᵥ fun j : Fin n => x j) = fun i : Fin n => d i := by
   have key : ∀ i, i < n → dlsThomasU a b c i * x i +
       (if i + 1 < n then c i * x (i + 1) else 0) = dlsThomasY a b c d i := by
     intro i hi
@@ -425,12 +425,12 @@ theorem dls_thomas {n : ℕ} {a b c d x : ℕ → ℝ} (hu : ∀ i < n, dlsThoma
     split_ifs <;> first | omega | ring
   rw [mulVec, dotProduct, sum_congr rfl fun j _ => hrow j, sum_add_distrib, sum_add_distrib,
     dls_sum_fin_ite n i (fun j => b i * x j), dls_sum_fin_ite n (i + 1) (fun j => c i * x j),
-    if_pos hi]
+    ite_eq_left hi]
   change _ = d i
   cases i with
   | zero =>
     have hz : ∑ j : Fin n, (if (j : ℕ) + 1 = 0 then a 0 * x j else 0) = 0 :=
-      sum_eq_zero fun j _ => if_neg (by omega)
+      sum_eq_zero fun j _ => ite_eq_right (by omega)
     rw [hz, add_zero]
     exact key 0 hi
   | succ i =>
@@ -438,10 +438,10 @@ theorem dls_thomas {n : ℕ} {a b c d x : ℕ → ℝ} (hu : ∀ i < n, dlsThoma
         if (j : ℕ) = i then a (i + 1) * x j else 0 := fun j => by
       simp only [Nat.add_right_cancel_iff]
     rw [sum_congr rfl fun j _ => e j, dls_sum_fin_ite n i (fun j => a (i + 1) * x j),
-      if_pos (show i < n by omega)]
+      ite_eq_left (show i < n by omega)]
     have k0 := key i (by omega)
     have k1 := key (i + 1) hi
-    rw [if_pos hi] at k0
+    rw [ite_eq_left hi] at k0
     rw [dlsThomasU, dlsThomasY] at k1
     have hq : a (i + 1) / dlsThomasU a b c i * dlsThomasU a b c i = a (i + 1) :=
       div_mul_cancel₀ _ (hu i (by omega))
