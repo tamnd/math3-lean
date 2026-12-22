@@ -7,6 +7,10 @@ import Math3.N7.Ch01BanachSpaces
 import Math3.N7.Ch02HilbertSpaces
 import Math3.N7.Ch03BoundedOperators
 import Math3.N7.Ch04HahnBanach
+import Math3.N7.Ch05BaireAtWork
+import Math3.N7.Ch06LpDualsReflexivity
+import Math3.N7.Ch07WeakTopologies
+import Math3.N7.Ch08Spectrum
 
 /-!
 # N7 Functional Analysis
