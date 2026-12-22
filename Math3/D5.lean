@@ -14,6 +14,8 @@ import Math3.D5.Ch08BerlekampWelch
 import Math3.D5.Ch09ReedMuller
 import Math3.D5.Ch10MacWilliams
 import Math3.D5.Ch11AssmusMattson
+import Math3.D5.Ch12Expander
+import Math3.D5.Ch13ListDecoding
 
 /-!
 # D5 Coding Theory
