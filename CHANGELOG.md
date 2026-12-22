@@ -51,6 +51,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - P2 Chapter 10 in `Math3.P2`: the linear regression model and the design matrix, the least squares estimator and the normal equations, the hat matrix and its properties, fitted values and residuals, the mean and the covariance of the estimator, the unbiased estimate of the error variance, the bounds on the hat values, Cook's distance, the split of the total sum of squares, ridge regression and leave-one-out cross validation, with 15 ties.
 - P2 Chapter 11 in `Math3.P2`: the one-way model, the sums of squares and the split `SST = SSB + SSW`, mean squares and the `F` statistic, `F = T²` for two groups, contrasts, the two-way model, interactions and randomized block designs, with 9 ties.
 - P2 Chapter 12 in `Math3.P2`: the normal linear model, linear unbiased and best linear unbiased estimators, estimable functions and the row space, the Gauss-Markov theorem, generalized and weighted least squares, the noncentral chi-squared and `F` laws, general linear hypotheses and confidence ellipsoids, with 10 ties.
+- N2 Chapters 3, 4 and 6 in `Math3.N2`: more ties, on the arc length of a curve of class `C^1` as the integral of its speed, the arcs of the unit circle, the derivative from continuous partial derivatives, and the absence of an interior maximum when `Δu > 0`.
 
 ## v0.2.24 (2026-12-22)
 
