@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.List.Sublists
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Convert
@@ -174,13 +175,13 @@ theorem dyp_sublist_tail {a : α} {x z : List α} (h : z <+ a :: x) : z.tail <+ 
   | cons c z' =>
     cases h with
     | cons _ h' => exact (List.sublist_cons_self c z').trans h'
-    | cons₂ _ h' => exact h'
+    | cons_cons _ h' => exact h'
 
 theorem dyp_sublist_of_ne {a c : α} {x z : List α} (h : c :: z <+ a :: x) (hne : c ≠ a) :
     c :: z <+ x := by
   cases h with
   | cons _ h' => exact h'
-  | cons₂ _ _ => exact absurd rfl hne
+  | cons_cons _ _ => exact absurd rfl hne
 
 variable [DecidableEq α]
 
@@ -226,7 +227,7 @@ theorem dypLcs_cons (a b : α) (x y : List α) :
         cases z <;> simp
       omega
     · obtain ⟨z0, h0x, h0y, h0⟩ := dypLcs_spec x y
-      have := dypLcs_le (h0x.cons₂ a) (h0y.cons₂ a)
+      have := dypLcs_le (h0x.cons_cons a) (h0y.cons_cons a)
       simp only [List.length_cons] at this
       omega
   · apply le_antisymm
@@ -329,7 +330,8 @@ theorem dyp_knapsack (i W : ℕ) :
       else max (dypKnap wt v i W) (v i + dypKnap wt v i (W - wt i)) := by
   refine ⟨?_, ?_⟩
   · obtain ⟨S, hS, -, heq⟩ := dypKnap_spec (wt := wt) (v := v) 0 W
-    rw [← heq, Finset.subset_empty.1 (by simpa using hS), Finset.sum_empty]
+    rw [Finset.range_zero, Finset.subset_empty] at hS
+    rw [← heq, hS, Finset.sum_empty]
   · have hmono : dypKnap wt v i W ≤ dypKnap wt v (i + 1) W := by
       obtain ⟨S, hS, hW, heq⟩ := dypKnap_spec (wt := wt) (v := v) i W
       rw [← heq]

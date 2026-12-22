@@ -66,7 +66,7 @@ theorem grdSchedule_sublist (last : WithBot α) (L : List (α × α)) :
   | cons x xs ih =>
     unfold grdSchedule
     split_ifs
-    · exact (ih _).cons₂ x
+    · exact (ih _).cons_cons x
     · exact (ih _).cons x
 
 theorem grdSchedule_start (L : List (α × α)) (hv : ∀ x ∈ L, x.1 < x.2) (last : WithBot α) :
@@ -113,7 +113,7 @@ theorem grdSchedule_max (L : List (α × α)) (hs : L.Pairwise (fun a b => a.2 �
       have hO' : O' <+ xs := by
         cases hO with
         | cons _ h => exact (List.sublist_cons_self o O').trans h
-        | cons₂ _ h => exact h
+        | cons_cons _ h => exact h
       have hox : x.2 ≤ o.2 := by
         rcases List.mem_cons.1 (hO.subset List.mem_cons_self) with h | h
         · rw [h]
@@ -130,7 +130,7 @@ theorem grdSchedule_max (L : List (α × α)) (hs : L.Pairwise (fun a b => a.2 �
       unfold grdSchedule
       split_ifs with h
       · have := ih hs' hv' (x.2 : WithBot α) O' hO' hc.of_cons
-          (fun p hp => WithBot.coe_le_coe.2 (hp p hp))
+          (fun q hq => WithBot.coe_le_coe.2 (hp q hq))
         simpa using this
       · have hne : o ≠ x := by
           rintro rfl
@@ -138,7 +138,7 @@ theorem grdSchedule_max (L : List (α × α)) (hs : L.Pairwise (fun a b => a.2 �
         have hO2 : o :: O' <+ xs := by
           cases hO with
           | cons _ h' => exact h'
-          | cons₂ _ _ => exact absurd rfl hne
+          | cons_cons _ _ => exact absurd rfl hne
         exact ih hs' hv' last _ hO2 hc hl
 
 /-- Let `A = {i_1, ..., i_k}` be the output of the rule of the earliest finish time, with
@@ -320,7 +320,8 @@ def GrdMatroid.IsBase {E : Type*} [DecidableEq E] (M : GrdMatroid E) (B : Finset
 
 /-- The rank `r(A)`: the largest size of an independent subset of `A`. -/
 @[book "def:grd-matroid-base"]
-noncomputable def GrdMatroid.rank {E : Type*} [DecidableEq E] (M : GrdMatroid E) (A : Finset E) : ℕ := by
+noncomputable def GrdMatroid.rank {E : Type*} [DecidableEq E] (M : GrdMatroid E) (A : Finset E) :
+    ℕ := by
   classical
   exact (A.powerset.filter M.Indep).sup Finset.card
 
