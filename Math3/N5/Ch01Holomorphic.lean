@@ -15,6 +15,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Complex.OpenMapping
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+import Mathlib.Analysis.Calculus.FDeriv.Partial
 import Math3.Core
 
 /-!
@@ -25,12 +29,9 @@ norm `‖z‖` (the modulus) are the ones of Mathlib. The principal argument is 
 extended plane is the one-point compactification `OnePoint ℂ`, the complex derivative is
 `HasDerivAt` over `ℂ`, and a holomorphic function on a set is `DifferentiableOn ℂ`.
 
-These statements are not stated here: the polygonal paths in a region
-`prop:hol-region-polygonal`, the images of circles and lines on the sphere
-`thm:hol-stereographic-circles`, the sufficient condition with continuous partial derivatives
-`thm:hol-cr-sufficient`, the functions with a constant modulus or real part
-`prop:hol-modulus-constant`, the harmonic parts `cor:hol-harmonic-parts`, and the orthogonal level
-curves `cor:hol-orthogonal-levels`.
+Only a part of `thm:hol-stereographic-circles` is stated: the image of a circle or a line lies on
+a circle of the sphere. That it is all of this circle, and that each circle of the sphere arises
+so, are not stated.
 -/
 
 namespace Math3.N5
@@ -210,6 +211,62 @@ this topology is the one of the chordal distance is not stated. -/
 @[book "prop:hol-sphere-compact"]
 theorem extendedPlane_compact : CompactSpace (OnePoint ℂ) := inferInstance
 
+/-- The image of `z ∈ ℂ` under the stereographic projection lies on the plane `α x₁ + β x₂ + γ
+x₃ = δ` exactly when `(γ - δ) |z|² + 2α Re z + 2β Im z = γ + δ`. -/
+theorem stereographic_plane (α β γ δ : ℝ) (z : ℂ) :
+    α * (stereographicBook z).1 + β * (stereographicBook z).2.1 +
+        γ * (stereographicBook z).2.2 = δ ↔
+      (γ - δ) * ‖z‖ ^ 2 + 2 * α * z.re + 2 * β * z.im = γ + δ := by
+  have hs : ‖z‖ ^ 2 + 1 ≠ 0 := by positivity
+  simp only [stereographicBook, OnePoint.elim_some]
+  rw [show α * (2 * z.re / (‖z‖ ^ 2 + 1)) + β * (2 * z.im / (‖z‖ ^ 2 + 1)) +
+      γ * ((‖z‖ ^ 2 - 1) / (‖z‖ ^ 2 + 1)) =
+      (2 * α * z.re + 2 * β * z.im + γ * (‖z‖ ^ 2 - 1)) / (‖z‖ ^ 2 + 1) by
+    field_simp, div_eq_iff hs]
+  constructor <;> intro h <;> linarith
+
+/-- **Theorem (circles and lines go to circles).** The stereographic projection maps each circle
+of `ℂ` onto a circle on `S` that misses `N`, and each line of `ℂ`, with `∞`, onto a circle on
+`S` through `N`. Each circle on `S` arises in one of these ways.
+
+In Lean: the circles of `ℂ`. A point `z` lies on the circle `|z - c| = r` exactly when its image
+lies on a plane, which does not pass through `N = (0, 0, 1)`; a plane meets `S` in a circle. The
+lines are in `stereographic_line`. That the image is all of the circle on `S`, and the last
+sentence, are not stated. -/
+@[book "thm:hol-stereographic-circles"]
+theorem stereographic_circle {c : ℂ} {r : ℝ} (hr : 0 ≤ r) (z : ℂ) :
+    ‖z - c‖ = r ↔
+      -c.re * (stereographicBook z).1 - c.im * (stereographicBook z).2.1 +
+        (1 + r ^ 2 - ‖c‖ ^ 2) / 2 * (stereographicBook z).2.2 = (r ^ 2 - ‖c‖ ^ 2 - 1) / 2 := by
+  have hzc : ‖z - c‖ ^ 2 = ‖z‖ ^ 2 - 2 * (z.re * c.re + z.im * c.im) + ‖c‖ ^ 2 := by
+    simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im]
+    ring
+  rw [← sq_eq_sq₀ (norm_nonneg _) hr, hzc, show ∀ x y w : ℝ,
+    -c.re * x - c.im * y + w = -c.re * x + -c.im * y + w from fun x y w => by ring,
+    stereographic_plane]
+  constructor <;> intro h <;> linarith
+
+/-- **Theorem (circles and lines go to circles).** The stereographic projection maps each circle
+of `ℂ` onto a circle on `S` that misses `N`, and each line of `ℂ`, with `∞`, onto a circle on
+`S` through `N`. Each circle on `S` arises in one of these ways.
+
+In Lean: the lines of `ℂ`. A point `z` lies on the line `b₁ x + b₂ y = t` exactly when its image
+lies on a plane, which passes through `N`, the image of `∞` (see `stereographic_line_infty`).
+That the image is all of the circle on `S`, and the last sentence, are not stated. -/
+@[book "thm:hol-stereographic-circles"]
+theorem stereographic_line {b : ℂ} {t : ℝ} (z : ℂ) :
+    b.re * z.re + b.im * z.im = t ↔
+      b.re * (stereographicBook z).1 + b.im * (stereographicBook z).2.1 +
+        t * (stereographicBook z).2.2 = t := by
+  rw [stereographic_plane]
+  constructor <;> intro h <;> linarith
+
+/-- The point `∞` goes to `N = (0, 0, 1)`, which lies on each plane of `stereographic_line`. -/
+theorem stereographic_line_infty (b : ℂ) (t : ℝ) :
+    b.re * (stereographicBook OnePoint.infty).1 + b.im * (stereographicBook OnePoint.infty).2.1 +
+      t * (stereographicBook OnePoint.infty).2.2 = t := by
+  simp [stereographicBook]
+
 /-! ### The complex derivative -/
 
 /-- The function `f` is complex differentiable at `a` with the derivative `c` when the difference
@@ -311,6 +368,66 @@ theorem wirtinger_of_hasDerivAt {f : ℂ → ℂ} {a c : ℂ} (h : HasDerivAt f 
   · linear_combination (-(1 / 2) * c) * Complex.I_sq
   · linear_combination (1 / 2 * c) * Complex.I_sq
 
+/-- **Theorem (continuous partial derivatives and the equations).** Let `f = u + iv` on the open
+set `U`. Suppose that `u_x`, `u_y`, `v_x` and `v_y` exist and are continuous on `U`, and that
+the Cauchy-Riemann equations hold at each point of `U`. Then `f` is complex differentiable at
+each point of `U`, and `f' = u_x + i v_x` is continuous.
+
+In Lean: the partial derivatives are taken together as `fx = u_x + i v_x` and `fy = u_y + i
+v_y`, and the Cauchy-Riemann equations are `fy = i fx`. -/
+@[book "thm:hol-cr-sufficient"]
+theorem cr_sufficient {f fx fy : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hx : ∀ z ∈ U, HasDerivAt (fun t : ℝ => f (t + z.im * Complex.I)) (fx z) z.re)
+    (hy : ∀ z ∈ U, HasDerivAt (fun t : ℝ => f (z.re + t * Complex.I)) (fy z) z.im)
+    (hcx : ContinuousOn fx U) (hcy : ContinuousOn fy U)
+    (hcr : ∀ z ∈ U, fy z = Complex.I * fx z) :
+    (∀ z ∈ U, HasDerivAt f (fx z) z) ∧ ContinuousOn (deriv f) U := by
+  have key : ∀ z ∈ U, HasDerivAt f (fx z) z := by
+    intro z hz
+    let E := Complex.equivRealProdCLM
+    have hEz : E.symm (E z) = z := E.symm_apply_apply z
+    have hev : ∀ᶠ v in 𝓝 (E z), E.symm v ∈ U :=
+      E.symm.continuous.continuousAt.preimage_mem_nhds (by rw [hEz]; exact hU.mem_nhds hz)
+    have hre : ∀ v : ℝ × ℝ, (E.symm v).re = v.1 := fun v => by simp [E]
+    have him : ∀ v : ℝ × ℝ, (E.symm v).im = v.2 := fun v => by simp [E]
+    have df₁ : ∀ᶠ v in 𝓝 (E z), HasFDerivAt (fun x : ℝ => f (x + v.2 * Complex.I))
+        (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fx (E.symm (v.1, v.2)))) v.1 := by
+      filter_upwards [hev] with v hv
+      have h1 := hx _ hv
+      rw [hre, him] at h1
+      exact h1.hasFDerivAt
+    have df₂ : ∀ᶠ v in 𝓝 (E z), HasFDerivAt (fun y : ℝ => f (v.1 + y * Complex.I))
+        (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fy (E.symm (v.1, v.2)))) v.2 := by
+      filter_upwards [hev] with v hv
+      have h1 := hy _ hv
+      rw [hre, him] at h1
+      exact h1.hasFDerivAt
+    have cf₁ : ContinuousAt (fun v : ℝ × ℝ =>
+        ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fx (E.symm (v.1, v.2)))) (E z) :=
+      ContinuousLinearMap.toSpanSingletonCLE.continuous.continuousAt.comp
+        ((hcx.continuousAt (hU.mem_nhds hz)).comp_of_eq E.symm.continuous.continuousAt hEz)
+    have cf₂ : ContinuousAt (fun v : ℝ × ℝ =>
+        ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fy (E.symm (v.1, v.2)))) (E z) :=
+      ContinuousLinearMap.toSpanSingletonCLE.continuous.continuousAt.comp
+        ((hcy.continuousAt (hU.mem_nhds hz)).comp_of_eq E.symm.continuous.continuousAt hEz)
+    have hS := hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := E z)
+      (f := fun x y : ℝ => f (x + y * Complex.I))
+      (f₁ := fun x y => ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fx (E.symm (x, y))))
+      (f₂ := fun x y => ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fy (E.symm (x, y))))
+      df₁ df₂ cf₁ cf₂
+    have hS' : HasStrictFDerivAt (fun p : ℝ × ℝ => f (p.1 + p.2 * Complex.I))
+        ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fx (E.symm (E z)))).coprod
+          (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (fy (E.symm (E z))))) (E z) := hS
+    have hF := hS'.hasFDerivAt.comp z E.hasFDerivAt
+    have hfun : (fun p : ℝ × ℝ => f (p.1 + p.2 * Complex.I)) ∘ E = f := by
+      funext w
+      simp [E, Complex.re_add_im]
+    rw [hfun, hEz] at hF
+    refine cauchy_riemann.mpr ⟨_, hF, ?_, ?_⟩
+    · simp [E]
+    · simpa [E] using hcr z hz
+  exact ⟨key, hcx.congr fun z hz => (key z hz).deriv⟩
+
 /-! ### Holomorphic functions -/
 
 /-- A function is holomorphic on an open set `U` when it is complex differentiable at each point
@@ -338,5 +455,143 @@ on `U`, then `f` is constant on `U`. -/
 theorem eq_const_of_deriv_eq_zero {U : Set ℂ} (hU : IsRegionBook U) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f U) (h0 : ∀ z ∈ U, deriv f z = 0) : ∃ a, ∀ z ∈ U, f z = a :=
   hU.1.exists_is_const_of_deriv_eq_zero hU.2.isPreconnected hf h0
+
+/-- **Corollary (real and imaginary parts are harmonic).** Let `f = u + iv` be holomorphic on
+`U`, and suppose that `u` and `v` have continuous second partial derivatives. Then `u` and `v`
+are harmonic on `U`.
+
+In Lean: `U` is open, and harmonic is Mathlib's `InnerProductSpace.HarmonicAt` at each point.
+The hypothesis on the second partial derivatives is not needed, since a holomorphic function is
+analytic. -/
+@[book "cor:hol-harmonic-parts"]
+theorem harmonic_parts {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hf : DifferentiableOn ℂ f U) :
+    (∀ z ∈ U, InnerProductSpace.HarmonicAt (fun w => (f w).re) z) ∧
+      ∀ z ∈ U, InnerProductSpace.HarmonicAt (fun w => (f w).im) z := by
+  constructor <;> intro z hz
+  · exact (hf.analyticAt (hU.mem_nhds hz)).harmonicAt_re
+  · exact (hf.analyticAt (hU.mem_nhds hz)).harmonicAt_im
+
+/-- **Proposition (constant modulus or real part).** Let `U` be a region and `f ∈ H(U)`. If `Re
+f` is constant, or `Im f` is constant, or `|f|` is constant on `U`, then `f` is constant. -/
+@[book "prop:hol-modulus-constant"]
+theorem modulus_constant {f : ℂ → ℂ} {U : Set ℂ} (hU : IsRegionBook U)
+    (hf : DifferentiableOn ℂ f U)
+    (h : (∃ c : ℝ, ∀ z ∈ U, (f z).re = c) ∨ (∃ c : ℝ, ∀ z ∈ U, (f z).im = c) ∨
+      ∃ c : ℝ, ∀ z ∈ U, ‖f z‖ = c) :
+    ∃ w, ∀ z ∈ U, f z = w := by
+  rcases (hf.analyticOnNhd hU.1).is_constant_or_isOpen hU.2.isPreconnected with hc | ho
+  · exact hc
+  exfalso
+  have hopen : IsOpen (f '' U) := ho U subset_rfl hU.1
+  obtain ⟨z0, hz0⟩ := hU.2.nonempty
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hopen (f z0) ⟨z0, hz0, rfl⟩
+  have key : ∀ q, dist q (f z0) < ε → ∃ z ∈ U, f z = q :=
+    fun q hq => hball (Metric.mem_ball.mpr hq)
+  have he2 : |ε / 2| = ε / 2 := abs_of_pos (half_pos hε)
+  rcases h with ⟨c, hc⟩ | ⟨c, hc⟩ | ⟨c, hc⟩
+  · obtain ⟨z, hz, hfz⟩ := key (f z0 + ((ε / 2 : ℝ) : ℂ)) (by
+      rw [dist_eq_norm, add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs, he2]
+      linarith)
+    have h1 := hc z hz
+    have h2 := hc z0 hz0
+    rw [hfz, Complex.add_re, Complex.ofReal_re] at h1
+    linarith
+  · obtain ⟨z, hz, hfz⟩ := key (f z0 + ((ε / 2 : ℝ) : ℂ) * Complex.I) (by
+      rw [dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one,
+        Complex.norm_real, Real.norm_eq_abs, he2]
+      linarith)
+    have h1 := hc z hz
+    have h2 := hc z0 hz0
+    rw [hfz] at h1
+    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, mul_one, zero_mul, add_zero] at h1
+    linarith
+  · have h2 := hc z0 hz0
+    by_cases hp0 : f z0 = 0
+    · obtain ⟨z, hz, hfz⟩ := key ((ε / 2 : ℝ) : ℂ) (by
+        rw [hp0, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, he2]
+        linarith)
+      have h1 := hc z hz
+      rw [hfz, Complex.norm_real, Real.norm_eq_abs, he2] at h1
+      rw [hp0, norm_zero] at h2
+      linarith
+    · have hpn : 0 < ‖f z0‖ := norm_pos_iff.mpr hp0
+      have hs0 : 0 < ε / 2 / ‖f z0‖ := div_pos (half_pos hε) hpn
+      have hsp : ε / 2 / ‖f z0‖ * ‖f z0‖ = ε / 2 := div_mul_cancel₀ _ hpn.ne'
+      obtain ⟨z, hz, hfz⟩ := key (((1 + ε / 2 / ‖f z0‖ : ℝ) : ℂ) * f z0) (by
+        rw [dist_eq_norm]
+        have e : ((1 + ε / 2 / ‖f z0‖ : ℝ) : ℂ) * f z0 - f z0 =
+            ((ε / 2 / ‖f z0‖ : ℝ) : ℂ) * f z0 := by push_cast; ring
+        rw [e, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs0, hsp]
+        linarith)
+      have h1 := hc z hz
+      rw [hfz, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos (by linarith : (0 : ℝ) < 1 + ε / 2 / ‖f z0‖)] at h1
+      linarith
+
+/-- **Corollary (level curves meet at right angles).** Let `f = u + iv` be holomorphic on `U`,
+and let `a ∈ U` with `f'(a) ≠ 0`. Then the gradients of `u` and `v` at `a` are orthogonal,
+nonzero and of the same length `|f'(a)|`. So the level curves of `u` and `v` through `a` meet at
+a right angle.
+
+In Lean: only the complex derivative `c` of `f` at `a` is assumed. The gradients are the
+derivatives `Lu` and `Lv` of `u` and `v` at `a`, with the components `Lu 1, Lu i` and `Lv 1, Lv
+i`. The last sentence on the level curves is not stated. -/
+@[book "cor:hol-orthogonal-levels"]
+theorem orthogonal_levels {f : ℂ → ℂ} {a c : ℂ} (h : HasDerivAt f c a) (hc : c ≠ 0)
+    {Lu Lv : ℂ →L[ℝ] ℝ} (hu : HasFDerivAt (fun z => (f z).re) Lu a)
+    (hv : HasFDerivAt (fun z => (f z).im) Lv a) :
+    Lu 1 * Lv 1 + Lu Complex.I * Lv Complex.I = 0 ∧
+      Lu 1 ^ 2 + Lu Complex.I ^ 2 = ‖c‖ ^ 2 ∧
+      Lv 1 ^ 2 + Lv Complex.I ^ 2 = ‖c‖ ^ 2 ∧ 0 < ‖c‖ := by
+  have hR := h.hasFDerivAt.restrictScalars ℝ
+  have hu' : HasFDerivAt (fun z => (f z).re) (Complex.reCLM.comp
+      ((ContinuousLinearMap.toSpanSingleton ℂ c).restrictScalars ℝ)) a :=
+    Complex.reCLM.hasFDerivAt.comp a hR
+  have hv' : HasFDerivAt (fun z => (f z).im) (Complex.imCLM.comp
+      ((ContinuousLinearMap.toSpanSingleton ℂ c).restrictScalars ℝ)) a :=
+    Complex.imCLM.hasFDerivAt.comp a hR
+  rw [hu.unique hu', hv.unique hv']
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+    ContinuousLinearMap.toSpanSingleton_apply,
+    Complex.reCLM_apply, Complex.imCLM_apply, smul_eq_mul, one_mul, Complex.mul_re,
+    Complex.mul_im, Complex.I_re, Complex.I_im]
+  refine ⟨by ring, ?_, ?_, norm_pos_iff.mpr hc⟩ <;>
+    rw [Complex.sq_norm, Complex.normSq_apply] <;> ring
+
+/-- **Proposition (regions are connected by polygonal paths).** Any two points of a region `U`
+are joined by a polygonal path in `U`. The segments of the path can be taken parallel to the
+axes.
+
+In Lean: a chain of points from `z` to `w`, written with `Relation.ReflTransGen`, in which two
+consecutive points `p` and `q` have the same real part or the same imaginary part, and the
+segment `[p, q]` lies in `U`. -/
+@[book "prop:hol-region-polygonal"]
+theorem region_polygonal {U : Set ℂ} (hU : IsRegionBook U) {z w : ℂ} (hz : z ∈ U)
+    (hw : w ∈ U) :
+    Relation.ReflTransGen
+      (fun p q : ℂ => (p.re = q.re ∨ p.im = q.im) ∧ segment ℝ p q ⊆ U) z w := by
+  have hsymm : ∀ p q : ℂ, (p.re = q.re ∨ p.im = q.im) ∧ segment ℝ p q ⊆ U →
+      (q.re = p.re ∨ q.im = p.im) ∧ segment ℝ q p ⊆ U :=
+    fun p q h => ⟨h.1.imp Eq.symm Eq.symm, segment_symm ℝ p q ▸ h.2⟩
+  refine hU.2.isPreconnected.induction₂ (fun p q => Relation.ReflTransGen
+      (fun p q : ℂ => (p.re = q.re ∨ p.im = q.im) ∧ segment ℝ p q ⊆ U) p q) ?_
+    (fun _ _ _ _ _ _ h1 h2 => h1.trans h2)
+    (fun _ _ _ _ h => Relation.ReflTransGen.mono (fun a b h => hsymm b a h) _ _
+      (Relation.reflTransGen_swap.mpr h)) hz hw
+  intro x hx
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU.1 x hx
+  filter_upwards [mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds x hr)] with y hy
+  have hm : (⟨y.re, x.im⟩ : ℂ) ∈ Metric.ball x r := by
+    rw [Metric.mem_ball, dist_eq_norm] at hy ⊢
+    have e : (⟨y.re, x.im⟩ : ℂ) - x = (((y - x).re : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp
+    rw [e, Complex.norm_real, Real.norm_eq_abs]
+    exact (Complex.abs_re_le_norm _).trans_lt hy
+  have hs1 := ((convex_ball x r).segment_subset (Metric.mem_ball_self hr) hm).trans hball
+  have hs2 := ((convex_ball x r).segment_subset hm hy).trans hball
+  exact Relation.ReflTransGen.head (b := ⟨y.re, x.im⟩) ⟨Or.inr rfl, hs1⟩
+    (Relation.ReflTransGen.single ⟨Or.inl rfl, hs2⟩)
 
 end Math3.N5

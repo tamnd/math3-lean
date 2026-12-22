@@ -11,6 +11,11 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.Analytic.RadiusLiminf
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
+import Mathlib.Topology.Order.IntermediateValue
 import Math3.N5.Ch01Holomorphic
 
 /-!
@@ -22,11 +27,8 @@ its radius of convergence `radius`. The exponential, the sine, the cosine, the p
 and the principal power are the functions `Complex.exp`, `Complex.sin`, `Complex.cos`,
 `Complex.log` and `x ^ y` of Mathlib. A function analytic at a point is `AnalyticAt ℂ`.
 
-These statements are not stated here: the formula of Cauchy and Hadamard
-`thm:cps-cauchy-hadamard`, the radius of the derived series `lem:cps-derived-radius`, the formula
-for the derivatives `cor:cps-smooth`, the second part of `thm:cps-branches` on two branches, the
-circle without a logarithm `prop:cps-no-global-log`, the square root `prop:cps-sqrt`, and the
-binomial series `prop:cps-binomial`.
+These statements are not stated here: the formula for the derivatives `cor:cps-smooth`, and the
+second part of `thm:cps-branches` on two branches.
 -/
 
 namespace Math3.N5
@@ -81,6 +83,136 @@ In Lean: two formal series of the same function at `c` are equal. The formula
 theorem powerSeries_unique {f : ℂ → ℂ} {p q : FormalMultilinearSeries ℂ ℂ ℂ} {c : ℂ}
     (hp : HasFPowerSeriesAt f p c) (hq : HasFPowerSeriesAt f q c) : p = q :=
   hp.eq_formalMultilinearSeries hq
+
+/-- **Theorem (Cauchy-Hadamard formula).** Let `ρ = limsup |aₙ|^{1/n}`, and let `R = 1/ρ`, with
+`1/0 = ∞` and `1/∞ = 0`. (1) If `|z - c| < R`, the series `∑ aₙ (z - c)^n` converges absolutely.
+(2) If `|z - c| > R`, the terms of the series do not tend to `0`, and the series diverges. (3)
+For each `r` with `0 ≤ r < R` the series converges uniformly on the closed disc `|z - c| ≤ r`.
+
+In Lean: `R` is the radius of Mathlib's formal series, and the first part is the formula `R =
+liminf 1/|aₙ|^{1/n}`, which is `1/ρ`. The condition `|z - c| > R` is `R < edist z c`. -/
+@[book "thm:cps-cauchy-hadamard"]
+theorem cauchy_hadamard (a : ℕ → ℂ) (c : ℂ) :
+    (FormalMultilinearSeries.ofScalars ℂ a).radius =
+        liminf (fun n => (1 / (‖a n‖₊ ^ (1 / (n : ℝ)) : NNReal) : ENNReal)) atTop ∧
+      (∀ z ∈ discOfConvergenceBook a c, Summable fun n => ‖a n * (z - c) ^ n‖) ∧
+      (∀ z, (FormalMultilinearSeries.ofScalars ℂ a).radius < edist z c →
+        ¬ Tendsto (fun n => a n * (z - c) ^ n) atTop (𝓝 0) ∧
+          ¬ Summable fun n => a n * (z - c) ^ n) ∧
+      ∀ r : NNReal, (r : ENNReal) < (FormalMultilinearSeries.ofScalars ℂ a).radius →
+        TendstoUniformlyOn (fun N z => ∑ n ∈ Finset.range N, a n * (z - c) ^ n)
+          (fun z => ∑' n, a n * (z - c) ^ n) atTop (Metric.closedBall c r) := by
+  set p := FormalMultilinearSeries.ofScalars ℂ a
+  have hn : ∀ n, ‖p n‖₊ = ‖a n‖₊ := fun n =>
+    NNReal.eq (FormalMultilinearSeries.ofScalars_norm ℂ a n)
+  have ht : ∀ (z : ℂ) n, ‖a n * (z - c) ^ n‖ = ‖p n‖ * (‖z - c‖₊ : ℝ) ^ n := fun z n => by
+    rw [norm_mul, norm_pow, FormalMultilinearSeries.ofScalars_norm, coe_nnNorm]
+  have he : ∀ z : ℂ, edist z c = (‖z - c‖₊ : ENNReal) := fun z => by
+    rw [edist_nndist, nnDist_eq_nnNorm]
+  refine ⟨?_, fun z hz => ?_, fun z hz => ?_, fun r hr => ?_⟩
+  · rw [FormalMultilinearSeries.radius_eq_liminf]
+    simp only [hn]
+  · rw [discOfConvergenceBook, Metric.mem_eball, he] at hz
+    simpa only [ht] using p.summable_norm_mul_pow hz
+  · rw [he] at hz
+    have h1 : ¬ Tendsto (fun n => a n * (z - c) ^ n) atTop (𝓝 0) := by
+      intro h
+      have h2 := h.norm
+      rw [norm_zero] at h2
+      simp only [ht] at h2
+      exact absurd (p.le_radius_of_tendsto h2) (not_le.mpr hz)
+    exact ⟨h1, fun hs => h1 hs.tendsto_atTop_zero⟩
+  · refine (weierstrass_m_test (M := fun n => ‖p n‖ * (r : ℝ) ^ n)
+      (p.summable_norm_mul_pow hr) fun n z hz => ?_).2.1
+    rw [ht]
+    rw [Metric.mem_closedBall, dist_eq_norm, ← coe_nnNorm] at hz
+    gcongr
+
+/-- The derived series has at least the radius of the series. -/
+theorem derived_radius_le (a : ℕ → ℂ) :
+    (FormalMultilinearSeries.ofScalars ℂ a).radius ≤
+      (FormalMultilinearSeries.ofScalars ℂ fun n => ((n : ℂ) + 1) * a (n + 1)).radius := by
+  refine ENNReal.le_of_forall_nnreal_lt fun r hr => ?_
+  obtain ⟨r', hrr', hr'⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hr
+  obtain ⟨C, hC, hb⟩ := (FormalMultilinearSeries.ofScalars ℂ a).norm_mul_pow_le_of_lt_radius hr'
+  have hlt : (r : ℝ) < r' := by exact_mod_cast ENNReal.coe_lt_coe.mp hrr'
+  have hr'0 : (0 : ℝ) < r' := lt_of_le_of_lt r.coe_nonneg hlt
+  set q : ℝ := r / r' with hqdef
+  have hq0 : 0 ≤ q := by positivity
+  have hq1 : q < 1 := (div_lt_one hr'0).mpr hlt
+  have hs : Summable fun n : ℕ => C / r' * ((n : ℝ) ^ 1 * q ^ n + q ^ n) :=
+    ((summable_pow_mul_geometric_of_norm_lt_one 1 (by rwa [Real.norm_of_nonneg hq0])).add
+      (summable_geometric_of_lt_one hq0 hq1)).mul_left _
+  refine FormalMultilinearSeries.le_radius_of_summable _
+    (hs.of_nonneg_of_le (fun n => by positivity) fun n => ?_)
+  have h1 : ‖(n : ℂ) + 1‖ = n + 1 := by
+    rw [← Nat.cast_add_one, Complex.norm_natCast, Nat.cast_add_one]
+  have hb' := hb (n + 1)
+  rw [FormalMultilinearSeries.ofScalars_norm] at hb'
+  rw [FormalMultilinearSeries.ofScalars_norm, norm_mul, h1]
+  have hr : (r : ℝ) = q * r' := by
+    rw [hqdef]
+    field_simp
+  have h2 : ‖a (n + 1)‖ * (r' : ℝ) ^ n ≤ C / r' := by
+    rw [le_div_iff₀ hr'0]
+    calc ‖a (n + 1)‖ * (r' : ℝ) ^ n * r' = ‖a (n + 1)‖ * (r' : ℝ) ^ (n + 1) := by ring
+      _ ≤ C := hb'
+  calc ((n : ℝ) + 1) * ‖a (n + 1)‖ * (r : ℝ) ^ n
+      = ((n : ℝ) + 1) * q ^ n * (‖a (n + 1)‖ * (r' : ℝ) ^ n) := by rw [hr]; ring
+    _ ≤ ((n : ℝ) + 1) * q ^ n * (C / r') := by gcongr
+    _ = C / r' * ((n : ℝ) ^ 1 * q ^ n + q ^ n) := by ring
+
+/-- The series has at least the radius of the derived series. -/
+theorem derived_radius_ge (a : ℕ → ℂ) :
+    (FormalMultilinearSeries.ofScalars ℂ fun n => ((n : ℂ) + 1) * a (n + 1)).radius ≤
+      (FormalMultilinearSeries.ofScalars ℂ a).radius := by
+  refine ENNReal.le_of_forall_nnreal_lt fun r hr => ?_
+  obtain ⟨C, hC, hb⟩ := FormalMultilinearSeries.norm_mul_pow_le_of_lt_radius _ hr
+  refine FormalMultilinearSeries.le_radius_of_bound _ (‖a 0‖ + r * C) fun n => ?_
+  have hrC : 0 ≤ (r : ℝ) * C := by positivity
+  rw [FormalMultilinearSeries.ofScalars_norm]
+  cases n with
+  | zero =>
+    rw [pow_zero, mul_one]
+    linarith
+  | succ n =>
+    have hb' := hb n
+    have h1 : ‖(n : ℂ) + 1‖ = n + 1 := by
+      rw [← Nat.cast_add_one, Complex.norm_natCast, Nat.cast_add_one]
+    rw [FormalMultilinearSeries.ofScalars_norm, norm_mul, h1] at hb'
+    have h0 : 0 ≤ ‖a (n + 1)‖ * (r : ℝ) ^ n := by positivity
+    calc ‖a (n + 1)‖ * (r : ℝ) ^ (n + 1) = r * (‖a (n + 1)‖ * (r : ℝ) ^ n) := by ring
+      _ ≤ r * (((n : ℝ) + 1) * ‖a (n + 1)‖ * (r : ℝ) ^ n) :=
+        mul_le_mul_of_nonneg_left
+          (by nlinarith [mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) h0]) r.coe_nonneg
+      _ ≤ r * C := mul_le_mul_of_nonneg_left hb' r.coe_nonneg
+      _ ≤ ‖a 0‖ + r * C := by linarith [norm_nonneg (a 0)]
+
+/-- **Lemma (the derived series has the same radius).** The series `∑ aₙ (z - c)^n`, `∑_{n ≥ 1}
+n aₙ (z - c)^{n-1}` and `∑_{n ≥ 2} n(n - 1) aₙ (z - c)^{n-2}` have the same radius of
+convergence.
+
+In Lean: the derived series are written with the coefficients `(n + 1) a_{n+1}` and `(n + 2)(n +
+1) a_{n+2}` of `(z - c)^n`. -/
+@[book "lem:cps-derived-radius"]
+theorem derived_radius (a : ℕ → ℂ) :
+    (FormalMultilinearSeries.ofScalars ℂ fun n => ((n : ℂ) + 1) * a (n + 1)).radius =
+        (FormalMultilinearSeries.ofScalars ℂ a).radius ∧
+      (FormalMultilinearSeries.ofScalars ℂ
+          fun n => ((n : ℂ) + 2) * ((n : ℂ) + 1) * a (n + 2)).radius =
+        (FormalMultilinearSeries.ofScalars ℂ a).radius := by
+  have key : ∀ b : ℕ → ℂ,
+      (FormalMultilinearSeries.ofScalars ℂ fun n => ((n : ℂ) + 1) * b (n + 1)).radius =
+        (FormalMultilinearSeries.ofScalars ℂ b).radius := fun b =>
+    le_antisymm (derived_radius_ge b) (derived_radius_le b)
+  refine ⟨key a, ?_⟩
+  have e : (fun n : ℕ => ((n : ℂ) + 2) * ((n : ℂ) + 1) * a (n + 2)) =
+      fun n : ℕ => ((n : ℂ) + 1) * ((((n + 1 : ℕ) : ℂ) + 1) * a (n + 1 + 1)) := by
+    funext n
+    push_cast
+    ring
+  rw [e]
+  exact (key fun n => ((n : ℂ) + 1) * a (n + 1)).trans (key a)
 
 /-! ### The exponential and the trigonometric functions -/
 
@@ -220,6 +352,131 @@ noncomputable abbrev principalPowerBook (z a : ℂ) : ℂ := z ^ a
 theorem principalPowerBook_eq {z : ℂ} (hz : z ≠ 0) (a : ℂ) :
     principalPowerBook z a = powerBranchBook Complex.log a z := by
   rw [principalPowerBook, Complex.cpow_def_of_ne_zero hz, powerBranchBook, mul_comm]
+
+/-- **Proposition (no logarithm on the punctured plane).** There is no continuous function `L`
+on the unit circle `|z| = 1` with `e^{L(z)} = z`. In particular there is no branch of the
+logarithm on `ℂ \ {0}`, and none on any open set that contains the unit circle.
+
+In Lean: the statement is for each set `U` that contains the unit circle. With `U` the circle
+itself it is the first claim, and with `U = ℂ \ {0}` the second. -/
+@[book "prop:cps-no-global-log"]
+theorem no_global_log {U : Set ℂ} (hU : Metric.sphere (0 : ℂ) 1 ⊆ U) :
+    ¬ ∃ L : ℂ → ℂ, IsBranchLogBook L U := by
+  rintro ⟨L, hLc, hLe⟩
+  have hw : ∀ t : ℝ, circleMap 0 1 t ∈ U := fun t => hU (circleMap_mem_sphere 0 zero_le_one t)
+  have hcont : Continuous fun t : ℝ => L (circleMap 0 1 t) :=
+    hLc.comp_continuous (continuous_circleMap 0 1) hw
+  obtain ⟨G, hG⟩ : ∃ G : ℝ → ℂ, ∀ t, G t =
+      (L (circleMap 0 1 t) - t * Complex.I) / (2 * Real.pi * Complex.I) := ⟨_, fun _ => rfl⟩
+  have hint : ∀ t, ∃ n : ℤ, (G t).re = n := by
+    intro t
+    have h1 : Complex.exp (L (circleMap 0 1 t) - t * Complex.I) = 1 := by
+      rw [Complex.exp_sub, hLe _ (hw t)]
+      simp [circleMap, Complex.exp_ne_zero]
+    obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.mp h1
+    refine ⟨n, ?_⟩
+    rw [hG, hn, mul_div_cancel_right₀ _ Complex.two_pi_I_ne_zero]
+    simp
+  have hGc : Continuous fun t => (G t).re := by
+    simp only [hG]
+    exact Complex.continuous_re.comp
+      ((hcont.sub (Complex.continuous_ofReal.mul continuous_const)).div_const _)
+  have hper : circleMap (0 : ℂ) 1 (2 * Real.pi) = circleMap 0 1 0 := by
+    have := periodic_circleMap (0 : ℂ) 1 0
+    rwa [zero_add] at this
+  have h2pi : (G (2 * Real.pi)).re = (G 0).re - 1 := by
+    rw [hG, hG, hper]
+    have e : (L (circleMap 0 1 0) - ((2 * Real.pi : ℝ) : ℂ) * Complex.I) /
+        (2 * Real.pi * Complex.I) =
+        (L (circleMap 0 1 0) - ((0 : ℝ) : ℂ) * Complex.I) / (2 * Real.pi * Complex.I) - 1 := by
+      field_simp [Complex.two_pi_I_ne_zero]
+      push_cast
+      ring
+    rw [e, Complex.sub_re, Complex.one_re]
+  obtain ⟨n, hn⟩ := hint 0
+  have hmem : (n : ℝ) - 1 / 2 ∈ Icc (G (2 * Real.pi)).re (G 0).re := by
+    rw [h2pi, hn]
+    constructor <;> linarith
+  obtain ⟨t, -, ht⟩ :=
+    intermediate_value_Icc' (by positivity : (0 : ℝ) ≤ 2 * Real.pi) hGc.continuousOn hmem
+  obtain ⟨m, hm⟩ := hint t
+  have e : ((2 * m : ℤ) : ℝ) = ((2 * n - 1 : ℤ) : ℝ) := by
+    push_cast
+    linarith
+  have e' : 2 * m = 2 * n - 1 := Int.cast_injective e
+  omega
+
+/-- **Proposition (the binomial series).** For `a ∈ ℂ` and `|z| < 1`, with the principal power,
+`(1 + z)^a = ∑_{n ≥ 0} (a choose n) z^n`.
+
+In Lean: the binomial coefficient is `Ring.choose a n`. -/
+@[book "prop:cps-binomial"]
+theorem binomial_series {a z : ℂ} (hz : ‖z‖ < 1) :
+    HasSum (fun n => Ring.choose a n * z ^ n) ((1 + z) ^ a) := by
+  have hz' : z ∈ Metric.eball (0 : ℂ) 1 := by
+    rw [Metric.mem_eball, edist_zero_right, ← ofReal_norm]
+    exact ENNReal.ofReal_lt_one.mpr hz
+  have h := (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := a)).hasSum hz'
+  have e : (fun n => Ring.choose a n * z ^ n) = fun n => binomialSeries ℂ a n (fun _ => z) := by
+    funext n
+    rw [binomialSeries_apply]
+    simp [smul_eq_mul]
+  rw [e]
+  simpa using h
+
+/-- **Proposition (the square root maps the slit plane onto a half plane).** The principal
+square root maps the slit plane `ℂ⁻` one to one onto the half plane `H = {w : Re w > 0}`, and
+its inverse is `w ↦ w²`. Its derivative is `1/(2√z)`.
+
+In Lean: the principal square root is Mathlib's `Complex.sqrt z = z ^ (1/2)`, and the inverse is
+stated as `√(w²) = w` for `Re w > 0`. -/
+@[book "prop:cps-sqrt"]
+theorem sqrt_slitPlane :
+    BijOn Complex.sqrt Complex.slitPlane {w | 0 < w.re} ∧
+      (∀ w : ℂ, 0 < w.re → Complex.sqrt (w ^ 2) = w) ∧
+      ∀ z ∈ Complex.slitPlane, HasDerivAt Complex.sqrt (1 / (2 * Complex.sqrt z)) z := by
+  have hsq : ∀ z : ℂ, Complex.sqrt z ^ 2 = z := fun z => by
+    have h := Complex.cpow_nat_inv_pow z (n := 2) two_ne_zero
+    unfold Complex.sqrt
+    simpa only [Nat.cast_ofNat] using h
+  have hre : ∀ z : ℂ, (Complex.sqrt z).re = √((‖z‖ + z.re) / 2) :=
+    fun z => Complex.cpow_inv_two_re z
+  have hpos : ∀ z ∈ Complex.slitPlane, 0 < (Complex.sqrt z).re := by
+    intro z hz
+    rw [hre, Real.sqrt_pos]
+    rcases Complex.mem_slitPlane_iff.mp hz with h | h
+    · have := norm_nonneg z
+      linarith
+    · have := Complex.abs_re_lt_norm.mpr h
+      have := neg_abs_le z.re
+      linarith
+  have hinv : ∀ w : ℂ, 0 < w.re → Complex.sqrt (w ^ 2) = w := by
+    intro w hw
+    have h0 : 0 ≤ (Complex.sqrt (w ^ 2)).re := by rw [hre]; exact Real.sqrt_nonneg _
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hsq (w ^ 2)) with h | h
+    · exact h
+    · rw [h, Complex.neg_re] at h0
+      linarith
+  have hslit : ∀ w : ℂ, 0 < w.re → w ^ 2 ∈ Complex.slitPlane := by
+    intro w hw
+    rw [Complex.mem_slitPlane_iff, sq, Complex.mul_re, Complex.mul_im]
+    by_cases him : w.im = 0
+    · left
+      rw [him]
+      nlinarith
+    · right
+      have : w.re * w.im + w.im * w.re = 2 * w.re * w.im := by ring
+      rw [this]
+      exact mul_ne_zero (mul_ne_zero two_ne_zero hw.ne') him
+  refine ⟨⟨fun z hz => hpos z hz, fun z _ z' _ h => ?_, fun w hw => ⟨w ^ 2, hslit w hw,
+    hinv w hw⟩⟩, hinv, fun z hz => ?_⟩
+  · rw [← hsq z, ← hsq z', h]
+  · have h := Complex.hasDerivAt_sqrt hz
+    have e : z ^ (-1 / 2 : ℂ) / 2 = 1 / (2 * Complex.sqrt z) := by
+      rw [show (-1 / 2 : ℂ) = -(2⁻¹ : ℂ) by norm_num, Complex.cpow_neg]
+      unfold Complex.sqrt
+      ring
+    rwa [e] at h
 
 /-! ### Analytic functions -/
 

@@ -8,6 +8,7 @@ import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.MeanValue
+import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.Analytic.IsolatedZeros
@@ -21,11 +22,10 @@ The statements of Chapter 4 of N5 Complex Analysis. A function is holomorphic on
 `DifferentiableOn ℂ` on `U`. Most statements are in Mathlib, and the theorems here restate them in
 the form of the book.
 
-These statements are not stated here: the formula for derivatives `thm:cif-derivative-formula`,
-the entire functions of polynomial growth `prop:cif-polynomial-growth`, the integrals with a
-holomorphic parameter `prop:cif-integral-holomorphic`, the general form of Cauchy's theorem
-`thm:cif-general-formula`, the difference quotient `lem:cif-difference-quotient`, and the error of
-the discrete formula `prop:cif-trapezoid-error`.
+These statements are not stated here: the integrals with a holomorphic parameter
+`prop:cif-integral-holomorphic`, the general form of Cauchy's theorem `thm:cif-general-formula`,
+the continuity of the difference quotient in `lem:cif-difference-quotient`, and the error of the
+discrete formula `prop:cif-trapezoid-error`.
 -/
 
 namespace Math3.N5
@@ -129,6 +129,73 @@ theorem morera {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hc : ContinuousOn f (ball 
   have hgd : DifferentiableOn ℂ g (ball c r) := fun z hz =>
     (hg z hz).differentiableAt.differentiableWithinAt
   exact (holomorphic_smooth isOpen_ball hgd 1).congr fun z hz => ((hg z hz).deriv).symm
+
+/-- **Theorem (Cauchy's formula for derivatives).** Let `f` be holomorphic on an open set that
+contains `D̄(a, r)`. Then for each `n ≥ 0` and each `z` with `|z - a| < r`, `f^{(n)}(z) =
+n!/(2πi) ∮_{C(a, r)} f(ζ)/(ζ - z)^{n+1} dζ`.
+
+In Lean: `f` is only assumed to be holomorphic on the closed disc `D̄(a, r)`, a weaker
+hypothesis. -/
+@[book "thm:cif-derivative-formula"]
+theorem derivative_formula {f : ℂ → ℂ} {a z : ℂ} {r : ℝ}
+    (hf : DifferentiableOn ℂ f (closedBall a r)) (hz : z ∈ ball a r) (n : ℕ) :
+    iteratedDeriv n f z = n.factorial / (2 * Real.pi * Complex.I) *
+      ∮ ζ in C(a, r), f ζ / (ζ - z) ^ (n + 1) := by
+  have h := hf.circleIntegral_one_div_sub_pow_smul n hz
+  have e : (fun ζ => (1 / (ζ - z) ^ (n + 1)) • f ζ) = fun ζ => f ζ / (ζ - z) ^ (n + 1) := by
+    funext ζ
+    rw [smul_eq_mul, one_div, div_eq_mul_inv, mul_comm]
+  rw [e] at h
+  rw [h, smul_eq_mul]
+  have h1 : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+  field_simp [Complex.two_pi_I_ne_zero]
+
+/-- **Proposition (entire functions of polynomial growth).** Let `f` be entire, and suppose
+there are constants `A`, `B` and an integer `N ≥ 0` with `|f(z)| ≤ A + B|z|^N` for all `z`. Then
+`f` is a polynomial of degree at most `N`. -/
+@[book "prop:cif-polynomial-growth"]
+theorem polynomial_growth {f : ℂ → ℂ} (hf : Differentiable ℂ f) {A B : ℝ} {N : ℕ}
+    (h : ∀ z, ‖f z‖ ≤ A + B * ‖z‖ ^ N) :
+    ∃ p : Polynomial ℂ, p.natDegree ≤ N ∧ ∀ z, f z = p.eval z := by
+  have hD : ∀ n, N < n → iteratedDeriv n f 0 = 0 := by
+    intro n hn
+    have hle : ∀ R : ℝ, 1 ≤ R →
+        ‖iteratedDeriv n f 0‖ ≤ n.factorial * (|A| + |B|) / R := by
+      intro R hR
+      have hR0 : 0 < R := by linarith
+      have hRN : 1 ≤ R ^ N := one_le_pow₀ hR
+      have hM : ∀ z ∈ sphere (0 : ℂ) R, ‖f z‖ ≤ (|A| + |B|) * R ^ N := by
+        intro z hz
+        rw [mem_sphere_zero_iff_norm] at hz
+        have h1 : |A| * 1 ≤ |A| * R ^ N := mul_le_mul_of_nonneg_left hRN (abs_nonneg A)
+        calc ‖f z‖ ≤ A + B * ‖z‖ ^ N := h z
+          _ ≤ |A| + |B| * R ^ N := by
+              rw [hz]
+              exact add_le_add (le_abs_self A)
+                (mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity))
+          _ ≤ (|A| + |B|) * R ^ N := by linarith
+      have hc := cauchy_estimates hR0 hf.differentiableOn hM n
+      have hpow : R ^ N * R ≤ R ^ n := by
+        rw [← pow_succ]
+        exact pow_le_pow_right₀ hR hn
+      calc ‖iteratedDeriv n f 0‖ ≤ n.factorial * ((|A| + |B|) * R ^ N) / R ^ n := hc
+        _ ≤ n.factorial * ((|A| + |B|) * R ^ N) / (R ^ N * R) := by gcongr
+        _ = n.factorial * (|A| + |B|) / R := by field_simp
+    have ht : Tendsto (fun R : ℝ => n.factorial * (|A| + |B|) / R) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have h0 : ‖iteratedDeriv n f 0‖ ≤ 0 := ge_of_tendsto ht ((eventually_ge_atTop 1).mono hle)
+    exact norm_le_zero_iff.mp h0
+  refine ⟨∑ n ∈ Finset.range (N + 1),
+    Polynomial.C ((n.factorial : ℂ)⁻¹ * iteratedDeriv n f 0) * Polynomial.X ^ n, ?_, ?_⟩
+  · exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun n hn =>
+      (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
+        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hn))
+  · intro z
+    rw [← Complex.taylorSeries_eq_of_entire' (c := 0) (z := z) hf,
+      tsum_eq_sum (s := Finset.range (N + 1))]
+    · simp [Polynomial.eval_finsetSum]
+    · intro n hn
+      rw [hD n (by simpa using hn), mul_zero, zero_mul]
 
 /-! ### Locally uniform limits -/
 
@@ -282,5 +349,21 @@ theorem minimum_modulus {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hc : Is
     exact inv_anti₀ (norm_pos_iff.2 (h0 a ha)) hz
   intro z hz
   exact inv_inj.mp (maximum_modulus hU hc (hf.inv h0) ha hmax hz)
+
+/-- **Lemma (the difference quotient is continuous).** Let `f` be holomorphic on `U`, and define
+`g` on `U × U` by `g(ζ, z) = (f(ζ) - f(z))/(ζ - z)` for `ζ ≠ z` and `g(z, z) = f'(z)`. The
+function `g` is continuous on `U × U`. For each fixed `ζ ∈ U`, the function `z ↦ g(ζ, z)` is
+holomorphic on `U`.
+
+In Lean: `U` is open, and `g(ζ, z)` is Mathlib's `dslope f ζ z`. Only the second part is stated;
+the continuity of `g` on `U × U` is not. -/
+@[book "lem:cif-difference-quotient"]
+theorem difference_quotient {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hf : DifferentiableOn ℂ f U) {ζ : ℂ} (hζ : ζ ∈ U) :
+    (∀ z, z ≠ ζ → dslope f ζ z = (f ζ - f z) / (ζ - z)) ∧ dslope f ζ ζ = deriv f ζ ∧
+      DifferentiableOn ℂ (dslope f ζ) U := by
+  refine ⟨fun z hz => ?_, dslope_same f ζ,
+    (Complex.differentiableOn_dslope (hU.mem_nhds hζ)).mpr hf⟩
+  rw [dslope_of_ne f hz, slope_def_field, ← neg_div_neg_eq, neg_sub, neg_sub]
 
 end Math3.N5
