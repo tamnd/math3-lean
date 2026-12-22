@@ -344,7 +344,7 @@ theorem desc_kde_density {K : ℝ → ℝ} (hK0 : ∀ u, 0 ≤ K u) (hKi : Integ
     have hone : ∀ a : ℝ, ∫ t, K ((t - a) / h) = h := by
       intro a
       have e := integral_sub_right_eq_self (μ := volume) (fun t => K (t / h)) a
-      rw [e, integral_comp_div, hK1,
+      rw [e, Measure.integral_comp_div, hK1,
         smul_eq_mul, mul_one, abs_of_pos hh]
     unfold descKde
     rw [integral_const_mul, integral_finsetSum _ fun i _ => hint (x i)]
