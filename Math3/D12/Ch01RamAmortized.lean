@@ -811,16 +811,16 @@ theorem amz_two_stack_queue {α : Type*} (os : List (AmzQOp α)) :
           have e0 : (if (AmzQOp.enqueue x : AmzQOp α).isEnqueue = true then (3 : ℝ) else 1) = 3 :=
             rfl
           rw [e0, List.filter_cons_of_pos (p := AmzQOp.isEnqueue) (a := .enqueue x) rfl,
-            List.filter_cons_of_neg (p := fun o => !o.isEnqueue) (a := .enqueue x)
-              (by simp [AmzQOp.isEnqueue]), List.length_cons]
+            List.filter_cons_of_neg (p := fun o : AmzQOp α => !o.isEnqueue) (a := .enqueue x)
+              Bool.false_ne_true, List.length_cons]
           push_cast
           ring
         | dequeue =>
           have e0 : (if (AmzQOp.dequeue : AmzQOp α).isEnqueue = true then (3 : ℝ) else 1) = 1 :=
             rfl
           rw [e0, List.filter_cons_of_neg (p := AmzQOp.isEnqueue) (a := .dequeue)
-              (by simp [AmzQOp.isEnqueue]),
-            List.filter_cons_of_pos (p := fun o => !o.isEnqueue) (a := .dequeue) rfl,
+              Bool.false_ne_true,
+            List.filter_cons_of_pos (p := fun o : AmzQOp α => !o.isEnqueue) (a := .dequeue) rfl,
             List.length_cons]
           push_cast
           ring
