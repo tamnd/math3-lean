@@ -8,8 +8,14 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.Positivity
 import Math3.Core
 
 /-!
@@ -23,15 +29,13 @@ This module states and proves the results of Chapter 4 of the volume N2.
   directional derivatives it gives, the continuity of differentiable maps, and differentiability
   by coordinates.
 * The Jacobian matrix `totJacobian` and the theorem that it represents the derivative.
-* Maps of class `C^1` (`TotC1`).
+* Maps of class `C^1` (`TotC1`), and the theorem that continuous partial derivatives give a
+  derivative.
 * The gradient `totGradient`, which agrees with `gradient` of Mathlib, directional derivatives
   from the gradient, the direction of steepest ascent, and the tangent plane `totTangentPlane`.
 
 The space `ℝ^n` is `EuclideanSpace ℝ (Fin n)`, and `e_i` is `EuclideanSpace.single i 1`. The maps
 are defined on all of `ℝ^n`; an open set `U` of the book is a hypothesis where it is needed.
-
-Not stated here: the theorem that continuous partial derivatives give a derivative
-(`thm:c1-implies-differentiable`).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -267,6 +271,154 @@ theorem totC1_of_contDiffOn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen 
     (PiLp.continuous_apply 2 (fun _ : Fin m => ℝ) i).comp
       (continuous_eval_const (EuclideanSpace.single j (1 : ℝ)))
   exact (h2.comp_continuousOn h1).congr fun a ha => totJacobian_apply (hd a ha) i j
+
+/-- Continuous partial derivatives give a derivative, for a real function: if `g` has the partial
+derivative `D_j(x)` along `e_j` at each point `x` of an open set `U`, and each `D_j` is
+continuous at `a ∈ U`, then `g` is differentiable at `a` with the derivative `L`, where
+`L e_j = D_j(a)`. The proof goes from `a` to `a + h` along the coordinate directions and uses the
+mean value theorem on each step. -/
+theorem hasFDerivAt_of_hasLineDerivAt_single {g : EuclideanSpace ℝ (Fin n) → ℝ}
+    {D : Fin n → EuclideanSpace ℝ (Fin n) → ℝ} {U : Set (EuclideanSpace ℝ (Fin n))}
+    {a : EuclideanSpace ℝ (Fin n)} (L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
+    (hL : ∀ j, L (EuclideanSpace.single j 1) = D j a) (hU : IsOpen U) (ha : a ∈ U)
+    (hD : ∀ j, ∀ x ∈ U, HasLineDerivAt ℝ g (D j x) x (EuclideanSpace.single j 1))
+    (hc : ∀ j, ContinuousAt (D j) a) : HasFDerivAt g L a := by
+  obtain ⟨e, he⟩ : ∃ e : Fin n → EuclideanSpace ℝ (Fin n),
+      ∀ j, e j = EuclideanSpace.single j 1 := ⟨_, fun _ => rfl⟩
+  have hD' : ∀ j, ∀ x ∈ U, HasLineDerivAt ℝ g (D j x) x (e j) := fun j x hx => by
+    rw [he]
+    exact hD j x hx
+  have hne : ∀ j, ‖e j‖ = 1 := fun j => by
+    rw [he]
+    exact (PiLp.norm_single (p := 2) (β := fun _ : Fin n => ℝ) j 1).trans norm_one
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
+  intro c hc0
+  obtain ⟨ε, hε, hnε⟩ : ∃ ε : ℝ, 0 < ε ∧ n * ε ≤ c := by
+    refine ⟨c / (n + 1), by positivity, ?_⟩
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+    linarith
+  have hS : U ∩ {x | ∀ j, D j x ∈ Metric.ball (D j a) ε} ∈ 𝓝 a :=
+    Filter.inter_mem (hU.mem_nhds ha) (Filter.eventually_all.2 fun j =>
+      (hc j).eventually_mem (Metric.ball_mem_nhds _ hε))
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hS
+  have hδ' : 0 < δ / (n + 1) := by positivity
+  filter_upwards [Metric.ball_mem_nhds (0 : EuclideanSpace ℝ (Fin n)) hδ'] with h hh
+  rw [Metric.mem_ball, dist_zero_right, lt_div_iff₀ (by positivity)] at hh
+  let v : ℕ → EuclideanSpace ℝ (Fin n) := fun k =>
+    if hk : k < n then h ⟨k, hk⟩ • e ⟨k, hk⟩ else 0
+  let q : ℕ → EuclideanSpace ℝ (Fin n) := fun k => a + ∑ j ∈ Finset.range k, v j
+  let w : ℕ → ℝ := fun k => if hk : k < n then D ⟨k, hk⟩ a * h ⟨k, hk⟩ else 0
+  have hv : ∀ j, ‖v j‖ ≤ ‖h‖ := fun j => by
+    by_cases hj : j < n
+    · simp only [v, hj, ↓reduceDIte, norm_smul, hne, mul_one]
+      exact PiLp.norm_apply_le h _
+    · simp [v, hj]
+  have hqn : q n = a + h := by
+    have h1 : ∑ j ∈ Finset.range n, v j = ∑ j : Fin n, h j • e j := by
+      rw [← Fin.sum_univ_eq_sum_range]
+      simp [v]
+    have h2 : ∑ j : Fin n, h j • e j = h := by
+      simp only [he]
+      simpa using (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr h
+    change a + ∑ j ∈ Finset.range n, v j = a + h
+    rw [h1, h2]
+  have hLh : L h = ∑ k ∈ Finset.range n, w k := by
+    rw [clm_apply_eq_sum L h, ← Fin.sum_univ_eq_sum_range]
+    simp [w, hL]
+  have hsum : g (a + h) - g a - L h =
+      ∑ k ∈ Finset.range n, (g (q (k + 1)) - g (q k) - w k) := by
+    rw [Finset.sum_sub_distrib, Finset.sum_range_sub (fun k => g (q k)), hqn, hLh]
+    simp [q]
+  have hterm : ∀ k ∈ Finset.range n, ‖g (q (k + 1)) - g (q k) - w k‖ ≤ ε * ‖h‖ := by
+    intro k hk
+    have hkn : k < n := Finset.mem_range.1 hk
+    have hvk : v k = h ⟨k, hkn⟩ • e ⟨k, hkn⟩ := by simp [v, hkn]
+    have hwk : w k = D ⟨k, hkn⟩ a * h ⟨k, hkn⟩ := by simp [w, hkn]
+    have hqk : q (k + 1) = q k + h ⟨k, hkn⟩ • e ⟨k, hkn⟩ := by
+      change a + ∑ j ∈ Finset.range (k + 1), v j = a + ∑ j ∈ Finset.range k, v j + _
+      rw [Finset.sum_range_succ, hvk, add_assoc]
+    have hx : ∀ s ∈ Set.uIcc 0 (h ⟨k, hkn⟩), q k + s • e ⟨k, hkn⟩ ∈ Metric.ball a δ := by
+      intro s hs
+      have hs' : ‖s‖ ≤ ‖h‖ := by
+        have h1 := Set.abs_sub_left_of_mem_uIcc hs
+        rw [sub_zero, sub_zero, ← Real.norm_eq_abs, ← Real.norm_eq_abs] at h1
+        exact h1.trans (PiLp.norm_apply_le h _)
+      have hsk : ‖∑ j ∈ Finset.range k, v j‖ ≤ k * ‖h‖ :=
+        calc ‖∑ j ∈ Finset.range k, v j‖ ≤ ∑ j ∈ Finset.range k, ‖v j‖ := norm_sum_le _ _
+          _ ≤ ∑ _j ∈ Finset.range k, ‖h‖ := Finset.sum_le_sum fun j _ => hv j
+          _ = k * ‖h‖ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      have hkn' : (k : ℝ) + 1 ≤ n := by exact_mod_cast hkn
+      have hmul := mul_le_mul_of_nonneg_right hkn' (norm_nonneg h)
+      rw [Metric.mem_ball, dist_eq_norm]
+      calc ‖q k + s • e ⟨k, hkn⟩ - a‖ = ‖∑ j ∈ Finset.range k, v j + s • e ⟨k, hkn⟩‖ := by
+            change ‖a + ∑ j ∈ Finset.range k, v j + s • e ⟨k, hkn⟩ - a‖ = _
+            congr 1
+            abel
+        _ ≤ ‖∑ j ∈ Finset.range k, v j‖ + ‖s • e ⟨k, hkn⟩‖ := norm_add_le _ _
+        _ ≤ k * ‖h‖ + ‖h‖ := by
+            rw [norm_smul, hne, mul_one]
+            exact add_le_add hsk hs'
+        _ < δ := by nlinarith [norm_nonneg h]
+    have hφ : ∀ s ∈ Set.uIcc 0 (h ⟨k, hkn⟩),
+        HasDerivWithinAt (fun t => g (q k + t • e ⟨k, hkn⟩) - t * D ⟨k, hkn⟩ a)
+          (D ⟨k, hkn⟩ (q k + s • e ⟨k, hkn⟩) - D ⟨k, hkn⟩ a) (Set.uIcc 0 (h ⟨k, hkn⟩)) s := by
+      intro s hs
+      have h1 : HasDerivAt (fun t : ℝ => g (q k + s • e ⟨k, hkn⟩ + t • e ⟨k, hkn⟩))
+          (D ⟨k, hkn⟩ (q k + s • e ⟨k, hkn⟩)) 0 := hD' _ _ (hball (hx s hs)).1
+      have h2 := HasDerivAt.comp_sub_const s s (by rw [sub_self]; exact h1)
+      have h3 : HasDerivAt (fun t : ℝ => g (q k + t • e ⟨k, hkn⟩))
+          (D ⟨k, hkn⟩ (q k + s • e ⟨k, hkn⟩)) s := by
+        convert h2 using 1
+        funext t
+        congr 1
+        module
+      exact (h3.sub (hasDerivAt_mul_const (D ⟨k, hkn⟩ a))).hasDerivWithinAt
+    have hbd : ∀ s ∈ Set.uIcc 0 (h ⟨k, hkn⟩),
+        ‖D ⟨k, hkn⟩ (q k + s • e ⟨k, hkn⟩) - D ⟨k, hkn⟩ a‖ ≤ ε := fun s hs => by
+      rw [← dist_eq_norm]
+      exact (Metric.mem_ball.1 ((hball (hx s hs)).2 _)).le
+    have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hφ hbd (convex_uIcc _ _)
+      Set.left_mem_uIcc Set.right_mem_uIcc
+    have hval : g (q (k + 1)) - g (q k) - w k =
+        (g (q k + h ⟨k, hkn⟩ • e ⟨k, hkn⟩) - h ⟨k, hkn⟩ * D ⟨k, hkn⟩ a) -
+          (g (q k + (0 : ℝ) • e ⟨k, hkn⟩) - 0 * D ⟨k, hkn⟩ a) := by
+      rw [hqk, hwk, zero_smul, add_zero]
+      ring
+    rw [hval]
+    refine hmvt.trans (mul_le_mul_of_nonneg_left ?_ hε.le)
+    rw [sub_zero]
+    exact PiLp.norm_apply_le h _
+  calc ‖g (a + h) - g a - L h‖
+      = ‖∑ k ∈ Finset.range n, (g (q (k + 1)) - g (q k) - w k)‖ := by rw [hsum]
+    _ ≤ ∑ k ∈ Finset.range n, ‖g (q (k + 1)) - g (q k) - w k‖ := norm_sum_le _ _
+    _ ≤ ∑ _k ∈ Finset.range n, ε * ‖h‖ := Finset.sum_le_sum hterm
+    _ = n * ε * ‖h‖ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_assoc]
+    _ ≤ c * ‖h‖ := mul_le_mul_of_nonneg_right hnε (norm_nonneg h)
+
+/-- Continuous partial derivatives give a derivative: let `U ⊆ ℝ^n` be open and let
+`f : U → ℝ^m` be of class `C^1` on `U`. Then `f` is differentiable at each point `a ∈ U`, and
+`Df(a)` is given by the Jacobian matrix `J_f(a)`.
+
+In Lean: differentiability is `DifferentiableAt` of Mathlib, `Df(a)` is `fderiv ℝ f a`, and the
+product `J_f(a) h` is written in coordinates. -/
+@[book "thm:c1-implies-differentiable"]
+theorem c1_implies_differentiable {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
+    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)} (hf : TotC1 U f)
+    {a : EuclideanSpace ℝ (Fin n)} (ha : a ∈ U) :
+    DifferentiableAt ℝ f a ∧ ∀ h i, fderiv ℝ f a h i = ∑ j, totJacobian f a i j * h j := by
+  have hi : ∀ i, HasFDerivAt (fun x => f x i)
+      (∑ j, totJacobian f a i j •
+        (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) a := by
+    intro i
+    refine hasFDerivAt_of_hasLineDerivAt_single (D := fun j x => totJacobian f x i j) _
+      (fun j => ?_) hU ha (fun j x hx => ?_) (fun j => ?_)
+    · simp [PiLp.single_apply]
+    · exact (totHasPartial_iff _ _ _ _).1 ((hf i j).1 x hx)
+    · exact (hf i j).2.continuousAt (hU.mem_nhds ha)
+  have hd : DifferentiableAt ℝ f a := (tot_coordinates f a).1.2 fun i => (hi i).differentiableAt
+  refine ⟨hd, fun h i => ?_⟩
+  rw [(tot_coordinates f a).2 hd h i, (hi i).fderiv]
+  simp
 
 /-! ### The gradient -/
 

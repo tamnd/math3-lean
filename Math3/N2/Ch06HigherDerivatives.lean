@@ -4,9 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.DerivativeTest
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
 import Math3.N2.Ch04TotalDerivative
 
 /-!
@@ -20,8 +25,8 @@ This module states and proves the results of Chapter 6 of the volume N2.
 * Functions of class `C^k` (`HderCk`, which is `ContDiffOn` of Mathlib) and the rules for sums,
   products, quotients and compositions.
 * Multi-indices `HderMultiIndex`, with their order, factorial and powers.
-* The Laplacian `hderLaplacian` as the trace of the Hessian matrix, and harmonic functions
-  `HderHarmonic`.
+* The Laplacian `hderLaplacian` as the trace of the Hessian matrix, harmonic functions
+  `HderHarmonic`, and the absence of an interior maximum when `Δu > 0`.
 
 The space `ℝ^n` is `EuclideanSpace ℝ (Fin n)`, and `e_i` is `EuclideanSpace.single i 1`. The maps
 are defined on all of `ℝ^n`; an open set `U` of the book is a hypothesis where it is needed.
@@ -29,8 +34,8 @@ are defined on all of `ℝ^n`; an open set `U` of the book is a hypothesis where
 Not stated here: the independence of the order of higher partial derivatives
 (`prop:hder-order-free`), Taylor's formula of order 2 and of higher order
 (`thm:taylor-second-order-rn`, `thm:taylor-higher-order-rn`), the derivatives along a segment
-(`lem:hder-derivatives-along-segment`), the five-point formula (`prop:hder-five-point`) and the
-absence of an interior maximum when `Δu > 0` (`prop:hder-no-interior-max`).
+(`lem:hder-derivatives-along-segment`), and the five-point formula
+(`prop:hder-five-point`).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -185,5 +190,65 @@ when `Δu = 0` on `U`. -/
 def HderHarmonic (U : Set (EuclideanSpace ℝ (Fin n))) (u : EuclideanSpace ℝ (Fin n) → ℝ) :
     Prop :=
   ContDiffOn ℝ 2 u U ∧ ∀ x ∈ U, hderLaplacian u x = 0
+
+/-- The partial derivative `∂_i f` along the line `t ↦ a + t e_i` is the derivative of
+`t ↦ f(a + t e_i)`. -/
+theorem totPartial_line_eq_deriv (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (a : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
+    (fun t : ℝ => totPartial f (a + t • EuclideanSpace.single i 1) i) =
+      deriv (fun t : ℝ => f (a + t • EuclideanSpace.single i 1)) := by
+  funext t
+  have h := deriv_comp_add_const (f := fun s : ℝ => f (a + s • EuclideanSpace.single i 1))
+    (a := t) (x := 0)
+  rw [zero_add] at h
+  rw [← h]
+  change deriv (fun s : ℝ => f (a + t • EuclideanSpace.single i 1 + s • EuclideanSpace.single i 1))
+    0 = _
+  congr 1
+  funext s
+  change f (a + t • EuclideanSpace.single i 1 + s • EuclideanSpace.single i 1) =
+    f (a + (s + t) • EuclideanSpace.single i 1)
+  congr 1
+  module
+
+/-- No interior maximum: let `U ⊆ ℝ^n` be open and let `u` be of class `C^2` on `U` with
+`Δu > 0` on `U`. Then `u` has no local maximum in `U`.
+
+In Lean: a local maximum is `IsLocalMax` of Mathlib. The proof uses the second derivative test
+on a line `t ↦ a + t e_i` with `∂_i ∂_i u(a) > 0`. -/
+@[book "prop:hder-no-interior-max"]
+theorem hder_no_interior_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
+    {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu : ContDiffOn ℝ 2 u U)
+    (hΔ : ∀ x ∈ U, 0 < hderLaplacian u x) : ∀ a ∈ U, ¬ IsLocalMax u a := by
+  intro a ha hmax
+  obtain ⟨i, hi⟩ : ∃ i, 0 < hderHessian u a i i := by
+    by_contra hne
+    exact (hΔ a ha).not_ge (Finset.sum_nonpos fun i _ => not_lt.1 fun hi => hne ⟨i, hi⟩)
+  have hH : hderHessian u a i i =
+      deriv (deriv (fun t : ℝ => u (a + t • EuclideanSpace.single i 1))) 0 := by
+    rw [← totPartial_line_eq_deriv u a i]
+    rfl
+  have hline : Continuous fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ) := by fun_prop
+  have hmax' : IsLocalMax u ((fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) 0) := by
+    simpa using hmax
+  have hφmax : IsLocalMax (fun t : ℝ => u (a + t • EuclideanSpace.single i 1)) 0 :=
+    hmax'.comp_continuous (g := fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ))
+      hline.continuousAt
+  have hua : ContinuousAt u ((fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) 0) := by
+    simpa using hu.continuousOn.continuousAt (hU.mem_nhds ha)
+  have hc : ContinuousAt (fun t : ℝ => u (a + t • EuclideanSpace.single i 1)) 0 :=
+    hua.comp (f := fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) hline.continuousAt
+  have hmin := isLocalMin_of_deriv_deriv_pos (by rw [← hH]; exact hi) hφmax.deriv_eq_zero hc
+  have h1 : ∀ᶠ t in 𝓝 (0 : ℝ), u (a + (0 : ℝ) • EuclideanSpace.single i 1) ≤
+      u (a + t • EuclideanSpace.single i 1) := hmin
+  have h2 : ∀ᶠ t in 𝓝 (0 : ℝ), u (a + t • EuclideanSpace.single i 1) ≤
+      u (a + (0 : ℝ) • EuclideanSpace.single i 1) := hφmax
+  have hconst : (fun t : ℝ => u (a + t • EuclideanSpace.single i 1)) =ᶠ[𝓝 0]
+      fun _ => u (a + (0 : ℝ) • EuclideanSpace.single i 1) := by
+    filter_upwards [h1, h2] with t ht1 ht2 using le_antisymm ht2 ht1
+  have h0 : deriv (deriv (fun t : ℝ => u (a + t • EuclideanSpace.single i 1))) 0 = 0 := by
+    rw [hconst.deriv.deriv_eq]
+    simp
+  linarith
 
 end Math3.N2
