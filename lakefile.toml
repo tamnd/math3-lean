@@ -1,6 +1,6 @@
 name = "Math3"
 version = "0.2.0"
-defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "D11", "P1", "F2", "F3", "F4", "A3", "A4", "N3", "N4", "N5", "D2", "D3", "T1", "G1", "G3", "C1", "F6", "F7", "C5", "S1", "S11", "S23"]
+defaultTargets = ["Math3Core", "F1", "A1", "A2", "N1", "N2", "D1", "D11", "P1", "F2", "F3", "F4", "A3", "A4", "N3", "N4", "N5", "D2", "D3", "T1", "G1", "G3", "C1", "D12", "F6", "F7", "C5", "S1", "S11", "S23"]
 # The files are plain Lean files, not files of the module system, while Mathlib uses the module
 # system. This option keeps Lake from a warning on each import of Mathlib.
 allowNonModules = true
@@ -136,6 +136,11 @@ globs = ["Math3.T1.*"]
 name = "C1"
 roots = ["Math3.C1"]
 globs = ["Math3.C1.*"]
+
+[[lean_lib]]
+name = "D12"
+roots = ["Math3.D12"]
+globs = ["Math3.D12.*"]
 
 [[lean_lib]]
 name = "F6"
