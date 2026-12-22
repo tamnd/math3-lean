@@ -11,6 +11,10 @@ import Math3.N8.Ch05FourierTransform
 import Math3.N8.Ch06Plancherel
 import Math3.N8.Ch07PoissonSummation
 import Math3.N8.Ch08TemperedDistributions
+import Math3.N8.Ch09FiniteAbelianGroups
+import Math3.N8.Ch10Pontryagin
+import Math3.N8.Ch11Uncertainty
+import Math3.N8.Ch12FourierPDE
 
 /-!
 # N8 Fourier Analysis
