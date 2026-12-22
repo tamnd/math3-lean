@@ -269,9 +269,11 @@ theorem boot_jackknife_bias {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hd : Integrable (fun ω => (∑ i : Fin (n + 1), s n (X ω ∘ i.succAbove)) / (n + 1)) P :=
     hs.div_const _
   have hd0 : Integrable
-      (fun ω => (∑ i : Fin (n + 1), s n (X ω ∘ i.succAbove)) / (n + 1) - s (n + 1) (X ω)) P := hd.sub h0i
+      (fun ω => (∑ i : Fin (n + 1), s n (X ω ∘ i.succAbove)) / (n + 1) - s (n + 1) (X ω)) P :=
+    hd.sub h0i
   have hd1 : Integrable (fun ω => (n : ℝ) *
-      ((∑ i : Fin (n + 1), s n (X ω ∘ i.succAbove)) / (n + 1) - s (n + 1) (X ω))) P := hd0.const_mul _
+      ((∑ i : Fin (n + 1), s n (X ω ∘ i.succAbove)) / (n + 1) - s (n + 1) (X ω))) P :=
+    hd0.const_mul _
   simp only [bootJackCorrected, bootJackBias, bootJackMean, bootLoo]
   rw [integral_sub h0i hd1, integral_const_mul, integral_sub hd h0i, integral_div,
     integral_finsetSum _ fun i _ => h1i i, h0]
