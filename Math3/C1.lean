@@ -20,3 +20,4 @@ import Math3.C1.Ch11MultistepMethods
 
 The root of the library `C1`. It imports each module of the volume and nothing else.
 -/
+import Math3.C1.Ch12Stiffness
