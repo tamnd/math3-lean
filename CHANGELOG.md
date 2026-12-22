@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.23 (2026-12-22)
+
+### Added
+
 - D12 Chapter 1 in `Math3.D12`, a new library for the volume D12 Algorithms: the word RAM, loop variants, worst-case and average-case costs, amortized cost and potentials, the variant of Euclid's algorithm, sums bounded by integrals, the logarithm of a factorial, the potential method, the binary counter, dynamic arrays that grow and shrink, and the queue from two stacks, with 14 ties.
 - D12 Chapter 2 in `Math3.D12`: stable sorts, inversions and their count under insertion sort with the mean over permutations, heaps, the expected cost of quicksort, the lower bound for the average depth of a comparison tree, and order statistics, with 7 ties.
 - D12 Chapter 3 in `Math3.D12`: recursion trees and their cost, closest pairs, Akra-Bazzi recurrences and polynomial growth, Karatsuba multiplication of polynomials, interpolation, the discrete Fourier transform, the halving lemma, the fast Fourier transform, the inverse transform and convolution, with 11 ties.
