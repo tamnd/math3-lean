@@ -611,7 +611,7 @@ theorem flp_horner_aux {u : ℝ} {fadd fmul : ℝ → ℝ → ℝ}
       ring
     · intro i hi
       dsimp only
-      have h1u : 1 ≤ 1 + u := by linarith
+      have h1u : 1 ≤ 1 + u := by linarith [abs_nonneg δ]
       by_cases h : i = 0
       · rw [ite_eq_left h]
         calc |δ| ≤ u := hδ
