@@ -179,7 +179,7 @@ theorem anova_f_two_groups {m : Fin 2 → ℕ} (y : (i : Fin 2) → Fin (m i) �
     generalize anovaGroupMean y 1 = b
     field_simp
     ring
-  rw [div_pow, mul_pow, sq_sqrt hw, sq_sqrt hc, anovaF, anovaMsb, hSSB]
+  rw [div_pow, mul_pow, Real.sq_sqrt hw, Real.sq_sqrt hc, anovaF, anovaMsb, hSSB]
   have h21 : ((2 : ℕ) : ℝ) - 1 = 1 := by norm_num
   rw [h21, div_one, div_div, mul_comm (1 / (m 0 : ℝ) + 1 / m 1)]
 

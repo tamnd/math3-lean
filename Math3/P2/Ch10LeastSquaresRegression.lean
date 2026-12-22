@@ -124,7 +124,7 @@ theorem ols_normal_eq (hu : IsUnit (Xᵀ * X).det) (y : Fin n → ℝ) :
     rw [← Matrix.mul_assoc Xᵀ X, ← Matrix.mul_assoc (Xᵀ * X), mul_nonsing_inv _ hu,
       Matrix.one_mul]
   rw [mulVec_sub]
-  simp only [olsBeta, mulVec_mulVec, Matrix.mul_assoc]
+  simp only [olsBeta, mulVec_mulVec]
   rw [key, sub_self]
 
 /-- The residual `Y - X β̂` is orthogonal to the column space of `X`. -/
@@ -171,7 +171,7 @@ theorem ols_estimator_formula (hX : X.rank = p) (y : Fin n → ℝ) :
       calc b - olsBeta X y = ((Xᵀ * X)⁻¹ * (Xᵀ * X)) *ᵥ (b - olsBeta X y) := by
             rw [nonsing_inv_mul _ hu, one_mulVec]
         _ = (Xᵀ * X)⁻¹ *ᵥ (Xᵀ *ᵥ (X *ᵥ (b - olsBeta X y))) := by
-            simp only [mulVec_mulVec, Matrix.mul_assoc]
+            simp only [mulVec_mulVec]
         _ = 0 := by rw [h2, mulVec_zero, mulVec_zero]
     exact sub_eq_zero.1 h3
 
@@ -478,7 +478,9 @@ theorem ols_r2_decomposition (hX : X.rank = p) (hI : OlsHasIntercept X) (y : Fin
     ring
   refine ⟨h1, fun ht => ?_⟩
   have hE : 0 ≤ olsEss X y := sum_nonneg fun i _ => sq_nonneg _
-  have hR : 0 ≤ olsRss X y := sum_nonneg fun i _ => mul_self_nonneg (olsResid X y i)
+  have hR : 0 ≤ olsRss X y := by
+    simp only [olsRss, dotProduct]
+    exact sum_nonneg fun i _ => mul_self_nonneg (olsResid X y i)
   refine ⟨?_, div_nonneg hE ht.le, ?_⟩
   · rw [olsR2, eq_sub_iff_add_eq, ← add_div, ← h1, div_self ht.ne']
   · rw [olsR2, div_le_one ht]
