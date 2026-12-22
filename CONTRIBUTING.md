@@ -4,6 +4,8 @@
 
 Lean builds on server3 or server4, in `~/math3/math3-lean`. Run `lake exe cache get` before the first build, then `lake build` or `scripts/ci.sh`. Edit the files where you like, but build and check them on a server.
 
+CI runs `lake build --wfail`, so every warning fails it. To check one file fast, run `~/math3/bin/leansnip FILE.lean` on server4, with `import Math3.Core.Book` in place of `import Math3.Core`. It turns on the options of `lakefile.toml` (`weak.linter.mathlibStandardSet` and `maxSynthPendingDepth = 3`), so it shows the warnings of CI, among them flexible `simp` and lines over 100 characters. A file is ready when leansnip shows no warning. A plain `lake env lean` does not read these options: pass `-Dweak.linter.mathlibStandardSet=true -DmaxSynthPendingDepth=3`, or put `set_option linter.mathlibStandardSet true` after the imports.
+
 ## One chapter, one pull request
 
 1. Make a branch for the chapter, for example `a1/ch05-rank`.
