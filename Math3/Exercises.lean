@@ -183,6 +183,9 @@ import Math3.Exercises.F7.Ch01Untyped
 import Math3.Exercises.F7.Ch02SimpleTypes
 import Math3.Exercises.F7.Ch03CurryHoward
 import Math3.Exercises.F7.Ch04CutElimination
+import Math3.Exercises.F7.Ch05SystemF
+import Math3.Exercises.F7.Ch07DependentTypes
+import Math3.Exercises.F7.Ch08Inductive
 import Math3.Exercises.C5.Ch01DataMatrices
 import Math3.Exercises.C5.Ch02LinearModels
 import Math3.Exercises.C5.Ch03PrincipalComponents
