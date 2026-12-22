@@ -5,10 +5,19 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 import Math3.Core
 
@@ -20,20 +29,20 @@ This module states and proves the results of Chapter 3 of the volume N2.
 * Parametrized curves `CurIsCurve`, the velocity `curVelocity`, regular curves `CurRegular` and
   the unit tangent `curUnitTangent`.
 * The arc length `curArcLength` as a supremum over inscribed polygons, rectifiable curves, the
-  additivity of the arc length and the bound of the norm of an integral.
+  additivity of the arc length, the bound of the norm of an integral, and the arc length of a
+  curve of class `C^1` as the integral of its speed.
 * Reparametrizations `CurReparam`, the invariance of the arc length under a monotone change of
   parameter, and unit speed curves `CurUnitSpeed`.
 * The curvature `curCurvature` and the principal normal `curNormal` of a unit speed curve, the
   osculating circle, the Frenet frame, the torsion and the first Frenet equation.
+* The unit circle `curCircle` and the length of its arcs.
 
 The space `ℝ^n` is `EuclideanSpace ℝ (Fin n)`. A curve is a map `γ : ℝ → ℝ^n`, and only its values
 on the interval of the parameter count.
 
-Not stated here: the arc length as the integral of the speed (`thm:arc-length-integral`), the
-reparametrization by arc length (`thm:arc-length-parametrization`), the curvature from any
-parameter (`prop:curvature-plane-formula`), the planar curves of zero torsion
-(`prop:cur-torsion-zero-planar`) and the arc length on the unit circle
-(`prop:circle-arc-length`). The second and third Frenet equations are not stated either. The
+Not stated here: the reparametrization by arc length (`thm:arc-length-parametrization`), the
+curvature from any parameter (`prop:curvature-plane-formula`) and the planar curves of zero
+torsion (`prop:cur-torsion-zero-planar`). The second and third Frenet equations are not stated either. The
 algorithm `alg:arc-length` is not formalized.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
@@ -43,7 +52,7 @@ attribute `@[book "<label>"]` with the label of the book.
 namespace Math3.N2
 
 open scoped InnerProductSpace ENNReal Matrix
-open Set
+open Set Filter Topology
 
 variable {n : ℕ}
 
@@ -173,6 +182,150 @@ In Lean: `f` need not be continuous. -/
 theorem cur_integral_norm (f : ℝ → EuclideanSpace ℝ (Fin n)) {a b : ℝ} (hab : a ≤ b) :
     ‖∫ t in a..b, f t‖ ≤ ∫ t in a..b, ‖f t‖ :=
   intervalIntegral.norm_integral_le_integral_norm hab
+
+/-! ### Arc length as an integral -/
+
+/-- An upper bound for the arc length: if `G` is monotone on `[x, y]` and
+`‖γ(t) - γ(s)‖ ≤ G(t) - G(s)` for `x ≤ s ≤ t ≤ y`, then the length of `γ` on `[x, y]` is at most
+`G(y) - G(x)`. -/
+theorem curArcLength_le_of_norm_sub_le {γ : ℝ → EuclideanSpace ℝ (Fin n)} {G : ℝ → ℝ}
+    {x y : ℝ} (hG : MonotoneOn G (Icc x y))
+    (h : ∀ s ∈ Icc x y, ∀ t ∈ Icc x y, s ≤ t → ‖γ t - γ s‖ ≤ G t - G s) :
+    curArcLength γ x y ≤ ENNReal.ofReal (G y - G x) := by
+  refine iSup_le fun p => ?_
+  obtain ⟨m, u, hu, hmem⟩ := p
+  have hxy : x ≤ y := (hmem 0).1.trans (hmem 0).2
+  have h1 : G (u m) ≤ G y := hG (hmem m) (right_mem_Icc.2 hxy) (hmem m).2
+  have h2 : G x ≤ G (u 0) := hG (left_mem_Icc.2 hxy) (hmem 0) (hmem 0).1
+  calc ∑ i ∈ Finset.range m, ENNReal.ofReal ‖γ (u (i + 1)) - γ (u i)‖
+      ≤ ∑ i ∈ Finset.range m, ENNReal.ofReal (G (u (i + 1)) - G (u i)) :=
+        Finset.sum_le_sum fun i _ => ENNReal.ofReal_le_ofReal
+          (h _ (hmem i) _ (hmem (i + 1)) (hu (Nat.le_succ i)))
+    _ = ENNReal.ofReal (∑ i ∈ Finset.range m, (G (u (i + 1)) - G (u i))) :=
+        (ENNReal.ofReal_sum_of_nonneg fun i _ =>
+          sub_nonneg.2 (hG (hmem i) (hmem (i + 1)) (hu (Nat.le_succ i)))).symm
+    _ ≤ ENNReal.ofReal (G y - G x) := by
+        rw [Finset.sum_range_sub (fun i => G (u i))]
+        exact ENNReal.ofReal_le_ofReal (by linarith)
+
+/-- The chord is at most the arc: `‖γ(y) - γ(x)‖ ≤ L(γ)` on `[x, y]`. -/
+theorem norm_sub_le_curArcLength (γ : ℝ → EuclideanSpace ℝ (Fin n)) {x y : ℝ} (hxy : x ≤ y) :
+    ENNReal.ofReal ‖γ y - γ x‖ ≤ curArcLength γ x y := by
+  rw [curArcLength_eq_eVariationOn, ← dist_eq_norm, ← edist_dist]
+  exact eVariationOn.edist_le γ (right_mem_Icc.2 hxy) (left_mem_Icc.2 hxy)
+
+/-- Arc length as an integral: a curve `γ : [a, b] → ℝ^n` of class `C^1` is rectifiable, and its
+length is the integral of its speed, `L(γ) = ∫_a^b ‖γ'(t)‖ dt`.
+
+In Lean: the curve has the derivative `γ'(t)` within `[a, b]` at each `t ∈ [a, b]`, and `γ'` is
+continuous on `[a, b]`. The proof shows that `t ↦ L(γ|[a, t])` has the right derivative
+`‖γ'(t)‖`. -/
+@[book "thm:arc-length-integral"]
+theorem arc_length_integral {γ γ' : ℝ → EuclideanSpace ℝ (Fin n)} {a b : ℝ} (hab : a ≤ b)
+    (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (γ' t) (Icc a b) t)
+    (hγ' : ContinuousOn γ' (Icc a b)) :
+    CurRectifiable γ a b ∧ curArcLength γ a b = ENNReal.ofReal (∫ t in a..b, ‖γ' t‖) := by
+  set G : ℝ → ℝ := fun t => ∫ s in a..t, ‖γ' s‖ with hGdef
+  have hn : ContinuousOn (fun t => ‖γ' t‖) (Icc a b) := hγ'.norm
+  have hint : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
+      IntervalIntegrable (fun t => ‖γ' t‖) MeasureTheory.volume s t :=
+    fun s hs t ht => (hn.mono (uIcc_subset_Icc hs ht)).intervalIntegrable
+  have ha : a ∈ Icc a b := left_mem_Icc.2 hab
+  have hb : b ∈ Icc a b := right_mem_Icc.2 hab
+  have hGsub : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, G t - G s = ∫ u in s..t, ‖γ' u‖ :=
+    fun s hs t ht =>
+      intervalIntegral.integral_interval_sub_left (hint a ha t ht) (hint a ha s hs)
+  have hGmono : MonotoneOn G (Icc a b) := fun s hs t ht hst => by
+    have h1 := hGsub s hs t ht
+    have h0 : 0 ≤ ∫ u in s..t, ‖γ' u‖ :=
+      intervalIntegral.integral_nonneg hst fun u _ => norm_nonneg _
+    linarith
+  have hγc : ContinuousOn γ (Icc a b) := fun t ht => (hγ t ht).continuousWithinAt
+  have hchord : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, s ≤ t → ‖γ t - γ s‖ ≤ G t - G s := by
+    intro s hs t ht hst
+    have hsub : Icc s t ⊆ Icc a b := Icc_subset_Icc hs.1 ht.2
+    have hftc : ∫ u in s..t, γ' u = γ t - γ s :=
+      intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hst (hγc.mono hsub)
+        (fun u hu => ((hγ u (hsub (Ioo_subset_Icc_self hu))).hasDerivAt
+          (Icc_mem_nhds (hs.1.trans_lt hu.1) (hu.2.trans_le ht.2))).hasDerivWithinAt)
+        (hγ'.mono (uIcc_subset_Icc hs ht)).intervalIntegrable
+    rw [hGsub s hs t ht, ← hftc]
+    exact intervalIntegral.norm_integral_le_integral_norm hst
+  have hloc : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, s ≤ t →
+      curArcLength γ s t ≤ ENNReal.ofReal (G t - G s) := fun s hs t ht _ =>
+    curArcLength_le_of_norm_sub_le (hGmono.mono (Icc_subset_Icc hs.1 ht.2))
+      fun u hu v hv huv =>
+        hchord u (Icc_subset_Icc hs.1 ht.2 hu) v (Icc_subset_Icc hs.1 ht.2 hv) huv
+  have hfin : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, s ≤ t → curArcLength γ s t ≠ ∞ :=
+    fun s hs t ht hst => ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hloc s hs t ht hst)
+  set V : ℝ → ℝ := fun t => (curArcLength γ a t).toReal with hVdef
+  have hV : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, s ≤ t →
+      ‖γ t - γ s‖ ≤ V t - V s ∧ V t - V s ≤ G t - G s := by
+    intro s hs t ht hst
+    have hd : V t - V s = (curArcLength γ s t).toReal := by
+      change (curArcLength γ a t).toReal - (curArcLength γ a s).toReal = _
+      rw [cur_length_additive γ hs.1 hst,
+        ENNReal.toReal_add (hfin a ha s hs hs.1) (hfin s hs t ht hst)]
+      ring
+    rw [hd]
+    exact ⟨(ENNReal.ofReal_le_iff_le_toReal (hfin s hs t ht hst)).1
+        (norm_sub_le_curArcLength γ hst),
+      ENNReal.toReal_le_of_le_ofReal (sub_nonneg.2 (hGmono hs ht hst)) (hloc s hs t ht hst)⟩
+  have hVG : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, dist (V t) (V s) ≤ dist (G t) (G s) := by
+    intro s hs t ht
+    rcases le_total s t with hst | hts
+    · obtain ⟨h1, h2⟩ := hV s hs t ht hst
+      rw [Real.dist_eq, Real.dist_eq, abs_of_nonneg ((norm_nonneg _).trans h1),
+        abs_of_nonneg ((norm_nonneg _).trans (h1.trans h2))]
+      exact h2
+    · obtain ⟨h1, h2⟩ := hV t ht s hs hts
+      rw [dist_comm, dist_comm (G t), Real.dist_eq, Real.dist_eq,
+        abs_of_nonneg ((norm_nonneg _).trans h1),
+        abs_of_nonneg ((norm_nonneg _).trans (h1.trans h2))]
+      exact h2
+  have hGc : ContinuousOn G (Icc a b) := by
+    have h := intervalIntegral.continuousOn_primitive_interval' (hint a ha b hb)
+      (left_mem_uIcc (a := a) (b := b))
+    rw [uIcc_of_le hab] at h
+    exact h
+  have hVc : ContinuousOn V (Icc a b) := fun x hx => by
+    refine Metric.continuousWithinAt_iff.2 fun ε hε => ?_
+    obtain ⟨δ, hδ, h⟩ := Metric.continuousWithinAt_iff.1 (hGc x hx) ε hε
+    exact ⟨δ, hδ, fun hy hd => (hVG x hx _ hy).trans_lt (h hy hd)⟩
+  have hVd : ∀ x ∈ Ioo a b, HasDerivWithinAt V ‖γ' x‖ (Ioi x) x := by
+    intro x hx
+    have hxI : x ∈ Icc a b := Ioo_subset_Icc_self hx
+    have hnx : Icc a b ∈ 𝓝 x := Icc_mem_nhds hx.1 hx.2
+    have hγx : HasDerivAt γ (γ' x) x := (hγ x hxI).hasDerivAt hnx
+    have hGx : HasDerivAt G ‖γ' x‖ x :=
+      intervalIntegral.integral_hasDerivAt_right (hint a ha x hxI)
+        ((hn.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo x hx)
+        (hn.continuousAt hnx)
+    have hlow : Tendsto (fun y => ‖slope γ x y‖) (𝓝[>] x) (𝓝 ‖γ' x‖) :=
+      (hasDerivAt_iff_tendsto_slope.1 hγx).norm.mono_left (nhdsGT_le_nhdsNE x)
+    have hup : Tendsto (slope G x) (𝓝[>] x) (𝓝 ‖γ' x‖) :=
+      (hasDerivAt_iff_tendsto_slope.1 hGx).mono_left (nhdsGT_le_nhdsNE x)
+    rw [hasDerivWithinAt_iff_tendsto_slope' (lt_irrefl x)]
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hup ?_ ?_ <;>
+      filter_upwards [Ioo_mem_nhdsGT hx.2] with y hy
+    · have hyx : 0 < y - x := sub_pos.2 hy.1
+      obtain ⟨h1, -⟩ := hV x hxI y (Ioo_subset_Icc_self ⟨hx.1.trans hy.1, hy.2⟩) hy.1.le
+      rw [slope_def_module, slope_def_field, norm_smul, norm_inv, Real.norm_eq_abs,
+        abs_of_pos hyx, inv_mul_eq_div]
+      exact (div_le_div_iff_of_pos_right hyx).2 h1
+    · have hyx : 0 < y - x := sub_pos.2 hy.1
+      obtain ⟨-, h2⟩ := hV x hxI y (Ioo_subset_Icc_self ⟨hx.1.trans hy.1, hy.2⟩) hy.1.le
+      rw [slope_def_field, slope_def_field]
+      exact (div_le_div_iff_of_pos_right hyx).2 h2
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hab hVc hVd
+    (hint a ha b hb)
+  have hVa : V a = 0 := by
+    change (curArcLength γ a a).toReal = 0
+    rw [curArcLength_eq_eVariationOn, Icc_self,
+      eVariationOn.subsingleton _ subsingleton_singleton, ENNReal.toReal_zero]
+  refine ⟨hfin a ha b hb hab, ?_⟩
+  rw [hftc, hVa, sub_zero]
+  exact (ENNReal.ofReal_toReal (hfin a ha b hb hab)).symm
 
 /-! ### Reparametrization and unit speed -/
 
@@ -315,5 +468,49 @@ theorem frenet_equations {β : ℝ → EuclideanSpace ℝ (Fin 3)} {s : ℝ}
     (hκ : 0 < curCurvature β s) :
     deriv (deriv β) s = curCurvature β s • curNormal β s := by
   rw [curNormal, smul_smul, mul_inv_cancel₀ hκ.ne', one_smul]
+
+/-! ### The unit circle -/
+
+/-- The unit circle `c(t) = (cos t, sin t)` in the plane. -/
+noncomputable def curCircle (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![Real.cos t, Real.sin t]
+
+/-- The velocity of the unit circle is `c'(t) = (-sin t, cos t)`. -/
+theorem hasDerivAt_curCircle (t : ℝ) :
+    HasDerivAt curCircle (WithLp.toLp 2 ![-Real.sin t, Real.cos t]) t := by
+  have hg : HasDerivAt (fun s => ![Real.cos s, Real.sin s]) ![-Real.sin t, Real.cos t] t := by
+    refine hasDerivAt_pi.2 fun i => ?_
+    fin_cases i
+    · simpa using Real.hasDerivAt_cos t
+    · simpa using Real.hasDerivAt_sin t
+  exact (PiLp.hasFDerivAt_toLp (𝕜 := ℝ) 2 ![Real.cos t, Real.sin t]).comp_hasDerivAt t hg
+
+/-- Arc length on the unit circle: for `0 ≤ θ ≤ 2π`, the arc of the unit circle
+`c(t) = (cos t, sin t)`, `0 ≤ t ≤ θ`, from `(1, 0)` to `(cos θ, sin θ)` has length `θ`. In
+particular, the unit circle has circumference `2π`.
+
+In Lean: the circle is `curCircle`, and the length is `θ` for each `θ ≥ 0`. -/
+@[book "prop:circle-arc-length"]
+theorem circle_arc_length {θ : ℝ} (hθ : 0 ≤ θ) :
+    curArcLength curCircle 0 θ = ENNReal.ofReal θ ∧
+      curArcLength curCircle 0 (2 * Real.pi) = ENNReal.ofReal (2 * Real.pi) := by
+  have hspeed : ∀ t : ℝ,
+      ‖(WithLp.toLp 2 ![-Real.sin t, Real.cos t] : EuclideanSpace ℝ (Fin 2))‖ = 1 := by
+    intro t
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    simp [Real.sin_sq_add_cos_sq]
+  have hc : Continuous fun t : ℝ =>
+      (WithLp.toLp 2 ![-Real.sin t, Real.cos t] : EuclideanSpace ℝ (Fin 2)) := by
+    have h1 : Continuous fun t : ℝ => ![-Real.sin t, Real.cos t] :=
+      continuous_pi fun i => by fin_cases i <;> simp <;> fun_prop
+    have h2 : Continuous (WithLp.toLp 2 : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2)) := by
+      fun_prop
+    exact h2.comp h1
+  have hlen : ∀ x : ℝ, 0 ≤ x → curArcLength curCircle 0 x = ENNReal.ofReal x := by
+    intro x hx
+    rw [(arc_length_integral hx (fun t _ => (hasDerivAt_curCircle t).hasDerivWithinAt)
+      hc.continuousOn).2]
+    simp [hspeed]
+  exact ⟨hlen θ hθ, hlen _ (by positivity)⟩
 
 end Math3.N2
