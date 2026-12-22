@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- The library `D5` (D5 Coding Theory), with its root `Math3.D5`, its entry in `volumes.json` and its place in the scripts and in the README.
+- D5 Chapter 1 in `Math3.D5`: the Hamming distance as a metric, the weight, balls and their volume, block codes, the minimum distance and the rate, nearest codeword decoding, correction and detection of errors, erasures, the weights of the binary symmetric channel and maximum likelihood decoding, and the entropy function, with 21 ties.
+- D5 Chapter 2 in `Math3.D5`: linear codes, the minimum weight, generator and check matrices, information sets, equivalent codes and automorphisms, the columns of a check matrix, the dual code and its dimension, self-dual codes, even weights, syndromes, coset leaders and syndrome decoding, and random generator matrices, with 22 ties.
+- D5 Chapter 3 in `Math3.D5`: perfect codes, Hamming codes and their decoding, extended, punctured and shortened codes, simplex codes, the binary and ternary Golay codes and the self-duality of the extended ones, with 19 ties.
+- D5 Chapter 4 in `Math3.D5`: the largest size of a code, the bounds of Singleton, Hamming, Plotkin and Gilbert-Varshamov, MDS codes, lexicodes, the asymptotic bound curves and asymptotically good families, with 12 ties.
 - The library `A9` (A9 Lie Algebras), with its root `Math3.A9`, its entry in `volumes.json` and its place in the scripts and in the README.
 - A9 Chapter 1 in `Math3.A9`: Lie algebras, abelian algebras and structure constants, the Lie algebra of an associative algebra, the classical algebras and their dimensions, the cross product on `so(3)`, subalgebras, ideals, quotients, the center and the derived algebra, simple algebras, homomorphisms and the isomorphism theorem, derivations and inner derivations, representations, the adjoint representation, modules, irreducible modules and new modules from old, with 23 ties.
 - A9 Chapter 2 in `Math3.A9`: `sl(2)`-triples, weights, raising and lowering, primitive vectors and their existence, the commutation relations, the classification of the irreducible modules and the weight diagram, with 8 ties.
