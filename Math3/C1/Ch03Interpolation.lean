@@ -118,10 +118,11 @@ noncomputable def itpDivDiff {k : ℕ} (f : ℝ → ℝ) (x : Fin (k + 1) → �
 /-- The divided difference does not depend on the order of the nodes. -/
 theorem itpDivDiff_perm {k : ℕ} (f : ℝ → ℝ) {x : Fin (k + 1) → ℝ} (hx : Function.Injective x)
     (σ : Equiv.Perm (Fin (k + 1))) : itpDivDiff f (x ∘ σ) = itpDivDiff f x := by
+  have hv : ∀ i, (Lagrange.interpolate univ x fun i => f (x i)).eval (x (σ i)) = f (x (σ i)) :=
+    fun i => Lagrange.eval_interpolate_at_node (v := x) (fun i => f (x i)) hx.injOn (mem_univ (σ i))
   have h : Lagrange.interpolate univ x (fun i => f (x i)) =
       Lagrange.interpolate univ (x ∘ σ) fun i => f ((x ∘ σ) i) :=
-    itp_eq_interpolate (hx.comp σ.injective) (itp_degree_lt hx _)
-      fun i => Lagrange.eval_interpolate_at_node (fun i => f (x i)) hx.injOn (mem_univ (σ i))
+    itp_eq_interpolate (hx.comp σ.injective) (itp_degree_lt hx _) hv
   unfold itpDivDiff
   rw [h]
 

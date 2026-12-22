@@ -54,11 +54,11 @@ theorem bapBest_iff_infDist {V : Type*} [SeminormedAddCommGroup V] [NormedSpace 
   constructor
   · rintro ⟨-, h⟩
     apply le_antisymm
-    · rw [← dist_eq_norm]
-      exact Metric.infDist_le_dist_of_mem hw
     · refine (Metric.le_infDist ⟨0, W.zero_mem⟩).mpr fun u hu => ?_
       rw [dist_eq_norm]
       exact h u hu
+    · rw [← dist_eq_norm]
+      exact Metric.infDist_le_dist_of_mem hw
   · intro h
     refine ⟨hw, fun u hu => ?_⟩
     rw [h, ← dist_eq_norm]
