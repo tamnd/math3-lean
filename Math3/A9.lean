@@ -7,6 +7,10 @@ import Math3.A9.Ch01LieAlgebras
 import Math3.A9.Ch02Sl2Representations
 import Math3.A9.Ch03NilpotentSolvable
 import Math3.A9.Ch04KillingForm
+import Math3.A9.Ch05SemisimpleStructure
+import Math3.A9.Ch06RootSpaces
+import Math3.A9.Ch07RootSystems
+import Math3.A9.Ch08WeylGroup
 
 /-!
 # A9 Lie Algebras
