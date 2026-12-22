@@ -260,9 +260,9 @@ In Lean: the sample size is `n + 1` with `n ≥ 1`, and the hypothesis is used f
 theorem boot_jackknife_bias {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (s : (k : ℕ) → (Fin k → ℝ) → ℝ) (X : Ω → Fin (n + 1) → ℝ) (hn : 1 ≤ n) {θ a b : ℝ}
     (h0i : Integrable (fun ω => s (n + 1) (X ω)) P)
-    (h1i : ∀ i, Integrable (fun ω => s n (X ω ∘ i.succAbove)) P)
+    (h1i : ∀ i : Fin (n + 1), Integrable (fun ω => s n (X ω ∘ i.succAbove)) P)
     (h0 : ∫ ω, s (n + 1) (X ω) ∂P = θ + a / (n + 1) + b / (n + 1) ^ 2)
-    (h1 : ∀ i, ∫ ω, s n (X ω ∘ i.succAbove) ∂P = θ + a / n + b / n ^ 2) :
+    (h1 : ∀ i : Fin (n + 1), ∫ ω, s n (X ω ∘ i.succAbove) ∂P = θ + a / n + b / n ^ 2) :
     ∫ ω, bootJackCorrected s (X ω) ∂P = θ - b / ((n + 1) * n) := by
   have hs : Integrable (fun ω => ∑ i, s n (X ω ∘ i.succAbove)) P :=
     integrable_finsetSum _ fun i _ => h1i i
@@ -273,7 +273,8 @@ theorem boot_jackknife_bias {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hd1 : Integrable (fun ω => (n : ℝ) *
       ((∑ i, s n (X ω ∘ i.succAbove)) / (n + 1) - s (n + 1) (X ω))) P := hd0.const_mul _
   simp only [bootJackCorrected, bootJackBias, bootJackMean, bootLoo]
-  rw [integral_sub h0i hd1, integral_const_mul, integral_sub hd h0i, integral_div, integral_finsetSum _ fun i _ => h1i i, h0]
+  rw [integral_sub h0i hd1, integral_const_mul, integral_sub hd h0i, integral_div,
+    integral_finsetSum _ fun i _ => h1i i, h0]
   simp only [h1, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hn0 : (n : ℝ) ≠ 0 := by positivity
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
@@ -319,7 +320,9 @@ theorem boot_jackknife_mean (x : Fin (n + 1) → ℝ) (hn : 1 ≤ n) :
       field_simp
       ring
     rw [sum_congr rfl fun i _ => ht i, ← sum_div, descSampleVar, hdm]
-    push_cast
+    have hc : ((n + 1 : ℕ) : ℝ) - 1 = n := by push_cast; ring
+    rw [hc]
+    generalize (∑ i, (x i - (∑ j, x j) / (n + 1)) ^ 2) = S
     field_simp
     ring
 
