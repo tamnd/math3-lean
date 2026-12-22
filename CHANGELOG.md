@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D5 Chapter 5 in `Math3.D5`: primitive polynomials, exponential and logarithm tables, Zech logarithms, cyclotomic cosets, the trace and its fibres, trace functionals and trace-dual bases, the finite Fourier transform, its inverse and convolution, the conjugate spectrum, the division algorithm and the extended Euclidean algorithm for polynomials, and the Chien search, with 26 ties.
+- D5 Chapter 6 in `Math3.D5`: cyclic codes as principal ideals, the generator and check polynomials, encoding by multiples of the generator, burst lengths, defining sets, the Chinese remainder decomposition of the quotient ring, idempotents and quadratic residue codes, with 12 ties.
+- D5 Chapter 7 in `Math3.D5`: evaluation codes, Reed-Solomon and generalized Reed-Solomon codes and their encoding, the MDS property, Vandermonde determinants, the BCH bound and BCH codes, subfield subcodes, concatenated codes and their parameters, and interleaving, with 18 ties.
+- D5 Chapter 8 in `Math3.D5`: bounded distance decoders, the Welch system and its solvability, the theorem of Berlekamp and Welch and the decoder, error locators and evaluators, the key equation, the formula of Forney, linear complexity, and decoding with erasures, with 17 ties.
 - The library `D5` (D5 Coding Theory), with its root `Math3.D5`, its entry in `volumes.json` and its place in the scripts and in the README.
 - D5 Chapter 1 in `Math3.D5`: the Hamming distance as a metric, the weight, balls and their volume, block codes, the minimum distance and the rate, nearest codeword decoding, correction and detection of errors, erasures, the weights of the binary symmetric channel and maximum likelihood decoding, and the entropy function, with 21 ties.
 - D5 Chapter 2 in `Math3.D5`: linear codes, the minimum weight, generator and check matrices, information sets, equivalent codes and automorphisms, the columns of a check matrix, the dual code and its dimension, self-dual codes, even weights, syndromes, coset leaders and syndrome decoding, and random generator matrices, with 22 ties.
