@@ -132,7 +132,7 @@ def nlmC0 (X : Matrix (Fin n) (Fin p) ℝ) (a : Fin p → ℝ) : Fin n → ℝ :
 theorem nlm_c0_unbiased (hu : IsUnit (Xᵀ * X).det) (a : Fin p → ℝ) : Xᵀ *ᵥ nlmC0 X a = a := by
   simp only [nlmC0, mulVec_mulVec, ← Matrix.mul_assoc, mul_nonsing_inv _ hu, one_mulVec]
 
-theorem nlm_c0_dot (hu : IsUnit (Xᵀ * X).det) (a : Fin p → ℝ) (y : Fin n → ℝ) :
+theorem nlm_c0_dot (a : Fin p → ℝ) (y : Fin n → ℝ) :
     a ⬝ᵥ olsBeta X y = nlmC0 X a ⬝ᵥ y := by
   have hG : ((Xᵀ * X)⁻¹)ᵀ = (Xᵀ * X)⁻¹ := by
     rw [transpose_nonsing_inv, transpose_mul, transpose_transpose]
@@ -211,7 +211,7 @@ theorem nlm_gauss_markov [IsProbabilityMeasure P] (h : OlsLinearModel P X Y β �
     Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
   have hub : ∀ a, NlmLinearUnbiased X a (nlmC0 X a) := fun a =>
     nlm_unbiased_iff.2 (nlm_c0_unbiased hu a)
-  refine ⟨fun a => ⟨nlm_c0_dot hu a, And.intro (hub a) fun c hc => ?_, fun c hc hne => ?_⟩, ?_⟩
+  refine ⟨fun a => ⟨nlm_c0_dot a, And.intro (hub a) fun c hc => ?_, fun c hc hne => ?_⟩, ?_⟩
   · rw [nlm_c0_split hu hc]
     linarith [hsq (c - nlmC0 X a)]
   · have hpos : 0 < (c - nlmC0 X a) ⬝ᵥ (c - nlmC0 X a) := by
