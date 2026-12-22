@@ -42,6 +42,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N8 Chapter 2 in `Math3.N8`: the Dirichlet and Fejér kernels, good kernels, Cesàro means and Abel means, with 5 ties.
 - N8 Chapter 3 in `Math3.N8`: the identity of Parseval, its polarized form, the theorem of Riesz and Fischer, the value of the zeta function at four, Sobolev spaces on the circle, positive definite sequences and the Fourier series of the Bernoulli polynomials, with 7 ties.
 - N8 Chapter 4 in `Math3.N8`: uniform distribution modulo one, the heat kernel on the circle and the de la Vallée Poussin kernel, with 3 ties.
+- N8 Chapter 5 in `Math3.N8`: the Fourier transform on `ℝⁿ`, the lemma of Riemann and Lebesgue, the rules for translations, modulations, reflection and conjugation, radial functions, the convolution theorem, derivatives, the Gaussian, the Schwartz space, its invariance and its density in `Lᵖ`, the multiplication formula and the inversion theorem, with 13 ties.
+- N8 Chapter 6 in `Math3.N8`: the theorem of Plancherel on the Schwartz space and on `L²`, the transform on `L²`, the Hermite functions and the Hilbert transform, with 5 ties.
+- N8 Chapter 7 in `Math3.N8`: the periodization of a function, the Poisson summation formula, the transformation law of the theta function in one and two variables, the dual lattice and band-limited functions, with 6 ties.
+- N8 Chapter 8 in `Math3.N8`: tempered distributions and their bounds, functions and the delta as distributions, functions of temperate growth, the Fourier transform of distributions with its rules for first derivatives, the transform of the delta, the transform as an isomorphism and on `L²`, the Dirac comb and Sobolev spaces, with 12 ties.
 
 ## v0.2.25 (2026-12-22)
 
