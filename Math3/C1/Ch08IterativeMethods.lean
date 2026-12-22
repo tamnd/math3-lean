@@ -80,13 +80,15 @@ noncomputable def iterMatrix (S : ItmSplitting A) : Matrix (Fin n) (Fin n) ℝ :
 /-- The step solves `M x_{k+1} = N x_k + b`. -/
 theorem M_mulVec_step (S : ItmSplitting A) (b x : Fin n → ℝ) :
     S.M *ᵥ S.step b x = S.N *ᵥ x + b := by
-  rw [step, mulVec_add, mulVec_mulVec, mul_nonsing_inv _ S.isUnit, one_mulVec, S.eq,
+  have hAx : A *ᵥ x = (S.M - S.N) *ᵥ x := congrArg (· *ᵥ x) S.eq
+  rw [step, mulVec_add, mulVec_mulVec, mul_nonsing_inv _ S.isUnit, one_mulVec, hAx,
     sub_mulVec]
   abel
 
 /-- The iteration matrix is `I - M⁻¹ A`. -/
 theorem iterMatrix_eq (S : ItmSplitting A) : S.iterMatrix = 1 - S.M⁻¹ * A := by
-  rw [iterMatrix, S.eq, mul_sub, nonsing_inv_mul _ S.isUnit, sub_sub_cancel]
+  have hMA : S.M⁻¹ * A = S.M⁻¹ * (S.M - S.N) := congrArg (S.M⁻¹ * ·) S.eq
+  rw [iterMatrix, hMA, mul_sub, nonsing_inv_mul _ S.isUnit, sub_sub_cancel]
 
 end ItmSplitting
 
@@ -223,13 +225,14 @@ theorem itm_quadratic {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
       funext t
       simp only [itmQuad, mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add,
         smul_dotProduct, dotProduct_smul, sub_dotProduct, smul_eq_mul]
-      rw [hsymm.dotProduct_mulVec_comm (x := v) (y := y), dotProduct_comm b v]
+      rw [dotProduct_comm (A *ᵥ y) v, hsymm.dotProduct_mulVec_comm (x := v) (y := y),
+        dotProduct_comm b v]
       ring
     rw [he]
     have h1 := ((hasDerivAt_id (0 : ℝ)).mul_const ((A *ᵥ y - b) ⬝ᵥ v)).const_add
       (itmQuad A b y)
     have h2 := (hasDerivAt_pow 2 (0 : ℝ)).mul_const (1 / 2 * (v ⬝ᵥ A *ᵥ v))
-    exact (h1.add h2).congr_deriv (by simp)
+    exact HasDerivAt.congr_deriv (HasDerivAt.add h1 h2) (by simp)
   · have hp := hA.dotProduct_mulVec_pos (sub_ne_zero.mpr hy)
     rw [star_trivial] at hp
     linarith [hval y]
