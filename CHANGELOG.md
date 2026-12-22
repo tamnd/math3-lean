@@ -6,6 +6,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D3 Chapters 1, 2, 4, 5 and 7 in `Math3.D3`: more ties, on deleting an edge from a `k`-connected graph and adding a vertex to it, the parity of the deficiency and the bound on matchings, alternating forests, traceable graphs and the join with `K₁`, the sides of a Hamiltonian bipartite graph, the minimum degree of a critical graph, deletion and contraction for the chromatic polynomial, complete bipartite graphs that are not `k`-choosable, and the core of a graph, so that Chapter 1 has 22 ties, Chapter 2 has 15, Chapter 4 has 9, Chapter 5 has 13 and Chapter 7 has 11.
 - D3 Chapters 8 to 12 in `Math3.D3`: more ties, on the theorem of Andrásfai, Erdős and Sós for triangle-free graphs, the theorem of Erdős and Stone in its minimum degree form, the bound of Caro and Wei and its form with the average degree, the blow-up of the 5-cycle, kings in tournaments, the lemma of Schwartz and Zippel, the squares modulo a prime, the self-complementary Paley graphs, face walks of a rotation system, the genus of a rotation system and of a graph, and fragments, so that Chapter 8 has 16 ties, Chapter 9 has 19, Chapter 10 has 8, Chapter 11 has 10 and Chapter 12 has 9.
 ## v0.2.22 (2026-12-22)
 

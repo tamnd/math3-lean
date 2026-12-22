@@ -24,9 +24,9 @@ not stated here: the first inequality `κ(G) ≤ κ'(G)` of `thm:kcon-whitney-in
 `thm:kcon-whitney-two-connected`, `thm:kcon-closed-ears`, `prop:kcon-chains`,
 `lem:kcon-bad-contraction`, `thm:kcon-contractible-edge`, `cor:kcon-from-k4`,
 `thm:kcon-tutte-wheel`, Menger's theorems `thm:kcon-menger`, `thm:kcon-menger-edge` and
-`thm:kcon-menger-directed`, `lem:kcon-flow-paths`, `lem:kcon-delete-edge`,
-`thm:kcon-whitney-k-connected`, `lem:kcon-expansion`, `lem:kcon-fan`, `cor:kcon-two-paths`,
-`prop:kcon-dirac-cycle` and Mader's theorem `thm:kcon-mader`.
+`thm:kcon-menger-directed`, `lem:kcon-flow-paths`, `thm:kcon-whitney-k-connected`,
+`lem:kcon-fan`, `cor:kcon-two-paths`, `prop:kcon-dirac-cycle` and Mader's theorem
+`thm:kcon-mader`.
 -/
 
 namespace Math3.D3
@@ -87,6 +87,105 @@ theorem edgeConnected_le_minDegree [Fintype V] {G : SimpleGraph V} [DecidableRel
   obtain ⟨v, hv⟩ := G.exists_minimal_degree_vertex
   rw [hv]
   exact_mod_cast h.2.le_degree (u := v)
+
+/-! ### Deleting an edge and adding a vertex -/
+
+/-- **Lemma (Deleting an edge).** If `G` is `k`-connected with `k ≥ 1` and `e` is an edge, then
+`G - e` is `(k - 1)`-connected.
+
+In Lean: `e` may be any element of `Sym2 V`. If it is not an edge, then `G - e = G`. -/
+@[book "lem:kcon-delete-edge"]
+theorem isKConnectedBook_deleteEdges [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hG : IsKConnectedBook G k) (hk : 1 ≤ k) (e : Sym2 V) :
+    IsKConnectedBook (G.deleteEdges {e}) (k - 1) := by
+  classical
+  induction e using Sym2.ind with
+  | h x y =>
+  refine ⟨by have := hG.1; omega, fun S hS => ?_⟩
+  have key : ∀ T : Finset V, S ⊆ T → #T < k →
+      (∀ a b, a ∉ T → b ∉ T → G.Adj a b → s(a, b) ≠ s(x, y)) →
+      ∀ a b : ((S : Set V)ᶜ : Set V), a.1 ∉ T → b.1 ∉ T →
+        ((G.deleteEdges {s(x, y)}).induce (S : Set V)ᶜ).Reachable a b := by
+    intro T hST hT hT' a b ha hb
+    let φ : G.induce (T : Set V)ᶜ →g (G.deleteEdges {s(x, y)}).induce (S : Set V)ᶜ :=
+      { toFun := fun v => ⟨v.1, fun hv => v.2 (hST hv)⟩
+        map_rel' := fun {u w} huw =>
+          induce_adj.2 (deleteEdges_adj.2 ⟨induce_adj.1 huw,
+            hT' _ _ u.2 w.2 (induce_adj.1 huw)⟩) }
+    exact ((hG.2 T hT).preconnected ⟨a.1, ha⟩ ⟨b.1, hb⟩).map φ
+  obtain ⟨z, -, hz⟩ := exists_mem_notMem_of_card_lt_card
+    (s := insert x (insert y S)) (t := univ) (by
+      have h1 := card_insert_le x (insert y S)
+      have h2 := card_insert_le y S
+      have := hG.1
+      rw [card_univ]
+      omega)
+  simp only [mem_insert, not_or] at hz
+  obtain ⟨hzx, hzy, hzS⟩ := hz
+  rw [connected_iff_exists_forall_reachable]
+  refine ⟨⟨z, hzS⟩, fun w => ?_⟩
+  have hwS : w.1 ∉ S := w.2
+  by_cases hwx : w.1 = x
+  · by_cases hxy : x = y
+    · subst hxy
+      refine key S subset_rfl (by omega) (fun a b _ _ hab he => G.ne_of_adj hab ?_) _ _ hzS hwS
+      rcases Sym2.eq_iff.1 he with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> exact h1.trans h2.symm
+    · refine key (insert y S) (subset_insert _ _) (by have := card_insert_le y S; omega) ?_ _ _
+        (by simp [hzy, hzS]) (by rw [hwx] at hwS; simp [hwx, hxy, hwS])
+      intro a b ha hb _ he
+      simp only [mem_insert, not_or] at ha hb
+      rcases Sym2.eq_iff.1 he with ⟨-, hb'⟩ | ⟨ha', -⟩
+      exacts [hb.1 hb', ha.1 ha']
+  · refine key (insert x S) (subset_insert _ _) (by have := card_insert_le x S; omega) ?_ _ _
+      (by simp [hzx, hzS]) (by simp [hwx, hwS])
+    intro a b ha hb _ he
+    simp only [mem_insert, not_or] at ha hb
+    rcases Sym2.eq_iff.1 he with ⟨ha', -⟩ | ⟨-, hb'⟩
+    exacts [ha.1 ha', hb.1 hb']
+
+/-- The graph `G'` made from `G` by a new vertex `y` adjacent to the vertices of a set `N`.
+
+In Lean: the new vertex is `none`, and a vertex `v` of `G` is `some v`. -/
+def addVertexBook (G : SimpleGraph V) (N : Set V) : SimpleGraph (Option V) where
+  Adj a b := match a, b with
+    | some a, some b => G.Adj a b
+    | none, some b => b ∈ N
+    | some a, none => a ∈ N
+    | none, none => False
+  symm := ⟨fun a b h => by cases a <;> cases b <;> first | exact h | exact h.symm⟩
+  loopless := ⟨fun a h => by
+    cases a with
+    | none => exact h
+    | some a => exact G.irrefl h⟩
+
+/-- **Lemma (Expansion lemma).** If `G` is `k`-connected and `G'` is `G` with a new vertex `y`
+adjacent to at least `k` vertices of `G`, then `G'` is `k`-connected.
+
+In Lean: `G'` is `addVertexBook G N` for a set `N` of at least `k` vertices. -/
+@[book "lem:kcon-expansion"]
+theorem isKConnectedBook_addVertexBook [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hG : IsKConnectedBook G k) (N : Finset V) (hN : k ≤ #N) :
+    IsKConnectedBook (addVertexBook G N) k := by
+  classical
+  refine ⟨by rw [Fintype.card_option]; have := hG.1; omega, fun S hS => ?_⟩
+  let S' : Finset V := S.preimage some (Option.some_injective V).injOn
+  have hS' : #S' < k := by
+    have : #S' ≤ #S := card_le_card_of_injOn some (by intro a ha; simpa [S'] using ha)
+      (Option.some_injective V).injOn
+    omega
+  have hc := hG.2 S' hS'
+  let φ : G.induce (S' : Set V)ᶜ →g (addVertexBook G N).induce (S : Set (Option V))ᶜ :=
+    { toFun := fun v => ⟨some v.1, fun hv => v.2 (by simpa [S'] using hv)⟩
+      map_rel' := fun {u w} huw => huw }
+  obtain ⟨v0⟩ := hc.nonempty
+  rw [connected_iff_exists_forall_reachable]
+  refine ⟨φ v0, fun w => ?_⟩
+  obtain ⟨_ | v, hw⟩ := w
+  · obtain ⟨n, hnN, hnS⟩ := exists_mem_notMem_of_card_lt_card (hS'.trans_le hN)
+    have h1 : ((addVertexBook G N).induce (S : Set (Option V))ᶜ).Reachable (φ v0)
+        (φ ⟨n, hnS⟩) := (hc.preconnected _ _).map φ
+    exact h1.trans (Adj.reachable (show n ∈ (N : Set V) from hnN))
+  · exact (hc.preconnected v0 ⟨v, fun hv => hw (by simpa [S'] using hv)⟩).map φ
 
 /-! ### Cut vertices and blocks -/
 
