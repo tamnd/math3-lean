@@ -39,6 +39,8 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.P2
 
+noncomputable section
+
 open MeasureTheory ProbabilityTheory Finset Filter
 open scoped Topology
 
@@ -59,7 +61,7 @@ the probabilities `P(T ∈ B)` for the sets `B` of values.
 
 In Lean: the image measure of `P` under `T`. -/
 @[book "def:sdist-sampling-distribution"]
-noncomputable def sdistLaw {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+def sdistLaw {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
     (P : Measure Ω) (T : Ω → E) : Measure E :=
   P.map T
 
@@ -158,7 +160,7 @@ end Moments
 /-! ### Normal vectors -/
 
 /-- The law of a standard normal vector in `ℝ^k`: the product of `k` copies of `N(0, 1)`. -/
-noncomputable def sdistStdNormal (k : ℕ) : Measure (Fin k → ℝ) :=
+def sdistStdNormal (k : ℕ) : Measure (Fin k → ℝ) :=
   Measure.pi fun _ => gaussianReal 0 1
 
 section Normal
@@ -219,7 +221,7 @@ end Normal
 In Lean: the rows and the columns are indexed from `0`, so the row `k + 1` of the book is the
 row `k`. -/
 @[book "def:sdist-helmert-matrix"]
-noncomputable def sdistHelmert (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun i j =>
+def sdistHelmert (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun i j =>
   if (i : ℕ) = 0 then 1 / √n
   else if (j : ℕ) < i then 1 / √((i : ℝ) * (i + 1))
   else if (j : ℕ) = i then -(i : ℝ) / √((i : ℝ) * (i + 1))
@@ -229,7 +231,7 @@ noncomputable def sdistHelmert (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun i j
 
 /-- The chi-squared law with `k` degrees of freedom: the law of `Z_1² + ... + Z_k²` for a
 standard normal vector `Z` in `ℝ^k`. -/
-noncomputable def sdistChiSq (k : ℕ) : Measure ℝ :=
+def sdistChiSq (k : ℕ) : Measure ℝ :=
   (sdistStdNormal k).map fun z => ∑ i, z i ^ 2
 
 instance (k : ℕ) : IsProbabilityMeasure (sdistStdNormal k) := by
@@ -247,7 +249,7 @@ Student's `t` law. We write `T ∼ t(k)`.
 
 In Lean: the image of the product law of `Z` and `V` under `(z, v) ↦ z / √(v / k)`. -/
 @[book "def:sdist-t"]
-noncomputable def sdistT (k : ℕ) : Measure ℝ :=
+def sdistT (k : ℕ) : Measure ℝ :=
   ((gaussianReal 0 1).prod (sdistChiSq k)).map fun x => x.1 / √(x.2 / k)
 
 /-- Let `U` and `V` be independent, with `U ∼ χ²(m)` and `V ∼ χ²(n)`. The law of
@@ -257,7 +259,7 @@ write `F ∼ F(m, n)`, and `F_{m,n,α}` for its upper point, with `P(F > F_{m,n,
 In Lean: the image of the product law of `U` and `V` under `(u, v) ↦ (u / m) / (v / n)`. The
 upper point is not defined here. -/
 @[book "def:sdist-f"]
-noncomputable def sdistF (m n : ℕ) : Measure ℝ :=
+def sdistF (m n : ℕ) : Measure ℝ :=
   ((sdistChiSq m).prod (sdistChiSq n)).map fun x => x.1 / m / (x.2 / n)
 
 /-- 1. If `T ∼ t(k)`, then `T² ∼ F(1, k)`.
@@ -296,5 +298,7 @@ theorem sdist_slutsky {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'
   ⟨hXZ.add_of_tendstoInMeasure_const hY hYm,
     hXZ.continuous_comp_prodMk_of_tendstoInMeasure_const (g := fun x : ℝ × ℝ => x.2 * x.1)
       (by fun_prop) hY hYm⟩
+
+end
 
 end Math3.P2

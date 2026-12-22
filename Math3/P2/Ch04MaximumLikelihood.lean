@@ -35,6 +35,8 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.P2
 
+noncomputable section
+
 open MeasureTheory ProbabilityTheory Finset Filter InformationTheory
 open scoped Topology ENNReal NNReal
 
@@ -59,7 +61,7 @@ def mleLik (f : Θ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : Θ) : ℝ := ∏
 /-- The log-likelihood `ℓ_n(θ) = ∑ ln f(x_i; θ)` where `L_n(θ) > 0`, and `-∞` where
 `L_n(θ) = 0`. -/
 @[book "def:mle-likelihood"]
-noncomputable def mleLogLik (f : Θ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : Θ) : EReal :=
+def mleLogLik (f : Θ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : Θ) : EReal :=
   if mleLik f x θ = 0 then ⊥ else ((∑ i, Real.log (f θ (x i)) : ℝ) : EReal)
 
 /-- Let `L_n` be the likelihood of a model with the parameter space `Θ`. A **maximum likelihood
@@ -79,7 +81,7 @@ def IsMle (f : Θ → 𝒳 → ℝ) (t : (Fin n → 𝒳) → Θ) : Prop :=
 
 /-- The likelihood induced by a map `g` of the parameter:
 `L*(γ) = sup {L(θ) : g(θ) = γ}`. -/
-noncomputable def mleInduced {Γ : Type*} (L : Θ → ℝ) (g : Θ → Γ) (γ : Γ) : ℝ :=
+def mleInduced {Γ : Type*} (L : Θ → ℝ) (g : Θ → Γ) (γ : Γ) : ℝ :=
   ⨆ θ : {θ // g θ = γ}, L θ
 
 /-- If `θ̂` is an MLE of `θ`, then `g(θ̂)` is an MLE of `g(θ)`, for any function `g` on `Θ`.
@@ -111,12 +113,12 @@ one observation.
 
 In Lean: `mleScore f θ x` is `S(θ; x)`, for a real parameter. -/
 @[book "def:mle-score"]
-noncomputable def mleScore (f : ℝ → 𝒳 → ℝ) (θ : ℝ) (x : 𝒳) : ℝ :=
+def mleScore (f : ℝ → 𝒳 → ℝ) (θ : ℝ) (x : 𝒳) : ℝ :=
   deriv (fun θ => Real.log (f θ x)) θ
 
 /-- The score `S_n(θ) = ∑ S(θ; x_i)` of a sample. -/
 @[book "def:mle-score"]
-noncomputable def mleScoreSample (f : ℝ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : ℝ) : ℝ :=
+def mleScoreSample (f : ℝ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : ℝ) : ℝ :=
   ∑ i, mleScore f θ (x i)
 
 variable [MeasurableSpace 𝒳]
@@ -127,12 +129,12 @@ The information of a sample `X_1, ..., X_n` is `I_n(θ) = Var_θ S_n(θ)`.
 In Lean: `mleFisher P f θ` is `E_θ[S(θ; X)²]`. The equality with the variance uses the mean
 of the score and is not stated. -/
 @[book "def:mle-fisher-information"]
-noncomputable def mleFisher (P : ℝ → Measure 𝒳) (f : ℝ → 𝒳 → ℝ) (θ : ℝ) : ℝ :=
+def mleFisher (P : ℝ → Measure 𝒳) (f : ℝ → 𝒳 → ℝ) (θ : ℝ) : ℝ :=
   ∫ x, mleScore f θ x ^ 2 ∂P θ
 
 /-- The information `I_n(θ) = Var_θ S_n(θ)` of a sample, with `P θ` the joint law. -/
 @[book "def:mle-fisher-information"]
-noncomputable def mleFisherSample (P : ℝ → Measure (Fin n → 𝒳)) (f : ℝ → 𝒳 → ℝ) (θ : ℝ) :
+def mleFisherSample (P : ℝ → Measure (Fin n → 𝒳)) (f : ℝ → 𝒳 → ℝ) (θ : ℝ) :
     ℝ :=
   variance (fun x => mleScoreSample f x θ) (P θ)
 
@@ -152,7 +154,7 @@ minus the Hessian matrix.
 In Lean: a real parameter, with `ℓ_n(θ) = ∑ ln f(x_i; θ)`. The vector case is not
 defined. -/
 @[book "def:mle-observed-information"]
-noncomputable def mleObsInfo (f : ℝ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : ℝ) : ℝ :=
+def mleObsInfo (f : ℝ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : ℝ) : ℝ :=
   -deriv (deriv fun θ => ∑ i, Real.log (f θ (x i))) θ
 
 end Information
@@ -172,7 +174,7 @@ integral runs over the set where `f > 0`, and `D(f ‖ g) = ∞` when `g = 0` on
 In Lean: the divergence `klDiv` of Mathlib of the laws with the densities `f` and `g` for a
 measure `ν`. For probability densities it is the integral above. -/
 @[book "def:mle-kl"]
-noncomputable def mleKl (ν : Measure α) (f g : α → ℝ≥0∞) : ℝ≥0∞ :=
+def mleKl (ν : Measure α) (f g : α → ℝ≥0∞) : ℝ≥0∞ :=
   klDiv (ν.withDensity f) (ν.withDensity g)
 
 /-- For any two densities or mass functions `f` and `g`, `D(f ‖ g) ≥ 0`, with equality if and
@@ -210,7 +212,9 @@ The **profile likelihood** of `ψ` is `ℓ_p(ψ) = sup_λ ℓ_n(ψ, λ)`.
 
 In Lean: the log-likelihood takes values in `EReal`, as `mleLogLik` does. -/
 @[book "def:mle-profile"]
-noncomputable def mleProfile {Ψ Λ : Type*} (ℓ : Ψ → Λ → EReal) (ψ : Ψ) : EReal :=
+def mleProfile {Ψ Λ : Type*} (ℓ : Ψ → Λ → EReal) (ψ : Ψ) : EReal :=
   ⨆ l, ℓ ψ l
+
+end
 
 end Math3.P2

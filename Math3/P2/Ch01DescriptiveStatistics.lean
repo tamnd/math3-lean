@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Data.List.GetD
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Order.Interval.Finset.Fin
@@ -39,6 +40,8 @@ attribute `@[book "<label>"]` with the label of the book.
 -/
 
 namespace Math3.P2
+
+noncomputable section
 
 open MeasureTheory ProbabilityTheory Finset Filter
 open scoped Topology
@@ -115,7 +118,7 @@ def descSampleVar (x : Fin n → ℝ) : ℝ := (∑ i, (x i - descMean x) ^ 2) /
 
 /-- The sample standard deviation `S_n`. -/
 @[book "def:desc-sample-variance"]
-noncomputable def descSampleSd (x : Fin n → ℝ) : ℝ := √(descSampleVar x)
+def descSampleSd (x : Fin n → ℝ) : ℝ := √(descSampleVar x)
 
 /-- The sum of squared deviations divided by `n`, `σ̂_n²`. -/
 @[book "def:desc-sample-variance"]
@@ -162,7 +165,7 @@ def descOrderStat {Ω : Type*} (X : Fin n → Ω → ℝ) (k : Fin n) (ω : Ω) 
 `x̄_α = (1/(n - 2g)) ∑_{i=g+1}^{n-g} x_(i)`, the mean of the values that remain after the `g`
 least and the `g` greatest values are removed. -/
 @[book "def:desc-trimmed-mean"]
-noncomputable def descTrimmedMean (x : Fin n → ℝ) (α : ℝ) : ℝ :=
+def descTrimmedMean (x : Fin n → ℝ) (α : ℝ) : ℝ :=
   (∑ i ∈ univ.filter (fun i : Fin n => ⌊α * n⌋₊ ≤ i.val ∧ i.val < n - ⌊α * n⌋₊),
       descSort x i) / ((n : ℝ) - 2 * ⌊α * n⌋₊)
 
@@ -187,7 +190,7 @@ def descMad (x : Fin n → ℝ) : ℝ := descMedian fun i => |x i - descMedian x
 /-- Let `0 < p ≤ 1`. The **sample quantile** of order `p` is `X_(k)` with `k = ⌈np⌉`: the
 smallest sample value with at least the share `p` of the sample at or below it. -/
 @[book "def:desc-sample-quantile"]
-noncomputable def descQuantile (x : Fin n → ℝ) (p : ℝ) : ℝ := descSorted x (⌈n * p⌉₊ - 1)
+def descQuantile (x : Fin n → ℝ) (p : ℝ) : ℝ := descSorted x (⌈n * p⌉₊ - 1)
 
 /-- Let `X_1, ..., X_n` be a sample. Its **empirical distribution function** is
 `F_n(x) = (1/n) ∑ 1{X_i ≤ x}`.
@@ -254,7 +257,8 @@ end Data
 
 theorem desc_count_freq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
-    (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {A : Set ℝ} (hA : MeasurableSet A) :
+    (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {A : Set ℝ} [DecidablePred (· ∈ A)]
+    (hA : MeasurableSet A) :
     ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => (#(univ.filter fun i : Fin n => X i ω ∈ A) : ℝ) / n)
       atTop (𝓝 (P.real (X 0 ⁻¹' A))) := by
   set φ : ℝ → ℝ := A.indicator 1 with hφdef
@@ -262,12 +266,13 @@ theorem desc_count_freq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
   set Y : ℕ → Ω → ℝ := fun i => φ ∘ X i with hYdef
   have hY0 : Y 0 = (X 0 ⁻¹' A).indicator 1 := by
     funext ω
-    simp only [hYdef, hφdef, Function.comp_apply, Set.indicator_apply, Set.mem_preimage,
-      Pi.one_apply]
+    by_cases h : X 0 ω ∈ A
+    · simp [hYdef, hφdef, h]
+    · simp [hYdef, hφdef, h]
   have hint : Integrable (Y 0) P := by
     rw [hY0]
     exact (integrable_const (1 : ℝ)).indicator ((hX 0) hA)
-  have hindep : Pairwise ((· ⟂ᵢ[P] ·) on Y) := by
+  have hindep : Pairwise fun i j => IndepFun (Y i) (Y j) P := by
     intro i j hij
     exact (hind.indepFun hij).comp hφ hφ
   have hident : ∀ i, IdentDistrib (Y i) (Y 0) P P := fun i => (hid i).comp hφ
@@ -339,14 +344,15 @@ theorem desc_kde_density {K : ℝ → ℝ} (hK0 : ∀ u, 0 ≤ K u) (hKi : Integ
     have hone : ∀ a : ℝ, ∫ t, K ((t - a) / h) = h := by
       intro a
       have e := integral_sub_right_eq_self (μ := volume) (fun t => K (t / h)) a
-      simp only at e
       rw [e, integral_comp_div, hK1,
         smul_eq_mul, mul_one, abs_of_pos hh]
     unfold descKde
-    rw [integral_const_mul, integral_finset_sum _ fun i _ => hint (x i)]
+    rw [integral_const_mul, integral_finsetSum _ fun i _ => hint (x i)]
     simp only [hone, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact inv_mul_cancel₀ (by positivity)
 
 end Kernel
+
+end
 
 end Math3.P2

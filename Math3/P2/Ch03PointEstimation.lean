@@ -37,6 +37,8 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.P2
 
+noncomputable section
+
 open MeasureTheory ProbabilityTheory Finset Filter
 open scoped Topology
 
@@ -78,7 +80,7 @@ for every `θ ∈ Θ`.
 In Lean: the estimator is a function `t` on the sample space, and `E_θ` is the integral for
 `P θ`. -/
 @[book "def:pest-bias"]
-noncomputable def pestBias (P : PestModel Θ 𝒳) (t : 𝒳 → ℝ) (g : Θ → ℝ) (θ : Θ) : ℝ :=
+def pestBias (P : PestModel Θ 𝒳) (t : 𝒳 → ℝ) (g : Θ → ℝ) (θ : Θ) : ℝ :=
   ∫ x, t x ∂P θ - g θ
 
 /-- The estimator `t` is **unbiased** for `g` when its bias is `0` at every `θ`. -/
@@ -89,7 +91,7 @@ def PestUnbiased (P : PestModel Θ 𝒳) (t : 𝒳 → ℝ) (g : Θ → ℝ) : P
 /-- The **mean squared error** of an estimator `T` of `g(θ)` is the function
 `MSE_T(θ) = E_θ (T - g(θ))²`, `θ ∈ Θ`. -/
 @[book "def:pest-mse"]
-noncomputable def pestMse (P : PestModel Θ 𝒳) (t : 𝒳 → ℝ) (g : Θ → ℝ) (θ : Θ) : ℝ :=
+def pestMse (P : PestModel Θ 𝒳) (t : 𝒳 → ℝ) (g : Θ → ℝ) (θ : Θ) : ℝ :=
   ∫ x, (t x - g θ) ^ 2 ∂P θ
 
 /-- If `E_θ T² < ∞`, then `MSE_T(θ) = Var_θ T + b_T(θ)²`. -/
@@ -228,7 +230,7 @@ takes some fixed value in `Θ`.
 In Lean: `θ₀` is the fixed value, and the moments are indexed from `0`, so the component `j`
 is the moment of order `j + 1`. -/
 @[book "def:pest-method-of-moments"]
-noncomputable def pestMoM {Θ : Type*} {k n : ℕ} (μ : Θ → Fin k → ℝ) (θ₀ : Θ)
+def pestMoM {Θ : Type*} {k n : ℕ} (μ : Θ → Fin k → ℝ) (θ₀ : Θ)
     (x : Fin n → ℝ) : Θ :=
   if h : ∃ θ, μ θ = fun j => pestSampleMoment x (j + 1) then h.choose else θ₀
 
@@ -256,7 +258,7 @@ variable [Fintype 𝒳] [DecidableEq S]
 
 /-- The conditional probability `P_θ(X = x | T = t(x))` for the mass functions `f(·; θ)` on a
 finite sample space. -/
-noncomputable def pestCondProb (f : Θ → 𝒳 → ℝ) (t : 𝒳 → S) (θ : Θ) (x : 𝒳) : ℝ :=
+def pestCondProb (f : Θ → 𝒳 → ℝ) (t : 𝒳 → S) (θ : Θ) (x : 𝒳) : ℝ :=
   f θ x / ∑ y ∈ univ.filter (fun y => t y = t x), f θ y
 
 /-- The discrete form of `def:pest-sufficient`, for the mass functions `f(·; θ)` on a finite
@@ -330,7 +332,7 @@ def PestExpFamily {Θ 𝒳 : Type*} (k : ℕ) (f : Θ → 𝒳 → ℝ) : Prop :
 /-- The **log-normalizer** `A(η) = ln ∫ h(x) e^{η · T(x)} dx` of a family of densities on `ℝ` in
 natural form. -/
 @[book "def:pest-exponential-family"]
-noncomputable def pestLogNormalizer {k : ℕ} (h : ℝ → ℝ) (T : Fin k → ℝ → ℝ) (η : Fin k → ℝ) :
+def pestLogNormalizer {k : ℕ} (h : ℝ → ℝ) (T : Fin k → ℝ → ℝ) (η : Fin k → ℝ) :
     ℝ :=
   Real.log (∫ x, h x * Real.exp (∑ j, η j * T j x))
 
@@ -395,5 +397,7 @@ theorem pest_rao_blackwell {Θ 𝒳 : Type*} [m₀ : MeasurableSpace 𝒳] (P : 
     filter_upwards [hc] with x hx
     exact hx
   linarith
+
+end
 
 end Math3.P2
