@@ -605,9 +605,9 @@ theorem colTop_not_colorable {n : ℕ} (hn : Odd n) (h2 : 2 ≤ n) :
   let c0 : Fin (n - 1) := ⟨0, by omega⟩
   let H : SimpleGraph (Fin n) :=
     { Adj := fun u w => ∃ h : w ≠ u, φ u ⟨w, h⟩ = c0
-      symm := fun u w ⟨h, hc⟩ => ⟨h.symm, by
+      symm := ⟨fun u w ⟨h, hc⟩ => ⟨h.symm, by
         rw [← hc]
-        exact congrArg C (Subtype.ext Sym2.eq_swap)⟩
+        exact congrArg C (Subtype.ext Sym2.eq_swap)⟩⟩
       loopless := ⟨fun _ ⟨h, _⟩ => h rfl⟩ }
   have hdeg : ∀ u, H.degree u = 1 := by
     intro u
@@ -658,9 +658,11 @@ theorem col_round_robin (n : ℕ) (hn : 2 ≤ n) :
       | exact hab' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.cancel_left_of_coprime hm h)
           (by omega) (by omega))
       | exact hvb' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val
-          (by rw [← two_mul]; exact h)) (by omega) (by omega))
+          (by rw [← two_mul]; exact h : v.val + v.val ≡ v.val + b.val [MOD n - 1]))
+          (by omega) (by omega))
       | exact hva' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val
-          (by rw [← two_mul]; exact h.symm)) (by omega) (by omega)).symm
+          (by rw [← two_mul]; exact h.symm : v.val + v.val ≡ v.val + a.val [MOD n - 1]))
+          (by omega) (by omega))
       | exact hab' (Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_left_cancel' v.val h)
           (by omega) (by omega))
   · -- odd `n`: the colors `i + j` modulo `n`
