@@ -312,7 +312,6 @@ theorem boot_jackknife_mean (x : Fin (n + 1) → ℝ) (hn : 1 ≤ n) :
     rfl
   refine ⟨?_, ?_⟩
   · rw [bootJackBias, hmean]
-    change (n : ℝ) * ((∑ j, x j) / (n + 1) - descMean x) = 0
     rw [hdm, sub_self, mul_zero]
   · rw [bootJackVar, hmean]
     simp only [hloo]
