@@ -347,6 +347,7 @@ theorem dsuA_two_gt (j : ℕ) (hj : 1 ≤ j) : 2 ^ (j + 1) < dsuA 2 j := by
       _ ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   nlinarith
 
+set_option exponentiation.threshold 2100 in
 /-- For all `k ≥ 0` and `j ≥ 0`:
 
 1. `A_k(j) > j`, and `A_k` is strictly increasing in `j`;

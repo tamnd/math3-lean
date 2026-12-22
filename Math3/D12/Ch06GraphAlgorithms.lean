@@ -116,17 +116,17 @@ theorem gra_topological_sort [Fintype V] (G : Digraph V) :
       intro u v huv
       have hu : f u % n = e u := by
         change (h u * n + (e u : ℕ)) % n = e u
-        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (e u).isLt]
+        rw [add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (e u).isLt]
       have hv : f v % n = e v := by
         change (h v * n + (e v : ℕ)) % n = e v
-        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (e v).isLt]
+        rw [add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (e v).isLt]
       exact e.injective (Fin.ext (by rw [← hu, ← hv, huv]))
     have hf_arc : ∀ u v, G.Adj u v → f u < f v := by
       intro u v huv
-      have hsub : ({w | Relation.TransGen G.Adj w u} : Finset V) ⊂
-          {w | Relation.TransGen G.Adj w v} := by
+      have hsub : (Finset.univ.filter fun w => Relation.TransGen G.Adj w u) ⊂
+          Finset.univ.filter fun w => Relation.TransGen G.Adj w v := by
         rw [Finset.ssubset_iff_of_subset]
-        · exact ⟨u, by simp [Relation.TransGen.single huv], by simpa using hacyc u⟩
+        · exact ⟨u, by simpa using Relation.TransGen.single huv, by simpa using hacyc u⟩
         · intro w hw
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
           exact hw.tail huv
@@ -225,7 +225,7 @@ theorem gra_component_graph (G : Digraph V) (C : Quotient (graStrongSetoid G)) :
   obtain ⟨D, hCD, hDC⟩ := Relation.TransGen.head'_iff.1 hC
   have hne := hCD.1
   rcases Relation.reflTransGen_iff_eq_or_transGen.1 hDC with h | h
-  · exact hne h.symm
+  · exact hne h
   · apply hne
     rw [← Quotient.out_eq C, ← Quotient.out_eq D]
     exact Quotient.sound ⟨gra_compArc_reach hCD (Quotient.out_eq C) (Quotient.out_eq D),
@@ -308,7 +308,7 @@ theorem graRelax_cases [DecidableEq V] (w : V → V → ℝ) (D : V → WithTop 
       | coe du =>
         rw [hD] at h
         refine ⟨du, rfl, ?_, ?_⟩
-        · rw [Function.update_self, hD, WithTop.coe_add]
+        · rw [Function.update_self, WithTop.coe_add]
         · rwa [WithTop.coe_add]
     · left; rw [Function.update_of_ne hx]
   · left; rfl
