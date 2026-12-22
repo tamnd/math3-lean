@@ -227,7 +227,8 @@ theorem ckl_independent_set (φ : CklCnf) :
           rintro rfl
           rw [hw] at hlit
           cases hlit
-        refine hS.isIndepSet (Finset.mem_coe.2 hwS) (Finset.mem_coe.2 hvS) hne ⟨hne, Or.inr ⟨?_, ?_⟩⟩
+        refine hS.isIndepSet (Finset.mem_coe.2 hwS) (Finset.mem_coe.2 hvS) hne
+          ⟨hne, Or.inr ⟨?_, ?_⟩⟩
         · rw [hw, hlit]
         · rw [hw, hlit]
           exact Bool.false_ne_true
