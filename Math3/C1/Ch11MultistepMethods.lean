@@ -7,6 +7,9 @@ import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 import Math3.Core
 
 /-!

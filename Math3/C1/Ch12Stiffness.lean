@@ -8,6 +8,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.LinearCombination
 import Math3.Core
 import Math3.C1.Ch10OneStepMethods
 import Math3.C1.Ch11MultistepMethods

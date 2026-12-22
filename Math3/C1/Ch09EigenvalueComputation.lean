@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.Tactic.LinearCombination
 import Math3.Core
 import Math3.A2.Ch07Rational
 
@@ -51,10 +52,11 @@ symmetric with an orthonormal basis of eigenvectors `v i` and eigenvalues `μ i`
 `|R(x) - μ j| ≤ (M - m) sin² θ`. -/
 @[book "thm:evc-rayleigh-symmetric"]
 theorem evc_rayleigh_symmetric {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [Fintype ι] [DecidableEq ι] {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (v : OrthonormalBasis ι ℝ E)
+    [Fintype ι] {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (v : OrthonormalBasis ι ℝ E)
     {μ : ι → ℝ} (hv : ∀ i, T (v i) = μ i • v i) {m M : ℝ} (hm : ∀ i, m ≤ μ i)
     (hM : ∀ i, μ i ≤ M) (j : ι) {x : E} (hx : x ≠ 0) :
     |inner ℝ (T x) x / ‖x‖ ^ 2 - μ j| ≤ (M - m) * (1 - (inner ℝ (v j) x / ‖x‖) ^ 2) := by
+  classical
   have hx2 : 0 < ‖x‖ ^ 2 := pow_pos (norm_pos_iff.mpr hx) 2
   have hn : ‖x‖ ^ 2 = ∑ i, inner ℝ (v i) x ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, ← v.sum_inner_mul_inner x x]
@@ -76,7 +78,7 @@ theorem evc_rayleigh_symmetric {E ι : Type*} [NormedAddCommGroup E] [InnerProdu
       (M - m) * (‖x‖ ^ 2 - inner ℝ (v j) x ^ 2) := by
     rw [key, key2, mul_sum]
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => ?_)
-    rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
+    rw [abs_mul, abs_sq]
     have h1 : |μ i - μ j| ≤ M - m := by
       rw [abs_sub_le_iff]
       constructor <;> linarith [hm i, hM i, hm j, hM j]
@@ -195,7 +197,7 @@ theorem evc_companion {F : Type*} [Field F] {p : Polynomial F} (hp : p.Monic) {r
   funext j
   simp only [vecMul, dotProduct, Math3.A2.rcfCompanion, of_apply, Pi.smul_apply, smul_eq_mul]
   by_cases hj : (j : ℕ) + 1 = p.natDegree
-  · simp only [hj, eq_self_iff_true, ↓reduceIte]
+  · simp only [hj, ↓reduceIte]
     have he : Polynomial.eval r p = 0 := hr
     rw [Polynomial.eval_eq_sum_range, sum_range_succ, hp.coeff_natDegree,
       ← Fin.sum_univ_eq_sum_range (fun i => p.coeff i * r ^ i)] at he
@@ -204,7 +206,7 @@ theorem evc_companion {F : Type*} [Field F] {p : Polynomial F} (hp : p.Monic) {r
       rw [← sum_neg_distrib]
       exact sum_congr rfl fun i _ => by ring
     have h3 : r * r ^ (j : ℕ) = r ^ p.natDegree := by
-      rw [← hj, pow_succ, mul_comm]
+      rw [← pow_succ', hj]
     rw [h2, h3]
     linear_combination -he
   · simp only [hj, ↓reduceIte]
@@ -212,7 +214,7 @@ theorem evc_companion {F : Type*} [Field F] {p : Polynomial F} (hp : p.Monic) {r
       have := j.isLt
       omega
     rw [Finset.sum_eq_single ⟨(j : ℕ) + 1, hk⟩]
-    · simp only [Fin.val_mk, eq_self_iff_true, ↓reduceIte, mul_one]
+    · simp only [↓reduceIte, mul_one]
       ring
     · intro i _ hi
       have hi' : (i : ℕ) ≠ (j : ℕ) + 1 := fun h => hi (Fin.ext h)

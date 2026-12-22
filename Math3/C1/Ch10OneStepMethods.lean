@@ -7,6 +7,7 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Tactic.LinearCombination
 import Math3.Core
 
 /-!
@@ -179,6 +180,7 @@ def OsmRungeKutta {s : ℕ} (A : Fin s → Fin s → ℝ) (b c : Fin s → ℝ) 
 def OsmRkExplicit {s : ℕ} (A : Fin s → Fin s → ℝ) : Prop :=
   ∀ i j, i ≤ j → A i j = 0
 
+omit [NormedSpace ℝ E] in
 /-- The error estimate of an embedded pair (`thm:osm-embedded-estimate`): let `y_{n+1}` and
 `ŷ_{n+1}` come from the same `y_n = y(t_n)`, and let the method of order `p` have the local error
 `‖y(t_{n+1}) - y_{n+1}‖ ≤ C h^{p+1}`. Then `y_{n+1} - ŷ_{n+1}` differs from the local error
