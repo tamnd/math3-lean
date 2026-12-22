@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.C1.Ch01FloatingPoint
 import Math3.C1.Ch02NonlinearEquations
+import Math3.C1.Ch03Interpolation
 
 /-!
 # C1 Numerical Analysis

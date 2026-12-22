@@ -131,6 +131,7 @@ theorem nle_aitken {x δ : ℕ → ℝ} {p C : ℝ} (hC : |C| < 1) (hδ : Tendst
       (C - 1 + δ n) ^ 2 / D n * (x n - p) := by
     rw [div_mul_eq_mul_div, div_eq_div_iff (mul_ne_zero hen hn) hn]
     ring
+  dsimp only
   rw [nleAitken, h2 n, hd1, e3, eq_div_iff hen]
   ring
 
@@ -168,7 +169,10 @@ theorem nle_multiple_root {f h : ℝ → ℝ} {p : ℝ} {m : ℕ} (hm : 2 ≤ m)
     eventually_nhdsWithin_of_forall fun x hx => sub_ne_zero.mpr hx
   have hder : ∀ x, deriv f x = (x - p) ^ k * A x := by
     intro x
-    have h1 := (((hasDerivAt_id' x).sub_const p).pow (k + 1)).mul (hd x).hasDerivAt
+    have h0 : HasDerivAt (fun y => y - p) 1 x := (hasDerivAt_sub_const_iff p).mpr (hasDerivAt_id' x)
+    have h1 : HasDerivAt (fun y => (y - p) ^ (k + 1) * h y)
+        (((k + 1 : ℕ) : ℝ) * (x - p) ^ (k + 1 - 1) * 1 * h x + (x - p) ^ (k + 1) * deriv h x) x :=
+      (h0.fun_pow (k + 1)).mul (hd x).hasDerivAt
     rw [show f = fun y => (y - p) ^ (k + 1) * h y from funext hf, h1.deriv]
     simp only [hA, Nat.add_sub_cancel]
     push_cast
@@ -186,6 +190,7 @@ theorem nle_multiple_root {f h : ℝ → ℝ} {p : ℝ} {m : ℕ} (hm : 2 ≤ m)
       rw [mul_comm, ← div_div, div_self hp, sub_div, div_self hk]
     rw [hval] at hlim
     refine hlim.congr' ((hne.and hAev).mono fun x hx => ?_)
+    dsimp only
     rw [nleNewton, hq x hx.1 hx.2, eq_div_iff hx.1]
     ring
   · have hlim : Tendsto (fun x => deriv h x / A x) (𝓝[≠] p)
@@ -195,6 +200,7 @@ theorem nle_multiple_root {f h : ℝ → ℝ} {p : ℝ} {m : ℕ} (hm : 2 ≤ m)
     have e1 : (x - p) * A x / A x = x - p := mul_div_cancel_right₀ _ hx.2
     have e2 : A x - ((k + 1 : ℕ) : ℝ) * h x = (x - p) * deriv h x := by
       simp only [hA]; ring
+    dsimp only
     rw [mul_div_assoc, hq x hx.1 hx.2, eq_div_iff (pow_ne_zero 2 hx.1)]
     calc deriv h x / A x * (x - p) ^ 2 = (x - p) * ((x - p) * deriv h x) / A x := by ring
       _ = (x - p) * (A x - ((k + 1 : ℕ) : ℝ) * h x) / A x := by rw [e2]
