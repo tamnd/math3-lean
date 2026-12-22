@@ -26,10 +26,14 @@ This module states and proves the results of Chapter 13 of the volume D1.
   `min(deg(v_i) + 1, i)` behind the Welsh-Powell bound.
 * The chromatic number of a cycle, two-colorable graphs, bipartite graphs and odd cycles.
 * Kempe chains and the exchange of two colors on a chain.
-* Edge colorings, the chromatic index and the lower bound of Vizing's theorem.
+* Plane drawings with polygonal arcs, planar graphs and the faces of a drawing.
+* Edge colorings, the chromatic index, the lower bound of Vizing's theorem and the chromatic
+  index of the complete graphs.
 
-Mathlib has no plane drawings, so the results on plane graphs, faces, Euler's formula and the
-five color theorem are not stated here.
+Not stated here: Brooks's theorem and its case for graphs that are not regular, the Jordan curve
+theorem for polygons, Euler's formula, the edge bound for planar graphs, the graphs `K_5` and
+`K_{3,3}`, the vertex of degree at most five, Kuratowski's theorem and the six, five and four
+color theorems.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
