@@ -288,7 +288,9 @@ theorem hasFDerivAt_of_hasLineDerivAt_single {g : EuclideanSpace ℝ (Fin n) →
   have hD' : ∀ j, ∀ x ∈ U, HasLineDerivAt ℝ g (D j x) x (e j) := fun j x hx => by
     rw [he]
     exact hD j x hx
-  have hne : ∀ j, ‖e j‖ = 1 := fun j => by rw [he, EuclideanSpace.norm_single, norm_one]
+  have hne : ∀ j, ‖e j‖ = 1 := fun j => by
+    rw [he]
+    exact (PiLp.norm_single (p := 2) (β := fun _ : Fin n => ℝ) j 1).trans norm_one
   rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
   intro c hc0
   obtain ⟨ε, hε, hnε⟩ : ∃ ε : ℝ, 0 < ε ∧ n * ε ≤ c := by
@@ -310,7 +312,7 @@ theorem hasFDerivAt_of_hasLineDerivAt_single {g : EuclideanSpace ℝ (Fin n) →
     by_cases hj : j < n
     · simp only [v, hj, ↓reduceDIte, norm_smul, hne, mul_one]
       exact PiLp.norm_apply_le h _
-    · simpa [v, hj] using norm_nonneg h
+    · simp [v, hj]
   have hqn : q n = a + h := by
     have h1 : ∑ j ∈ Finset.range n, v j = ∑ j : Fin n, h j • e j := by
       rw [← Fin.sum_univ_eq_sum_range]
@@ -405,7 +407,8 @@ theorem c1_implies_differentiable {U : Set (EuclideanSpace ℝ (Fin n))} (hU : I
     {a : EuclideanSpace ℝ (Fin n)} (ha : a ∈ U) :
     DifferentiableAt ℝ f a ∧ ∀ h i, fderiv ℝ f a h i = ∑ j, totJacobian f a i j * h j := by
   have hi : ∀ i, HasFDerivAt (fun x => f x i)
-      (∑ j, totJacobian f a i j • EuclideanSpace.proj j) a := by
+      (∑ j, totJacobian f a i j •
+        (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) a := by
     intro i
     refine hasFDerivAt_of_hasLineDerivAt_single (D := fun j x => totJacobian f x i j) _
       (fun j => ?_) hU ha (fun j x hx => ?_) (fun j => ?_)

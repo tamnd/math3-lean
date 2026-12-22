@@ -5,7 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -42,8 +42,8 @@ on the interval of the parameter count.
 
 Not stated here: the reparametrization by arc length (`thm:arc-length-parametrization`), the
 curvature from any parameter (`prop:curvature-plane-formula`) and the planar curves of zero
-torsion (`prop:cur-torsion-zero-planar`). The second and third Frenet equations are not stated either. The
-algorithm `alg:arc-length` is not formalized.
+torsion (`prop:cur-torsion-zero-planar`). The second and third Frenet equations are not stated
+either. The algorithm `alg:arc-length` is not formalized.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -291,7 +291,7 @@ theorem arc_length_integral {γ γ' : ℝ → EuclideanSpace ℝ (Fin n)} {a b :
   have hVc : ContinuousOn V (Icc a b) := fun x hx => by
     refine Metric.continuousWithinAt_iff.2 fun ε hε => ?_
     obtain ⟨δ, hδ, h⟩ := Metric.continuousWithinAt_iff.1 (hGc x hx) ε hε
-    exact ⟨δ, hδ, fun hy hd => (hVG x hx _ hy).trans_lt (h hy hd)⟩
+    exact ⟨δ, hδ, fun {y} hy hd => (hVG x hx y hy).trans_lt (h hy hd)⟩
   have hVd : ∀ x ∈ Ioo a b, HasDerivWithinAt V ‖γ' x‖ (Ioi x) x := by
     intro x hx
     have hxI : x ∈ Icc a b := Ioo_subset_Icc_self hx
@@ -502,7 +502,10 @@ theorem circle_arc_length {θ : ℝ} (hθ : 0 ≤ θ) :
   have hc : Continuous fun t : ℝ =>
       (WithLp.toLp 2 ![-Real.sin t, Real.cos t] : EuclideanSpace ℝ (Fin 2)) := by
     have h1 : Continuous fun t : ℝ => ![-Real.sin t, Real.cos t] :=
-      continuous_pi fun i => by fin_cases i <;> simp <;> fun_prop
+      continuous_pi fun i => by
+        fin_cases i
+        · simpa using Real.continuous_sin.neg
+        · simpa using Real.continuous_cos
     have h2 : Continuous (WithLp.toLp 2 : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2)) := by
       fun_prop
     exact h2.comp h1
