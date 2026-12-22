@@ -20,6 +20,13 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - P2 Chapter 3 in `Math3.P2`: models, identifiable models, estimators, the bias and the mean squared error and its split into the variance and the squared bias, consistency from a mean squared error that tends to 0, continuous maps of limits in probability and almost surely, the method of moments, sufficiency and the factorization theorem for a finite sample space, exponential families and the joint function of a sample, complete statistics, and the theorem of Rao and Blackwell, with 16 ties.
 - P2 Chapter 4 in `Math3.P2`: the likelihood and the log-likelihood, maximum likelihood estimates and their invariance, the score, the Fisher information, efficient estimators, the observed information, the Kullback-Leibler divergence of two densities and Gibbs' inequality, asymptotically normal estimators and the profile likelihood, with 11 ties.
 - The library `P2` (P2 Statistics), with its root `Math3.P2`, its entry in `volumes.json` and its place in the scripts and in the README.
+- D4, the new library `Math3.D4` for the Probabilistic Method, with Chapters 1 to 6.
+- D4 Chapter 1 in `Math3.D4`: tournaments and the property `S_k`, the theorem of Erdős that a tournament with `S_k` exists when `C(n, k) (1 - 2^{-k})^{n - k} < 1`, hypergraphs, property B and the number `m(k)`, and the bound `m(k) ≥ 2^{k - 1}`, with 6 ties.
+- D4 Chapter 2 in `Math3.D4`: dominating sets and the domination number, and codes with minimum distance `d` and at least `2^{n - 1} / V(n, d - 1)` words, with 2 ties.
+- D4 Chapter 3 in `Math3.D4`: the second moment bound, the sums `μ` and `Δ` and the bound `Var X ≤ μ + Δ` for a count of events, the inequality of Paley and Zygmund, and sets with distinct subset sums, with 5 ties.
+- D4 Chapter 4 in `Math3.D4`: the random graphs `G(n, p)` and `G(n, m)`, monotone and nontrivial properties, threshold functions and sharp thresholds, the maximum density, balanced and strictly balanced graphs, and Rado graphs, with 7 ties.
+- D4 Chapter 5 in `Math3.D4`: the dependency graph of a family of events, with 1 tie.
+- D4 Chapter 6 in `Math3.D4`: common neighbourhoods, the lemma of dependent random choice, and the Ramsey number of a graph, with 3 ties.
 
 ## v0.2.23 (2026-12-22)
 
