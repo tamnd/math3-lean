@@ -1,0 +1,314 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Mathlib.Analysis.Normed.Operator.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Matrix.Mul
+import Math3.Core
+
+/-!
+# C1 Chapter 7: Direct Methods for Linear Systems
+
+The statements of Chapter 7 of C1 Numerical Analysis. The chapter defines forward and back
+substitution, counts the flops of elimination and of a solve, defines the pivot growth factor,
+iterative refinement with its convergence, band matrices, strictly diagonally dominant matrices
+with one step of elimination on them, and fill-in.
+
+These statements are not stated here: the backward error of a triangular solve
+`thm:dls-triangular-backward`, growth under partial pivoting `prop:dls-growth-bound`, the
+backward error of Gaussian elimination `thm:dls-wilkinson` and `cor:dls-normwise`, the LU
+factors of a band matrix `prop:dls-band-lu`, the backward error of Cholesky
+`thm:dls-cholesky-stable`, the Thomas algorithm `prop:dls-thomas`, elimination on the graph
+`prop:dls-graph-elimination`, and the condition of the normal equations
+`prop:dls-normal-equations-condition`.
+-/
+
+namespace Math3.C1
+
+open Finset Matrix Filter Topology
+
+/-! ### Triangular systems -/
+
+/-- Forward substitution (`def:dls-forward-substitution`) for a lower triangular `L`:
+`y_i = (b_i - ∑_{j < i} l_{ij} y_j) / l_{ii}`, from the top down. -/
+@[book "def:dls-forward-substitution"]
+noncomputable def dlsForwardSub {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ)
+    (i : Fin n) : ℝ :=
+  (b i - ∑ j ∈ (univ.filter (· < i)).attach, L i j * dlsForwardSub L b j) / L i i
+termination_by i.val
+decreasing_by exact (mem_filter.mp j.2).2
+
+/-- Back substitution for an upper triangular `U`:
+`x_i = (y_i - ∑_{j > i} u_{ij} x_j) / u_{ii}`, from the bottom up. -/
+noncomputable def dlsBackSub {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ)
+    (i : Fin n) : ℝ :=
+  (y i - ∑ j ∈ (univ.filter (i < ·)).attach, U i j * dlsBackSub U y j) / U i i
+termination_by n - i.val
+decreasing_by
+  have h1 : i.val < (j : Fin n).val := (mem_filter.mp j.2).2
+  omega
+
+/-- Forward substitution solves `L y = b` when `L` is lower triangular with a nonzero
+diagonal. -/
+theorem dlsForwardSub_spec {n : ℕ} {L : Matrix (Fin n) (Fin n) ℝ}
+    (hL : ∀ i j, i < j → L i j = 0) (hd : ∀ i, L i i ≠ 0) (b : Fin n → ℝ) :
+    L *ᵥ dlsForwardSub L b = b := by
+  funext i
+  have hy : L i i * dlsForwardSub L b i =
+      b i - ∑ j ∈ univ.filter (· < i), L i j * dlsForwardSub L b j := by
+    rw [dlsForwardSub, sum_attach (univ.filter (· < i)) (fun j => L i j * dlsForwardSub L b j)]
+    field_simp [hd i]
+  rw [mulVec, dotProduct, ← sum_filter_add_sum_filter_not univ (· < i)]
+  have hrest : ∑ j ∈ univ.filter (fun j => ¬ j < i), L i j * dlsForwardSub L b j =
+      L i i * dlsForwardSub L b i := by
+    rw [sum_eq_single i]
+    · intro j hj hji
+      have : i < j := lt_of_le_of_ne (not_lt.mp (mem_filter.mp hj).2) (Ne.symm hji)
+      rw [hL i j this, zero_mul]
+    · intro hi
+      exact absurd (mem_filter.mpr ⟨mem_univ i, lt_irrefl i⟩) hi
+  rw [hrest, hy]
+  ring
+
+/-! ### Flop counts -/
+
+/-- The flops of LU factorization: step `k` makes `n - k` multipliers and updates an
+`(n - k) × (n - k)` block with one multiplication and one subtraction per entry. With
+`m = n - k` the step costs `m + 2 m²`. -/
+def dlsLUFlops (n : ℕ) : ℕ :=
+  ∑ m ∈ range n, (m + 2 * m ^ 2)
+
+/-- The flops of back substitution: row `n - m` costs `m` multiplications, `m` subtractions and
+one division. -/
+def dlsBackFlops (n : ℕ) : ℕ :=
+  ∑ m ∈ range n, (2 * m + 1)
+
+/-- The flops of forward substitution with a unit diagonal: no division. -/
+def dlsForwardUnitFlops (n : ℕ) : ℕ :=
+  ∑ m ∈ range n, 2 * m
+
+/-- The cost of elimination and of a solve (`prop:dls-flops`): LU factorization costs
+`(2/3) n³ - (1/2) n² - (1/6) n` flops, back substitution `n²`, and forward substitution with a
+unit diagonal `n² - n`. -/
+@[book "prop:dls-flops"]
+theorem dls_flops (n : ℕ) :
+    (dlsLUFlops n : ℝ) = 2 / 3 * n ^ 3 - 1 / 2 * n ^ 2 - 1 / 6 * n ∧
+    (dlsBackFlops n : ℝ) = n ^ 2 ∧ (dlsForwardUnitFlops n : ℝ) = n ^ 2 - n := by
+  refine ⟨?_, ?_, ?_⟩
+  · induction n with
+    | zero => simp [dlsLUFlops]
+    | succ n ih =>
+      rw [dlsLUFlops, sum_range_succ, Nat.cast_add, ← dlsLUFlops, ih]
+      push_cast
+      ring
+  · induction n with
+    | zero => simp [dlsBackFlops]
+    | succ n ih =>
+      rw [dlsBackFlops, sum_range_succ, Nat.cast_add, ← dlsBackFlops, ih]
+      push_cast
+      ring
+  · induction n with
+    | zero => simp [dlsForwardUnitFlops]
+    | succ n ih =>
+      rw [dlsForwardUnitFlops, sum_range_succ, Nat.cast_add, ← dlsForwardUnitFlops, ih]
+      push_cast
+      ring
+
+/-! ### Elimination and the growth factor -/
+
+/-- One step of elimination without pivoting at the pivot `k`: every row `i > k` takes away
+`a_{ik} / a_{kk}` times the row `k`. -/
+noncomputable def dlsElimStep {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if k < i then A i j - A i k / A k k * A k j else A i j
+
+/-- The matrices of elimination: `dlsElim A 0 = A` is `A^{(1)}`, and `dlsElim A (n - 1)` is
+`A^{(n)} = U`. -/
+noncomputable def dlsElim {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℕ → Matrix (Fin n) (Fin n) ℝ
+  | 0 => A
+  | m + 1 => if h : m < n then dlsElimStep (dlsElim A m) ⟨m, h⟩ else dlsElim A m
+
+/-- The pivot growth factor (`def:dls-growth-factor`): the largest entry of all the matrices of
+elimination over the largest entry of `A`. -/
+@[book "def:dls-growth-factor"]
+noncomputable def dlsGrowthFactor {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+  (⨆ (k : Fin n) (i : Fin n) (j : Fin n), |dlsElim A k i j|) / ⨆ (i : Fin n) (j : Fin n), |A i j|
+
+/-! ### Iterative refinement -/
+
+/-- Iterative refinement (`def:dls-refinement`): `solve` stands for the solve with the computed
+factors, and each step adds the correction `solve (b - A x_k)`. -/
+@[book "def:dls-refinement"]
+noncomputable def dlsRefine {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (solve : (Fin n → ℝ) → Fin n → ℝ) (b x₀ : Fin n → ℝ) : ℕ → Fin n → ℝ
+  | 0 => x₀
+  | k + 1 => dlsRefine A solve b x₀ k + solve (b - A *ᵥ dlsRefine A solve b x₀ k)
+
+/-- The convergence of iterative refinement (`thm:dls-refinement`). The computed correction
+satisfies `(A + E_k) d_k = r_k + f_k` with the exact residual `r_k = b - A x_k`, the update
+`x_{k+1} = x_k + d_k` is exact, `‖A⁻¹ E_k‖ ≤ η < 1/2` and `‖A⁻¹ f_k‖ ≤ φ`. Then
+`‖e_{k+1}‖ ≤ η/(1-η) ‖e_k‖ + φ/(1-η)`, and for every `ε > 0` eventually
+`‖e_k‖ ≤ φ/(1 - 2η) + ε`, that is, `limsup ‖e_k‖ ≤ φ/(1 - 2η)`.
+
+In Lean `A` and `E_k` are continuous linear maps of a normed space, and `Ainv` is a left
+inverse of `A`. -/
+@[book "thm:dls-refinement"]
+theorem dls_refinement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (A Ainv : V →L[ℝ] V) (hA : ∀ v, Ainv (A v) = v) (E : ℕ → V →L[ℝ] V) (f : ℕ → V)
+    {x b : V} (hx : A x = b) (xs d : ℕ → V) (hd : ∀ k, A (d k) + E k (d k) = (b - A (xs k)) + f k)
+    (hxs : ∀ k, xs (k + 1) = xs k + d k) {η φ : ℝ} (hη : η < 1 / 2)
+    (hE : ∀ k, ‖Ainv.comp (E k)‖ ≤ η) (hf : ∀ k, ‖Ainv (f k)‖ ≤ φ) :
+    (∀ k, ‖xs (k + 1) - x‖ ≤ η / (1 - η) * ‖xs k - x‖ + φ / (1 - η)) ∧
+    ∀ ε > 0, ∀ᶠ k in atTop, ‖xs k - x‖ ≤ φ / (1 - 2 * η) + ε := by
+  have hη0 : 0 ≤ η := (norm_nonneg _).trans (hE 0)
+  have h1η : 0 < 1 - η := by linarith
+  have hdk : ∀ k, d k = (x - xs k) + Ainv (f k) - Ainv.comp (E k) (d k) := by
+    intro k
+    have h1 := congrArg Ainv (hd k)
+    rw [map_add, map_add, hA, ← hx, ← map_sub, hA] at h1
+    rw [ContinuousLinearMap.comp_apply, ← h1]
+    abel
+  have hek : ∀ k, xs (k + 1) - x = Ainv (f k) - Ainv.comp (E k) (d k) := by
+    intro k
+    rw [hxs]
+    nth_rw 1 [hdk k]
+    abel
+  have hop : ∀ k, ‖Ainv.comp (E k) (d k)‖ ≤ η * ‖d k‖ := fun k =>
+    ((Ainv.comp (E k)).le_opNorm (d k)).trans (mul_le_mul_of_nonneg_right (hE k) (norm_nonneg _))
+  have hstep : ∀ k, ‖xs (k + 1) - x‖ ≤ η / (1 - η) * ‖xs k - x‖ + φ / (1 - η) := by
+    intro k
+    have n1 : ‖d k‖ ≤ ‖xs k - x‖ + φ + η * ‖d k‖ := by
+      have a1 := norm_sub_le ((x - xs k) + Ainv (f k)) (Ainv.comp (E k) (d k))
+      have a2 := norm_add_le (x - xs k) (Ainv (f k))
+      rw [norm_sub_rev] at a2
+      rw [← hdk k] at a1
+      linarith [hf k, hop k]
+    have n2 : ‖xs (k + 1) - x‖ ≤ φ + η * ‖d k‖ := by
+      rw [hek k]
+      linarith [norm_sub_le (Ainv (f k)) (Ainv.comp (E k) (d k)), hf k, hop k]
+    rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ h1η]
+    have m1 := mul_le_mul_of_nonneg_left n2 h1η.le
+    have m2 := mul_le_mul_of_nonneg_left n1 hη0
+    nlinarith
+  refine ⟨hstep, fun ε hε => ?_⟩
+  set q := η / (1 - η) with hq
+  set C := φ / (1 - 2 * η) with hCdef
+  have h2η : 0 < 1 - 2 * η := by linarith
+  have hq0 : 0 ≤ q := div_nonneg hη0 h1η.le
+  have hq1 : q < 1 := by rw [hq, div_lt_one h1η]; linarith
+  have hC : q * C + φ / (1 - η) = C := by
+    rw [hq, hCdef, div_mul_div_comm, div_add_div _ _ (mul_pos h1η h2η).ne' h1η.ne',
+      div_eq_div_iff (mul_pos (mul_pos h1η h2η) h1η).ne' h2η.ne']
+    ring
+  have hbound : ∀ k, ‖xs k - x‖ ≤ q ^ k * ‖xs 0 - x‖ + C := by
+    intro k
+    induction k with
+    | zero =>
+      have hC0 : 0 ≤ C := div_nonneg ((norm_nonneg _).trans (hf 0)) h2η.le
+      rw [pow_zero, one_mul]
+      linarith
+    | succ k ih =>
+      calc ‖xs (k + 1) - x‖ ≤ q * ‖xs k - x‖ + φ / (1 - η) := hstep k
+        _ ≤ q * (q ^ k * ‖xs 0 - x‖ + C) + φ / (1 - η) := by gcongr
+        _ = q ^ (k + 1) * ‖xs 0 - x‖ + C := by rw [pow_succ]; linear_combination hC
+  have ht : Tendsto (fun k => q ^ k * ‖xs 0 - x‖) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const ‖xs 0 - x‖
+  filter_upwards [ht.eventually_lt_const hε] with k hk
+  linarith [hbound k]
+
+/-! ### Band matrices and diagonal dominance -/
+
+/-- A band matrix (`def:dls-band`) with the lower bandwidth `p` and the upper bandwidth `q`:
+`a_{ij} = 0` whenever `i > j + p` or `j > i + q`. -/
+@[book "def:dls-band"]
+def DlsBand {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (p q : ℕ) : Prop :=
+  ∀ i j : Fin n, (j.val + p < i.val ∨ i.val + q < j.val) → A i j = 0
+
+/-- A tridiagonal matrix: a band matrix with `p = q = 1`. -/
+def DlsTridiagonal {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  DlsBand A 1 1
+
+/-- Strictly diagonally dominant by rows (`def:dls-diagonally-dominant`):
+`|a_{ii}| > ∑_{j ≠ i} |a_{ij}|` for every `i`. -/
+@[book "def:dls-diagonally-dominant"]
+def DlsStrictDiagDom {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∀ i, ∑ j ∈ univ.erase i, |A i j| < |A i i|
+
+/-- Strictly diagonally dominant by columns: the transpose is strictly diagonally dominant by
+rows. -/
+def DlsStrictDiagDomCols {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  DlsStrictDiagDom Aᵀ
+
+/-- The block that remains after one step of elimination with the pivot `a_{00}`:
+`s_{ij} = a_{i+1,j+1} - a_{i+1,0} / a_{00} · a_{0,j+1}`. -/
+noncomputable def dlsSchur {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => A i.succ j.succ - A i.succ 0 / A 0 0 * A 0 j.succ
+
+/-- Elimination on diagonally dominant matrices (`thm:dls-diagonal-dominance`), one step: if `A`
+is strictly diagonally dominant by rows, the pivot `a_{00}` is not zero, the remaining block is
+strictly diagonally dominant by rows, and its row sums `∑_j |s_{ij}|` are at most those of `A`.
+
+Repeating the step, elimination without pivoting runs to the end. Every entry of every block is
+at most its row sum, which is at most the row sum `∑_j |a_{ij}| < 2 |a_{ii}|` of `A`, so the
+growth factor is at most `2`. -/
+@[book "thm:dls-diagonal-dominance"]
+theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
+    (hA : DlsStrictDiagDom A) :
+    A 0 0 ≠ 0 ∧ DlsStrictDiagDom (dlsSchur A) ∧
+      ∀ i, ∑ j, |dlsSchur A i j| ≤ ∑ j, |A i.succ j| := by
+  have hrow : ∀ i, ∑ j, |A i j| - |A i i| < |A i i| := fun i => by
+    have := hA i
+    rwa [sum_erase_eq_sub (mem_univ i)] at this
+  have h0 := hrow 0
+  rw [Fin.sum_univ_succ] at h0
+  have hR0 : 0 ≤ ∑ j : Fin n, |A 0 j.succ| := sum_nonneg fun j _ => abs_nonneg _
+  have hp : A 0 0 ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at h0
+    linarith
+  have hpabs : 0 < |A 0 0| := abs_pos.mpr hp
+  have hr : ∀ i : Fin n, |A i.succ 0 / A 0 0| * |A 0 0| = |A i.succ 0| := fun i => by
+    rw [abs_div, div_mul_cancel₀ _ hpabs.ne']
+  have hrR : ∀ i : Fin n, |A i.succ 0 / A 0 0| * ∑ j : Fin n, |A 0 j.succ| ≤ |A i.succ 0| :=
+    fun i => by
+      rw [← hr i]
+      exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+  have hterm : ∀ (i j : Fin n),
+      |dlsSchur A i j| ≤ |A i.succ j.succ| + |A i.succ 0 / A 0 0| * |A 0 j.succ| := by
+    intro i j
+    rw [dlsSchur, ← abs_mul]
+    exact abs_sub _ _
+  refine ⟨hp, fun i => ?_, fun i => ?_⟩
+  · have hsum : ∑ j ∈ univ.erase i, |dlsSchur A i j| ≤
+        (∑ j : Fin n, |A i.succ j.succ| - |A i.succ i.succ|) +
+          |A i.succ 0 / A 0 0| * (∑ j : Fin n, |A 0 j.succ| - |A 0 i.succ|) := by
+      refine (sum_le_sum fun j _ => hterm i j).trans (le_of_eq ?_)
+      rw [sum_add_distrib, ← mul_sum, sum_erase_eq_sub (mem_univ i),
+        sum_erase_eq_sub (mem_univ i)]
+    have hdiag : |A i.succ i.succ| - |A i.succ 0 / A 0 0| * |A 0 i.succ| ≤ |dlsSchur A i i| := by
+      rw [dlsSchur, ← abs_mul]
+      exact abs_sub_abs_le_abs_sub _ _
+    have hi := hrow i.succ
+    rw [Fin.sum_univ_succ] at hi
+    have := hrR i
+    linarith
+  · calc ∑ j, |dlsSchur A i j|
+        ≤ ∑ j, (|A i.succ j.succ| + |A i.succ 0 / A 0 0| * |A 0 j.succ|) :=
+          sum_le_sum fun j _ => hterm i j
+      _ = ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0 / A 0 0| * ∑ j : Fin n, |A 0 j.succ| := by
+          rw [sum_add_distrib, mul_sum]
+      _ ≤ ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0| := by linarith [hrR i]
+      _ = ∑ j, |A i.succ j| := by rw [Fin.sum_univ_succ]; ring
+
+/-! ### Fill-in -/
+
+/-- The fill-in (`def:dls-fill-in`) of a factorization `A = L U`: the entries `(i, j)` with
+`a_{ij} = 0` and `l_{ij} ≠ 0` or `u_{ij} ≠ 0`. -/
+@[book "def:dls-fill-in"]
+def dlsFillIn {n : ℕ} (A L U : Matrix (Fin n) (Fin n) ℝ) : Set (Fin n × Fin n) :=
+  {p | A p.1 p.2 = 0 ∧ (L p.1 p.2 ≠ 0 ∨ U p.1 p.2 ≠ 0)}
+
+end Math3.C1
