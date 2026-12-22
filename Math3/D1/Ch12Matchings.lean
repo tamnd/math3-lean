@@ -28,6 +28,9 @@ This module states and proves the results of Chapter 12 of the volume D1.
   that it returns a matching.
 * Tutte's theorem, from Mathlib's `SimpleGraph.tutte`.
 
+Not stated here: the correctness of the bipartite matching algorithm, the vertex cover and the
+Hall set from its last search, the theorem of Gale and Shapley, and Petersen's theorem.
+
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
 -/

@@ -25,6 +25,8 @@ This module states and proves the results of Chapter 11 of the volume D1.
   the bound on the height of a binary tree.
 * The Prüfer code of a tree and the decoding of a code as programs that run.
 
+Not stated here: the degrees in the Prüfer code, Cayley's formula and the matrix-tree theorem.
+
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
 -/
