@@ -5,3 +5,4 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.P2.Ch01DescriptiveStatistics
 import Math3.P2.Ch02SamplingLaws
+import Math3.P2.Ch03PointEstimation
