@@ -249,7 +249,7 @@ theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod 
       field_simp
     rw [hθ, Real.sin_nat_mul_pi]
   rw [hfun]
-  refine ((HasDerivAt.sum fun k _ => tgi_hasDerivAt_term (tgiCoeff f k) k _).add
+  refine ((HasDerivAt.fun_sum fun k _ => tgi_hasDerivAt_term (tgiCoeff f k) k _).add
     hcos).congr_deriv ?_
   rw [hsin, neg_zero, zero_mul, Complex.ofReal_zero, mul_zero, add_zero]
   -- The term `k = n` has the multiplier `0`, so the sum runs over `-n < k ≤ n`.
@@ -273,7 +273,7 @@ theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod 
   rw [hc, tgiSpecMult]
   rcases lt_trichotomy m (N / 2) with h | h | h
   · rw [ZMod.valMinAbs_natCast_of_le_half h.le,
-      ite_eq_right (show (m : ℤ) ≠ ((N / 2 : ℕ) : ℤ) by omega), ite_eq_left h]
+      ite_eq_right (show (m : ℤ) ≠ ((N / 2 : ℕ) : ℤ) by omega), ite_eq_left h, Int.cast_natCast]
   · rw [ZMod.valMinAbs_natCast_of_le_half h.le,
       ite_eq_left (show (m : ℤ) = ((N / 2 : ℕ) : ℤ) by omega),
       ite_eq_right (show ¬m < N / 2 by omega), ite_eq_left h]
