@@ -155,12 +155,11 @@ theorem flp_exists_near {β p : ℕ} (hβ : 2 ≤ β) (hp : 1 ≤ p) {emin emax 
 /-- **The rounding error is relative.** Let `β ^ e_min ≤ |x| ≤ x_max`, and let `y` be a number
 of the system nearest to `x`. Then `y = x (1 + δ)` and `y = x / (1 + η)` with `|δ|, |η| ≤ u`.
 
-In Lean: `fl(x)` is any nearest number `y` of the system, so the rule for ties does not
-matter, and `x_max = (β ^ p - 1) β ^ (e_max - p + 1)`. -/
+In Lean: `fl(x)` is any number `y` that is at least as near to `x` as each number of the
+system, so the rule for ties does not matter, and `x_max = (β ^ p - 1) β ^ (e_max - p + 1)`. -/
 @[book "thm:flp-rounding"]
 theorem flp_rounding {β p : ℕ} (hβ : 2 ≤ β) (hp : 1 ≤ p) {emin emax : ℤ} {x y : ℝ}
     (hx1 : (β : ℝ) ^ emin ≤ |x|) (hx2 : |x| ≤ ((β : ℝ) ^ p - 1) * (β : ℝ) ^ (emax - p + 1))
-    (hy : y ∈ flpSystem β p emin emax)
     (hnear : ∀ z ∈ flpSystem β p emin emax, |y - x| ≤ |z - x|) :
     (∃ δ, |δ| ≤ flpUnitRoundoff β p ∧ y = x * (1 + δ)) ∧
       ∃ η, |η| ≤ flpUnitRoundoff β p ∧ y = x / (1 + η) := by
@@ -285,7 +284,7 @@ noncomputable def flpGamma (u : ℝ) (n : ℕ) : ℝ :=
   n * u / (1 - n * u)
 
 /-- One more factor `1 + δ` with `|δ| ≤ u` raises the bound `(1 + u) ^ k - 1` by one power. -/
-theorem flp_factor_step {u a d : ℝ} {k : ℕ} (hu : 0 ≤ u) (ha : |a| ≤ (1 + u) ^ k - 1)
+theorem flp_factor_step {u a d : ℝ} {k : ℕ} (ha : |a| ≤ (1 + u) ^ k - 1)
     (hd : |d| ≤ u) : |(1 + a) * (1 + d) - 1| ≤ (1 + u) ^ (k + 1) - 1 := by
   have hA : 0 ≤ (1 + u) ^ k - 1 := le_trans (abs_nonneg a) ha
   rw [show (1 + a) * (1 + d) - 1 = a + d + a * d by ring]
@@ -325,7 +324,7 @@ def flpRecSum (fadd : ℝ → ℝ → ℝ) (x : ℕ → ℝ) : ℕ → ℝ
   | n + 1 => fadd (flpRecSum fadd x n) (x (n + 1))
 
 /-- The backward form of recursive summation with the bounds `(1 + u) ^ k - 1`. -/
-theorem flp_recSum_aux {u : ℝ} (hu : 0 ≤ u) {fadd : ℝ → ℝ → ℝ}
+theorem flp_recSum_aux {u : ℝ} {fadd : ℝ → ℝ → ℝ}
     (hfl : FlpStandardModel u (· + ·) fadd) (x : ℕ → ℝ) (n : ℕ) :
     ∃ θ : ℕ → ℝ, flpRecSum fadd x n = ∑ i ∈ range (n + 1), x i * (1 + θ i) ∧
       ∀ i ≤ n, |θ i| ≤ (1 + u) ^ (n + 1 - max i 1) - 1 := by
@@ -348,7 +347,7 @@ theorem flp_recSum_aux {u : ℝ} (hu : 0 ≤ u) {fadd : ℝ → ℝ → ℝ}
       by_cases h : i = n + 1
       · rw [ite_eq_left h, show n + 1 + 1 - max i 1 = 1 by omega]; simpa using hδ
       · rw [ite_eq_right h]
-        have := flp_factor_step hu (hθ i (by omega)) hδ
+        have := flp_factor_step (hθ i (by omega)) hδ
         rwa [show n + 1 - max i 1 + 1 = n + 1 + 1 - max i 1 by omega] at this
 
 /-- **Error of recursive summation.** The sum `ŝ` of `x₀, …, x_n` computed from left to right
@@ -364,7 +363,7 @@ theorem flp_recursive_sum {u : ℝ} (hu : 0 ≤ u) {fadd : ℝ → ℝ → ℝ}
       |θ 0| ≤ flpGamma u n ∧ ∀ i ∈ Icc 1 n, |θ i| ≤ flpGamma u (n + 1 - i)) ∧
     |flpRecSum fadd x n - ∑ i ∈ range (n + 1), x i| ≤
       flpGamma u n * ∑ i ∈ range (n + 1), |x i| := by
-  obtain ⟨θ, hs, hθ⟩ := flp_recSum_aux hu hfl x n
+  obtain ⟨θ, hs, hθ⟩ := flp_recSum_aux hfl x n
   have h1u : 1 ≤ 1 + u := by linarith
   have hall : ∀ i ≤ n, |θ i| ≤ flpGamma u n := fun i hi =>
     (hθ i hi).trans ((sub_le_sub_right (pow_le_pow_right₀ h1u (by omega)) 1).trans
@@ -589,7 +588,7 @@ theorem flp_horner_exact (x : ℝ) (a : ℕ → ℝ) (n : ℕ) :
     ring
 
 /-- The backward form of Horner's method with the bounds `(1 + u) ^ (2 n) - 1`. -/
-theorem flp_horner_aux {u : ℝ} (hu : 0 ≤ u) {fadd fmul : ℝ → ℝ → ℝ}
+theorem flp_horner_aux {u : ℝ} {fadd fmul : ℝ → ℝ → ℝ}
     (hadd : FlpStandardModel u (· + ·) fadd) (hmul : FlpStandardModel u (· * ·) fmul) (x : ℝ)
     (n : ℕ) : ∀ a : ℕ → ℝ, ∃ θ : ℕ → ℝ,
       flpHorner fadd fmul x a n = ∑ i ∈ range (n + 1), a i * (1 + θ i) * x ^ i ∧
@@ -620,8 +619,8 @@ theorem flp_horner_aux {u : ℝ} (hu : 0 ≤ u) {fadd fmul : ℝ → ℝ → ℝ
           _ ≤ (1 + u) ^ (2 * (n + 1)) - 1 :=
             sub_le_sub_right (pow_le_pow_right₀ h1u (by omega)) 1
       · rw [ite_eq_right h]
-        have h1 := flp_factor_step hu (hθ (i - 1) (by simp at hi ⊢; omega)) hε
-        have h2 := flp_factor_step hu h1 hδ
+        have h1 := flp_factor_step (hθ (i - 1) (by simp at hi ⊢; omega)) hε
+        have h2 := flp_factor_step h1 hδ
         rw [show (1 + ((1 + θ (i - 1)) * (1 + ε) - 1)) * (1 + δ) - 1 =
           (1 + θ (i - 1)) * (1 + ε) * (1 + δ) - 1 by ring] at h2
         rwa [show 2 * n + 1 + 1 = 2 * (n + 1) by ring] at h2
@@ -636,7 +635,7 @@ theorem flp_horner_backward {u : ℝ} (hu : 0 ≤ u) {fadd fmul : ℝ → ℝ �
       ∀ i ∈ range (n + 1), |θ i| ≤ flpGamma u (2 * n)) ∧
     |flpHorner fadd fmul x a n - ∑ i ∈ range (n + 1), a i * x ^ i| ≤
       flpGamma u (2 * n) * ∑ i ∈ range (n + 1), |a i| * |x| ^ i := by
-  obtain ⟨θ, hs, hθ⟩ := flp_horner_aux hu hadd hmul x n a
+  obtain ⟨θ, hs, hθ⟩ := flp_horner_aux hadd hmul x n a
   have hg : (1 + u) ^ (2 * n) - 1 ≤ flpGamma u (2 * n) :=
     flp_pow_le_gamma hu (by push_cast; linarith)
   have hall : ∀ i ∈ range (n + 1), |θ i| ≤ flpGamma u (2 * n) := fun i hi => (hθ i hi).trans hg
