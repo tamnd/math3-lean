@@ -142,12 +142,13 @@ theorem lmm_unstable_example (t₀ h ε : ℝ) :
 /-! ### Convergence -/
 
 /-- A convergent multistep method (`def:lmm-convergent`): for every problem `y' = f(t, y)` on
-`[t₀, T]` in `ℝ^d` with a continuous `f` that is Lipschitz in `y`, and for all computed values `y_n(h)`
-whose starting errors `max_{j < k} ‖y(t_j) - y_j‖` tend to `0` as `h → 0⁺`, the errors
+`[t₀, T]` in `ℝ^d` with a continuous `f` that is Lipschitz in `y`, and for all computed values
+`y_n(h)` whose starting errors `max_{j < k} ‖y(t_j) - y_j‖` tend to `0` as `h → 0⁺`, the errors
 `max_{t_n ≤ T} ‖y(t_n) - y_n‖` tend to `0`. -/
 @[book "def:lmm-convergent"]
 def LmmConvergent {k : ℕ} (M : LmmMethod k) : Prop :=
-  ∀ (d : ℕ) (f : ℝ → (Fin d → ℝ) → Fin d → ℝ) (y : ℝ → Fin d → ℝ) (t₀ T : ℝ), Continuous (Function.uncurry f) →
+  ∀ (d : ℕ) (f : ℝ → (Fin d → ℝ) → Fin d → ℝ) (y : ℝ → Fin d → ℝ) (t₀ T : ℝ),
+    Continuous (Function.uncurry f) →
     (∃ L, ∀ t u w, ‖f t u - f t w‖ ≤ L * ‖u - w‖) →
     (∀ t ∈ Set.Icc t₀ T, HasDerivWithinAt y (f t (y t)) (Set.Icc t₀ T) t) →
     ∀ ys : ℝ → ℕ → Fin d → ℝ,
