@@ -13,6 +13,7 @@ import Math3.C1.Ch07DirectMethods
 import Math3.C1.Ch08IterativeMethods
 import Math3.C1.Ch09EigenvalueComputation
 import Math3.C1.Ch10OneStepMethods
+import Math3.C1.Ch11MultistepMethods
 
 /-!
 # C1 Numerical Analysis
