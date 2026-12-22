@@ -5,6 +5,8 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.A7.Ch01PrimeSpectrum
 import Math3.A7.Ch02Localization
+import Math3.A7.Ch03NoetherianArtinian
+import Math3.A7.Ch04PrimaryDecomposition
 
 /-!
 # A7 Commutative Algebra
