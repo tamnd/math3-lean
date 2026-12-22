@@ -226,13 +226,19 @@ theorem amz_log_factorial_lower (n : ℕ) (hn : 2 ≤ n) :
     n * Real.log n - (n - 1) ≤ Real.log n.factorial := by
   have h := Stirling.le_log_factorial_stirling (n := n) (by omega)
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hpi := Real.pi_gt_three
+  have hnpos : (0 : ℝ) < n := by linarith
+  have hpi := Real.two_le_pi
   have he := Real.exp_one_lt_d9
+  have h0 := Real.exp_pos 1
   have h2 : (2 : ℝ) ≤ Real.log (2 * Real.pi * n) := by
-    rw [Real.le_log_iff_exp_le (by positivity), show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
-    have h0 := Real.exp_pos 1
-    nlinarith
-  rw [Real.log_mul (by positivity) (by positivity)] at h2
+    rw [Real.le_log_iff_exp_le (mul_pos (by positivity) hnpos)]
+    have e2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by
+      rw [← Real.exp_add]
+      norm_num
+    have h8 : Real.exp 1 * Real.exp 1 < 8 := by nlinarith
+    have h8' : (8 : ℝ) ≤ 2 * Real.pi * n := by nlinarith
+    linarith
+  rw [Real.log_mul (by positivity) (ne_of_gt hnpos)] at h2
   linarith
 
 theorem amz_log_factorial_upper (n : ℕ) (hn : 2 ≤ n) :
@@ -370,9 +376,15 @@ theorem amzIncr_flips (l : List Bool) :
   | nil => rfl
   | cons b l ih =>
     cases b
-    · simp [amzIncr]
-    · simp only [amzIncr, List.count_cons_self, List.count_cons] at ih ⊢
-      simp only [beq_self_eq_true, Bool.false_eq_true, ↓reduceIte] at ih ⊢
+    · change 1 + List.count true (true :: l) = List.count true (false :: l) + 2
+      have e : List.count true (false :: l) = List.count true l := by simp
+      rw [List.count_cons_self, e]
+      omega
+    · change (amzIncr l).2 + 1 + List.count true (false :: (amzIncr l).1) =
+        List.count true (true :: l) + 2
+      have e : List.count true (false :: (amzIncr l).1) = List.count true (amzIncr l).1 := by
+        simp
+      rw [List.count_cons_self, e]
       omega
 
 theorem amzIncr_digits (m : ℕ) (L : List Bool) (hL : L.map Bool.toNat = Nat.digits 2 m) :
@@ -413,7 +425,12 @@ theorem amzRun_digits (n : ℕ) : (amzRun n).1.map Bool.toNat = Nat.digits 2 n :
 theorem amz_sum_toNat (l : List Bool) : (l.map Bool.toNat).sum = l.count true := by
   induction l with
   | nil => rfl
-  | cons b l ih => cases b <;> simp [List.count_cons, ih] <;> omega
+  | cons b l ih =>
+    rw [List.map_cons, List.sum_cons, ih]
+    cases b
+    · simp
+    · rw [List.count_cons_self, Bool.toNat_true]
+      omega
 
 theorem amzRun_flips (n : ℕ) : (amzRun n).2 + (amzRun n).1.count true = 2 * n := by
   induction n with
@@ -445,7 +462,7 @@ theorem amz_counter (n : ℕ) :
         rw [List.sum_cons] at hL
         rw [Nat.ofDigits_cons, ih (by omega)]
         omega
-    have := hz _ (by omega)
+    have := hz (Nat.digits 2 n) (by omega)
     rw [Nat.ofDigits_digits] at this
     omega
   omega
@@ -486,8 +503,9 @@ theorem amzArr_appends (k : ℕ) (hk : 1 ≤ k) :
     set c := (amzFinal amzArrStep (0, 0) (List.replicate k .append)).2 with hc
     have hfin : amzFinal amzArrStep (0, 0) (List.replicate (k + 1) .append) =
         amzArrStep (k, c) .append := by
-      rw [amzFinal, List.replicate_succ', List.foldl_append, ← amzFinal, h1]
-      rfl
+      rw [amzFinal, List.replicate_succ', List.foldl_append]
+      change amzArrStep (amzFinal amzArrStep (0, 0) (List.replicate k .append)) .append = _
+      rw [h1]
     have htot : amzTotal amzArrStep amzArrCost (0, 0) (List.replicate (k + 1) .append) =
         amzTotal amzArrStep amzArrCost (0, 0) (List.replicate k .append) +
           amzArrCost (k, c) .append := by
@@ -503,18 +521,35 @@ theorem amzArr_appends (k : ℕ) (hk : 1 ≤ k) :
           ring
       rw [List.replicate_succ', key, h1]
     rw [hfin, htot]
-    unfold amzArrStep amzArrCost
     by_cases hkc : k = c
-    · simp only [hkc, ↓reduceIte] at h4 ⊢
-      refine ⟨rfl, by omega, by omega, ?_⟩
-      have : (1 : ℕ) ≤ c := by omega
-      rw [Nat.cast_max, Nat.cast_one, max_eq_right (by push_cast; linarith)]
-      push_cast
-      linarith
-    · simp only [hkc, ↓reduceIte]
-      refine ⟨rfl, by omega, by omega, ?_⟩
-      push_cast
-      linarith
+    · have hm : max 1 (2 * c) = 2 * c := max_eq_right (by omega)
+      have e1 : amzArrStep (k, c) .append = (k + 1, 2 * c) := by
+        simp [amzArrStep, hkc, hm]
+      have e2 : amzArrCost (k, c) .append = k + 1 := by
+        simp [amzArrCost, hkc]
+      rw [e1, e2]
+      refine ⟨rfl, ?_, ?_, ?_⟩
+      · change k + 1 ≤ 2 * c
+        omega
+      · change 2 * c < 2 * (k + 1)
+        omega
+      · change _ ≤ ((k + 1 : ℕ) : ℝ) - 1 + ((2 * c : ℕ) : ℝ)
+        have hkc' : (k : ℝ) = c := by exact_mod_cast hkc
+        push_cast
+        linarith
+    · have e1 : amzArrStep (k, c) .append = (k + 1, c) := by
+        simp [amzArrStep, hkc]
+      have e2 : amzArrCost (k, c) .append = 1 := by
+        simp [amzArrCost, hkc]
+      rw [e1, e2]
+      refine ⟨rfl, ?_, ?_, ?_⟩
+      · change k + 1 ≤ c
+        omega
+      · change c < 2 * (k + 1)
+        omega
+      · change _ ≤ ((k + 1 : ℕ) : ℝ) - 1 + (c : ℝ)
+        push_cast
+        linarith
 
 /-- Start with an empty dynamic array. Then `n` appends cost fewer than `3n` steps. -/
 @[book "thm:amz-dynamic-array"]
@@ -534,33 +569,43 @@ noncomputable def amzArrPotential (s : ℕ × ℕ) : ℝ :=
 def AmzArrInv (s : ℕ × ℕ) : Prop :=
   s.1 ≤ s.2 ∧ (s.2 = 0 ∨ ∃ j, s.2 = 2 ^ j)
 
+theorem amzArrInv_iff (n c : ℕ) :
+    AmzArrInv (n, c) ↔ n ≤ c ∧ (c = 0 ∨ ∃ j, c = 2 ^ j) :=
+  Iff.rfl
+
 theorem amzArrInv_step (s : ℕ × ℕ) (o : AmzArrOp) (h : AmzArrInv s) :
     AmzArrInv (amzArrStep s o) := by
   obtain ⟨n, c⟩ := s
-  obtain ⟨h1, h2⟩ := h
+  obtain ⟨h1, h2⟩ := (amzArrInv_iff n c).1 h
   cases o
-  · unfold amzArrStep
+  · change AmzArrInv (if n = c then (n + 1, max 1 (2 * c)) else (n + 1, c))
     split_ifs with hnc
-    · refine ⟨by simp only; omega, Or.inr ?_⟩
-      rcases h2 with h2 | ⟨j, hj⟩
-      · exact ⟨0, by simp only at h2 ⊢; omega⟩
-      · refine ⟨j + 1, ?_⟩
-        simp only at hj ⊢
-        rw [hj, pow_succ]
-        have := Nat.one_le_two_pow (n := j)
-        omega
-    · exact ⟨by simp only at h1 hnc ⊢; omega, h2⟩
-  · unfold amzArrStep
+    · subst hnc
+      rw [amzArrInv_iff]
+      rcases h2 with rfl | ⟨j, rfl⟩
+      · exact ⟨by norm_num, Or.inr ⟨0, by norm_num⟩⟩
+      · have hj := Nat.one_le_two_pow (n := j)
+        have hm : max 1 (2 * 2 ^ j) = 2 ^ j * 2 := by
+          rw [max_eq_right (by omega), mul_comm]
+        rw [hm]
+        exact ⟨by omega, Or.inr ⟨j + 1, (pow_succ 2 j).symm⟩⟩
+    · rw [amzArrInv_iff]
+      exact ⟨by omega, h2⟩
+  · change AmzArrInv
+      (if n = 0 then (n, c) else if 4 * (n - 1) < c then (n - 1, c / 2) else (n - 1, c))
     split_ifs with h0 h4
-    · exact ⟨h1, h2⟩
-    · refine ⟨by simp only at h4 ⊢; omega, ?_⟩
-      rcases h2 with h2 | ⟨j, hj⟩
-      · exact Or.inl (by simp only at h2 ⊢; omega)
-      · simp only at hj ⊢
-        rcases j with _ | j
-        · exact Or.inl (by rw [hj]; rfl)
-        · exact Or.inr ⟨j, by rw [hj, pow_succ, Nat.mul_div_cancel _ (by norm_num)]⟩
-    · exact ⟨by simp only at h1 ⊢; omega, h2⟩
+    · exact (amzArrInv_iff n c).2 ⟨h1, h2⟩
+    · rw [amzArrInv_iff]
+      rcases h2 with rfl | ⟨j, rfl⟩
+      · exfalso
+        omega
+      · rcases j with _ | j
+        · exact ⟨by omega, Or.inl (by norm_num)⟩
+        · rw [pow_succ, Nat.mul_div_cancel _ (by norm_num)]
+          rw [pow_succ] at h4
+          exact ⟨by omega, Or.inr ⟨j, rfl⟩⟩
+    · rw [amzArrInv_iff]
+      exact ⟨by omega, h2⟩
 
 theorem amzArr_amortized (s : ℕ × ℕ) (o : AmzArrOp) (h : AmzArrInv s) :
     amzPotentialCost amzArrStep amzArrCost amzArrPotential s o ≤ 3 := by
@@ -578,8 +623,9 @@ theorem amzArr_amortized (s : ℕ × ℕ) (o : AmzArrOp) (h : AmzArrInv s) :
       · have hmax : max 1 (2 * n) = 2 * n := max_eq_right (by omega)
         rw [hmax]
         push_cast
-        have e1 : max (2 * ((n : ℝ) + 1) - 2 * n) (2 * n / 2 - (n + 1)) = 2 :=
-          max_eq_left (by linarith)
+        have e1 : max (2 * ((n : ℝ) + 1) - 2 * n) (2 * n / 2 - (n + 1)) = 2 := by
+          rw [max_eq_left (by linarith)]
+          ring
         have e2 : max (2 * (n : ℝ) - n) (n / 2 - n) = n := by
           rw [max_eq_left (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith)]
           ring
@@ -650,7 +696,7 @@ theorem amz_shrinking_array (os : List AmzArrOp) :
   have h1 := (amz_potential_method amzArrStep amzArrCost (0, 0) amzArrPotential hΦ os).2
   have h2 := amzTotal_le amzArrStep _ AmzArrInv amzArrInv_step (fun _ => 3)
     (fun s o h => amzArr_amortized s o h) (0, 0) ⟨le_rfl, Or.inl rfl⟩ os
-  simp only [List.map_const', List.sum_replicate, smul_eq_mul] at h2
+  simp only [List.map_const', List.sum_replicate, nsmul_eq_mul] at h2
   linarith
 
 /-! ### The queue from two stacks -/
@@ -758,7 +804,26 @@ theorem amz_two_stack_queue {α : Type*} (os : List (AmzQOp α)) :
       induction l with
       | nil => simp
       | cons o l ih =>
-        cases o <;> simp [AmzQOp.isEnqueue, List.filter_cons, ih] <;> ring
+        simp only [List.map_cons, List.sum_cons]
+        rw [ih]
+        cases o with
+        | enqueue x =>
+          have e0 : (if (AmzQOp.enqueue x : AmzQOp α).isEnqueue = true then (3 : ℝ) else 1) = 3 :=
+            rfl
+          rw [e0, List.filter_cons_of_pos (p := AmzQOp.isEnqueue) (a := .enqueue x) rfl,
+            List.filter_cons_of_neg (p := fun o => !o.isEnqueue) (a := .enqueue x)
+              (by simp [AmzQOp.isEnqueue]), List.length_cons]
+          push_cast
+          ring
+        | dequeue =>
+          have e0 : (if (AmzQOp.dequeue : AmzQOp α).isEnqueue = true then (3 : ℝ) else 1) = 1 :=
+            rfl
+          rw [e0, List.filter_cons_of_neg (p := AmzQOp.isEnqueue) (a := .dequeue)
+              (by simp [AmzQOp.isEnqueue]),
+            List.filter_cons_of_pos (p := fun o => !o.isEnqueue) (a := .dequeue) rfl,
+            List.length_cons]
+          push_cast
+          ring
     rw [hsum] at h2
     have hlen : ((os.filter AmzQOp.isEnqueue).length : ℝ) +
         (os.filter (fun o => !o.isEnqueue)).length = os.length := by
