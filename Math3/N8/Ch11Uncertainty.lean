@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Math3.Core
 
 /-!
