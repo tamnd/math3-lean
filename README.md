@@ -51,6 +51,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `D5` | `Math3.D5`, `Math3/D5/` | `Math3.D5` | D5 Coding Theory |
 | `N8` | `Math3.N8`, `Math3/N8/` | `Math3.N8` | N8 Fourier Analysis |
 | `G2` | `Math3.G2`, `Math3/G2/` | `Math3.G2` | G2 Classical Geometry |
+| `G6` | `Math3.G6`, `Math3/G6/` | `Math3.G6` | G6 Riemann Surfaces |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |

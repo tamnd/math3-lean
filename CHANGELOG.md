@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- The library `G6` (G6 Riemann Surfaces), with its root `Math3.G6`, its entry in `volumes.json` and its place in the scripts and in the README.
+- G6 Chapter 1 in `Math3.G6`: complex charts and holomorphic atlases, Riemann surfaces as connected, Hausdorff and second countable complex manifolds of dimension one, meromorphic and holomorphic maps, the identity theorem, holomorphic functions on a compact surface, the local normal form on charts, the open mapping theorem and its corollary that a map from a compact surface is onto, smooth affine and projective plane curves, the smoothness of the Fermat and Klein curves and the search for singular points.
+- G6 Chapter 2 in `Math3.G6`: the multiplicity of a holomorphic map at a point, ramification and branch points, the degree, branched coverings, monodromy through Mathlib's covering maps, the genus from monodromy data and the automorphisms of the Klein quartic.
+- G6 Chapter 3 in `Math3.G6`: `dz` on the torus and on the sphere in charts, holomorphic differentials as sections of the cotangent bundle, meromorphic differentials, their order and residue.
+- G6 Chapter 4 in `Math3.G6`: harmonic functions on a compact surface are constant, orthogonal projection onto a closed subspace, the discrete Hodge count by ranks, differentials of the second and third kind and the Dirichlet energy.
 - D5 Chapter 12 in `Math3.D5`: Tanner graphs and LDPC codes and the bound on their rate, bipartite expanders and unique neighbours, the distance of an expander code, the flipping step of the decoder and the decoding algorithm of Tanner codes.
 - D5 Chapter 13 in `Math3.D5`: the list decoding radius and list decodable codes, the range of the Johnson bound, weighted degrees, the divisibility of an interpolating polynomial, Hasse derivatives, multiplicities of zeros and their behaviour under composition, and the parameters of the Guruswami-Sudan algorithm.
 - D5 Chapter 9 in `Math3.D5`: Reed-Muller codes as evaluations of polynomials of low degree, their dimension and duals, the `(u | u + v)` construction and its distance, the zeros of polynomials over a finite field, the Hadamard code, the weights of the first order code, the Walsh-Hadamard transform, nearest affine functions and local decoding.
