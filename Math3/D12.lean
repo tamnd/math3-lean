@@ -4,3 +4,4 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.D12.Ch01RamAmortized
+import Math3.D12.Ch02SortingSelection

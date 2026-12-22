@@ -158,7 +158,8 @@ theorem srtInsSort_fst (l : List α) : (srtInsSort l).1 = l.insertionSort (· �
   induction l with
   | nil => rfl
   | cons x xs ih =>
-    simp only [srtInsSort, List.insertionSort, srtInsert_fst, ih]
+    simp only [srtInsSort, srtInsert_fst, ih]
+    rfl
 
 theorem srtInsSort_counts (l : List α) :
     (srtInsSort l).2.1 = srtInv l ∧ (srtInsSort l).2.2 ≤ l.length - 1 + srtInv l := by
@@ -174,7 +175,11 @@ theorem srtInsSort_counts (l : List α) :
     have hsh := srtInsert_shifts x _ hsort
     rw [List.Perm.countP_eq _ hperm] at hsh
     obtain ⟨hc1, hc2⟩ := srtInsert_comps x (srtInsSort xs).1
-    simp only [srtInsSort, srtInv, List.length_cons]
+    have e : srtInsSort (x :: xs) = ((srtInsert x (srtInsSort xs).1).1,
+        (srtInsSort xs).2.1 + (srtInsert x (srtInsSort xs).1).2.1,
+        (srtInsSort xs).2.2 + (srtInsert x (srtInsSort xs).1).2.2) := rfl
+    rw [e]
+    simp only [srtInv, List.length_cons]
     refine ⟨by omega, ?_⟩
     rcases xs with _ | ⟨z, zs⟩
     · simp [srtInsSort, srtInsert]
@@ -203,9 +208,8 @@ theorem srtInv_add_reverse (l : List α) (hl : l.Nodup) :
       congr 1
       refine List.countP_congr fun y hy => ?_
       have hne : y ≠ x := fun h => hl.1 (h ▸ hy)
-      simp only [decide_eq_true_eq, decide_not, Bool.not_eq_true', decide_eq_false_iff_not,
-        not_lt]
-      exact ⟨fun h => lt_of_le_of_ne h hne.symm, le_of_lt⟩
+      simp only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
+      exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne.symm⟩
     have := ih hl.2
     rw [List.reverse_cons, srtInv_append_singleton, List.countP_reverse]
     simp only [srtInv, List.length_cons]
@@ -244,24 +248,24 @@ theorem srt_insertion_inversions :
     rw [srtInv_eq_zero l' hs] at this
     omega
   · intro n a ha
+    let r : Equiv.Perm (Fin n) := Fin.revPerm
     have hrev : ∀ σ : Equiv.Perm (Fin n), 2 * ((srtInv (List.ofFn (a ∘ σ)) : ℝ) +
-        srtInv (List.ofFn (a ∘ ⇑(σ * Fin.revPerm)))) = n * n - n := by
+        srtInv (List.ofFn (a ∘ ⇑(σ * r)))) = n * n - n := by
       intro σ
       have hnd : (List.ofFn (a ∘ σ)).Nodup := List.nodup_ofFn.2 (ha.comp σ.injective)
       have h := srtInv_add_reverse _ hnd
       rw [List.length_ofFn] at h
-      have he : List.ofFn (a ∘ ⇑(σ * Fin.revPerm)) = (List.ofFn (a ∘ σ)).reverse :=
-        srt_ofFn_rev (a ∘ σ)
+      have he : List.ofFn (a ∘ ⇑(σ * r)) = (List.ofFn (a ∘ σ)).reverse := srt_ofFn_rev (a ∘ σ)
       rw [he]
       have h' : ((2 * (srtInv (List.ofFn (a ∘ σ)) + srtInv (List.ofFn (a ∘ σ)).reverse) + n :
         ℕ) : ℝ) = ((n * n : ℕ) : ℝ) := by rw [h]
       push_cast at h'
       linarith
-    have hsum : ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * Fin.revPerm))) : ℝ) =
+    have hsum : ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * r))) : ℝ) =
         ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ σ)) : ℝ) :=
-      (Equiv.mulRight Fin.revPerm).sum_comp fun σ => (srtInv (List.ofFn (a ∘ σ)) : ℝ)
+      (Equiv.mulRight r).sum_comp fun σ => (srtInv (List.ofFn (a ∘ σ)) : ℝ)
     have htot : 2 * (∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ σ)) : ℝ) +
-        ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * Fin.revPerm))) : ℝ)) =
+        ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * r))) : ℝ)) =
         n.factorial * (n * n - n) := by
       rw [← Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_congr rfl fun σ _ => hrev σ,
         Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
@@ -333,8 +337,8 @@ theorem srtQuickClosed_sum (n : ℕ) :
 theorem srt_sum_rank_lt (S : Finset α) (f : ℕ → ℝ) :
     ∑ x ∈ S, f (S.filter (· < x)).card = ∑ k ∈ range S.card, f k := by
   induction S using Finset.induction_on_max with
-  | h0 => simp
-  | step a s ha ih =>
+  | empty => simp
+  | insert a s ha ih =>
     have has : a ∉ s := fun h => lt_irrefl a (ha a h)
     rw [Finset.sum_insert has, Finset.card_insert_of_notMem has, Finset.sum_range_succ]
     have e1 : (insert a s).filter (· < a) = s := by
@@ -354,8 +358,8 @@ theorem srt_sum_rank_lt (S : Finset α) (f : ℕ → ℝ) :
 theorem srt_sum_rank_gt (S : Finset α) (f : ℕ → ℝ) :
     ∑ x ∈ S, f (S.filter (x < ·)).card = ∑ k ∈ range S.card, f k := by
   induction S using Finset.induction_on_max generalizing f with
-  | h0 => simp
-  | step a s ha ih =>
+  | empty => simp
+  | insert a s ha ih =>
     have has : a ∉ s := fun h => lt_irrefl a (ha a h)
     rw [Finset.sum_insert has, Finset.card_insert_of_notMem has, Finset.sum_range_succ']
     have e1 : (insert a s).filter (a < ·) = ∅ := by
@@ -455,7 +459,6 @@ theorem srt_log_split (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     have h' := mul_le_mul_of_nonneg_left h hc.le
     have e : c * (1 - (a + b) / (2 * c)) = c - (a + b) / 2 := by
       field_simp
-      ring
     linarith
   have h1 := key a ha
   have h2 := key b hb
@@ -470,7 +473,7 @@ the mean number of comparisons is `D(T) / n!`. -/
 @[book "thm:srt-average-lower-bound"]
 theorem srt_average_lower_bound (T : SrtTree) :
     (T.leaves : ℝ) * Real.logb 2 T.leaves ≤ T.depthSum ∧
-      (∀ n, T.leaves = n.factorial → Real.logb 2 n.factorial ≤ T.depthSum / n.factorial) := by
+      (∀ n : ℕ, T.leaves = n.factorial → Real.logb 2 n.factorial ≤ T.depthSum / n.factorial) := by
   have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have main : (T.leaves : ℝ) * Real.log T.leaves ≤ T.depthSum * Real.log 2 := by
     induction T with
