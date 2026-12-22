@@ -7,6 +7,10 @@ import Math3.G6.Ch01RiemannSurfaces
 import Math3.G6.Ch02BranchedCoverings
 import Math3.G6.Ch03DifferentialForms
 import Math3.G6.Ch04Hodge
+import Math3.G6.Ch05Divisors
+import Math3.G6.Ch06RiemannRoch
+import Math3.G6.Ch07AbelJacobi
+import Math3.G6.Ch08AlgebraicCurves
 
 /-!
 # G6 Riemann Surfaces

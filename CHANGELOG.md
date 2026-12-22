@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G6 Chapter 5 in `Math3.G6`: divisors and their degree, principal and canonical divisors, linear equivalence and the class group, the spaces `L(D)` and their dimension, holomorphic line bundles, linear systems and base points, the Fubini-Study integral, the image of a torus on a cubic, the basis of `L(np)` on a hyperelliptic surface and the divisor of a rational function.
+- G6 Chapter 6 in `Math3.G6`: Laurent tails, the space `H¹(D)`, the residue pairing on Laurent tails, Weierstrass gaps and the weight, the gaps of a numerical semigroup and the table of `l(np)`.
+- G6 Chapter 7 in `Math3.G6`: symmetric powers, the Riemann theta function, its convergence for genus one and its periodicity.
+- G6 Chapter 8 in `Math3.G6`: the function field as germs of meromorphic functions, smooth projective curves, the point at infinity of a hyperelliptic curve and the genus of a plane curve from its degree and the delta invariants of its singular points.
 - The library `N7` (N7 Functional Analysis), with its root `Math3.N7`, its entry in `volumes.json` and its place in the scripts and in the README.
 - N7 Chapter 1 in `Math3.N7`: the spaces `ℓ^p` and their completeness, the completion of a normed space, the quotient norm and quotients of Banach spaces, complemented subspaces and finite codimension, strictly and uniformly convex spaces and nearest points, spaces that are not separable, Schauder bases and the basis of Faber and Schauder, and isomorphisms, with 18 ties.
 - N7 Chapter 2 in `Math3.N7`: the parallelogram law, orthogonal projections, the theorem of Riesz and Fréchet, the inequality of Bessel, complete orthonormal systems and Parseval's identity, the systems of Legendre and Haar and the trigonometric system, the sum of the inverse squares, the Lax-Milgram theorem, a weak solution and the Galerkin method, with 24 ties.
