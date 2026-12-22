@@ -247,7 +247,8 @@ theorem amz_log_factorial_upper (n : ℕ) (hn : 2 ≤ n) :
     sum_congr rfl fun i _ => by rw [add_comm]
   push_cast
   rw [hs']
-  have hl : (0 : ℝ) ≤ Real.log (m + 1) := Real.log_nonneg (by linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)])
+  have hm0 : (0 : ℝ) ≤ m := m.cast_nonneg
+  have hl : (0 : ℝ) ≤ Real.log (m + 1) := Real.log_nonneg (by linarith)
   rw [Real.log_one, mul_zero, sub_zero, add_comm (1 : ℝ) m] at hs
   nlinarith
 
