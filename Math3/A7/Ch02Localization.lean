@@ -23,9 +23,8 @@ The statements of Chapter 2 of A7 Commutative Algebra. The ring `S⁻¹A` is Mat
 module `S⁻¹M` is `LocalizedModule S M`. The ring `A_p` is `Localization.AtPrime p`, that is, the
 localization at the submonoid `p.primeCompl`.
 
-Not stated here:
-
-* Fitting ideals count local generators: Mathlib has no Fitting ideals of a module.
+The proposition that Fitting ideals count local generators is stated in the module of Chapter 12
+(`flt_fitting_generators`), where the Fitting ideals are defined.
 -/
 
 namespace Math3.A7

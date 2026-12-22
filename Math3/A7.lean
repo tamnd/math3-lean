@@ -14,6 +14,8 @@ import Math3.A7.Ch08Completion
 import Math3.A7.Ch09HilbertSamuel
 import Math3.A7.Ch10ValuationsDedekind
 import Math3.A7.Ch11RegularLocalRings
+import Math3.A7.Ch12Flatness
+import Math3.A7.Ch13GroebnerBases
 
 /-!
 # A7 Commutative Algebra
