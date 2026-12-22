@@ -97,7 +97,7 @@ theorem mle_invariance {Γ : Type*} {L : Θ → ℝ} (hL : ∀ θ, 0 ≤ L θ) {
     exact h θ
   have htop : L θh ≤ mleInduced L g (g θh) := le_ciSup hbdd ⟨θh, rfl⟩
   intro γ
-  exact (Real.iSup_le (fun θ => h θ) (hL θh)).trans htop
+  exact (Real.iSup_le (f := fun θ : {θ // g θ = γ} => L θ) (fun θ => h θ) (hL θh)).trans htop
 
 end Likelihood
 
@@ -189,7 +189,7 @@ theorem mle_gibbs {ν : Measure α} [SigmaFinite ν] {f g : α → ℝ≥0∞} (
     0 ≤ mleKl ν f g ∧ (mleKl ν f g = 0 ↔ f =ᵐ[ν] g) := by
   have := isFiniteMeasure_withDensity hf1
   have := isFiniteMeasure_withDensity hg1
-  refine ⟨zero_le _, ?_⟩
+  refine ⟨zero_le, ?_⟩
   rw [mleKl, klDiv_eq_zero_iff, withDensity_eq_iff_of_sigmaFinite hf hg]
 
 end Divergence
@@ -204,7 +204,7 @@ In Lean: a real parameter, and the limit is the identity map under the law `N(0,
 @[book "def:mle-asymptotic-normal"]
 def MleAsympNormal {Ω : Type*} [MeasurableSpace Ω] (P : ℝ → Measure Ω)
     [∀ θ, IsProbabilityMeasure (P θ)] (θh : ℕ → Ω → ℝ) (v : ℝ → ℝ≥0) : Prop :=
-  ∀ θ, 0 < v θ ∧ TendstoInDistribution (fun n x => √n * (θh n x - θ)) atTop id
+  ∀ θ, 0 < v θ ∧ TendstoInDistribution (fun (n : ℕ) x => √(n : ℝ) * (θh n x - θ)) atTop id
     (fun _ => P θ) (gaussianReal 0 (v θ))
 
 /-- Let the parameter be `(ψ, λ)`, where `ψ` is of interest and `λ` is a nuisance parameter.

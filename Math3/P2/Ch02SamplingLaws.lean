@@ -69,9 +69,9 @@ def sdistLaw {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
 
 section Moments
 
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ}
-  {X : Fin n → Ω → ℝ}
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ} {X : Fin n → Ω → ℝ}
 
+omit [MeasurableSpace Ω] in
 theorem sdist_mean_eq :
     (fun ω => descMean fun i => X i ω) = fun ω => (n : ℝ)⁻¹ * ∑ i, X i ω := by
   funext ω
@@ -118,7 +118,8 @@ theorem sdist_variance_of_mean (hn : 0 < n) {σ2 : ℝ} (hL2 : ∀ i, MemLp (X i
 
 In Lean: for pairwise independent `X_i` in `L²` with one mean `μ` and the variance `σ²`. -/
 @[book "prop:sdist-unbiased-s2"]
-theorem sdist_unbiased_s2 (hn : 2 ≤ n) {μ σ2 : ℝ} (hL2 : ∀ i, MemLp (X i) 2 P)
+theorem sdist_unbiased_s2 [IsProbabilityMeasure P] (hn : 2 ≤ n) {μ σ2 : ℝ}
+    (hL2 : ∀ i, MemLp (X i) 2 P)
     (hind : Pairwise fun i j => IndepFun (X i) (X j) P) (hmean : ∀ i, P[X i] = μ)
     (hvar : ∀ i, variance (X i) P = σ2) :
     P[fun ω => descSampleVar fun i => X i ω] = σ2 := by
