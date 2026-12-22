@@ -49,6 +49,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `A7` | `Math3.A7`, `Math3/A7/` | `Math3.A7` | A7 Commutative Algebra |
 | `A9` | `Math3.A9`, `Math3/A9/` | `Math3.A9` | A9 Lie Algebras |
 | `D5` | `Math3.D5`, `Math3/D5/` | `Math3.D5` | D5 Coding Theory |
+| `N8` | `Math3.N8`, `Math3/N8/` | `Math3.N8` | N8 Fourier Analysis |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
