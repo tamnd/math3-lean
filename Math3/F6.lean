@@ -12,6 +12,10 @@ import Math3.F6.Ch06Adjunctions
 import Math3.F6.Ch07AdjointFunctorTheorems
 import Math3.F6.Ch08Monads
 import Math3.F6.Ch09AbelianCategories
+import Math3.F6.Ch10MonoidalClosed
+import Math3.F6.Ch11KanExtensions
+import Math3.F6.Ch12Sheaves
+import Math3.F6.Ch13Mathlib
 
 /-!
 # F6 Category Theory

@@ -179,6 +179,10 @@ import Math3.Exercises.F6.Ch06Adjunctions
 import Math3.Exercises.F6.Ch07AdjointFunctorTheorems
 import Math3.Exercises.F6.Ch08Monads
 import Math3.Exercises.F6.Ch09AbelianCategories
+import Math3.Exercises.F6.Ch10MonoidalClosed
+import Math3.Exercises.F6.Ch11KanExtensions
+import Math3.Exercises.F6.Ch12Sheaves
+import Math3.Exercises.F6.Ch13Mathlib
 import Math3.Exercises.F7.Ch01Untyped
 import Math3.Exercises.F7.Ch02SimpleTypes
 import Math3.Exercises.F7.Ch03CurryHoward
