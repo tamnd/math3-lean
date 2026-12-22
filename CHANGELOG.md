@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- P2 Chapter 5 in `Math3.P2`: confidence sets, the coverage probability and the confidence coefficient, pivots and the confidence set from a pivot, the Wilson and Clopper-Pearson intervals, likelihood intervals, prediction intervals, the sample size for a chosen width, and Bonferroni's simultaneous intervals, with 10 ties.
+- P2 Chapter 6 in `Math3.P2`: hypotheses and tests, the power function, the size and the level, p-values, randomized tests, the lemma of Neyman and Pearson for a likelihood ratio test, uniformly most powerful tests, monotone likelihood ratios, the likelihood ratio statistic, the duality of tests and confidence sets, and the family-wise error rate, with 12 ties.
+- P2 Chapter 7 in `Math3.P2`: priors, posteriors and sequential updating, the posterior mean of the beta-binomial model as a weighted mean, conjugate families, credible and highest posterior density sets, loss, risk and Bayes estimators, the posterior mean as the minimizer of the posterior expected squared loss, the posterior predictive density, improper priors, the Jeffreys prior and the Bayes factor, with 14 ties.
+- P2 Chapter 8 in `Math3.P2`: exchangeable variables, ranks and permutation distributions, the sign test, the signed-rank statistic, the Hodges-Lehmann estimator, the rank-sum and Mann-Whitney statistics with `W = U + n(n + 1)/2`, permutation p-values and tests, the count of values in a thin upper tail, and the statistics of Kruskal and Wallis, Spearman, Kendall and Kolmogorov and Smirnov, with 13 ties.
+
 ## v0.2.24 (2026-12-22)
 
 ### Added
