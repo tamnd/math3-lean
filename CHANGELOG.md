@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G6 Chapter 9 in `Math3.G6`: the plane and the disc as simply connected models and the Cayley map, subharmonic functions on a surface and the operations that keep them subharmonic, Perron families, Green's functions, hyperbolic surfaces as quotients of the upper half plane, conformal metrics and their curvature, and the hyperbolic distance on the upper half plane.
+- G6 Chapter 10 in `Math3.G6`: elliptic, parabolic and hyperbolic elements by their trace, Fuchsian groups, the proper discontinuity of a discrete group, Dirichlet domains, the generators and the fundamental domain of the modular group, the reduction of a point into it, cusps and the genus of `X₀(N)`.
 - G6 Chapter 5 in `Math3.G6`: divisors and their degree, principal and canonical divisors, linear equivalence and the class group, the spaces `L(D)` and their dimension, holomorphic line bundles, linear systems and base points, the Fubini-Study integral, the image of a torus on a cubic, the basis of `L(np)` on a hyperelliptic surface and the divisor of a rational function.
 - G6 Chapter 6 in `Math3.G6`: Laurent tails, the space `H¹(D)`, the residue pairing on Laurent tails, Weierstrass gaps and the weight, the gaps of a numerical semigroup and the table of `l(np)`.
 - G6 Chapter 7 in `Math3.G6`: symmetric powers, the Riemann theta function, its convergence for genus one and its periodicity.
