@@ -7,6 +7,10 @@ import Math3.A7.Ch01PrimeSpectrum
 import Math3.A7.Ch02Localization
 import Math3.A7.Ch03NoetherianArtinian
 import Math3.A7.Ch04PrimaryDecomposition
+import Math3.A7.Ch05IntegralExtensions
+import Math3.A7.Ch06Nullstellensatz
+import Math3.A7.Ch07PrincipalIdealTheorem
+import Math3.A7.Ch08Completion
 
 /-!
 # A7 Commutative Algebra
