@@ -6,9 +6,11 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Combinatorics.Enumerative.Schroder
 import Mathlib.RingTheory.PowerSeries.Schroder
-import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Data.List.Cycle
 import Mathlib.SetTheory.Cardinal.Finite
 import Math3.Core
+import Math3.D2.Ch01Involutions
 
 /-!
 # D2 Chapter 7: The Symbolic Method
@@ -21,9 +23,8 @@ generating function is the sum `∑ a, X ^ size a` over the objects, as in the f
 These statements are not stated here: the sum and the product of infinite classes in
 `thm:smb-sum-product`, the sequence construction `thm:smb-sequence`, the rules
 `lem:smb-exp-log`, the multiset construction `thm:smb-multiset` with `cor:smb-partitions-again`, the
-form with `exp` of `thm:smb-powerset`, the cycle construction `def:smb-cycle` and `thm:smb-cycle`,
-the Motzkin numbers `prop:smb-motzkin`, the Narayana numbers `def:smb-narayana` and
-`prop:smb-narayana`, the mean and the variance `thm:smb-mean-variance`, and the rooted trees
+form with `exp` of `thm:smb-powerset`, the series of the cycle construction `thm:smb-cycle`, the
+Motzkin numbers `prop:smb-motzkin`, the Narayana formula `prop:smb-narayana`, and the rooted trees
 `thm:smb-rooted-trees` and `thm:smb-otter`.
 -/
 
@@ -165,5 +166,114 @@ theorem schroeder_book :
   ⟨largeSchroderSeries_eq_one_add_X_mul_largeSchroderSeries_add_X_mul_largeSchroderSeries_sq,
     Nat.largeSchroder_zero, Nat.largeSchroder_one, Nat.largeSchroder_two,
     fun _ hn => (Nat.two_mul_smallSchroder_succ hn).symm⟩
+
+/-! ### Cycles -/
+
+/-- Let `ℬ` be a class with `b_0 = 0`. A cycle of `ℬ` is a sequence `(β_1, …, β_k)` with `k ≥ 1` up
+to rotation: the sequences `(β_1, …, β_k)` and `(β_{j+1}, …, β_k, β_1, …, β_j)` give the same
+cycle. The cycle construction `CYC(ℬ)` is the class of these cycles, with the size of the sequence.
+
+In Lean: the cycles are Mathlib's `Cycle β`, the lists up to rotation, other than the empty
+cycle. The size is `cycSizeBook`. -/
+@[book "def:smb-cycle"]
+abbrev CycleBook (β : Type*) : Type _ :=
+  {c : Cycle β // c ≠ Cycle.nil}
+
+/-- The size of a cycle: the sum of the sizes of its elements. -/
+@[book "def:smb-cycle"]
+def cycSizeBook {β : Type*} (size : β → ℕ) : CycleBook β → ℕ :=
+  fun c => (c.1.toMultiset.map size).sum
+
+/-! ### Narayana numbers -/
+
+mutual
+
+/-- The number of edges of a plane tree: one for each child of each node. -/
+@[book "def:smb-narayana"]
+def treeEdgesBook : PlaneTreeBook → ℕ
+  | .node cs => cs.length + forestEdgesBook cs
+
+/-- The number of edges of a list of plane trees. -/
+@[book "def:smb-narayana"]
+def forestEdgesBook : List PlaneTreeBook → ℕ
+  | [] => 0
+  | t :: ts => treeEdgesBook t + forestEdgesBook ts
+
+end
+
+mutual
+
+/-- The number of leaves of a plane tree: the nodes with no child. -/
+@[book "def:smb-narayana"]
+def treeLeavesBook : PlaneTreeBook → ℕ
+  | .node [] => 1
+  | .node (t :: ts) => forestLeavesBook (t :: ts)
+
+/-- The number of leaves of a list of plane trees. -/
+@[book "def:smb-narayana"]
+def forestLeavesBook : List PlaneTreeBook → ℕ
+  | [] => 0
+  | t :: ts => treeLeavesBook t + forestLeavesBook ts
+
+end
+
+/-- For `n ≥ 1` and `1 ≤ k ≤ n`, the Narayana number `N(n, k)` is the number of plane trees with
+`n` edges and `k` leaves. A leaf is a vertex with no child.
+
+In Lean: the plane trees are `PlaneTreeBook` of Chapter 1, and the number is defined for all `n`
+and `k`. -/
+@[book "def:smb-narayana"]
+noncomputable def narayanaBook (n k : ℕ) : ℕ :=
+  Nat.card {t : PlaneTreeBook // treeEdgesBook t = n ∧ treeLeavesBook t = k}
+
+/-! ### Mean and variance -/
+
+/-- The coefficient of `x^n` in the bivariate generating function: the sum of `u^{χ(α)}` over the
+objects `α` of size `n`. -/
+theorem coeff_bgfBook {α : Type*} [Fintype α] (size χ : α → ℕ) (n : ℕ) :
+    coeff n (bgfBook size χ) = ∑ a ∈ univ.filter (size · = n), Polynomial.X ^ χ a := by
+  rw [bgfBook, map_sum, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [coeff_C_mul_X_pow]
+  exact if_congr eq_comm rfl rfl
+
+/-- Let `A_u` and `A_{uu}` be the first and second derivatives of `A(x, u)` in `u`. Then
+`E χ = [x^n] A_u(x, 1) / a_n` and `E(χ(χ - 1)) = [x^n] A_{uu}(x, 1) / a_n`, and
+`Var χ = E(χ(χ - 1)) + E χ - (E χ)^2`.
+
+In Lean: a class with finitely many objects, and the objects of size `n` with the uniform
+distribution. The first two parts are the sums `∑ χ(α)` and `∑ χ(α)(χ(α) - 1)` over the objects of
+size `n`, before the division by `a_n`. The third part is the formula for the variance
+`(1/a_n) ∑ (χ(α) - E χ)^2` when `a_n ≠ 0`. -/
+@[book "thm:smb-mean-variance"]
+theorem mean_variance_book {α : Type*} [Fintype α] (size χ : α → ℕ) (n : ℕ) :
+    (Polynomial.derivative (coeff n (bgfBook size χ))).eval 1 =
+        ∑ a ∈ univ.filter (size · = n), χ a ∧
+      (Polynomial.derivative (Polynomial.derivative (coeff n (bgfBook size χ)))).eval 1 =
+        ∑ a ∈ univ.filter (size · = n), χ a * (χ a - 1) ∧
+      ((univ.filter (size · = n)).card ≠ 0 → ∀ E : ℚ,
+        E = (∑ a ∈ univ.filter (size · = n), (χ a : ℚ)) / (univ.filter (size · = n)).card →
+        (∑ a ∈ univ.filter (size · = n), ((χ a : ℚ) - E) ^ 2) / (univ.filter (size · = n)).card =
+          (∑ a ∈ univ.filter (size · = n), (χ a : ℚ) * (χ a - 1)) /
+            (univ.filter (size · = n)).card + E - E ^ 2) := by
+  refine ⟨?_, ?_, fun hN E hE => ?_⟩
+  · rw [coeff_bgfBook, Polynomial.derivative_sum, Polynomial.eval_finsetSum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp [Polynomial.derivative_X_pow]
+  · rw [coeff_bgfBook, Polynomial.derivative_sum, Polynomial.derivative_sum,
+      Polynomial.eval_finsetSum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp [Polynomial.derivative_X_pow]
+  · have hN' : ((univ.filter (size · = n)).card : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hN
+    have hs : ∑ a ∈ univ.filter (size · = n), (χ a : ℚ) =
+        E * (univ.filter (size · = n)).card := by
+      rw [hE]
+      field_simp
+    have hsq : ∀ a, ((χ a : ℚ) - E) ^ 2 = (χ a : ℚ) * (χ a - 1) + χ a - 2 * E * χ a + E ^ 2 :=
+      fun a => by ring
+    simp only [hsq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      Finset.sum_const, nsmul_eq_mul, hs]
+    field_simp
+    ring
 
 end Math3.D2

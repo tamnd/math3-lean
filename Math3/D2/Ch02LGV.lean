@@ -21,10 +21,9 @@ These statements are not stated here: the lemma of Lindström, Gessel and Vienno
 and its form for noncrossing families `thm:lgv-noncrossing-count`, the lattice paths
 (`lem:lgv-crossing`, `prop:lgv-two-paths`, `lem:lgv-side-by-side`), the count of
 `prop:lgv-log-concave-binomial` by pairs of paths (only the inequality is stated), the lozenge
-tilings (`def:lgv-lozenge-tiling`, `prop:lgv-plane-partition-tiling`,
-`cor:lgv-tilings-of-hexagon`), the formula of MacMahon `thm:lgv-macmahon-box`, the Hankel
-determinants of the Catalan numbers for `n ≥ 4` in `thm:lgv-catalan-hankel`, and the count of
-tableaux `thm:lgv-tableau-count`.
+tilings `prop:lgv-plane-partition-tiling` and `cor:lgv-tilings-of-hexagon`, the formula of MacMahon
+`thm:lgv-macmahon-box`, the Hankel determinants of the Catalan numbers for `n ≥ 4` in
+`thm:lgv-catalan-hankel`, and the count of tableaux `thm:lgv-tableau-count`.
 -/
 
 namespace Math3.D2
@@ -169,5 +168,36 @@ In Lean: a semistandard Young tableau `T` of Mathlib whose entries in the diagra
 @[book "def:lgv-semistandard-tableau"]
 def IsBoundedTableauBook {μ : YoungDiagram} (T : SemistandardYoungTableau μ) (n : ℕ) : Prop :=
   ∀ i j, (i, j) ∈ μ → 1 ≤ T i j ∧ T i j ≤ n
+
+/-! ### Lozenge tilings -/
+
+/-- The unit triangles. With `e_1 + e_2 + e_3 = 0`, the point `u e_1 + v e_2` has the coordinates
+`(u, v)`, and the lines parallel to `e_3` join `(u, v)` to `(u + 1, v + 1)`. So the diagonal from
+`(u, v)` to `(u + 1, v + 1)` cuts the cell with the corner `(u, v)` into two unit triangles,
+`(u, v, false)` below it and `(u, v, true)` above it. -/
+abbrev UnitTriangleBook : Type := ℤ × ℤ × Bool
+
+/-- The corners of a unit triangle, in the coordinates `(u, v)` of `u e_1 + v e_2`. -/
+def triangleCornersBook : UnitTriangleBook → Finset (ℤ × ℤ)
+  | (u, v, false) => {(u, v), (u + 1, v), (u + 1, v + 1)}
+  | (u, v, true) => {(u, v), (u, v + 1), (u + 1, v + 1)}
+
+/-- A lozenge is the union of two unit triangles with a common side.
+
+In Lean: a set of two unit triangles with two common corners. -/
+@[book "def:lgv-lozenge-tiling"]
+def IsLozengeBook (L : Finset UnitTriangleBook) : Prop :=
+  ∃ s t, s ≠ t ∧ L = {s, t} ∧ (triangleCornersBook s ∩ triangleCornersBook t).card = 2
+
+/-- The lines in the plane parallel to `e_1`, `e_2` and `e_3` through the points `u e_1 + v e_2`
+with `u, v ∈ ℤ` cut the plane into unit triangles. A lozenge is the union of two unit triangles with
+a common side. A lozenge tiling of a region is a set of lozenges that cover the region and have no
+common interior points.
+
+In Lean: a region is a set `R` of unit triangles, and a tiling is a set of lozenges in `R` such that
+each triangle of `R` lies in exactly one of them. -/
+@[book "def:lgv-lozenge-tiling"]
+def IsLozengeTilingBook (R : Set UnitTriangleBook) (T : Set (Finset UnitTriangleBook)) : Prop :=
+  (∀ L ∈ T, IsLozengeBook L ∧ ∀ t ∈ L, t ∈ R) ∧ ∀ t ∈ R, ∃! L, L ∈ T ∧ t ∈ L
 
 end Math3.D2

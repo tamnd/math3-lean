@@ -23,8 +23,7 @@ These statements are not stated here: the count `k ^ c(g)` of `lem:pol-fixed-col
 count of necklaces `thm:pol-necklaces`, the value of `N_k(p)` in `cor:pol-fermat`, the count of
 bracelets `thm:pol-bracelets`, the cycle indices `prop:pol-cyclic-cycle-index`,
 `prop:pol-dihedral-cycle-index` and `prop:pol-cube`, the formula for `Z(S_n)` in
-`lem:pol-cycle-type-count`, the pattern inventory `def:pol-pattern-inventory`, the weighted
-Burnside lemma `lem:pol-weighted-burnside`, Pólya's theorem `thm:pol-polya`, the pair group
+`lem:pol-cycle-type-count`, Pólya's theorem `thm:pol-polya`, the pair group
 `prop:pol-pairs-cycle-index`, the count of graphs `thm:pol-graph-count`, and the generating
 function `thm:pol-symmetric-cycle-index`.
 -/
@@ -153,5 +152,61 @@ theorem cycle_type_count_book {X : Type*} [Fintype X] [DecidableEq X] (m : Multi
           ((Fintype.card X - m.sum).factorial * m.prod * ∏ n ∈ m.toFinset, (m.count n).factorial)
       else 0 :=
   Perm.card_of_cycleType X m
+
+/-! ### Pólya's theorem -/
+
+/-- In the equivalence of Burnside's lemma, the orbit of a pair `(g, y)` is the orbit of `y`. -/
+theorem sigmaFixedByEquivOrbitsProdGroup_fst {G Y : Type*} [Group G] [MulAction G Y]
+    (s : Σ g : G, MulAction.fixedBy Y g) :
+    (MulAction.sigmaFixedByEquivOrbitsProdGroup G Y s).1 = Quotient.mk _ (s.2 : Y) := by
+  rfl
+
+/-- Burnside's lemma with weights: let `G` act on a finite set `Y`, and let `w` be a function on
+`Y` with values in a ring that contains the rationals, such that `w(g · y) = w(y)` for all `g` and
+`y`. Write `w(O)` for its value on an orbit `O`. Then
+`∑_O w(O) = (1/|G|) ∑_{g ∈ G} ∑_{y : g · y = y} w(y)`.
+
+In Lean: the ring is a `ℚ`-algebra `R`, and `w(O)` is `Quotient.lift w`. -/
+@[book "lem:pol-weighted-burnside"]
+theorem weighted_burnside_book {G Y R : Type*} [Group G] [MulAction G Y] [Fintype G] [Fintype Y]
+    [DecidableEq Y] [Fintype (Quotient (MulAction.orbitRel G Y))] [CommRing R] [Algebra ℚ R]
+    (w : Y → R) (hw : ∀ (g : G) (y : Y), w (g • y) = w y) :
+    ∑ O : Quotient (MulAction.orbitRel G Y),
+        Quotient.lift w (by rintro a b ⟨g, rfl⟩; exact hw g b) O =
+      (Fintype.card G : ℚ)⁻¹ • ∑ g : G, ∑ y ∈ univ.filter (fun y => g • y = y), w y := by
+  set W : Quotient (MulAction.orbitRel G Y) → R :=
+    Quotient.lift w (by rintro a b ⟨g, rfl⟩; exact hw g b) with hW
+  have h1 : ∀ g : G, ∑ y ∈ univ.filter (fun y => g • y = y), w y =
+      ∑ y : MulAction.fixedBy Y g, w y := fun g =>
+    Finset.sum_subtype _ (fun y => by simp [MulAction.mem_fixedBy]) w
+  have h2 : ∑ s : (Σ g : G, MulAction.fixedBy Y g), w s.2 =
+      ∑ p : Quotient (MulAction.orbitRel G Y) × G, W p.1 :=
+    Fintype.sum_equiv (MulAction.sigmaFixedByEquivOrbitsProdGroup G Y) _ _ fun s => by
+      rw [sigmaFixedByEquivOrbitsProdGroup_fst]
+      rfl
+  simp only [Fintype.sum_sigma, Fintype.sum_prod_type] at h2
+  rw [Finset.sum_congr rfl fun g _ => h1 g, h2]
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun O _ => ?_
+  rw [Algebra.smul_def, ← mul_assoc, ← map_natCast (algebraMap ℚ R), ← map_mul,
+    inv_mul_cancel₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero), map_one, one_mul]
+
+/-- The weight `∏_x y_{f(x)}` of a colouring `f : X → [k]`, with the variable `y_i` as
+`MvPolynomial.X i`. -/
+noncomputable def colouringWeightBook {X : Type*} [Fintype X] {k : ℕ} (f : X → Fin k) :
+    MvPolynomial (Fin k) ℚ :=
+  ∏ x, MvPolynomial.X (f x)
+
+open scoped Classical in
+/-- The pattern inventory of `G` with `k` colours is the polynomial `∑_O w(O)`, summed over the
+orbits `O` of the colourings `X → [k]` under `G`, where `w(f) = ∏_{x ∈ X} y_{f(x)}`.
+
+In Lean: `G` acts on the colourings by `(g · f)(x) = f(g⁻¹ x)`, Mathlib's `arrowAction`, and
+`w(O)` is the weight of a chosen colouring `O.out` in `O`. -/
+@[book "def:pol-pattern-inventory"]
+noncomputable def patternInventoryBook {X : Type*} [Fintype X] (G : Subgroup (Perm X)) (k : ℕ) :
+    MvPolynomial (Fin k) ℚ :=
+  letI : MulAction G (X → Fin k) := arrowAction
+  ∑ O : Quotient (MulAction.orbitRel G (X → Fin k)), colouringWeightBook O.out
 
 end Math3.D2
