@@ -7,6 +7,10 @@ import Math3.D5.Ch01Codes
 import Math3.D5.Ch02LinearCodes
 import Math3.D5.Ch03HammingGolay
 import Math3.D5.Ch04Bounds
+import Math3.D5.Ch05FiniteFields
+import Math3.D5.Ch06Cyclic
+import Math3.D5.Ch07ReedSolomon
+import Math3.D5.Ch08BerlekampWelch
 
 /-!
 # D5 Coding Theory
