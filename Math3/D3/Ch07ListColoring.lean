@@ -11,9 +11,8 @@ import Math3.D3.Ch06EdgeColoring
 The statements of Chapter 7 of D3 Graph Theory. The colors are natural numbers, and a list
 assignment is a function `L : V → Finset ℕ`. Directed graphs are Mathlib's `Digraph`.
 
-These statements are not stated here: the definition of the core `def:lcol-core`, the upper
-bounds of `prop:lcol-choice-bounds`, `thm:lcol-bipartite-not-choosable`, `lem:lcol-core`,
-`thm:lcol-ert`, `prop:lcol-even-cycle`, `prop:lcol-k23`, `lem:lcol-slack`,
+These statements are not stated here: the upper bounds of `prop:lcol-choice-bounds`,
+`lem:lcol-core`, `thm:lcol-ert`, `prop:lcol-even-cycle`, `prop:lcol-k23`, `lem:lcol-slack`,
 `thm:lcol-degree-choosable`, `cor:lcol-list-brooks`, the definition of a near-triangulation
 `def:lcol-near-triangulation`, Thomassen's theorem `thm:lcol-thomassen`,
 `thm:lcol-five-choosable`, Voigt's theorem `thm:lcol-voigt`, `prop:lcol-triangle-free`, the
@@ -66,6 +65,76 @@ In Lean: only the first inequality `χ(G) ≤ ch(G)` is proved. -/
 theorem chromaticNumber_le_choiceNumber (G : SimpleGraph V) :
     G.chromaticNumber ≤ choiceNumberBook G :=
   le_iInf₂ fun _ hk => (colorable_of_isChoosable hk).chromaticNumber_le
+
+/-- **Theorem (Bipartite graphs with large choice number).** Let `k ≥ 2` and
+`m = C(2k - 1, k)`. Then the complete bipartite graph `K_{m,m}` is not `k`-choosable.
+
+In Lean: `K_{m,m}` is Mathlib's `completeBipartiteGraph (Fin m) (Fin m)`. -/
+@[book "thm:lcol-bipartite-not-choosable"]
+theorem not_isChoosableBook_completeBipartite {k : ℕ} (hk : 2 ≤ k) :
+    ¬ IsChoosableBook (completeBipartiteGraph (Fin ((2 * k - 1).choose k))
+      (Fin ((2 * k - 1).choose k))) k := by
+  set m := (2 * k - 1).choose k with hm
+  set P := (range (2 * k - 1)).powersetCard k with hP
+  have hPm : P.card = m := by simp [P, m, card_powersetCard]
+  let e : Fin m ≃ P := (P.equivFin.trans (finCongr hPm)).symm
+  have he : ∀ i, (e i : Finset ℕ) ⊆ range (2 * k - 1) ∧ #(e i : Finset ℕ) = k :=
+    fun i => mem_powersetCard.1 (e i).2
+  intro h
+  obtain ⟨c, hc, hadj⟩ := h (Sum.elim (fun i => (e i : Finset ℕ)) (fun i => (e i : Finset ℕ)))
+    (by rintro (i | i) <;> simp [(he i).2])
+  have hside : ∀ f : Fin m → ℕ, (∀ i, f i ∈ (e i : Finset ℕ)) → k ≤ #(univ.image f) := by
+    intro f hf
+    by_contra! hlt
+    have hsd : k ≤ #(range (2 * k - 1) \ univ.image f) := by
+      have := le_card_sdiff (univ.image f) (range (2 * k - 1))
+      rw [card_range] at this
+      omega
+    obtain ⟨T, hT, hTk⟩ := exists_subset_card_eq hsd
+    obtain ⟨i, hi⟩ := e.surjective ⟨T, mem_powersetCard.2 ⟨hT.trans sdiff_subset, hTk⟩⟩
+    have hfi := hf i
+    rw [hi] at hfi
+    exact (mem_sdiff.1 (hT hfi)).2 (mem_image_of_mem f (mem_univ i))
+  have hA := hside (fun i => c (Sum.inl i)) (fun i => by simpa using hc (Sum.inl i))
+  have hB := hside (fun i => c (Sum.inr i)) (fun i => by simpa using hc (Sum.inr i))
+  have hdisj : Disjoint (univ.image fun i => c (Sum.inl i))
+      (univ.image fun i => c (Sum.inr i)) := by
+    rw [Finset.disjoint_left]
+    simp only [mem_image, mem_univ, true_and]
+    rintro _ ⟨i, rfl⟩ ⟨j, hj⟩
+    exact hadj (Sum.inl i) (Sum.inr j) (by simp) hj.symm
+  have hsub : (univ.image fun i => c (Sum.inl i)) ∪ (univ.image fun i => c (Sum.inr i)) ⊆
+      range (2 * k - 1) := by
+    intro a ha
+    simp only [mem_union, mem_image, mem_univ, true_and] at ha
+    rcases ha with ⟨i, rfl⟩ | ⟨i, rfl⟩
+    · exact (he i).1 (by simpa using hc (Sum.inl i))
+    · exact (he i).1 (by simpa using hc (Sum.inr i))
+  have := card_le_card hsub
+  rw [card_union_of_disjoint hdisj, card_range] at this
+  omega
+
+/-! ### The core -/
+
+/-- Removals of leaves: `LeafRemovalBook G s t` says that the set `t` comes from the set `s` of
+vertices by removing, one at a time, a vertex of degree 1 of the graph left, as long as it has
+more than one vertex. The degree of `v` in `G[t]` is `|N(v) ∩ t|`. -/
+inductive LeafRemovalBook (G : SimpleGraph V) (s : Set V) : Set V → Prop
+  | refl : LeafRemovalBook G s s
+  | step {t : Set V} {v : V} : LeafRemovalBook G s t → v ∈ t → t.Nontrivial →
+      (G.neighborSet v ∩ t).ncard = 1 → LeafRemovalBook G s (t \ {v})
+
+/-- Let `G` be a connected graph. Remove a vertex of degree 1, and repeat as long as the graph has
+a vertex of degree 1 and more than one vertex. The graph that is left is the core of `G`.
+
+In Lean: `IsCoreBook G s` says that `G[s]` is a core of `G`. The set `s` comes from the set of all
+vertices by removals of leaves, and the removals stop there: `G[s]` has at most one vertex or no
+vertex of degree 1. The text after the definition shows that the core does not depend on the
+order of the removals. That is not proved here, so the core is a predicate and not a function
+of `G`. -/
+@[book "def:lcol-core"]
+def IsCoreBook (G : SimpleGraph V) (s : Set V) : Prop :=
+  LeafRemovalBook G Set.univ s ∧ (¬ s.Nontrivial ∨ ∀ v ∈ s, (G.neighborSet v ∩ s).ncard ≠ 1)
 
 /-! ### Orientations and kernels -/
 

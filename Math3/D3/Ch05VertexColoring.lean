@@ -19,9 +19,8 @@ These statements are not stated here: the theorem of Szekeres and Wilf
 `thm:vcol-szekeres-wilf`, `prop:vcol-interval`, `lem:vcol-lovasz-triple`, Brooks's theorem
 `thm:vcol-brooks`, Mycielski's theorem `thm:vcol-mycielski` with `cor:vcol-triangle-free`,
 `thm:vcol-zykov`, Erdős's theorem `thm:vcol-erdos-girth`, `lem:vcol-random-pairs`,
-`thm:vcol-critical-degree`, `prop:vcol-critical-no-cut`, `thm:vcol-dirac-edge-connected`,
-`thm:vcol-gallai-low`, `prop:vcol-hajos-join`, Hajós's theorem `thm:vcol-hajos`,
-`thm:vcol-deletion-contraction`, `prop:vcol-tree-polynomial`,
+`prop:vcol-critical-no-cut`, `thm:vcol-dirac-edge-connected`, `thm:vcol-gallai-low`,
+`prop:vcol-hajos-join`, Hajós's theorem `thm:vcol-hajos`, `prop:vcol-tree-polynomial`,
 `prop:vcol-polynomial-coefficients`, Stanley's theorem `thm:vcol-stanley`,
 `cor:vcol-bipartite-complement`, `lem:vcol-separator-clique`, `lem:vcol-dirac-simplicial`,
 `thm:vcol-chordal-peo`, `thm:vcol-chordal-perfect`, `thm:vcol-lexbfs`, the perfect graph
@@ -90,6 +89,147 @@ from `{1, ..., k}`. -/
 @[book "def:vcol-chromatic-polynomial"]
 noncomputable def chromaticPolyBook (G : SimpleGraph V) (k : ℕ) : ℕ :=
   Nat.card (G.Coloring (Fin k))
+
+/-- **Theorem (Critical graphs have large least degree).** Every `k`-critical graph `G` has
+`δ(G) ≥ k - 1`.
+
+In Lean: each vertex `v` has `deg(v) ≥ k - 1`, which is the bound for the least degree. -/
+@[book "thm:vcol-critical-degree"]
+theorem le_degree_of_isCriticalBook [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    {k : ℕ} (hG : IsCriticalBook G k) (v : V) : k - 1 ≤ G.degree v := by
+  classical
+  by_contra! hlt
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 2 := ⟨k - 2, by omega⟩
+  set H : G.Subgraph := (⊤ : G.Subgraph).deleteVerts {v} with hH
+  have hmem : ∀ w, w ≠ v → w ∈ H.verts := fun w hw => by simp [H, hw]
+  have hHne : H ≠ ⊤ := by
+    intro h
+    have : v ∈ H.verts := by rw [h]; trivial
+    simp [H] at this
+  have hHk : H.coe.chromaticNumber < ((m + 1 : ℕ) : ℕ∞) + 1 := by
+    have := hG.2 H hHne
+    push_cast at this ⊢
+    rwa [add_assoc, one_add_one_eq_two]
+  have hcol : H.coe.Colorable (m + 1) := by
+    rw [← chromaticNumber_le_iff_colorable]
+    exact Order.le_of_lt_add_one hHk
+  obtain ⟨c⟩ := hcol
+  let g : V → Fin (m + 1) := fun w => if h : w = v then 0 else c ⟨w, hmem w h⟩
+  obtain ⟨j, hj⟩ : ∃ j, j ∉ (G.neighborFinset v).image g := by
+    by_contra! hall
+    have h1 := card_le_card (fun j (_ : j ∈ (univ : Finset (Fin (m + 1)))) => hall j)
+    rw [card_univ, Fintype.card_fin] at h1
+    have h2 := h1.trans card_image_le
+    rw [card_neighborFinset_eq_degree] at h2
+    omega
+  let f : V → Fin (m + 1) := fun w => if w = v then j else g w
+  have hf : G.Colorable (m + 1) := ⟨Coloring.mk f fun {a b} hab heq => by
+    by_cases ha : a = v
+    · subst ha
+      have hb : b ≠ a := (G.ne_of_adj hab).symm
+      simp only [f, hb, ↓reduceIte] at heq
+      exact hj (by rw [heq]; exact mem_image_of_mem g (by simpa using hab))
+    · by_cases hb : b = v
+      · subst hb
+        simp only [f, ha, ↓reduceIte] at heq
+        exact hj (by rw [← heq]; exact mem_image_of_mem g (by simpa using hab.symm))
+      · simp only [f, g, ha, hb, ↓reduceIte, ↓reduceDIte] at heq
+        exact c.valid (by simp [H, ha, hb, hab]) heq⟩
+  have h3 := hf.chromaticNumber_le
+  rw [hG.1] at h3
+  norm_cast at h3
+  omega
+
+/-- The proper colorings `c` of `G - e` with `c(x) ≠ c(y)`, for the edge `e = xy`, are the
+proper colorings of `G`. -/
+def deleteEdgeColoringNeEquivBook (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y)
+    (α : Type*) :
+    {c : (G.deleteEdges {s(x, y)}).Coloring α // c x ≠ c y} ≃ G.Coloring α where
+  toFun c := Coloring.mk c.1 fun {a b} hab => by
+    by_cases he : s(a, b) = s(x, y)
+    · rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact c.2
+      · exact c.2.symm
+    · exact c.1.valid (by simp [hab, he])
+  invFun c := ⟨Coloring.mk c fun hab => c.valid (by simp_all), c.valid hxy⟩
+  left_inv c := rfl
+  right_inv c := rfl
+
+/-- The proper colorings `c` of `G - e` with `c(x) = c(y)`, for the edge `e = xy`, correspond to
+the proper colorings of `G / e`. -/
+def deleteEdgeColoringEqEquivBook [DecidableEq V] (G : SimpleGraph V) {x y : V}
+    (hxy : G.Adj x y) (α : Type*) :
+    {c : (G.deleteEdges {s(x, y)}).Coloring α // c x = c y} ≃
+      (contractEdgeBook G x y).Coloring α where
+  toFun c := Coloring.mk (fun w => c.1 w.1) fun {a b} hab => by
+    have hab' := hab
+    simp only [contractEdgeBook, fromRel_adj, ne_eq] at hab'
+    obtain ⟨hne, h⟩ := hab'
+    have hne' : a.1 ≠ b.1 := fun h => hne (Subtype.ext h)
+    have ha := a.2
+    have hb := b.2
+    rcases h with (h | ⟨hax, h⟩) | (h | ⟨hbx, h⟩)
+    · exact c.1.valid (by simp [h, ha, hb])
+    · rw [hax, c.2]
+      exact c.1.valid (by simp [h, hb, hax ▸ hne'.symm])
+    · exact c.1.valid (by simp [h.symm, ha, hb])
+    · rw [hbx, c.2]
+      exact (c.1.valid (by simp [h, ha, hbx ▸ hne'])).symm
+  invFun d := ⟨Coloring.mk (fun w => if h : w = y then d ⟨x, hxy.ne⟩ else d ⟨w, h⟩)
+      fun {a b} hab => by
+        rw [deleteEdges_adj, Set.mem_singleton_iff] at hab
+        obtain ⟨hab, he⟩ := hab
+        by_cases ha : a = y
+        · subst ha
+          have hb : b ≠ a := (G.ne_of_adj hab).symm
+          have hbx : b ≠ x := by rintro rfl; exact he Sym2.eq_swap
+          simpa [Coloring.mk, hb] using d.valid (show (contractEdgeBook G x a).Adj
+            ⟨x, hxy.ne⟩ ⟨b, hb⟩ by simp [contractEdgeBook, hab, hbx.symm])
+        · by_cases hb : b = y
+          · subst hb
+            have hax : a ≠ x := by rintro rfl; exact he rfl
+            simpa [Coloring.mk, ha] using d.valid (show (contractEdgeBook G x b).Adj
+              ⟨a, ha⟩ ⟨x, hxy.ne⟩ by simp [contractEdgeBook, hab.symm, hax])
+          · simpa [Coloring.mk, ha, hb] using d.valid (show (contractEdgeBook G x y).Adj
+              ⟨a, ha⟩ ⟨b, hb⟩ by simp [contractEdgeBook, hab, G.ne_of_adj hab]),
+    by simp [Coloring.mk, hxy.ne]⟩
+  left_inv c := by
+    ext w
+    by_cases hw : w = y
+    · subst hw
+      simp [Coloring.mk, c.2]
+    · simp [Coloring.mk, hw]
+  right_inv d := by
+    ext w
+    simp [Coloring.mk, w.2]
+
+/-- Deletion and contraction in additive form: `P(G - e, k) = P(G, k) + P(G / e, k)` for the
+edge `e = xy`. -/
+theorem chromaticPolyBook_deleteEdges_eq_add [Finite V] (G : SimpleGraph V) {x y : V}
+    (hxy : G.Adj x y) (k : ℕ) :
+    chromaticPolyBook (G.deleteEdges {s(x, y)}) k =
+      chromaticPolyBook G k + chromaticPolyBook (contractEdgeBook G x y) k := by
+  classical
+  have hfin : ∀ {W : Type _} [Finite W] (H : SimpleGraph W), Finite (H.Coloring (Fin k)) :=
+    fun H => Finite.of_injective _ (DFunLike.coe_injective (F := H.Coloring (Fin k)))
+  have := hfin (G.deleteEdges {s(x, y)})
+  unfold chromaticPolyBook
+  rw [← Nat.card_congr (Equiv.sumCompl fun c : (G.deleteEdges {s(x, y)}).Coloring (Fin k) =>
+    c x = c y), Nat.card_sum, add_comm, Nat.card_congr (deleteEdgeColoringNeEquivBook G hxy _),
+    Nat.card_congr (deleteEdgeColoringEqEquivBook G hxy _)]
+
+/-- **Theorem (Deletion and contraction).** For every edge `e` of a graph `G`,
+`P(G, k) = P(G - e, k) - P(G / e, k)`.
+
+In Lean: `e = xy`, and `G / e` is `contractEdgeBook G x y`. The subtraction is in `ℕ`, and the
+identity holds since `P(G - e, k) = P(G, k) + P(G / e, k)`. -/
+@[book "thm:vcol-deletion-contraction"]
+theorem chromaticPolyBook_eq_deleteEdges_sub [Finite V] (G : SimpleGraph V) {x y : V}
+    (hxy : G.Adj x y) (k : ℕ) :
+    chromaticPolyBook G k =
+      chromaticPolyBook (G.deleteEdges {s(x, y)}) k -
+        chromaticPolyBook (contractEdgeBook G x y) k := by
+  rw [chromaticPolyBook_deleteEdges_eq_add G hxy k, Nat.add_sub_cancel]
 
 /-! ### Perfect and chordal graphs -/
 
