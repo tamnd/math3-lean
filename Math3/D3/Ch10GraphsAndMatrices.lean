@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.MvPolynomial.Basic
+import Mathlib.Algebra.MvPolynomial.SchwartzZippel
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Data.Multiset.Sort
@@ -19,15 +20,14 @@ symmetric matrix, each as often as its multiplicity, are the roots of its charac
 polynomial.
 
 These statements are not stated here: `prop:gmx-spectra-examples`, the Cauchy-Binet formula
-`thm:gmx-cauchy-binet`, `prop:gmx-incidence-minors`, the matrix-tree theorem
-`thm:gmx-matrix-tree`, `thm:gmx-laplacian-eigenvalues-trees`, `cor:gmx-cayley-third`,
-`thm:gmx-directed-matrix-tree`, the BEST theorem `thm:gmx-best`, `prop:gmx-de-bruijn-count`,
-Tutte's determinant theorem `thm:gmx-tutte-matrix`, the Schwartz-Zippel lemma
-`thm:gmx-schwartz-zippel`, `cor:gmx-random-matching-test`, `thm:gmx-lovasz-rank`, Kasteleyn's
-formula `thm:gmx-kasteleyn`, `thm:gmx-degree-bounds`, `prop:gmx-perron-graph`,
+`thm:gmx-cauchy-binet`, `prop:gmx-incidence-minors`, the matrix-tree theorem `thm:gmx-matrix-tree`,
+`thm:gmx-laplacian-eigenvalues-trees`, `cor:gmx-cayley-third`, `thm:gmx-directed-matrix-tree`, the
+BEST theorem `thm:gmx-best`, `prop:gmx-de-bruijn-count`, Tutte's determinant theorem
+`thm:gmx-tutte-matrix`, `cor:gmx-random-matching-test`, `thm:gmx-lovasz-rank`, Kasteleyn's formula
+`thm:gmx-kasteleyn`, `thm:gmx-degree-bounds`, `prop:gmx-perron-graph`,
 `thm:gmx-bipartite-symmetric`, `thm:gmx-diameter`, `thm:gmx-interlacing`, Wilf's bound
-`thm:gmx-wilf`, Hoffman's bound `thm:gmx-hoffman`, the ratio bound `thm:gmx-ratio-bound`,
-Fiedler's bound `thm:gmx-fiedler` and the Cheeger inequality `thm:gmx-cheeger`.
+`thm:gmx-wilf`, Hoffman's bound `thm:gmx-hoffman`, the ratio bound `thm:gmx-ratio-bound`, Fiedler's
+bound `thm:gmx-fiedler` and the Cheeger inequality `thm:gmx-cheeger`.
 -/
 
 namespace Math3.D3
@@ -79,6 +79,19 @@ noncomputable def tutteMatrixBook {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
     Matrix (Fin n) (Fin n) (MvPolynomial (Fin n × Fin n) ℤ) :=
   fun i j => if G.Adj i j then
     (if i < j then MvPolynomial.X (i, j) else -MvPolynomial.X (j, i)) else 0
+
+/-- The Schwartz-Zippel lemma: let `p` be a polynomial in `x_1, ..., x_m` over a field `F`, not
+zero, of total degree `d`. Let `S ⊆ F` be a finite set, and choose `s_1, ..., s_m` from `S`
+independently and uniformly. Then `Pr[p(s_1, ..., s_m) = 0] ≤ d / |S|`.
+
+In Lean: the probability is the number of the points `s ∈ S^m` with `p(s) = 0`, divided by
+`|S|^m`. The proof is Mathlib's `MvPolynomial.schwartz_zippel_totalDegree`. -/
+@[book "thm:gmx-schwartz-zippel"]
+theorem schwartz_zippel {F : Type*} [Field F] [DecidableEq F] {m : ℕ}
+    {p : MvPolynomial (Fin m) F} (hp : p ≠ 0) (S : Finset F) :
+    #{s ∈ Fintype.piFinset fun _ => S | MvPolynomial.eval s p = 0} / (#S ^ m : ℚ≥0) ≤
+      p.totalDegree / #S :=
+  MvPolynomial.schwartz_zippel_totalDegree hp S
 
 /-! ### Algebraic connectivity -/
 

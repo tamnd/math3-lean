@@ -13,14 +13,14 @@ vertex `u` reaches `v` along a directed walk of length at least 1 when
 `Relation.TransGen D.Adj u v`, and along a directed walk of any length when
 `Relation.ReflTransGen D.Adj u v`.
 
-These statements are not stated here: the second part of `prop:dig-degree-sum`, the direction
-of `thm:dig-topological-order` from acyclic to a topological order, `prop:dig-tarjan`, Robbins's
-theorem `thm:dig-robbins`, `prop:dig-transitive`, Rédei's theorem `thm:dig-redei`, Camion's
-theorem `thm:dig-camion`, Moon's theorem `thm:dig-moon`, Landau's king theorem
-`thm:dig-landau-king`, Landau's theorem `thm:dig-landau-scores`, the Gallai-Roy theorem
-`thm:dig-gallai-roy`, `cor:dig-redei-again`, `prop:dig-acyclic-recursion`, Euler's theorem
-`thm:dig-euler-directed`, `thm:dig-de-bruijn`, `prop:dig-acyclic-kernel`, Richardson's theorem
-`thm:dig-richardson` and the theorem of Chvátal and Lovász `thm:dig-semi-kernel`.
+These statements are not stated here: the second part of `prop:dig-degree-sum`, the direction of
+`thm:dig-topological-order` from acyclic to a topological order, `prop:dig-tarjan`, Robbins's
+theorem `thm:dig-robbins`, `prop:dig-transitive`, Rédei's theorem `thm:dig-redei`, Camion's theorem
+`thm:dig-camion`, Moon's theorem `thm:dig-moon`, Landau's theorem `thm:dig-landau-scores`, the
+Gallai-Roy theorem `thm:dig-gallai-roy`, `cor:dig-redei-again`, `prop:dig-acyclic-recursion`,
+Euler's theorem `thm:dig-euler-directed`, `thm:dig-de-bruijn`, `prop:dig-acyclic-kernel`,
+Richardson's theorem `thm:dig-richardson` and the theorem of Chvátal and Lovász
+`thm:dig-semi-kernel`.
 -/
 
 namespace Math3.D3
@@ -136,6 +136,34 @@ of length at most 2. -/
 @[book "def:dig-king"]
 def IsKingBook (D : Digraph V) (v : V) : Prop :=
   ∀ w, w ≠ v → D.Adj v w ∨ ∃ x, D.Adj v x ∧ D.Adj x w
+
+/-- Landau's king theorem: in every tournament, a vertex of largest score is a king.
+
+In Lean: the score of `v` is its out-degree `outDegreeBook D v`. -/
+@[book "thm:dig-landau-king"]
+theorem landau_king [Fintype V] {D : Digraph V} [DecidableRel D.Adj] (hT : IsTournamentBook D)
+    {v : V} (hv : ∀ w, outDegreeBook D w ≤ outDegreeBook D v) : IsKingBook D v := by
+  classical
+  intro w hwv
+  by_contra hcon
+  simp only [not_or, not_exists, not_and] at hcon
+  obtain ⟨hvw, hx⟩ := hcon
+  have hwv' : D.Adj w v := ((hT w v).1.1 (by simpa using hwv)).resolve_right hvw
+  have hsub : insert v ({x | D.Adj v x} : Finset V) ⊆ ({x | D.Adj w x} : Finset V) := by
+    intro x hxm
+    simp only [mem_insert, mem_filter, mem_univ, true_and] at hxm ⊢
+    rcases hxm with rfl | hxm
+    · exact hwv'
+    · have hxw : x ≠ w := fun h => hvw (h ▸ hxm)
+      exact ((hT x w).1.1 (by simpa using hxw)).resolve_left (hx x hxm)
+  have hvv : v ∉ ({x | D.Adj v x} : Finset V) := by
+    simp only [mem_filter, mem_univ, true_and]
+    exact fun h => (hT v v).2 ⟨h, h⟩
+  have h1 := card_le_card hsub
+  rw [card_insert_of_notMem hvv] at h1
+  have h2 := hv w
+  simp only [outDegreeBook] at h2
+  omega
 
 /-- The score sequence of a tournament is the list of its scores in increasing order.
 
