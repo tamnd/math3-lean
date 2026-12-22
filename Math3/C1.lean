@@ -14,10 +14,10 @@ import Math3.C1.Ch08IterativeMethods
 import Math3.C1.Ch09EigenvalueComputation
 import Math3.C1.Ch10OneStepMethods
 import Math3.C1.Ch11MultistepMethods
+import Math3.C1.Ch12Stiffness
 
 /-!
 # C1 Numerical Analysis
 
 The root of the library `C1`. It imports each module of the volume and nothing else.
 -/
-import Math3.C1.Ch12Stiffness
