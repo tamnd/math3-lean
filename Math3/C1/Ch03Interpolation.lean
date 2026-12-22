@@ -102,12 +102,12 @@ theorem itp_prod_equispaced {n j : ℕ} (hj : j ≤ n) :
     ∏ i ∈ range (n + 1), (if i = j then (1 : ℝ) else (j - i : ℝ)) =
       (-1) ^ (n - j) * (j ! : ℝ) * ((n - j) ! : ℝ) := by
   have hsplit : n + 1 = j + 1 + (n - j) := by omega
-  rw [hsplit, prod_range_add, prod_range_succ, if_pos rfl, mul_one]
+  rw [hsplit, prod_range_add, prod_range_succ, ite_eq_left rfl, mul_one]
   have h1 : ∏ i ∈ range j, (if i = j then (1 : ℝ) else (j - i : ℝ)) = (j ! : ℝ) := by
     calc ∏ i ∈ range j, (if i = j then (1 : ℝ) else (j - i : ℝ))
         = ∏ i ∈ range j, (((j - 1 - i : ℕ) : ℝ) + 1) := prod_congr rfl fun i hi => by
           have := mem_range.mp hi
-          rw [if_neg (show i ≠ j by omega), Nat.cast_sub (show i ≤ j - 1 by omega),
+          rw [ite_eq_right (show i ≠ j by omega), Nat.cast_sub (show i ≤ j - 1 by omega),
             Nat.cast_sub (show 1 ≤ j by omega), Nat.cast_one]
           ring
       _ = ∏ i ∈ range j, ((i : ℝ) + 1) := prod_range_reflect (fun i => ((i : ℝ) + 1)) j
@@ -116,7 +116,7 @@ theorem itp_prod_equispaced {n j : ℕ} (hj : j ≤ n) :
       (-1) ^ (n - j) * ((n - j) ! : ℝ) := by
     calc ∏ m ∈ range (n - j), (if j + 1 + m = j then (1 : ℝ) else (j - (j + 1 + m : ℕ) : ℝ))
         = ∏ m ∈ range (n - j), ((-1 : ℝ) * ((m : ℝ) + 1)) := prod_congr rfl fun m _ => by
-          rw [if_neg (show j + 1 + m ≠ j by omega)]
+          rw [ite_eq_right (show j + 1 + m ≠ j by omega)]
           push_cast
           ring
       _ = (-1) ^ (n - j) * ((n - j) ! : ℝ) := by
@@ -146,8 +146,8 @@ theorem itp_weights_equispaced {n : ℕ} (a : ℝ) {h : ℝ} (hh : h ≠ 0) (j :
             (if (k : ℕ) = j then (1 : ℝ) else (((j : ℕ) : ℝ) - (k : ℕ)))) * h ^ n := by
         congr 1
         rw [← prod_erase univ (f := fun k : Fin (n + 1) =>
-          if (k : ℕ) = j then (1 : ℝ) else (((j : ℕ) : ℝ) - (k : ℕ))) (a := j) (if_pos rfl)]
-        exact prod_congr rfl fun k hk => (if_neg (Fin.val_ne_of_ne (ne_of_mem_erase hk))).symm
+          if (k : ℕ) = j then (1 : ℝ) else (((j : ℕ) : ℝ) - (k : ℕ))) (a := j) (ite_eq_left rfl)]
+        exact prod_congr rfl fun k hk => (ite_eq_right (Fin.val_ne_of_ne (ne_of_mem_erase hk))).symm
       _ = _ := by
         rw [Fin.prod_univ_eq_prod_range
           (fun i => if i = (j : ℕ) then (1 : ℝ) else (((j : ℕ) : ℝ) - i)) (n + 1),

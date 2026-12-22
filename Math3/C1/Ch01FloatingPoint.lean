@@ -531,6 +531,7 @@ theorem flp_quadratic_stable {a b c d q P ε εd u δ₁ δ₂ δ₃ δ₄ qh x�
   refine ⟨(1 + δ₄) / (1 + ρ) - 1, ?_, ?_⟩
   · rw [hx₂, hqρ]
     field_simp
+    ring
   · rw [div_sub_one hne, show 1 + δ₄ - (1 + ρ) = δ₄ - ρ by ring, abs_div,
       abs_of_pos (show 0 < 1 + ρ by linarith)]
     have hs := abs_le.mp h₄

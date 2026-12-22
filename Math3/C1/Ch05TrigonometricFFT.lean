@@ -104,8 +104,9 @@ set of representatives becomes a sum over `ZMod N`. -/
 theorem tgi_sum_node {N : ℕ} [NeZero N] (S : Finset ℤ)
     (hS : ∀ k, k ∈ S ↔ k * 2 ∈ Set.Ioc (-(N : ℤ)) N) (a : ℤ → ℂ) (j : ℕ) :
     ∑ k ∈ S, a k * exp (k * ((2 * Real.pi * j / N : ℝ) : ℂ) * I) =
-      ∑ x : ZMod N, a x.valMinAbs * stdAddChar (x * j) := by
-  refine Eq.trans ?_ (tgi_sum_valMinAbs S hS fun x => a x.valMinAbs * stdAddChar (x * j))
+      ∑ x : ZMod N, a x.valMinAbs * stdAddChar (x * (j : ZMod N)) := by
+  refine Eq.trans ?_
+    (tgi_sum_valMinAbs S hS fun x => a x.valMinAbs * stdAddChar (x * (j : ZMod N)))
   refine sum_congr rfl fun k hk => ?_
   rw [(ZMod.valMinAbs_spec _ _).2 ⟨rfl, (hS k).1 hk⟩,
     show (k : ZMod N) * (j : ZMod N) = ((k * j : ℤ) : ZMod N) by push_cast; ring,
@@ -126,14 +127,15 @@ theorem tgi_cos_node {N : ℕ} [NeZero N] (hN : N % 2 = 0) (j : ℕ) :
     rw [hN2]
     field_simp
   rw [show (((N / 2 : ℕ) : ℤ) : ℂ) * ((2 * Real.pi * j / N : ℝ) : ℂ) = ((j * Real.pi : ℝ) : ℂ) by
-      rw [← hθ]; push_cast; ring, hθ, Complex.exp_mul_I, ← Complex.ofReal_cos,
-    ← Complex.ofReal_sin, Real.sin_nat_mul_pi]
+      rw [← hθ, Int.cast_natCast, Complex.ofReal_mul, Complex.ofReal_natCast],
+    hθ, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.sin_nat_mul_pi]
   simp
 
 /-- The values of a function of `𝒯_N` at the nodes are the inverse transform of its coefficients,
 read through the representatives `-N < 2 k ≤ N`. -/
 theorem tgiTrig_node {N : ℕ} [NeZero N] (a : ℤ → ℂ) (j : ℕ) :
-    tgiTrig N a (2 * Real.pi * j / N) = ∑ x : ZMod N, a x.valMinAbs * stdAddChar (x * j) := by
+    tgiTrig N a (2 * Real.pi * j / N) =
+      ∑ x : ZMod N, a x.valMinAbs * stdAddChar (x * (j : ZMod N)) := by
   rw [tgiTrig]
   split_ifs with h
   · exact tgi_sum_node _ (fun k => by simp only [mem_Icc, Set.mem_Ioc]; omega) a j
@@ -150,8 +152,7 @@ theorem tgiCoeff_neg {N : ℕ} [NeZero N] {f : ZMod N → ℂ} (hf : ∀ j, conj
     (k : ℤ) : tgiCoeff f (-k) = conj (tgiCoeff f k) := by
   rw [tgiCoeff, tgiCoeff, map_mul, map_inv₀, Complex.conj_natCast, dft_apply, dft_apply,
     map_sum]
-  congr 1
-  refine sum_congr rfl fun j _ => ?_
+  refine congrArg ((N : ℂ)⁻¹ * ·) (sum_congr rfl fun j _ => ?_)
   rw [smul_eq_mul, smul_eq_mul, map_mul, hf, Int.cast_neg, mul_neg, neg_neg,
     ← AddChar.map_neg_eq_conj, neg_neg]
 
@@ -186,9 +187,9 @@ theorem tgi_interpolant {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
       rw [← ZMod.natCast_zmod_val y, ← ha, tgiTrig_node, Pi.smul_apply, invDFT_apply, smul_smul,
         mul_inv_cancel₀ hN0, one_smul]
       exact sum_congr rfl fun x _ => by rw [smul_eq_mul, mul_comm]
-    have hF : 𝓕 f = (N : ℂ) • g := by rw [hf, map_smul, LinearEquiv.apply_symm_apply]
-    rw [tgiCoeff, hF, Pi.smul_apply, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hN0, one_mul, hg,
-      (ZMod.valMinAbs_spec _ _).2 ⟨rfl, hk⟩]
+    have hF : 𝓕 f = (N : ℂ) • g := by rw [hf, _root_.map_smul, LinearEquiv.apply_symm_apply]
+    rw [tgiCoeff, hF, Pi.smul_apply, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hN0, one_mul]
+    exact congrArg a ((ZMod.valMinAbs_spec _ _).2 ⟨rfl, hk⟩).symm
   · have hterm : ∀ k : ℤ, conj (tgiCoeff f k * exp (k * x * I)) =
         tgiCoeff f (-k) * exp (((-k : ℤ) : ℂ) * x * I) := by
       intro k
@@ -206,9 +207,8 @@ theorem tgi_interpolant {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
       have hc : conj (tgiCoeff f (N / 2 : ℕ)) = tgiCoeff f (N / 2 : ℕ) := by
         rw [← tgiCoeff_neg hf, tgiCoeff, tgiCoeff, Int.cast_neg, Int.cast_natCast, ← hn]
       rw [map_add, map_sum, sum_congr rfl fun k _ => hterm k, map_mul, hc, Complex.conj_ofReal]
-      congr 1
-      exact tgi_sum_neg _ (fun k hk => by simp only [mem_Ioo] at hk ⊢; omega)
-        fun k => tgiCoeff f k * exp (k * x * I)
+      exact congrArg (· + _) (tgi_sum_neg _ (fun k hk => by simp only [mem_Ioo] at hk ⊢; omega)
+        fun k => tgiCoeff f k * exp (k * x * I))
 
 /-- The multipliers of the spectral derivative for `N = 2 n`: `d_k = i k` for `k < n`, `d_n = 0`,
 and `d_k = i (k - N)` for `n < k < N`. -/
@@ -228,14 +228,14 @@ the entries `D_{jl} = (1/2) (-1)^{j - l} cot ((j - l) h / 2)`, is not stated her
 @[book "prop:tgi-spectral-derivative"]
 theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod N → ℂ) (j : ℕ) :
     HasDerivAt (tgiInterp N f)
-      (∑ k ∈ range N, tgiSpecMult N k * tgiCoeff f k * stdAddChar ((k : ZMod N) * j))
+      (∑ k ∈ range N, tgiSpecMult N k * tgiCoeff f k * stdAddChar ((k : ZMod N) * (j : ZMod N)))
       (2 * Real.pi * j / N) := by
   have hpos : 0 < N / 2 := by have := NeZero.pos N; omega
-  have hfun : tgiInterp N f = fun x =>
+  have hfun : tgiInterp N f = fun x : ℝ =>
       (∑ k ∈ Ioo (-((N / 2 : ℕ) : ℤ)) (N / 2 : ℕ), tgiCoeff f k * exp (k * x * I)) +
         tgiCoeff f (N / 2 : ℕ) * (Real.cos ((N / 2 : ℕ) * x) : ℂ) := by
     funext x
-    rw [tgiInterp, if_neg (show ¬N % 2 = 1 by omega)]
+    rw [tgiInterp, ite_eq_right (show ¬N % 2 = 1 by omega)]
   have hcos : HasDerivAt (fun x : ℝ => tgiCoeff f (N / 2 : ℕ) * (Real.cos ((N / 2 : ℕ) * x) : ℂ))
       (tgiCoeff f (N / 2 : ℕ) * ((-Real.sin ((N / 2 : ℕ) * (2 * Real.pi * j / N)) *
         ((N / 2 : ℕ) * 1) : ℝ) : ℂ)) (2 * Real.pi * j / N) :=
@@ -260,9 +260,9 @@ theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod 
           exp (k * ((2 * Real.pi * j / N : ℝ) : ℂ) * I) := by
     rw [← insert_right_Ioo (show -((N / 2 : ℕ) : ℤ) < (N / 2 : ℕ) by omega),
       sum_insert (show ((N / 2 : ℕ) : ℤ) ∉ Ioo (-((N / 2 : ℕ) : ℤ)) (N / 2 : ℕ) by simp),
-      if_pos rfl, zero_mul, zero_mul, zero_add]
+      ite_eq_left rfl, zero_mul, zero_mul, zero_add]
     refine sum_congr rfl fun k hk => ?_
-    rw [if_neg (show k ≠ ((N / 2 : ℕ) : ℤ) by simp only [mem_Ioo] at hk; omega)]
+    rw [ite_eq_right (show k ≠ ((N / 2 : ℕ) : ℤ) by simp only [mem_Ioo] at hk; omega)]
     ring
   rw [hIoo, tgi_sum_node _ (fun k => by simp only [mem_Ioc, Set.mem_Ioc]; omega) _ j,
     tgi_sum_zmod_range]
@@ -273,12 +273,14 @@ theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod 
   rw [hc, tgiSpecMult]
   rcases lt_trichotomy m (N / 2) with h | h | h
   · rw [ZMod.valMinAbs_natCast_of_le_half h.le,
-      if_neg (show (m : ℤ) ≠ ((N / 2 : ℕ) : ℤ) by omega), if_pos h]
-  · rw [ZMod.valMinAbs_natCast_of_le_half h.le, if_pos (show (m : ℤ) = ((N / 2 : ℕ) : ℤ) by omega),
-      if_neg (show ¬m < N / 2 by omega), if_pos h]
+      ite_eq_right (show (m : ℤ) ≠ ((N / 2 : ℕ) : ℤ) by omega), ite_eq_left h]
+  · rw [ZMod.valMinAbs_natCast_of_le_half h.le,
+      ite_eq_left (show (m : ℤ) = ((N / 2 : ℕ) : ℤ) by omega),
+      ite_eq_right (show ¬m < N / 2 by omega), ite_eq_left h]
   · rw [ZMod.valMinAbs_natCast_of_half_lt h hm',
-      if_neg (show (m : ℤ) - N ≠ ((N / 2 : ℕ) : ℤ) by omega), if_neg (show ¬m < N / 2 by omega),
-      if_neg (show m ≠ N / 2 by omega)]
+      ite_eq_right (show (m : ℤ) - N ≠ ((N / 2 : ℕ) : ℤ) by omega),
+      ite_eq_right (show ¬m < N / 2 by omega),
+      ite_eq_right (show m ≠ N / 2 by omega)]
     push_cast
     ring
 
@@ -420,7 +422,7 @@ theorem tgi_zero_padding {N L M : ℕ} [NeZero N] (hN : L + M - 1 ≤ N) {a b : 
     have hrest : ∑ m ∈ Ico (j + 1) N, a (m : ZMod N).val * b ((j : ZMod N) - m).val = 0 := by
       refine sum_eq_zero fun m hm => ?_
       have hm' := mem_Ico.1 hm
-      rw [ZMod.val_cast_of_lt hm'.2, tgi_val_sub hj hm'.2, if_neg (show ¬m ≤ j by omega)]
+      rw [ZMod.val_cast_of_lt hm'.2, tgi_val_sub hj hm'.2, ite_eq_right (show ¬m ≤ j by omega)]
       by_cases hL : L ≤ m
       · rw [ha m hL, zero_mul]
       · rw [hb (N + j - m) (by omega), mul_zero]
@@ -428,7 +430,7 @@ theorem tgi_zero_padding {N L M : ℕ} [NeZero N] (hN : L + M - 1 ≤ N) {a b : 
     refine sum_congr rfl fun m hm => ?_
     have hm' := mem_range.1 hm
     rw [ZMod.val_cast_of_lt (show m < N by omega), tgi_val_sub hj (show m < N by omega),
-      if_pos (show m ≤ j by omega)]
+      ite_eq_left (show m ≤ j by omega)]
   · have hm' := mem_range.1 hm
     by_cases hL : L ≤ m
     · rw [ha m hL, zero_mul]
@@ -492,7 +494,6 @@ theorem tgi_chebyshev_dct {n : ℕ} (hn : 1 ≤ n) (y : ℕ → ℝ) (k : ℕ) :
     rw [Nat.cast_sub hj]
     push_cast
     field_simp
-    ring
   have hg : ∀ j ≤ 2 * n, y (if 2 * n - j ≤ n then 2 * n - j else 2 * n - (2 * n - j)) =
       y (if j ≤ n then j else 2 * n - j) := by
     intro j hj
@@ -515,26 +516,25 @@ theorem tgi_chebyshev_dct {n : ℕ} (hn : 1 ≤ n) (y : ℕ → ℝ) (k : ℕ) :
   have a2n : ((2 * n : ℕ) : ℝ) * k * Real.pi / n = k * (2 * Real.pi) := by
     push_cast
     field_simp
-    ring
   have an : (n : ℝ) * k * Real.pi / n = k * Real.pi := by field_simp
-  rw [sum_range_succ, sum_range_succ, if_pos le_rfl, e2n, a2n, an,
+  rw [sum_range_succ, sum_range_succ, ite_eq_left le_rfl, e2n, a2n, an,
     Real.cos_periodic.nat_mul_eq k, Real.cos_zero] at hC
-  rw [sum_range_succ, sum_range_succ, if_pos le_rfl, e2n, a2n, an] at hS
+  rw [sum_range_succ, sum_range_succ, ite_eq_left le_rfl, e2n, a2n, an] at hS
   have hD : ∑ j ∈ range n, (if j = 0 ∨ j = n then 1 / 2 else 1) * y j *
       Real.cos (j * k * Real.pi / n) =
       ∑ j ∈ range n, y (if j ≤ n then j else 2 * n - j) * Real.cos (j * k * Real.pi / n) -
         y 0 / 2 := by
     have hsum : ∑ j ∈ range n, (if j = 0 then y 0 / 2 else 0) = y 0 / 2 := by
-      rw [sum_ite_eq' (range n) 0 fun _ => y 0 / 2, if_pos (mem_range.2 (by omega : 0 < n))]
+      rw [sum_ite_eq' (range n) 0 fun _ => y 0 / 2, ite_eq_left (mem_range.2 (by omega : 0 < n))]
     rw [← hsum, ← sum_sub_distrib]
     refine sum_congr rfl fun j hj => ?_
     have hj' := mem_range.1 hj
     rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · rw [if_pos (Or.inl rfl), if_pos (Nat.zero_le n), if_pos rfl, Nat.cast_zero, zero_mul,
-        zero_mul, zero_div, Real.cos_zero]
+    · rw [ite_eq_left (Or.inl rfl), ite_eq_left (Nat.zero_le n), ite_eq_left rfl, Nat.cast_zero,
+        zero_mul, zero_mul, zero_div, Real.cos_zero]
       ring
-    · rw [if_neg (show ¬(j = 0 ∨ j = n) by omega), if_pos (show j ≤ n by omega),
-        if_neg (show j ≠ 0 by omega)]
+    · rw [ite_eq_right (show ¬(j = 0 ∨ j = n) by omega), ite_eq_left (show j ≤ n by omega),
+        ite_eq_right (show j ≠ 0 by omega)]
       ring
   have hS' : ∑ j ∈ range (2 * n),
       y (if j ≤ n then j else 2 * n - j) * Real.sin (j * k * Real.pi / n) = 0 := by
@@ -544,7 +544,7 @@ theorem tgi_chebyshev_dct {n : ℕ} (hn : 1 ≤ n) (y : ℕ → ℝ) (k : ℕ) :
     linarith
   have hC' : ∑ j ∈ range (2 * n),
       y (if j ≤ n then j else 2 * n - j) * Real.cos (j * k * Real.pi / n) = 2 * tgiDct n y k := by
-    rw [tgiDct, sum_range_succ, if_pos (Or.inr rfl), an, hD]
+    rw [tgiDct, sum_range_succ, ite_eq_left (Or.inr rfl), an, hD]
     linarith
   rw [hG, hS', hC', Complex.ofReal_zero, zero_mul, sub_zero, Complex.ofReal_mul,
     Complex.ofReal_ofNat]
