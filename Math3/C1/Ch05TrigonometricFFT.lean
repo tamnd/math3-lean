@@ -43,8 +43,7 @@ theorem tgi_inverse {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
     simpa only [smul_eq_mul] using h.symm
   refine ⟨h1, funext fun j => ?_⟩
   rw [h1 j, dft_apply, map_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine congrArg (HMul.hMul (N : ℂ)⁻¹) (Finset.sum_congr rfl fun k _ => ?_)
   rw [smul_eq_mul, map_mul, Complex.conj_conj, AddChar.map_neg_eq_conj, Complex.conj_conj]
 
 /-- The discrete coefficient `c̃_k = F_k / N` for an integer index `k`. -/
