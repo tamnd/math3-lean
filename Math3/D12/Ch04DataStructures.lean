@@ -404,11 +404,12 @@ expectation, for every set of keys.
 In Lean: the expectation is the mean over the family, and the chain of `k` under `h_i` holds the
 keys `x ∈ S` with `h_i(x) = h_i(k)`. The cost of the operations is not stated here. -/
 @[book "thm:dst-chaining"]
-theorem dst_chaining {ι U : Type*} [Fintype ι] [Nonempty ι] [DecidableEq U] {m : ℕ}
+theorem dst_chaining {ι U : Type*} [Fintype ι] [Nonempty ι] {m : ℕ}
     (hm : 0 < m) (h : ι → U → Fin m) (hu : DstIsUniversal m h) (S : Finset U) (k : U) :
     (k ∉ S → (∑ i, (#(S.filter fun x => h i x = h i k) : ℝ)) / Fintype.card ι ≤ #S / m) ∧
       (k ∈ S → (∑ i, (#(S.filter fun x => h i x = h i k) : ℝ)) / Fintype.card ι ≤
         1 + #S / m) := by
+  classical
   have hswap : ∑ i, #(S.filter fun x => h i x = h i k) =
       ∑ x ∈ S, #(univ.filter fun i => h i x = h i k) := by
     simp only [Finset.card_filter]
@@ -423,7 +424,8 @@ theorem dst_chaining {ι U : Type*} [Fintype ι] [Nonempty ι] [DecidableEq U] {
   · intro hk
     have hsplit : #(univ.filter fun i => h i k = h i k) +
         ∑ x ∈ S.erase k, #(univ.filter fun i => h i x = h i k) =
-        ∑ x ∈ S, #(univ.filter fun i => h i x = h i k) := Finset.add_sum_erase S _ hk
+        ∑ x ∈ S, #(univ.filter fun i => h i x = h i k) :=
+      Finset.add_sum_erase S (fun x => #(univ.filter fun i => h i x = h i k)) hk
     have hck : #(univ.filter fun i => h i k = h i k) = Fintype.card ι := by simp
     have h0 := dst_chain_sum hu k (S.erase k) (Finset.notMem_erase k S)
     have h1 : ((∑ x ∈ S.erase k, #(univ.filter fun i => h i x = h i k) : ℕ) : ℝ) * m ≤
