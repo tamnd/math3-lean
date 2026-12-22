@@ -94,7 +94,8 @@ theorem lmmConst_zero_one {k : ℕ} (M : LmmMethod k) :
     simp only [lmmRho, lmmSigma, derivative_sum, derivative_C_mul_X_pow, eval_finsetSum,
       eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one, pow_one, pow_zero,
       Nat.factorial_one, Nat.factorial_zero, Nat.cast_one, div_one, Nat.sub_self, one_mul]
-    congr 1 <;> exact sum_congr rfl fun j _ => by ring
+    congr 1
+    exact sum_congr rfl fun j _ => by ring
 
 /-- Consistency (`prop:lmm-consistency`): the conditions `ρ(1) = 0` and `ρ'(1) = σ(1)` of a
 consistent method hold if and only if `C_0 = C_1 = 0`.

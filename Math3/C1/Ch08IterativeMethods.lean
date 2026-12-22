@@ -163,7 +163,7 @@ theorem itmLaplacian1_mulVec_sineVec (m k : ℕ) :
   have hθ : Real.sin (((m + 1 : ℕ) : ℝ) * (k * Real.pi / (m + 1))) = 0 := by
     rw [Nat.cast_add_one, mul_div_assoc', mul_div_cancel_left₀ _ hm1]
     exact Real.sin_nat_mul_pi k
-  have hλ : itmLaplacianEig m k =
+  have heig : itmLaplacianEig m k =
       4 * ((m : ℝ) + 1) ^ 2 * Real.sin (k * Real.pi / (m + 1) / 2) ^ 2 := by
     rw [itmLaplacianEig, div_div, mul_comm ((m : ℝ) + 1) 2]
   funext i
@@ -173,7 +173,7 @@ theorem itmLaplacian1_mulVec_sineVec (m k : ℕ) :
         Real.sin ((((i : ℕ) + 2 : ℕ) : ℝ) * (k * Real.pi / (m + 1)))) :=
     itmLaplacian1_mulVec (V := fun n : ℕ => Real.sin ((n : ℝ) * (k * Real.pi / (m + 1))))
       (by simp) hθ i
-  rw [key, itm_sine_identity_nat, Pi.smul_apply, smul_eq_mul, hλ]
+  rw [key, itm_sine_identity_nat, Pi.smul_apply, smul_eq_mul, heig]
   simp only [itmSineVec]
   ring
 

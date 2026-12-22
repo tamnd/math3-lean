@@ -234,7 +234,7 @@ theorem stfR_explicit {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} (hA : OsmRkExpl
   have hinv : (1 - z • B)⁻¹ = ∑ m ∈ range s, (z • B) ^ m :=
     Matrix.inv_eq_right_inv (by rw [mul_neg_geom_sum, smul_pow, hBs, smul_zero, sub_zero])
   rw [stfR, ← hBdef, hinv, sum_mulVec, dotProduct_sum, mul_sum]
-  simp only [Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_finset_sum,
+  simp only [Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_finsetSum,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   congr 1
   refine sum_congr rfl fun m _ => ?_
@@ -258,9 +258,9 @@ theorem stf_explicit_not_a_stable {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} {b 
     · subst h
       simp at hb
     · exact h
-  have h0 : (1 : Polynomial ℂ).coeff 1 = 0 := by simp
+  have h0 : (1 : Polynomial ℂ).coeff 1 = 0 := by rw [Polynomial.coeff_one, ite_eq_right one_ne_zero]
   have hc1 : P.coeff 1 = 1 := by
-    rw [hP, Polynomial.coeff_add, h0, zero_add, Polynomial.finset_sum_coeff, sum_eq_single 0]
+    rw [hP, Polynomial.coeff_add, h0, zero_add, Polynomial.finsetSum_coeff, sum_eq_single 0]
     · rw [Polynomial.coeff_C_mul_X_pow, ite_eq_left rfl, pow_zero, Matrix.one_mulVec]
       simp only [dotProduct, mul_one]
       exact_mod_cast hb
