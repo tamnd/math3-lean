@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import Mathlib.Analysis.Meromorphic.Complex
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.NumberTheory.LSeries.Nonvanishing
@@ -20,11 +21,9 @@ The statements of Chapter 12 of N5 Complex Analysis. The gamma function is Mathl
 `Complex.betaIntegral`, and the zeta function is `riemannZeta`. In Mathlib these functions have
 values at their poles as well, and the statements below exclude those points.
 
-These statements are not stated here: continuation along a path `def:gz-continuation-path`, the
-natural boundary `def:gz-natural-boundary`, the uniqueness of continuation `thm:gz-uniqueness`,
-the monodromy theorem `thm:gz-monodromy`, `prop:gz-lacunary`, Hadamard's gap theorem
-`thm:gz-gap`, the residues of the gamma function `prop:gz-gamma-residues`, and the Weierstrass
-product of `1/Γ` in `thm:gz-gamma-product`.
+These statements are not stated here: the uniqueness of continuation `thm:gz-uniqueness`, the
+monodromy theorem `thm:gz-monodromy`, `prop:gz-lacunary`, Hadamard's gap theorem `thm:gz-gap`,
+and the Weierstrass product of `1/Γ` in `thm:gz-gamma-product`.
 -/
 
 namespace Math3.N5
@@ -52,6 +51,63 @@ empty and `f = g` on `D ∩ E`. -/
 def FunctionElementBook.IsDirectContinuation (e₁ e₂ : FunctionElementBook) : Prop :=
   (ball e₁.c e₁.r ∩ ball e₂.c e₂.r).Nonempty ∧ EqOn e₁.f e₂.f (ball e₁.c e₁.r ∩ ball e₂.c e₂.r)
 
+/-- **Definition (continuation along a path).** Let `γ : [0, 1] → ℂ` be a path. An analytic
+continuation along `γ` is a finite sequence of function elements `(f_0, D_0), …, (f_n, D_n)` with
+points `0 = s_0 < s_1 < ⋯ < s_n = 1` such that
+1. `γ([s_j, s_{j+1}]) ⊆ D_j` for `j < n`, and `γ(1) ∈ D_n`;
+2. `(f_{j+1}, D_{j+1})` is a direct continuation of `(f_j, D_j)` for `j < n`.
+
+Then `(f_n, D_n)` is obtained from `(f_0, D_0)` by continuation along `γ`.
+
+In Lean: the path is a function `γ : ℝ → ℂ`, of which only the values on `[0, 1]` are used. Its
+continuity is not a field of the structure; it is a hypothesis of the statements that use it. -/
+@[book "def:gz-continuation-path"]
+structure ContinuationAlongPathBook (γ : ℝ → ℂ) where
+  /-- The number `n` of steps. -/
+  n : ℕ
+  /-- The points `s_0 < s_1 < ⋯ < s_n`. -/
+  s : Fin (n + 1) → ℝ
+  /-- `s_0 = 0`. -/
+  s_zero : s 0 = 0
+  /-- `s_n = 1`. -/
+  s_last : s (Fin.last n) = 1
+  /-- The points are increasing. -/
+  s_strictMono : StrictMono s
+  /-- The function elements `(f_0, D_0), …, (f_n, D_n)`. -/
+  elem : Fin (n + 1) → FunctionElementBook
+  /-- `γ([s_j, s_{j+1}]) ⊆ D_j` for `j < n`. -/
+  image_subset : ∀ j : Fin n,
+    γ '' Icc (s j.castSucc) (s j.succ) ⊆ ball (elem j.castSucc).c (elem j.castSucc).r
+  /-- `γ(1) ∈ D_n`. -/
+  last_mem : γ 1 ∈ ball (elem (Fin.last n)).c (elem (Fin.last n)).r
+  /-- Each element is a direct continuation of the one before. -/
+  direct : ∀ j : Fin n, (elem j.castSucc).IsDirectContinuation (elem j.succ)
+
+/-! ### Natural boundaries -/
+
+/-- **Definition (natural boundary), first part.** Let `D = D(c, R)`. The circle `|z - c| = R` is
+the natural boundary of `f` if every point `ζ` of the circle is a singular point of `f`: there are
+no disc `E` about `ζ` and holomorphic `g` on `E` with `g = f` on `E ∩ D`.
+
+In Lean: `f` is any function, and the disc is `D(c, R)`. That `f` is the sum of a power series
+at `c` of radius `R` is a hypothesis of the statements that use the definition. -/
+@[book "def:gz-natural-boundary"]
+def IsCircleNaturalBoundaryBook (f : ℂ → ℂ) (c : ℂ) (R : ℝ) : Prop :=
+  ∀ ζ ∈ sphere c R, ¬∃ r > 0, ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball ζ r) ∧
+    EqOn g f (ball ζ r ∩ ball c R)
+
+/-- **Definition (natural boundary), second part.** Let `f` be holomorphic on a region `U`. The
+boundary of `U` is the natural boundary of `f` if no boundary point `w` has a disc `E` about it
+and a holomorphic `g` on `E` that agrees with `f` on a component of `E ∩ U`.
+
+In Lean: that `U` is a region and `f` is holomorphic on it are part of the definition. A component
+of `E ∩ U` is `connectedComponentIn (E ∩ U) x` for a point `x ∈ E ∩ U`. -/
+@[book "def:gz-natural-boundary"]
+def IsNaturalBoundaryBook (f : ℂ → ℂ) (U : Set ℂ) : Prop :=
+  IsOpen U ∧ IsConnected U ∧ DifferentiableOn ℂ f U ∧
+    ∀ w ∈ frontier U, ¬∃ r > 0, ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball w r) ∧
+      ∃ x ∈ ball w r ∩ U, EqOn g f (connectedComponentIn (ball w r ∩ U) x)
+
 /-! ### The gamma function -/
 
 /-- **Proposition (Euler's integral is holomorphic).** Euler's integral is holomorphic on the half
@@ -75,6 +131,106 @@ theorem gamma_continuation :
     (∀ z : ℂ, (∀ m : ℕ, z ≠ -m) → DifferentiableAt ℂ Gamma z) ∧
       ∀ z : ℂ, 0 < z.re → Gamma z = GammaIntegral z :=
   ⟨differentiableAt_Gamma, fun _ hz => Gamma_eq_integral hz⟩
+
+/-- `Γ(z) z (z + 1) ⋯ (z + n - 1) = Γ(z + n)` when none of the factors is `0`. -/
+theorem gamma_mul_prod_range_book (z : ℂ) (n : ℕ) (hz : ∀ j < n, z + j ≠ 0) :
+    Gamma z * ∏ j ∈ Finset.range n, (z + j) = Gamma (z + n) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.prod_range_succ, ← mul_assoc, ih fun j hj => hz j (by omega), Nat.cast_succ,
+      ← add_assoc, Gamma_add_one _ (hz n (by omega)), mul_comm]
+
+/-- `(-n)(-n + 1) ⋯ (-1) = (-1)^n n!`. -/
+theorem prod_range_neg_nat_add_book (n : ℕ) :
+    ∏ j ∈ Finset.range n, ((-n : ℂ) + j) = (-1) ^ n * n.factorial := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.prod_range_succ']
+    have h : ∀ i ∈ Finset.range n, (-((n + 1 : ℕ) : ℂ) + ((i + 1 : ℕ) : ℂ)) = -n + i := by
+      intro i _
+      push_cast
+      ring
+    rw [Finset.prod_congr rfl h, ih, Nat.factorial_succ]
+    push_cast
+    ring
+
+/-- **Proposition (poles of the gamma function).** Each point `-n`, with `n ≥ 0` an integer, is a
+simple pole of `Γ`, with `Res(Γ, -n) = (-1)^n / n!`. So `Γ` is a meromorphic function on `ℂ`.
+
+In Lean: the simple pole is the order `-1` of Mathlib's `meromorphicOrderAt`, and the residue is
+`residueBook` on a circle `C(-n, ρ)` with `0 < ρ < 1`. The meromorphy is Mathlib's
+`Meromorphic.Gamma`. -/
+@[book "prop:gz-gamma-residues"]
+theorem gamma_residues (n : ℕ) {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1) :
+    meromorphicOrderAt Gamma (-n) = -1 ∧
+      residueBook Gamma (-n) ρ = (-1) ^ n / n.factorial ∧ Meromorphic Gamma := by
+  -- `Γ` is analytic on the right half plane.
+  have hGa : ∀ s : ℂ, 0 < s.re → AnalyticAt ℂ Gamma s := fun s hs =>
+    DifferentiableOn.analyticAt (s := {w : ℂ | 0 < w.re})
+      (fun w hw => (differentiableAt_Gamma w fun m hm => by
+        subst hm
+        have hw' : 0 < (-(m : ℂ)).re := hw
+        simp only [neg_re, natCast_re] at hw'
+        linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).differentiableWithinAt)
+      ((isOpen_lt continuous_const continuous_re).mem_nhds hs)
+  -- The only point `-m` in the disc `D(-n, 1)` is `-n`.
+  have hfar : ∀ z ∈ ball (-n : ℂ) 1, ∀ j : ℕ, z = -j → j = n := by
+    intro z hz j hzj
+    subst hzj
+    rw [mem_ball, dist_eq, show (-(j : ℂ)) - -n = (((n : ℝ) - j : ℝ) : ℂ) by push_cast; ring,
+      norm_real, Real.norm_eq_abs, abs_lt] at hz
+    have h1 : n < j + 1 := by exact_mod_cast (show (n : ℝ) < j + 1 by linarith [hz.2])
+    have h2 : j < n + 1 := by exact_mod_cast (show (j : ℝ) < n + 1 by linarith [hz.1])
+    omega
+  set h : ℂ → ℂ := fun z => Gamma (z + (n + 1)) / ∏ j ∈ Finset.range n, (z + j) with hhdef
+  have hprod : ∏ j ∈ Finset.range n, ((-n : ℂ) + j) ≠ 0 := by
+    rw [prod_range_neg_nat_add_book]
+    exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast n.factorial_ne_zero)
+  have hh : AnalyticAt ℂ h (-n) := by
+    refine AnalyticAt.div ?_ (by fun_prop) hprod
+    exact (hGa _ (by simp)).comp (analyticAt_id.add analyticAt_const)
+  have hh0 : h (-n) = (-1) ^ n / n.factorial := by
+    simp only [h]
+    rw [prod_range_neg_nat_add_book, show (-(n : ℂ)) + (n + 1) = 1 by ring, Gamma_one]
+    have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+    field_simp
+    rw [← pow_mul, mul_comm, pow_mul]
+    norm_num
+  have hev : ∀ᶠ z in 𝓝[≠] (-n : ℂ), Gamma z = (z - -n) ^ (-1 : ℤ) • h z := by
+    filter_upwards [inter_mem_nhdsWithin _ (ball_mem_nhds (-n : ℂ) one_pos)] with z hz
+    have hj : ∀ j < n + 1, z + j ≠ 0 := by
+      intro j hj hzj
+      have := hfar z hz.2 j (eq_neg_of_add_eq_zero_left hzj)
+      subst this
+      exact hz.1 (eq_neg_of_add_eq_zero_left hzj)
+    have hp := gamma_mul_prod_range_book z (n + 1) hj
+    rw [Finset.prod_range_succ] at hp
+    push_cast at hp
+    have h1 : z + n ≠ 0 := hj n (by omega)
+    have h2 : ∏ j ∈ Finset.range n, (z + j) ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun j hj' => hj j (by simp at hj'; omega)
+    simp only [h, zpow_neg_one, smul_eq_mul, sub_neg_eq_add]
+    rw [← hp]
+    field_simp
+  have hmero : MeromorphicAt Gamma (-n) := Meromorphic.Gamma _
+  have hord : meromorphicOrderAt Gamma (-n) = -1 := by
+    have hne : h (-n) ≠ 0 := by
+      rw [hh0]
+      exact div_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast n.factorial_ne_zero)
+    have := (meromorphicOrderAt_eq_int_iff (n := -1) hmero).2 ⟨h, hh, hne, hev⟩
+    simpa using this
+  have hd : DifferentiableOn ℂ Gamma (ball (-n : ℂ) 1 \ {(-n : ℂ)}) := fun z hz =>
+    (differentiableAt_Gamma z fun m hm => hz.2 (by
+      rw [hm, hfar z hz.1 m hm]
+      exact mem_singleton _)).differentiableWithinAt
+  have ht := residue_simple_pole hd hmero hord hρ hρ1
+  have ht2 : Tendsto (fun z => (z - -n) * Gamma z) (𝓝[≠] (-n : ℂ)) (𝓝 (h (-n))) := by
+    refine (hh.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+    filter_upwards [hev, self_mem_nhdsWithin] with z hz hzn
+    rw [hz, zpow_neg_one, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.2 hzn), one_mul]
+  exact ⟨hord, (tendsto_nhds_unique ht ht2).trans hh0, Meromorphic.Gamma⟩
 
 /-- **Theorem (Gauss's limit), first part.** For `z ∉ {0, -1, -2, …}`,
 `Γ(z) = lim n! n^z / (z(z + 1)⋯(z + n))`.
