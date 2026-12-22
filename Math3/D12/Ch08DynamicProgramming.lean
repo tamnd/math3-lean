@@ -36,6 +36,7 @@ attribute `@[book "<label>"]` with the label of the book.
 namespace Math3.D12
 
 open Finset
+open scoped List
 
 /-! ### Subproblems -/
 

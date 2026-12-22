@@ -9,7 +9,10 @@ import Mathlib.Combinatorics.Matroid.IndepAxioms
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.List.Infix
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.SplitIfs
 import Math3.Core
 
 /-!
@@ -37,6 +40,7 @@ attribute `@[book "<label>"]` with the label of the book.
 namespace Math3.D12
 
 open Finset
+open scoped List
 
 /-! ### Interval scheduling -/
 
@@ -229,7 +233,7 @@ theorem grd_kraft {ι : Type*} [Fintype ι] (c : ι → List Bool) (hc : GrdIsPr
     Finset.le_sup (f := fun i => (c i).length) (mem_univ i)
   let S : ι → Finset (List Bool) := fun i => (grdWords (L - (c i).length)).image (c i ++ ·)
   have hS : ∀ i, #(S i) = 2 ^ (L - (c i).length) := fun i => by
-    rw [Finset.card_image_of_injective _ List.append_cancel_left, grd_card_words]
+    rw [Finset.card_image_of_injective _ (List.append_right_injective (c i)), grd_card_words]
   have hsub : univ.biUnion S ⊆ grdWords L := by
     intro v hv
     obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.1 hv
@@ -238,7 +242,7 @@ theorem grd_kraft {ι : Type*} [Fintype ι] (c : ι → List Bool) (hc : GrdIsPr
     rw [List.length_append, ht]
     have := hle i
     omega
-  have hdisj : (univ : Finset ι).toSet.PairwiseDisjoint S := by
+  have hdisj : ((univ : Finset ι) : Set ι).PairwiseDisjoint S := by
     intro i _ j _ hij
     rw [Function.onFun, Finset.disjoint_left]
     intro v hvi hvj
@@ -281,7 +285,7 @@ axiom.
 In Lean: the ground set is a finite type `E`, and `GrdMatroid.toMatroid` turns the structure
 into a matroid of Mathlib with the same independent sets. -/
 @[book "def:grd-matroid"]
-structure GrdMatroid (E : Type*) where
+structure GrdMatroid (E : Type*) [DecidableEq E] where
   /-- The independent sets. -/
   Indep : Finset E → Prop
   indep_empty : Indep ∅
@@ -316,7 +320,7 @@ def GrdMatroid.IsBase {E : Type*} [DecidableEq E] (M : GrdMatroid E) (B : Finset
 
 /-- The rank `r(A)`: the largest size of an independent subset of `A`. -/
 @[book "def:grd-matroid-base"]
-noncomputable def GrdMatroid.rank {E : Type*} (M : GrdMatroid E) (A : Finset E) : ℕ := by
+noncomputable def GrdMatroid.rank {E : Type*} [DecidableEq E] (M : GrdMatroid E) (A : Finset E) : ℕ := by
   classical
   exact (A.powerset.filter M.Indep).sup Finset.card
 
