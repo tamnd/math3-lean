@@ -11,3 +11,7 @@ import Math3.P2.Ch05IntervalEstimation
 import Math3.P2.Ch06HypothesisTests
 import Math3.P2.Ch07BayesianInference
 import Math3.P2.Ch08RankPermutationTests
+import Math3.P2.Ch09Bootstrap
+import Math3.P2.Ch10LeastSquaresRegression
+import Math3.P2.Ch11AnalysisOfVariance
+import Math3.P2.Ch12NormalLinearModel
