@@ -31,6 +31,7 @@
     { "code": "A7", "title": "Commutative Algebra", "level": "undergraduate", "year": 4, "requires": ["A5", "A6"] },
     { "code": "A9", "title": "Lie Algebras", "level": "undergraduate", "year": 4, "requires": ["A6"] },
     { "code": "D5", "title": "Coding Theory", "level": "undergraduate", "year": 4, "requires": ["D2", "A5"] },
+    { "code": "N8", "title": "Fourier Analysis", "level": "undergraduate", "year": 4, "requires": ["N5", "N7"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

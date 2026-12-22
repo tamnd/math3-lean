@@ -34,6 +34,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - A7 Chapter 12 in `Math3.A7`: flat ring maps, the ideal criterion, flatness over Dedekind domains and principal ideal domains, the equational criterion, direct limits and localization, flatness as a local property, locally free modules and Fitting ideals, change of rings, faithful flatness, going down, the dimension formula, the flatness of the completion, and flat families with the Hilbert function and the Hilbert polynomial, with 23 ties, and the proposition of Chapter 2 that Fitting ideals count local generators.
 - A7 Chapter 13 in `Math3.A7`: monomial orders as well-orders, leading terms, division in several variables, initial ideals and Gröbner bases, unique remainders and ideal membership, S-polynomials, Buchberger's criterion and algorithm, the reduced basis, elimination ideals, standard monomials and the Hilbert function, radical membership, and intersections of ideals, with 21 ties.
 - N2 Chapters 3, 4 and 6 in `Math3.N2`: more ties, on the arc length of a curve of class `C^1` as the integral of its speed, the arcs of the unit circle, the derivative from continuous partial derivatives, and the absence of an interior maximum when `Δu > 0`.
+- The library `N8` (N8 Fourier Analysis), with its root `Math3.N8`, its entry in `volumes.json` and its place in the scripts and in the README.
+- N8 Chapter 1 in `Math3.N8`: Fourier coefficients on the circle, the Fourier series and its partial sums, the symmetries of the coefficients, the coefficients of a derivative, the lemma of Riemann and Lebesgue, absolute convergence for summable coefficients, the sum of the reciprocal odd squares, cosine series and convolution on the circle, with 10 ties.
+- N8 Chapter 2 in `Math3.N8`: the Dirichlet and Fejér kernels, good kernels, Cesàro means and Abel means, with 5 ties.
+- N8 Chapter 3 in `Math3.N8`: the identity of Parseval, its polarized form, the theorem of Riesz and Fischer, the value of the zeta function at four, Sobolev spaces on the circle, positive definite sequences and the Fourier series of the Bernoulli polynomials, with 7 ties.
+- N8 Chapter 4 in `Math3.N8`: uniform distribution modulo one, the heat kernel on the circle and the de la Vallée Poussin kernel, with 3 ties.
 
 ## v0.2.25 (2026-12-22)
 
