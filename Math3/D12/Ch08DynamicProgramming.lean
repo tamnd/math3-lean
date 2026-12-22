@@ -67,7 +67,7 @@ def dypP (j : ℕ) : ℕ := Nat.findGreatest (fun i => 1 ≤ i ∧ f i ≤ s j) 
 /-- `OPT(j)`: the largest value of a set of pairwise disjoint requests among `1, ..., j`. -/
 noncomputable def dypOpt (j : ℕ) : ℕ := by
   classical
-  exact ((Icc 1 j).powerset.filter fun S => (S : Set ℕ).Pairwise (DypDisjoint s f)).sup
+  exact ((Icc 1 j).powerset.filter fun S : Finset ℕ => (S : Set ℕ).Pairwise (DypDisjoint s f)).sup
     fun S => ∑ i ∈ S, v i
 
 variable {s f v}
@@ -83,7 +83,7 @@ theorem dypOpt_spec (j : ℕ) : ∃ S ⊆ Icc 1 j, (S : Set ℕ).Pairwise (DypDi
     ∑ i ∈ S, v i = dypOpt s f v j := by
   classical
   obtain ⟨S, hS, heq⟩ := Finset.exists_mem_eq_sup
-    ((Icc 1 j).powerset.filter fun S => (S : Set ℕ).Pairwise (DypDisjoint s f))
+    ((Icc 1 j).powerset.filter fun S : Finset ℕ => (S : Set ℕ).Pairwise (DypDisjoint s f))
     ⟨∅, Finset.mem_filter.2 ⟨Finset.empty_mem_powerset _, by simp⟩⟩ fun S => ∑ i ∈ S, v i
   obtain ⟨hS1, hS2⟩ := Finset.mem_filter.1 hS
   refine ⟨S, Finset.mem_powerset.1 hS1, hS2, ?_⟩
