@@ -138,8 +138,8 @@ theorem perm_rank_sum_distinct {n : ℕ} (y : Fin n → ℝ) (hy : Function.Inje
       simp
     · have hne : k ≠ j := fun e => by rw [e] at h; exact lt_irrefl _ h
       simp [h.le, not_le.2 h, hne]
-  have h2 : ∑ j, permRank y j * 2 = n * (n + 1) := by
-    rw [← sum_mul, mul_two]
+  have h2 : (∑ j, permRank y j) * 2 = n * (n + 1) := by
+    rw [mul_two]
     nth_rewrite 2 [hsym]
     simp only [permRank, card_filter]
     rw [← sum_add_distrib]
@@ -162,7 +162,7 @@ theorem perm_u_pairs {m n : ℕ} (x : Fin m → ℝ) (y : Fin n → ℝ)
     have e' : Fin.append x y (Fin.castAdd n i) = Fin.append x y (Fin.natAdd m j) := by
       simp only [Fin.append_left, Fin.append_right, e]
     have hv := congrArg Fin.val (h e')
-    simp only [Fin.coe_castAdd, Fin.coe_natAdd] at hv
+    simp only [Fin.val_castAdd, Fin.val_natAdd] at hv
     have := i.isLt
     omega
   rw [← perm_rank_sum_distinct y hy]

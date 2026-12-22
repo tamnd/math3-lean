@@ -167,7 +167,9 @@ theorem hyt_neyman_pearson {𝒳 : Type*} [MeasurableSpace 𝒳] {ν : Measure �
       fun x => (φs x * f₁ x - φ x * f₁ x) - k * (φs x * f₀ x - φ x * f₀ x) := by
     funext x
     ring
-  rw [e, integral_sub (hs1.sub h1) ((hs0.sub h0).const_mul k), integral_const_mul,
+  have i1 : Integrable (fun x => φs x * f₁ x - φ x * f₁ x) ν := hs1.sub h1
+  have i0 : Integrable (fun x => k * (φs x * f₀ x - φ x * f₀ x)) ν := (hs0.sub h0).const_mul k
+  rw [e, integral_sub i1 i0, integral_const_mul,
     integral_sub hs1 h1, integral_sub hs0 h0, hsize] at hint
   nlinarith [mul_nonneg hk (sub_nonneg.2 hlevel)]
 

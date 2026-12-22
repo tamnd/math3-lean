@@ -91,10 +91,12 @@ theorem conj_sequential {𝒴 : Type*} (ν : Measure Θ) (π : Θ → ℝ) {g : 
 
 /-- Let `𝒫` be a family of priors on `Θ` for the model `f(x | θ)`. The family is conjugate for
 the model if, for every prior in `𝒫` and all data `x` with `m(x) > 0`, the posterior is again
-in `𝒫`. A member of such a family is a **conjugate prior**. -/
+in `𝒫`. A member of such a family is a **conjugate prior**.
+
+In Lean: the family `𝒫` is the set `F` of prior densities. -/
 @[book "def:conj-conjugate"]
-def ConjConjugate (ν : Measure Θ) (𝒫 : Set (Θ → ℝ)) (f : Θ → 𝒳 → ℝ) : Prop :=
-  ∀ π ∈ 𝒫, ∀ x, 0 < conjMarginal ν π f x → conjPosterior ν π f x ∈ 𝒫
+def ConjConjugate (ν : Measure Θ) (F : Set (Θ → ℝ)) (f : Θ → 𝒳 → ℝ) : Prop :=
+  ∀ π ∈ F, ∀ x, 0 < conjMarginal ν π f x → conjPosterior ν π f x ∈ F
 
 /-- Let `0 < α < 1`. A set `C(x) ⊆ Θ` is a `1 - α` **credible interval** (or credible set) if
 `P(θ ∈ C(x) | x) = ∫_{C(x)} π(θ | x) dθ ≥ 1 - α`.
@@ -203,8 +205,9 @@ theorem conj_post_sq_loss (post : Measure ℝ) [IsProbabilityMeasure post] (h : 
     funext θ
     rw [conjSqLoss]
     ring
-  rw [variance_eq_sub h, conjPostLoss, e, integral_add (h2.sub (h1.const_mul _))
-    (integrable_const _), integral_sub h2 (h1.const_mul _), integral_const_mul, integral_const]
+  have h3 : Integrable (fun θ : ℝ => θ ^ 2 - 2 * a * θ) post := h2.sub (h1.const_mul _)
+  rw [variance_eq_sub h, conjPostLoss, e, integral_add h3 (integrable_const _),
+    integral_sub h2 (h1.const_mul _), integral_const_mul, integral_const]
   simp only [probReal_univ, smul_eq_mul, one_mul, Pi.pow_apply, id_eq]
   ring
 
