@@ -146,6 +146,7 @@ theorem monObj_equivalences (R : Type u) [CommRing R] :
     Nonempty (Mon (Type u) ≌ MonCat.{u}) ∧ Nonempty (Mon (ModuleCat.{u} R) ≌ AlgCat.{u} R) :=
   ⟨⟨monTypeEquivalenceMon⟩, ⟨ModuleCat.monModuleEquivalenceAlgebra⟩⟩
 
+attribute [local instance] endofunctorMonoidalCategory in
 /-- The monads on `C` are the monoid objects of the endofunctors `C ⥤ C`, with the composition
 as the monoidal product. -/
 @[book "thm:mcc-endofunctor-monads"]
@@ -186,7 +187,8 @@ abbrev CartesianClosedBook (C : Type u) [Category.{v} C] [CartesianMonoidalCateg
 @[book "thm:mcc-set-ccc"]
 theorem types_cartesianClosed :
     Nonempty (MonoidalClosed (Type u)) ∧
-      ∀ {A B : Type u} (a : A) (g : (ihom A).obj B), (ihom.ev A).app B (a, g) = g a :=
+      ∀ {A B : Type u} (a : A) (g : (ihom A).obj B),
+        (ihom.ev A).app B (a, g) = (show A ⟶ B from g).hom a :=
   ⟨⟨inferInstance⟩, fun _ _ => rfl⟩
 
 /-- The presheaves on a small category form a cartesian closed category.
@@ -208,7 +210,7 @@ theorem exponential_law (X A B : Type u) [TopologicalSpace X] [TopologicalSpace 
     Continuous (fun p : C(A, B) × A => p.1 p.2) ∧
       ∀ f : C(X × A, B), ∃! g : C(X, C(A, B)), ∀ x a, g x a = f (x, a) :=
   ⟨continuous_eval, fun f =>
-    ⟨f.curry, fun _ _ => rfl, fun g hg => ContinuousMap.ext fun x =>
+    ⟨f.curry, fun _ _ => rfl, fun _ hg => ContinuousMap.ext fun x =>
       ContinuousMap.ext fun a => hg x a⟩⟩
 
 /-- In a cartesian closed category with binary coproducts, the morphism

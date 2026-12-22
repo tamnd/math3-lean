@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
 import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
+import Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda
 import Mathlib.CategoryTheory.Limits.Shapes.End
 import Math3.F6.Ch10MonoidalClosed
 
@@ -19,13 +20,12 @@ send `F` to a chosen left and right Kan extension.
 
 The induced and coinduced `G`-sets (`thm:kan-induced`, `prop:kan-counts`), colimits and limits as
 Kan extensions along `C ⥤ 1` (`prop:kan-limits`), adjoints as Kan extensions
-(`thm:kan-adjoints`), the extension along the Yoneda embedding (`thm:kan-yoneda-extension`),
-natural transformations as an end (`prop:kan-end-nat`) and the coend formula
-(`prop:kan-coend-formula`) are not stated. The parts of the other statements that are not
+(`thm:kan-adjoints`), natural transformations as an end (`prop:kan-end-nat`) and the coend
+formula (`prop:kan-coend-formula`) are not stated. The parts of the other statements that are not
 stated are named in the docstring of each declaration.
 -/
 
-universe v u
+universe v u u₂
 
 namespace Math3.F6
 
@@ -107,8 +107,30 @@ representable presheaves `y(c)` over the elements `(c, p)` of `P`, the objects o
 category `(y ↓ P)`. -/
 @[book "thm:kan-density"]
 theorem density {C : Type u} [SmallCategory C] (P : Cᵒᵖ ⥤ Type u) :
-    yoneda.IsDense ∧ Nonempty ((yoneda (C := C)).DenseAt P) :=
+    (yoneda (C := C)).IsDense ∧ Nonempty ((yoneda (C := C)).DenseAt P) :=
   ⟨inferInstance, ⟨denseAtYoneda P⟩⟩
+
+/-- The extension along the Yoneda embedding. Let `C` be small and let `E` be locally small and
+cocomplete. For `F : C ⥤ E` the left Kan extension along the Yoneda embedding exists and is
+pointwise, and its unit is an isomorphism. It is left adjoint to `restrictedULiftYoneda F`, which
+sends `e` to the presheaf `E(F(-), e)`. Each functor `L` from the presheaves that preserves
+colimits, with `y ⋙ L ≅ F`, is isomorphic to it.
+
+Mathlib states this for `uliftYoneda.{u}`, which sends `c` to the presheaf `ULift (- ⟶ c)`; for a
+small category in the universe `u` it is isomorphic to `yoneda`. -/
+@[book "thm:kan-yoneda-extension"]
+theorem yoneda_extension {C : Type u} [SmallCategory C] {E : Type u₂} [Category.{u} E]
+    [HasColimitsOfSize.{u, u} E] (F : C ⥤ E) :
+    uliftYoneda.{u}.HasPointwiseLeftKanExtension F ∧
+      IsIso (uliftYoneda.{u}.leftKanExtensionUnit F) ∧
+      Nonempty (uliftYoneda.{u}.leftKanExtension F ⊣ Presheaf.restrictedULiftYoneda.{u} F) ∧
+      ∀ (L : (Cᵒᵖ ⥤ Type u) ⥤ E) [PreservesColimitsOfSize.{u, u} L],
+        (uliftYoneda.{u} ⋙ L ≅ F) → Nonempty (L ≅ uliftYoneda.{u}.leftKanExtension F) := by
+  refine ⟨inferInstance, inferInstance,
+    ⟨Presheaf.restrictedULiftYonedaAdjunction (uliftYoneda.{u}.leftKanExtensionUnit F)⟩,
+    fun L _ e => ?_⟩
+  have := Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits e
+  exact ⟨leftKanExtensionUnique _ e.inv _ (uliftYoneda.{u}.leftKanExtensionUnit F)⟩
 
 section Ends
 

@@ -49,7 +49,7 @@ abbrev OpenSetsBook (X : TopCat.{u}) : Type u :=
 
 In Lean: Mathlib's `TopCat.Presheaf (Type u) X`. -/
 @[book "def:shv-presheaf"]
-abbrev PresheafBook (X : TopCat.{u}) : Type (u + 1) :=
+abbrev SpacePresheafBook (X : TopCat.{u}) : Type (u + 1) :=
   X.Presheaf (Type u)
 
 /-- A presheaf is a sheaf when, for each cover of an open set, compatible sections glue to exactly
@@ -89,8 +89,8 @@ abbrev StalkBook {X : TopCat.{u}} (F : X.Presheaf (Type u)) (x : X) : Type u :=
 
 In Lean: Mathlib's `F.germ U x hx`. -/
 @[book "def:shv-stalk"]
-abbrev GermBook {X : TopCat.{u}} (F : X.Presheaf (Type u)) (U : Opens X) (x : X) (hx : x ∈ U)
-    (s : F.obj (op U)) : F.stalk x :=
+noncomputable abbrev GermBook {X : TopCat.{u}} (F : X.Presheaf (Type u)) (U : Opens X) (x : X)
+    (hx : x ∈ U) (s : F.obj (op U)) : F.stalk x :=
   F.germ U x hx s
 
 /-- Two sections of a sheaf with the same germ at each point are equal. -/
@@ -144,7 +144,7 @@ terminal object over the others.
 
 In Lean: Mathlib's `skyscraperSheaf p₀ A`. -/
 @[book "def:shv-skyscraper"]
-abbrev SkyscraperBook {X : TopCat.{u}} (p₀ : X) [∀ U : Opens X, Decidable (p₀ ∈ U)]
+noncomputable abbrev SkyscraperBook {X : TopCat.{u}} (p₀ : X) [∀ U : Opens X, Decidable (p₀ ∈ U)]
     {C : Type v} [Category.{u} C] [HasTerminal C] (A : C) : X.Sheaf C :=
   skyscraperSheaf p₀ A
 
@@ -169,7 +169,8 @@ the open sets `V ⊇ f(U)`.
 
 In Lean: Mathlib's `TopCat.Sheaf.pullback`. -/
 @[book "def:shv-images"]
-abbrev inverseImageBook {X Y : TopCat.{u}} (f : X ⟶ Y) : Y.Sheaf (Type u) ⥤ X.Sheaf (Type u) :=
+noncomputable abbrev inverseImageBook {X Y : TopCat.{u}} (f : X ⟶ Y) :
+    Y.Sheaf (Type u) ⥤ X.Sheaf (Type u) :=
   Sheaf.pullback (Type u) f
 
 /-- The inverse image is left adjoint to the direct image. -/

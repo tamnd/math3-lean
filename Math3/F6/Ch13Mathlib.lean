@@ -30,7 +30,7 @@ open CategoryTheory Limits Opposite
 
 In Lean: Mathlib's class `Category.{v} C`. -/
 @[book "def:ctml-category"]
-abbrev CategoryBook (C : Type u) : Type (max u (v + 1)) :=
+abbrev CategoryClassBook (C : Type u) : Type (max u (v + 1)) :=
   Category.{v} C
 
 /-- In the category of a preorder there is a morphism `U ⟶ V` exactly when `U ≤ V`, and any two
@@ -57,14 +57,14 @@ abbrev HasLimitBook {J : Type w} [Category.{v} J] {C : Type u} [Category.{v} C] 
     Prop :=
   HasLimit F
 
-/-- The vertex of the cone `Types.TypeMax.limitCone F` is the type `F.sections` of the
+/-- The vertex of the cone `Types.limitCone F` is the type `F.sections` of the
 compatible families, its legs are the maps `x ↦ x j`, and it is a limit cone. -/
 @[book "prop:ctml-types-limits"]
 theorem types_limitCone {J : Type v} [SmallCategory J] (F : J ⥤ Type (max v u)) :
-    (Types.TypeMax.limitCone F).pt = F.sections ∧
-      (∀ (j : J) (x : F.sections), (Types.TypeMax.limitCone F).π.app j x = x.val j) ∧
-      Nonempty (IsLimit (Types.TypeMax.limitCone F)) :=
-  ⟨rfl, fun _ _ => rfl, ⟨Types.TypeMax.limitConeIsLimit F⟩⟩
+    (Types.limitCone F).pt = F.sections ∧
+      (∀ (j : J) (x : F.sections), (Types.limitCone F).π.app j x = x.val j) ∧
+      Nonempty (IsLimit (Types.limitCone F)) :=
+  ⟨rfl, fun _ _ => rfl, ⟨Types.limitConeIsLimit F⟩⟩
 
 /-- The functor `GrpCat.free` is left adjoint to the forgetful functor of `GrpCat`, by
 `GrpCat.adj`. -/
