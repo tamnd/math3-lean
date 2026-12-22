@@ -48,7 +48,6 @@ noncomputable def dlsBackSub {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (y : Fin
 termination_by n - i.val
 decreasing_by
   have h1 : i.val < (j : Fin n).val := (mem_filter.mp j.2).2
-  have h2 := (j : Fin n).2
   omega
 
 /-- Forward substitution solves `L y = b` when `L` is lower triangular with a nonzero
@@ -173,7 +172,8 @@ theorem dls_refinement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     abel
   have hek : ∀ k, xs (k + 1) - x = Ainv (f k) - Ainv.comp (E k) (d k) := by
     intro k
-    rw [hxs, hdk k]
+    rw [hxs]
+    nth_rw 1 [hdk k]
     abel
   have hop : ∀ k, ‖Ainv.comp (E k) (d k)‖ ≤ η * ‖d k‖ := fun k =>
     ((Ainv.comp (E k)).le_opNorm (d k)).trans (mul_le_mul_of_nonneg_right (hE k) (norm_nonneg _))
@@ -188,7 +188,7 @@ theorem dls_refinement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     have n2 : ‖xs (k + 1) - x‖ ≤ φ + η * ‖d k‖ := by
       rw [hek k]
       linarith [norm_sub_le (Ainv (f k)) (Ainv.comp (E k) (d k)), hf k, hop k]
-    rw [div_mul_eq_mul_div, div_add_div_same, le_div_iff₀ h1η]
+    rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ h1η]
     have m1 := mul_le_mul_of_nonneg_left n2 h1η.le
     have m2 := mul_le_mul_of_nonneg_left n1 hη0
     nlinarith
@@ -199,8 +199,8 @@ theorem dls_refinement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   have hq0 : 0 ≤ q := div_nonneg hη0 h1η.le
   have hq1 : q < 1 := by rw [hq, div_lt_one h1η]; linarith
   have hC : q * C + φ / (1 - η) = C := by
-    rw [hq, hCdef]
-    field_simp
+    rw [hq, hCdef, div_mul_div_comm, div_add_div _ _ (mul_pos h1η h2η).ne' h1η.ne',
+      div_eq_div_iff (mul_pos (mul_pos h1η h2η) h1η).ne' h2η.ne']
     ring
   have hbound : ∀ k, ‖xs k - x‖ ≤ q ^ k * ‖xs 0 - x‖ + C := by
     intro k
@@ -212,7 +212,7 @@ theorem dls_refinement {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     | succ k ih =>
       calc ‖xs (k + 1) - x‖ ≤ q * ‖xs k - x‖ + φ / (1 - η) := hstep k
         _ ≤ q * (q ^ k * ‖xs 0 - x‖ + C) + φ / (1 - η) := by gcongr
-        _ = q ^ (k + 1) * ‖xs 0 - x‖ + C := by rw [← hC]; ring
+        _ = q ^ (k + 1) * ‖xs 0 - x‖ + C := by rw [pow_succ]; linear_combination hC
   have ht : Tendsto (fun k => q ^ k * ‖xs 0 - x‖) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const ‖xs 0 - x‖
   filter_upwards [ht.eventually_lt_const hε] with k hk
@@ -283,8 +283,8 @@ theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1))
     exact abs_sub _ _
   refine ⟨hp, fun i => ?_, fun i => ?_⟩
   · have hsum : ∑ j ∈ univ.erase i, |dlsSchur A i j| ≤
-        (∑ j, |A i.succ j.succ| - |A i.succ i.succ|) +
-          |A i.succ 0 / A 0 0| * (∑ j, |A 0 j.succ| - |A 0 i.succ|) := by
+        (∑ j : Fin n, |A i.succ j.succ| - |A i.succ i.succ|) +
+          |A i.succ 0 / A 0 0| * (∑ j : Fin n, |A 0 j.succ| - |A 0 i.succ|) := by
       refine (sum_le_sum fun j _ => hterm i j).trans (le_of_eq ?_)
       rw [sum_add_distrib, ← mul_sum, sum_erase_eq_sub (mem_univ i),
         sum_erase_eq_sub (mem_univ i)]
@@ -298,9 +298,9 @@ theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1))
   · calc ∑ j, |dlsSchur A i j|
         ≤ ∑ j, (|A i.succ j.succ| + |A i.succ 0 / A 0 0| * |A 0 j.succ|) :=
           sum_le_sum fun j _ => hterm i j
-      _ = ∑ j, |A i.succ j.succ| + |A i.succ 0 / A 0 0| * ∑ j, |A 0 j.succ| := by
+      _ = ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0 / A 0 0| * ∑ j : Fin n, |A 0 j.succ| := by
           rw [sum_add_distrib, mul_sum]
-      _ ≤ ∑ j, |A i.succ j.succ| + |A i.succ 0| := by linarith [hrR i]
+      _ ≤ ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0| := by linarith [hrR i]
       _ = ∑ j, |A i.succ j| := by rw [Fin.sum_univ_succ]; ring
 
 /-! ### Fill-in -/

@@ -42,7 +42,6 @@ theorem tgi_inverse {N : ℕ} [NeZero N] (f : ZMod N → ℂ) :
     rw [invDFT_apply] at h
     simpa only [smul_eq_mul] using h.symm
   refine ⟨h1, funext fun j => ?_⟩
-  dsimp only
   rw [h1 j, dft_apply, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -71,16 +70,27 @@ noncomputable def tgiInterp (N : ℕ) [NeZero N] (f : ZMod N → ℂ) (x : ℝ) 
 def tgiButterfly (w : ℂ) (p : ℂ × ℂ) : ℂ × ℂ :=
   (p.1 + w * p.2, p.1 - w * p.2)
 
+/-- The root of unity `ω_N^{-1} = e^{-2 π i / N}` of the forward transform. -/
+noncomputable def tgiRoot (N : ℕ) : ℂ :=
+  exp (-(2 * Real.pi * I / N))
+
+/-- The root of length `2 M`, squared, is the root of length `M`. -/
+theorem tgiRoot_sq (M : ℕ) : tgiRoot (2 * M) ^ 2 = tgiRoot M := by
+  rw [tgiRoot, tgiRoot, ← exp_nat_mul]
+  congr 1
+  push_cast
+  ring
+
 /-- The unscaled transform of length `N` of a sequence: `F_k = ∑_{j < N} f_j ω^{-jk}`. -/
 noncomputable def tgiDft (N : ℕ) (f : ℕ → ℂ) (k : ℕ) : ℂ :=
-  ∑ j ∈ range N, f j * exp (-(2 * Real.pi * I * j * k / N))
+  ∑ j ∈ range N, f j * tgiRoot N ^ (j * k)
 
 /-- The radix-2 FFT of length `2 ^ p`: the transform of the even samples plus the twiddle factor
 `ω^{-k}` times the transform of the odd samples. -/
 noncomputable def tgiFft : ℕ → (ℕ → ℂ) → ℕ → ℂ
   | 0, f, _ => f 0
   | p + 1, f, k => tgiFft p (fun m => f (2 * m)) k +
-      exp (-(2 * Real.pi * I * k / (2 ^ (p + 1) : ℕ))) * tgiFft p (fun m => f (2 * m + 1)) k
+      tgiRoot (2 ^ (p + 1)) ^ k * tgiFft p (fun m => f (2 * m + 1)) k
 
 /-- The number of butterflies of the radix-2 FFT of length `2 ^ p`: two transforms of half the
 length and `2 ^ p` butterflies to join them. -/
@@ -103,20 +113,11 @@ theorem tgiFft_eq_dft (p : ℕ) (f : ℕ → ℂ) (k : ℕ) : tgiFft p f k = tgi
   | zero => simp [tgiFft, tgiDft]
   | succ p ih =>
     rw [tgiFft, ih, ih, tgiDft, tgiDft, tgiDft, pow_succ, mul_comm (2 ^ p) 2,
-      tgi_sum_range_two_mul, mul_sum]
-    have h2 : ((2 * 2 ^ p : ℕ) : ℂ) ≠ 0 := by positivity
-    have h3 : ((2 ^ p : ℕ) : ℂ) ≠ 0 := by positivity
-    congr 1
-    · refine sum_congr rfl fun m _ => ?_
-      congr 2
-      push_cast at h2 h3 ⊢
-      field_simp
+      tgi_sum_range_two_mul, mul_sum, ← tgiRoot_sq (2 ^ p)]
+    refine congrArg₂ (· + ·) (sum_congr rfl fun m _ => ?_) (sum_congr rfl fun m _ => ?_)
+    · rw [← pow_mul]
       ring
-    · refine sum_congr rfl fun m _ => ?_
-      rw [mul_left_comm, ← exp_add]
-      congr 2
-      push_cast at h2 h3 ⊢
-      field_simp
+    · rw [← pow_mul]
       ring
 
 theorem tgiFftButterflies_eq (p : ℕ) : 2 * tgiFftButterflies p = 2 ^ p * p := by
@@ -167,7 +168,7 @@ theorem tgi_convolution {N : ℕ} [NeZero N] (a b : ZMod N → ℂ) (k : ZMod N)
   simp only [tgiCircConv, smul_eq_mul, Finset.mul_sum]
   conv_lhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun m _ => ?_
-  conv_lhs => rw [← (Equiv.addRight m).sum_comp]
+  conv_lhs => rw [← Equiv.sum_comp (Equiv.addRight m)]
   refine Finset.sum_congr rfl fun l _ => ?_
   simp only [Equiv.coe_addRight, add_sub_cancel_right]
   rw [add_mul, neg_add, AddChar.map_add_eq_mul]

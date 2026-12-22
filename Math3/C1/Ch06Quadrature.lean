@@ -85,7 +85,7 @@ theorem qdr_mid_value {g : ℝ → ℝ} (hg : Continuous g) {a b : ℝ} :
 `(x - h, x + h)`. -/
 theorem qdr_uIcc_sub {x h a b : ℝ} (ha : a ∈ Ioo x (x + h)) (hb : b ∈ Ioo (x - h) x) :
     uIcc a b ⊆ Ioo (x - h) (x + h) := by
-  rw [uIcc_of_ge (by linarith [ha.1, hb.2])]
+  rw [Set.uIcc_of_ge (by linarith [ha.1, hb.2])]
   intro t ht
   exact ⟨by linarith [ht.1, ha.2, hb.1], by linarith [ht.2, ha.2, hb.1]⟩
 
@@ -113,7 +113,7 @@ theorem qdr_central_error {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h) :
     rw [hu1] at hξ
     refine ⟨ξ, hξ, ?_⟩
     have e' : f (x + h) = f x + deriv f x * h + iteratedDeriv 2 f ξ * h ^ 2 / 2 := by
-      rw [e]; norm_num [sum_range_succ, Nat.factorial] <;> ring
+      rw [e]; norm_num [sum_range_succ, Nat.factorial]
     rw [e']
     field_simp
     ring
@@ -126,10 +126,11 @@ theorem qdr_central_error {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h) :
     refine ⟨ξ, qdr_uIcc_sub ha hb hξ, ?_⟩
     have ea' : f (x + h) = f x + deriv f x * h + iteratedDeriv 2 f x * h ^ 2 / 2 +
         iteratedDeriv 3 f a * h ^ 3 / 6 := by
-      rw [ea]; norm_num [sum_range_succ, Nat.factorial] <;> ring
+      rw [ea]; norm_num [sum_range_succ, Nat.factorial]
     have eb' : f (x - h) = f x - deriv f x * h + iteratedDeriv 2 f x * h ^ 2 / 2 -
         iteratedDeriv 3 f b * h ^ 3 / 6 := by
-      rw [eb]; norm_num [sum_range_succ, Nat.factorial] <;> ring
+      rw [eb]; norm_num [sum_range_succ, Nat.factorial]
+      ring
     rw [ea', eb', eξ]
     field_simp
     ring
@@ -142,10 +143,11 @@ theorem qdr_central_error {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h) :
     refine ⟨ξ, qdr_uIcc_sub ha hb hξ, ?_⟩
     have ea' : f (x + h) = f x + deriv f x * h + iteratedDeriv 2 f x * h ^ 2 / 2 +
         iteratedDeriv 3 f x * h ^ 3 / 6 + iteratedDeriv 4 f a * h ^ 4 / 24 := by
-      rw [ea]; norm_num [sum_range_succ, Nat.factorial] <;> ring
+      rw [ea]; norm_num [sum_range_succ, Nat.factorial]
     have eb' : f (x - h) = f x - deriv f x * h + iteratedDeriv 2 f x * h ^ 2 / 2 -
         iteratedDeriv 3 f x * h ^ 3 / 6 + iteratedDeriv 4 f b * h ^ 4 / 24 := by
-      rw [eb]; norm_num [sum_range_succ, Nat.factorial] <;> ring
+      rw [eb]; norm_num [sum_range_succ, Nat.factorial]
+      ring
     rw [ea', eb', eξ]
     field_simp
     ring
@@ -196,7 +198,7 @@ theorem qdr_best_step_min {M₀ M₃ ε : ℝ} (h0 : 0 < M₀) (h3 : 0 < M₃) (
     rw [← Real.rpow_natCast, ← Real.rpow_mul ha.le]
     norm_num
   have e : ε * M₀ = M₃ * s ^ 3 / 3 := by
-    rw [hs3]; field_simp <;> ring
+    rw [hs3]; field_simp
   refine ⟨?_, fun h hh => ?_⟩
   · rw [e]; field_simp; ring
   · have hh0 : h ≠ 0 := hh.ne'
@@ -241,7 +243,7 @@ theorem qdr_rule_interp {a b : ℝ} (ω : ℝ → ℝ) (hω : IntervalIntegrable
   have hev : ∀ t, p.eval t = ∑ j, p.eval (x j) * (Lagrange.basis univ x j).eval t := by
     intro t
     conv_lhs => rw [hp']
-    rw [Lagrange.interpolate_apply, eval_finset_sum]
+    rw [Lagrange.interpolate_apply, eval_finsetSum]
     simp only [eval_mul, eval_C]
   calc qdrRule x w (fun t => p.eval t)
       = ∑ j, p.eval (x j) * ∫ t in a..b, ω t * (Lagrange.basis univ x j).eval t := by
@@ -250,14 +252,13 @@ theorem qdr_rule_interp {a b : ℝ} (ω : ℝ → ℝ) (hω : IntervalIntegrable
         rw [hw j]
         ring
     _ = ∫ t in a..b, ∑ j, p.eval (x j) * (ω t * (Lagrange.basis univ x j).eval t) := by
-        rw [intervalIntegral.integral_finset_sum]
+        rw [intervalIntegral.integral_finsetSum]
         · refine sum_congr rfl fun j _ => ?_
           rw [intervalIntegral.integral_const_mul]
         · intro j _
           exact (hω.mul_continuousOn (Polynomial.continuousOn _)).const_mul _
     _ = ∫ t in a..b, ω t * p.eval t := by
         refine intervalIntegral.integral_congr fun t _ => ?_
-        dsimp only
         rw [hev t, Finset.mul_sum]
         refine sum_congr rfl fun j _ => ?_
         ring
@@ -275,12 +276,13 @@ theorem qdr_interpolatory (a b : ℝ) {n : ℕ} {x : Fin (n + 1) → ℝ} (hx : 
       omega
     rw [← h _ hd]
     unfold qdrRule
+    beta_reduce
     rw [Finset.sum_eq_single j]
     · rw [Lagrange.eval_basis_self hx.injOn (mem_univ j), mul_one]
     · intro i _ hij
       rw [Lagrange.eval_basis_of_ne (Ne.symm hij) (mem_univ i), mul_zero]
     · intro hj
-      exact absurd (mem_univ j) hj
+      exact absurd (Finset.mem_univ j) hj
   · intro hw p hp
     have hdeg : p.degree < ↑(n + 1) :=
       degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le hp)
@@ -325,7 +327,7 @@ theorem qdrBernoulli_derivative (k : ℕ) :
   simp
 
 /-- The Bernoulli numbers are the values at `0`. -/
-theorem qdrBernoulli_eval_zero (k : ℕ) : (qdrBernoulli k).eval 0 = bernoulli k := by
+theorem qdrBernoulli_eval_zero (k : ℕ) : (qdrBernoulli k).eval 0 = (_root_.bernoulli k : ℝ) := by
   rw [qdrBernoulli, eval_zero_map, Polynomial.bernoulli_eval_zero]
   exact eq_ratCast _ _
 
@@ -336,7 +338,7 @@ theorem qdrBernoulli_integral (k : ℕ) (hk : 1 ≤ k) :
   have hd : ∀ t, HasDerivAt (fun t => (qdrBernoulli (j + 2)).eval t / (j + 2 : ℝ))
       ((qdrBernoulli (j + 1)).eval t) t := by
     intro t
-    have h := ((qdrBernoulli (j + 2)).hasDerivAt t).div_const (j + 2 : ℝ)
+    have h := (Polynomial.hasDerivAt (qdrBernoulli (j + 2)) t).div_const (j + 2 : ℝ)
     convert h using 1
     rw [show j + 2 = j + 1 + 1 by ring, qdrBernoulli_derivative, eval_mul]
     have : (j + 1 + 1 : ℝ) ≠ 0 := by positivity
@@ -345,7 +347,7 @@ theorem qdrBernoulli_integral (k : ℕ) (hk : 1 ≤ k) :
     field_simp
     ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
-    ((qdrBernoulli (j + 1)).continuous.intervalIntegrable _ _)]
+    ((Polynomial.continuous (qdrBernoulli (j + 1))).intervalIntegrable _ _)]
   rw [qdrBernoulli, eval_one_map, eval_zero_map, Polynomial.bernoulli_eval_one,
     Polynomial.bernoulli_eval_zero, ←
     bernoulli_eq_bernoulli'_of_ne_one (n := j + 2) (by omega)]
@@ -390,17 +392,18 @@ theorem qdr_gauss_exact {ω : ℝ → ℝ} {a b : ℝ} {n : ℕ} {x w : Fin n �
       exact degree_le_natDegree.trans_lt (by exact_mod_cast h2)
   have hsplit : ∀ t, p.eval t = P.eval t * (p /ₘ P).eval t + (p %ₘ P).eval t := by
     intro t
-    conv_lhs => rw [← modByMonic_add_div p hPm]
+    conv_lhs => rw [← modByMonic_add_div p P]
     rw [eval_add, eval_mul]
     ring
   have hP0 : ∀ j, P.eval (x j) = 0 := fun j => Lagrange.eval_nodal_at_node (mem_univ j)
   have hint1 : IntervalIntegrable (fun t => ω t * (P.eval t * (p /ₘ P).eval t)) volume a b :=
-    hω.mul_continuousOn (P.continuousOn.mul (p /ₘ P).continuousOn)
+    hω.mul_continuousOn ((Polynomial.continuousOn P).mul (Polynomial.continuousOn (p /ₘ P)))
   have hint2 : IntervalIntegrable (fun t => ω t * (p %ₘ P).eval t) volume a b :=
-    hω.mul_continuousOn (p %ₘ P).continuousOn
+    hω.mul_continuousOn (Polynomial.continuousOn (p %ₘ P))
   calc qdrRule x w (fun t => p.eval t) = qdrRule x w (fun t => (p %ₘ P).eval t) := by
         unfold qdrRule
         refine sum_congr rfl fun j _ => ?_
+        beta_reduce
         rw [hsplit, hP0, zero_mul, zero_add]
     _ = ∫ t in a..b, ω t * (p %ₘ P).eval t := qdr_rule_interp ω hω hx hw hr
     _ = ∫ t in a..b, ω t * p.eval t := by
@@ -409,7 +412,6 @@ theorem qdr_gauss_exact {ω : ℝ → ℝ} {a b : ℝ} {n : ℕ} {x w : Fin n �
               ∫ t in a..b, ω t * (p %ₘ P).eval t := by
           rw [← intervalIntegral.integral_add hint1 hint2]
           refine intervalIntegral.integral_congr fun t _ => ?_
-          dsimp only
           rw [hsplit t]
           ring
         rw [hI, horth _ hq, zero_add]
@@ -439,6 +441,7 @@ theorem qdr_gauss_weights_positive {ω : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     have hex := qdr_gauss_exact hω hG hdeg
     have hQ : qdrRule x w (fun t => (ℓ ^ 2).eval t) = w j := by
       unfold qdrRule
+      beta_reduce
       rw [Finset.sum_eq_single j]
       · rw [eval_pow, hℓ, Lagrange.eval_basis_self hx.injOn (mem_univ j)]
         ring
@@ -446,11 +449,11 @@ theorem qdr_gauss_weights_positive {ω : ℝ → ℝ} {a b : ℝ} (hab : a < b)
         rw [eval_pow, hℓ, Lagrange.eval_basis_of_ne (Ne.symm hij) (mem_univ i)]
         ring
       · intro hj
-        exact absurd (mem_univ j) hj
+        exact absurd (Finset.mem_univ j) hj
     rw [← hQ, hex]
     obtain ⟨c, hc, hcr⟩ := (Set.Ioo_infinite hab).exists_notMem_finset ℓ.roots.toFinset
     refine intervalIntegral.integral_pos hab
-      (hωc.mul (ℓ ^ 2).continuousOn) (fun t ht => ?_) ⟨c, Ioo_subset_Icc_self hc, ?_⟩
+      (hωc.mul (Polynomial.continuousOn (ℓ ^ 2))) (fun t ht => ?_) ⟨c, Ioo_subset_Icc_self hc, ?_⟩
     · exact mul_nonneg (hω0 t (Ioc_subset_Icc_self ht)) (by rw [eval_pow]; positivity)
     · have hne : ℓ.eval c ≠ 0 := by
         intro h
