@@ -201,7 +201,7 @@ theorem pest_continuous_map (hh : ContinuousAt h (a, b))
     exact absurd (hball hd) (not_lt.2 hω)
   have hlim := (hU δ hδ).add (hV δ hδ)
   rw [add_zero] at hlim
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun n => zero_le _)
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
     fun n => (measure_mono (hsub n)).trans (measure_union_le _ _)
 
 /-- Almost sure form of `pest_continuous_map`: if `U_n → a` and `V_n → b` almost surely and
@@ -232,7 +232,7 @@ is the moment of order `j + 1`. -/
 @[book "def:pest-method-of-moments"]
 def pestMoM {Θ : Type*} {k n : ℕ} (μ : Θ → Fin k → ℝ) (θ₀ : Θ)
     (x : Fin n → ℝ) : Θ :=
-  if h : ∃ θ, μ θ = fun j => pestSampleMoment x (j + 1) then h.choose else θ₀
+  if h : ∃ θ, μ θ = fun j : Fin k => pestSampleMoment x ((j : ℕ) + 1) then h.choose else θ₀
 
 /-! ### Sufficiency -/
 
@@ -375,8 +375,8 @@ In Lean: parts 1 and 2, for one `θ`, with `δ*` the conditional expectation of 
 given a sub-σ-algebra `m`, such as the σ-algebra of `T`. Sufficiency makes `δ*` the same for
 all `θ`; the equations hold for each `θ` without it. Part 3 is not stated. -/
 @[book "thm:pest-rao-blackwell"]
-theorem pest_rao_blackwell {Θ 𝒳 : Type*} [m₀ : MeasurableSpace 𝒳] (P : PestModel Θ 𝒳)
-    (g : Θ → ℝ) (θ : Θ) [IsProbabilityMeasure (P θ)] {m : MeasurableSpace 𝒳} (hm : m ≤ m₀)
+theorem pest_rao_blackwell {Θ 𝒳 : Type*} {m : MeasurableSpace 𝒳} [m₀ : MeasurableSpace 𝒳]
+    (P : PestModel Θ 𝒳) (g : Θ → ℝ) (θ : Θ) [IsProbabilityMeasure (P θ)] (hm : m ≤ m₀)
     {δ : 𝒳 → ℝ} (hδ : MemLp δ 2 (P θ)) :
     pestBias P ((P θ)[δ | m]) g θ = pestBias P δ g θ ∧
       pestMse P ((P θ)[δ | m]) g θ = pestMse P δ g θ - ∫ x, condVar m δ (P θ) x ∂P θ ∧

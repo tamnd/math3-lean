@@ -192,7 +192,8 @@ theorem sdist_mvn_affine {q : ℕ} {X : Ω → Fin p → ℝ} {μ : Fin p → �
   refine ⟨k, B * A, Z, hZ, ?_, fun ω => ?_⟩
   · rw [hS]
     simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-  · rw [hX ω, Matrix.mulVec_add, Matrix.mulVec_mulVec]
+  · beta_reduce
+    rw [hX ω, Matrix.mulVec_add, Matrix.mulVec_mulVec]
     exact add_right_comm _ _ _
 
 /-- Let `Z` be a standard normal vector in `ℝ^n` and let `Q` be an orthogonal `n × n` matrix.
@@ -210,7 +211,8 @@ theorem sdist_orthogonal_invariance {X : Ω → Fin p → ℝ} {μ : Fin p → �
   refine ⟨k, Q * A, Z, hZ, ?_, fun ω => ?_⟩
   · simp only [Matrix.transpose_mul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc A, ← hS, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, hQ]
-  · rw [hX ω, Matrix.mulVec_add, Matrix.mulVec_mulVec]
+  · beta_reduce
+    rw [hX ω, Matrix.mulVec_add, Matrix.mulVec_mulVec]
 
 end Normal
 
@@ -240,8 +242,7 @@ instance (k : ℕ) : IsProbabilityMeasure (sdistStdNormal k) := by
 
 instance (k : ℕ) : IsProbabilityMeasure (sdistChiSq k) := by
   unfold sdistChiSq
-  exact isProbabilityMeasure_map
-    (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).pow_const 2).aemeasurable
+  infer_instance
 
 /-- Let `Z` and `V` be independent, with `Z ∼ N(0, 1)` and `V ∼ χ²(k)`. The law of
 `T = Z / √(V / k)` is the **t distribution** with `k` degrees of freedom, also called
