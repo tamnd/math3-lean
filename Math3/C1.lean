@@ -7,6 +7,10 @@ import Math3.C1.Ch01FloatingPoint
 import Math3.C1.Ch02NonlinearEquations
 import Math3.C1.Ch03Interpolation
 import Math3.C1.Ch04BestApproximation
+import Math3.C1.Ch05TrigonometricFFT
+import Math3.C1.Ch06Quadrature
+import Math3.C1.Ch07DirectMethods
+import Math3.C1.Ch08IterativeMethods
 
 /-!
 # C1 Numerical Analysis
