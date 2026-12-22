@@ -7,3 +7,7 @@ import Math3.D12.Ch01RamAmortized
 import Math3.D12.Ch02SortingSelection
 import Math3.D12.Ch03DivideConquer
 import Math3.D12.Ch04DataStructures
+import Math3.D12.Ch05UnionFind
+import Math3.D12.Ch06GraphAlgorithms
+import Math3.D12.Ch07Greedy
+import Math3.D12.Ch08DynamicProgramming
