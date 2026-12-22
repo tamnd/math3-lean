@@ -6,6 +6,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D12 Chapter 5 in `Math3.D12`: disjoint sets over the union-find structure of Batteries, forests with ranks, the rank properties and the count of nodes of a given rank, the iterated logarithm and towers of twos, the Ackermann function and its first values, the inverse Ackermann function and its small values, and the level of a node, with 10 ties.
+- D12 Chapter 6 in `Math3.D12`: directed graphs and reachability, acyclic graphs and topological orders, the theorem that a graph has a topological order exactly when it is acyclic, strong components and the acyclic component graph, shortest-path weights and negative cycles, relaxation and its invariant, the reweighting of Johnson, and difference constraints, with 10 ties.
+- D12 Chapter 7 in `Math3.D12`: the rule of the earliest finish time and its optimality, lateness and inversions, prefix codes and their cost, the Kraft inequality, matroids as matroids of Mathlib, the graphic matroid, bases and the rank, and the equal size of bases, with 7 ties.
+- D12 Chapter 8 in `Math3.D12`: the subproblem graph, the recurrence for weighted interval scheduling, longest common subsequences and their recurrence, the knapsack table and its recurrence, pseudo-polynomial time, and subwalks of least-weight walks, with 8 ties.
+
 ## v0.2.23 (2026-12-22)
 
 ### Added
