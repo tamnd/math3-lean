@@ -114,7 +114,7 @@ theorem DsuRankTree.invariants {r : ℕ} {N : Multiset ℕ} (h : DsuRankTree r N
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · simp
     · have : k ≠ 0 := by omega
-      simp [Multiset.count_singleton, this.symm]
+      simp [this]
   | @link_lt r s N M _ _ hsr ihN ihM =>
     obtain ⟨hN1, hN2, hN3⟩ := ihN
     obtain ⟨hM1, hM2, hM3⟩ := ihM
@@ -128,9 +128,8 @@ theorem DsuRankTree.invariants {r : ℕ} {N : Multiset ℕ} (h : DsuRankTree r N
     · simp only [Multiset.card_add, Multiset.card_cons]
       omega
     · have e : (r ::ₘ (N + s ::ₘ M)).count k = (r ::ₘ N).count k + (s ::ₘ M).count k := by
-        rw [← Multiset.add_cons, Multiset.count_add, Multiset.cons_add]
         simp only [Multiset.count_cons, Multiset.count_add]
-        omega
+        ring
       have h1 := hN3 k
       have h2 := hM3 k
       simp only [e, Multiset.card_add, Multiset.card_cons, mul_add]
@@ -339,9 +338,14 @@ theorem dsuA_two (j : ℕ) : dsuA 2 j + 1 = 2 ^ (j + 1) * (j + 1) := by
 theorem dsuA_three_one : dsuA 3 1 = 2047 := by
   have h1 : dsuA 2 1 = 7 := by have := dsuA_two 1; norm_num at this; omega
   have h7 : dsuA 2 7 = 2047 := by have := dsuA_two 7; norm_num at this; omega
-  rw [dsuA_succ]
-  change dsuA 2 (dsuA 2 1) = 2047
-  rw [h1, h7]
+  rw [dsuA_succ, Function.iterate_succ_apply', Function.iterate_one, h1, h7]
+
+theorem dsuA_two_gt (j : ℕ) (hj : 1 ≤ j) : 2 ^ (j + 1) < dsuA 2 j := by
+  have h := dsuA_two j
+  have hp : 2 ≤ 2 ^ (j + 1) :=
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  nlinarith
 
 /-- For all `k ≥ 0` and `j ≥ 0`:
 
@@ -367,15 +371,11 @@ theorem dsu_ackermann_values :
   · rintro rfl
     rw [dsuA_at_zero, dsuA_at_zero]
   · have h4 : dsuA 4 1 = dsuA 3 2047 := by
-      rw [dsuA_succ]
-      change dsuA 3 (dsuA 3 1) = _
-      rw [dsuA_three_one]
-    have h32 := (Nat.le_add_right _ _).trans (dsuA_le_succ 2 2047)
-    have h2 := dsuA_two 2047
+      rw [dsuA_succ, Function.iterate_succ_apply', Function.iterate_one, dsuA_three_one]
+    have h32 : dsuA 2 2047 ≤ dsuA 3 2047 :=
+      (Nat.le_add_right _ _).trans (dsuA_le_succ 2 2047)
     rw [h4]
-    have hp : 1 ≤ 2 ^ 2048 := Nat.one_le_two_pow
-    rw [show 2047 + 1 = 2048 by rfl] at h2
-    omega
+    exact lt_of_lt_of_le (dsuA_two_gt 2047 (by norm_num)) h32
 
 /-- `A_k(1) ≥ k + 2`. -/
 theorem dsuA_one_ge (k : ℕ) : k + 2 ≤ dsuA k 1 := by
@@ -397,6 +397,7 @@ In Lean: defined for all `n`, with `α(0) = 0`. -/
 @[book "def:dsu-inverse-ackermann"]
 def dsuAlpha (n : ℕ) : ℕ := Nat.find (dsu_exists_ackermann_ge n)
 
+set_option exponentiation.threshold 2100 in
 /-- `α(n) ≤ 4` for all `n ≤ 2 ^ 2048`. In particular, `α(n) ≤ 4` for all `n ≤ 10 ^ 616`. -/
 @[book "prop:dsu-alpha-small"]
 theorem dsu_alpha_small : (∀ n, n ≤ 2 ^ 2048 → dsuAlpha n ≤ 4) ∧
