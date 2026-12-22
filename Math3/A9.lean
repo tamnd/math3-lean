@@ -11,6 +11,10 @@ import Math3.A9.Ch05SemisimpleStructure
 import Math3.A9.Ch06RootSpaces
 import Math3.A9.Ch07RootSystems
 import Math3.A9.Ch08WeylGroup
+import Math3.A9.Ch09DynkinDiagrams
+import Math3.A9.Ch10EnvelopingAlgebras
+import Math3.A9.Ch11HighestWeight
+import Math3.A9.Ch12WeylCharacter
 
 /-!
 # A9 Lie Algebras
