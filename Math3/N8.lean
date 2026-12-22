@@ -7,6 +7,10 @@ import Math3.N8.Ch01FourierSeries
 import Math3.N8.Ch02Summability
 import Math3.N8.Ch03L2Theory
 import Math3.N8.Ch04SeriesAtWork
+import Math3.N8.Ch05FourierTransform
+import Math3.N8.Ch06Plancherel
+import Math3.N8.Ch07PoissonSummation
+import Math3.N8.Ch08TemperedDistributions
 
 /-!
 # N8 Fourier Analysis
