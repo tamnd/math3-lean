@@ -22,8 +22,7 @@ generating functions `thm:pst-inversion-gf`, `thm:pst-macmahon` and `cor:pst-mah
 bijection of Foata `thm:pst-foata`, the Eulerian numbers and polynomials
 (`prop:pst-eulerian-recurrence`, `thm:pst-worpitzky`, `thm:pst-eulerian-gf`), the fundamental
 bijection (`thm:pst-fundamental-bijection`, `cor:pst-exc-eulerian`), and the patterns
-(`thm:pst-avoid-132`, `def:pst-stack-sortable`, `thm:pst-stack-sortable`,
-`thm:pst-marcus-tardos`).
+(`thm:pst-avoid-132`, `thm:pst-stack-sortable`, `thm:pst-marcus-tardos`).
 -/
 
 namespace Math3.D2
@@ -154,5 +153,33 @@ def ContainsPatternBook {k : ℕ} (w : Perm (Fin n)) (p : Perm (Fin k)) : Prop :
 @[book "def:pst-pattern"]
 def avoidersBook (n : ℕ) {k : ℕ} (p : Perm (Fin k)) : Set (Perm (Fin n)) :=
   {w | ¬ ContainsPatternBook w p}
+
+/-! ### Stack sorting -/
+
+/-- One step of the stack sort before the letter `x` is pushed: pop to the output the letters on
+top of the stack that are smaller than `x`. The stack is a list with its top first, and the result
+is the popped letters in order and the rest of the stack. -/
+def popSmallerBook (x : ℕ) : List ℕ → List ℕ × List ℕ
+  | [] => ([], [])
+  | y :: s => if y < x then (y :: (popSmallerBook x s).1, (popSmallerBook x s).2) else ([], y :: s)
+
+/-- Stack sort: read the word from left to right; before each letter is pushed, pop to the output
+the letters on top that are smaller than it. At the end, pop all the rest. -/
+def stackSortBook (w : List ℕ) : List ℕ :=
+  let r := w.foldl (fun (r : List ℕ × List ℕ) x =>
+    (r.1 ++ (popSmallerBook x r.2).1, x :: (popSmallerBook x r.2).2)) ([], [])
+  r.1 ++ r.2
+
+/-- The stack sort turns `231` into `213` and `312` into `123`, in the letters `0, 1, 2`. -/
+theorem stackSortBook_examples :
+    stackSortBook [1, 2, 0] = [1, 0, 2] ∧ stackSortBook [2, 0, 1] = [0, 1, 2] := by
+  decide
+
+/-- A permutation `w` is stack-sortable if the stack sort outputs `1 2 ⋯ n`.
+
+In Lean: the letters of `w` are `0, …, n - 1`, so the output is `0 1 ⋯ (n - 1)`. -/
+@[book "def:pst-stack-sortable"]
+def IsStackSortableBook (w : Perm (Fin n)) : Prop :=
+  stackSortBook (List.ofFn fun i => (w i : ℕ)) = List.range n
 
 end Math3.D2

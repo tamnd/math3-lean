@@ -10,6 +10,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Order.Partition.Finpartition
 import Math3.Core
 
 /-!
@@ -20,8 +21,8 @@ sequence `a : ℕ → ℕ`, and its exponential generating function is the serie
 `ℚ`. The labelled objects themselves are not modelled, except for the mappings and the alternating
 permutations.
 
-These statements are not stated here: the set and cycle constructions `def:lbl-set-construction`
-and `thm:lbl-set-cycle`, the exponential formula `thm:lbl-exponential-formula`, the connected
+These statements are not stated here: the series of the set and cycle constructions
+`thm:lbl-set-cycle`, the exponential formula `thm:lbl-exponential-formula`, the connected
 graphs `thm:lbl-connected-graphs`, the restricted cycles and blocks `prop:lbl-restricted-blocks`,
 the involutions `prop:lbl-involutions`, the odd cycles `prop:lbl-odd-cycles`, the series of the
 Stirling numbers of the second kind and the series in `x` of `thm:lbl-stirling-bgf`, Dobiński's
@@ -171,5 +172,41 @@ instance decidableIsAlternatingBook {n : ℕ} (w : Equiv.Perm (Fin n)) :
 @[book "def:lbl-alternating"]
 def zigzagBook (n : ℕ) : ℕ :=
   Fintype.card {w : Equiv.Perm (Fin n) // IsAlternatingBook w}
+
+/-! ### Labelled sets and cycles -/
+
+/-- Let `𝒜` be a labelled class with `a_0 = 0`, and let `k ≥ 0`. The class `SET_k(𝒜)` has the sets
+`{γ_1, …, γ_k}` of the parts of the objects `(γ_1, …, γ_k)` of `SEQ_k(𝒜)`.
+
+In Lean: the counting sequence of `SET_k(𝒜)`, as in the rest of the chapter. An object of size `n`
+is a partition of `[n]` into `k` blocks with an object of `𝒜` on each block, so the count is the sum
+over these partitions of `∏_B a_{|B|}`. The objects are not modelled. -/
+@[book "def:lbl-set-construction"]
+def setKBook (a : ℕ → ℕ) (k n : ℕ) : ℕ :=
+  ∑ P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin n)) => P.parts.card = k),
+    ∏ B ∈ P.parts, a B.card
+
+/-- The set construction `SET(𝒜)` is the sum of the classes `SET_k(𝒜)` over `k ≥ 0`.
+
+In Lean: its counting sequence. A partition of `[n]` has at most `n` blocks. -/
+@[book "def:lbl-set-construction"]
+def setBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
+  ∑ k ∈ range (n + 1), setKBook a k n
+
+/-- For `k ≥ 1`, the class `CYC_k(𝒜)` has the objects of `SEQ_k(𝒜)` up to rotation.
+
+In Lean: its counting sequence, `(k - 1)!` times that of `SET_k(𝒜)`. The `k` parts of an object have
+disjoint labels, so they are distinct, and their `k!` orders fall into classes of `k` rotations.
+This count is the definition here; the rotations themselves are not modelled. -/
+@[book "def:lbl-set-construction"]
+def cycKBook (a : ℕ → ℕ) (k n : ℕ) : ℕ :=
+  (k - 1)! * setKBook a k n
+
+/-- The labelled cycle construction `CYC(𝒜)` is the sum of the classes `CYC_k(𝒜)` over `k ≥ 1`.
+
+In Lean: its counting sequence. -/
+@[book "def:lbl-set-construction"]
+def cycBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
+  ∑ k ∈ Icc 1 n, cycKBook a k n
 
 end Math3.D2
