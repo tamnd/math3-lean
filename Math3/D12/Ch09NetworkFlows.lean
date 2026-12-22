@@ -109,9 +109,11 @@ theorem flw_net_out (g : V → V → ℝ) (S : Finset V) :
   unfold flwSum
   linarith [e1, e2]
 
+omit [DecidableEq V] in
 theorem flw_sum_out_in {N : FlwNetwork V} {f : V → V → ℝ} (hf : FlwIsFlow N f)
     {S : Finset V} (hS : FlwIsCut N S) :
     ∑ u ∈ S, (∑ v, f u v - ∑ v, f v u) = flwValue N f := by
+  classical
   rw [← Finset.add_sum_erase S _ hS.1, Finset.sum_eq_zero (s := S.erase N.s), add_zero]
   · rfl
   · intro u hu

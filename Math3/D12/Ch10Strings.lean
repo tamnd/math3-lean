@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Data.List.GetD
@@ -73,17 +74,17 @@ theorem str_rabin_karp {q : ℕ} [Fact q.Prime] {x y : List ℕ} (hlen : x.lengt
     apply List.ext_getElem hlen
     intro j h1 h2
     have := hall j h1
-    rwa [List.getD_eq_getElem h1, List.getD_eq_getElem h2] at this
+    rwa [List.getD_eq_getElem (hn := h1), List.getD_eq_getElem (hn := h2)] at this
   have hc₀ : c j₀ ≠ 0 := by
     intro h
     apply hdiff
     have h' : ((x.getD j₀ 0 : ℕ) : ZMod q) = (y.getD j₀ 0 : ℕ) := sub_eq_zero.1 h
     rw [ZMod.natCast_eq_natCast_iff'] at h'
     have hxq : x.getD j₀ 0 < q := by
-      rw [List.getD_eq_getElem hj₀]
+      rw [List.getD_eq_getElem (hn := hj₀)]
       exact hx _ (List.getElem_mem _)
     have hyq : y.getD j₀ 0 < q := by
-      rw [List.getD_eq_getElem (hlen ▸ hj₀)]
+      rw [List.getD_eq_getElem (hn := hlen ▸ hj₀)]
       exact hy _ (List.getElem_mem _)
     rwa [Nat.mod_eq_of_lt hxq, Nat.mod_eq_of_lt hyq] at h'
   have hcoeff : P.coeff (m - 1 - j₀) = c j₀ := by
@@ -219,16 +220,16 @@ theorem str_border_chain (w : List α) (hw : w ≠ []) (u : List α) :
       rcases j.eq_zero_or_pos with rfl | hj
       · left
         rfl
-      · right
-        by_cases hne : strLongestBorder w = []
+      · by_cases hne : strLongestBorder w = []
         · have hnil : ∀ k, strLongestBorder^[k] ([] : List α) = [] := by
             intro k
             induction k with
             | zero => rfl
             | succ k ihk => rw [Function.iterate_succ_apply, strLongestBorder_nil, ihk]
-          rw [hne, hnil] at *
-          exact absurd hb.2.2 (by simp)
-        · exact (ih _ hlt (strLongestBorder w) hne _ rfl).2 ⟨j, hj, rfl⟩
+          left
+          rw [hne, hnil j]
+        · right
+          exact (ih _ hlt (strLongestBorder w) hne _ rfl).2 ⟨j, hj, rfl⟩
 
 /-- The **prefix function** of a pattern `p` of length `m` is the function `π` on
 `{1, ..., m}` such that `π(q)` is the length of the longest border of the prefix `p[0:q]`. -/

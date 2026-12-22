@@ -147,13 +147,12 @@ literals are opposite. -/
 def cklGraph (φ : CklCnf) : SimpleGraph (CklVertex φ) where
   Adj u v := u ≠ v ∧ (u.1 = v.1 ∨
     ((cklLitOf u).var = (cklLitOf v).var ∧ (cklLitOf u).neg ≠ (cklLitOf v).neg))
-  symm := by
-    intro u v ⟨hne, h⟩
+  symm := ⟨fun u v ⟨hne, h⟩ => by
     refine ⟨hne.symm, ?_⟩
     rcases h with h | ⟨h1, h2⟩
     · exact Or.inl h.symm
-    · exact Or.inr ⟨h1.symm, Ne.symm h2⟩
-  loopless := fun _ h => h.1 rfl
+    · exact Or.inr ⟨h1.symm, Ne.symm h2⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 theorem cklLit_eval_eq {x : ℕ → Bool} {l l' : CklLit} (h : l.eval x = true)
     (h' : l'.eval x = true) (hv : l.var = l'.var) : l.neg = l'.neg := by
@@ -231,7 +230,7 @@ theorem ckl_independent_set (φ : CklCnf) :
         refine hS.isIndepSet (Finset.mem_coe.2 hwS) (Finset.mem_coe.2 hvS) hne ⟨hne, Or.inr ⟨?_, ?_⟩⟩
         · rw [hw, hlit]
         · rw [hw, hlit]
-          decide
+          exact Bool.false_ne_true
       simp [this]
 
 end Math3.D12
