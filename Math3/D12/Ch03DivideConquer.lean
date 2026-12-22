@@ -184,8 +184,8 @@ theorem dac_karatsuba {R : Type*} [CommRing R] (k : ℕ) (A B : R[X]) :
     | zero => rfl
     | succ k ih =>
       simp only [dacKara, ih]
-      have hA := modByMonic_add_div A (monic_X_pow (R := R) (2 ^ k))
-      have hB := modByMonic_add_div B (monic_X_pow (R := R) (2 ^ k))
+      have hA := modByMonic_add_div A (X ^ 2 ^ k)
+      have hB := modByMonic_add_div B (X ^ 2 ^ k)
       conv_rhs => rw [← hA, ← hB]
       ring
   · induction k generalizing A B with

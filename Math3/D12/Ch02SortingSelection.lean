@@ -208,7 +208,7 @@ theorem srtInv_add_reverse (l : List α) (hl : l.Nodup) :
       congr 1
       refine List.countP_congr fun y hy => ?_
       have hne : y ≠ x := fun h => hl.1 (h ▸ hy)
-      simp only [decide_eq_true_eq, decide_eq_false_iff_not, not_lt]
+      simp only [decide_eq_true_eq, not_lt]
       exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne.symm⟩
     have := ih hl.2
     rw [List.reverse_cons, srtInv_append_singleton, List.countP_reverse]
