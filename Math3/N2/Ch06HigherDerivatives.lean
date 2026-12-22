@@ -231,10 +231,13 @@ theorem hder_no_interior_max {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen
   have hline : Continuous fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ) := by fun_prop
   have hmax' : IsLocalMax u ((fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) 0) := by
     simpa using hmax
-  have hφmax := hmax'.comp_continuous hline.continuousAt
+  have hφmax : IsLocalMax (fun t : ℝ => u (a + t • EuclideanSpace.single i 1)) 0 :=
+    hmax'.comp_continuous (g := fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ))
+      hline.continuousAt
   have hua : ContinuousAt u ((fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) 0) := by
     simpa using hu.continuousOn.continuousAt (hU.mem_nhds ha)
-  have hc := hua.comp hline.continuousAt
+  have hc : ContinuousAt (fun t : ℝ => u (a + t • EuclideanSpace.single i 1)) 0 :=
+    hua.comp (f := fun t : ℝ => a + t • EuclideanSpace.single i (1 : ℝ)) hline.continuousAt
   have hmin := isLocalMin_of_deriv_deriv_pos (by rw [← hH]; exact hi) hφmax.deriv_eq_zero hc
   have h1 : ∀ᶠ t in 𝓝 (0 : ℝ), u (a + (0 : ℝ) • EuclideanSpace.single i 1) ≤
       u (a + t • EuclideanSpace.single i 1) := hmin
