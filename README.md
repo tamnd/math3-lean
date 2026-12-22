@@ -47,6 +47,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `C5` | `Math3.C5`, `Math3/C5/` | `Math3.C5` | C5 Data Analysis |
 | `D4` | `Math3.D4`, `Math3/D4/` | `Math3.D4` | D4 Probabilistic Method |
 | `A7` | `Math3.A7`, `Math3/A7/` | `Math3.A7` | A7 Commutative Algebra |
+| `A9` | `Math3.A9`, `Math3/A9/` | `Math3.A9` | A9 Lie Algebras |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |

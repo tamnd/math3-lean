@@ -6,6 +6,12 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- The library `A9` (A9 Lie Algebras), with its root `Math3.A9`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A9 Chapter 1 in `Math3.A9`: Lie algebras, abelian algebras and structure constants, the Lie algebra of an associative algebra, the classical algebras and their dimensions, the cross product on `so(3)`, subalgebras, ideals, quotients, the center and the derived algebra, simple algebras, homomorphisms and the isomorphism theorem, derivations and inner derivations, representations, the adjoint representation, modules, irreducible modules and new modules from old, with 23 ties.
+- A9 Chapter 2 in `Math3.A9`: `sl(2)`-triples, weights, raising and lowering, primitive vectors and their existence, the commutation relations, the classification of the irreducible modules and the weight diagram, with 8 ties.
+- A9 Chapter 3 in `Math3.A9`: the derived series and solvable algebras, the radical, the lower central series and nilpotent algebras, the center of a nilpotent algebra, ad-nilpotent elements, the theorems of Engel and Lie, and semisimple algebras without abelian ideals, with 16 ties.
+- A9 Chapter 4 in `Math3.A9`: trace forms and the Killing form, invariant forms, the orthogonal of an ideal, the restriction of the Killing form to an ideal, Cartan's criterion for semisimplicity, the splitting into simple ideals, inner derivations and the invariance under isomorphisms, with 14 ties.
+
 ## v0.2.25 (2026-12-22)
 
 ### Added
