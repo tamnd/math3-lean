@@ -17,6 +17,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - D4 Chapter 10 in `Math3.D4`: colorings and the discrepancy, Hadamard matrices, partial colorings, the bound `∑_{i ≤ α n} C(n, i) ≤ 2^{h(α) n}`, and the hereditary and the linear discrepancy, with 5 ties.
 - D4 Chapter 11 in `Math3.D4`: `k`-wise independent random variables, with 1 tie.
 - D4 Chapter 12 in `Math3.D4`: the critical probability of a nontrivial up-set, covers and the expectation threshold, the bound `q(𝓕) ≤ p_c(𝓕)`, weak covers and the fractional expectation threshold, spread measures, the bound `(m/e)^s` on falling factorials, sunflowers, and the theorem of Erdős and Rado, with 8 ties.
+- The library `A7` (A7 Commutative Algebra), with its root `Math3.A7`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A7 Chapter 1 in `Math3.A7`: the spectrum of a ring and its topology, the nilradical and radicals as intersections of primes, reduced rings, the correspondence of closed sets and radical ideals, idempotents, irreducible sets and generic points, minimal primes, Noetherian spaces and their components, chains of primes, the Krull dimension and the height, with 27 ties.
+- A7 Chapter 2 in `Math3.A7`: localization and its universal property, localization at an element and at a prime, extended and contracted ideals, the primes of a localization, heights, Noetherian localizations, local properties, exactness as a local property, annihilators and supports, residue fields and fibres, and the least number of generators at a prime, with 26 ties.
+- A7 Chapter 3 in `Math3.A7`: stability of the Noetherian property, Noetherian induction, powers of the radical, Cohen's theorem, the theorem of Akizuki on Artinian rings, the structure of Artinian rings, Artinian local rings and their length, and finite algebras over a field, with 16 ties.
+- A7 Chapter 4 in `Math3.A7`: primary ideals and their radicals, a power of a prime that is not primary, symbolic powers, minimal decompositions and the two uniqueness theorems, associated primes, zero divisors, embedded primes and isolated components, primary submodules, irreducible ideals, and the decomposition of monomial ideals, with 27 ties.
 
 ## v0.2.24 (2026-12-22)
 
