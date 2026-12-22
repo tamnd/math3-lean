@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.22 (2026-12-22)
+
+### Added
+
 - F7 Chapter 9 in `Math3.F7`: judgements and environments of a fragment of the kernel with natural numbers and their recursor, subject reduction, the uniqueness of types, a type checker that is sound and complete, the decidability of typing, the soundness of the kernel, addition and its reduction, inductive declarations that Lean accepts and refuses, mutual and nested inductive types and the reduction of nested types to mutual ones, with 12 ties, and the Lean exercise `exr:cic-lean` in `Math3.Exercises.F7.Ch09CIC` with its solution in `Math3.Solutions.F7.Ch09CIC`.
 - F7 Chapter 10 in `Math3.F7`: cumulative universes, `ULift` and `PLift`, universe levels and `imax`, the impredicativity of `Prop`, no large elimination for `Or`, Hurkens' paradox for a universe that holds codes of all its types, proof irrelevance, subsingleton elimination and its test, and `Exists` hiding its witness, with 12 ties, and the Lean exercises `exr:univ-lean-prop` and `exr:univ-lean-lift` in `Math3.Exercises.F7.Ch10Universes` with their solutions in `Math3.Solutions.F7.Ch10Universes`.
 - F7 Chapter 11 in `Math3.F7`: identity types, the eliminator J, transport, symmetry, transitivity and `ap`, the groupoid laws, uniqueness of identity proofs and axiom K, contractible types, equivalences, univalence, the equivalences of `Bool`, and the failure of univalence in Lean, with 16 ties, and the Lean exercises `exr:idty-not-lean-general`, `exr:idty-lean-transport` and `exr:idty-lean-bool` in `Math3.Exercises.F7.Ch11Identity` with their solutions in `Math3.Solutions.F7.Ch11Identity`.
