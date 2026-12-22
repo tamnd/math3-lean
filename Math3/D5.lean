@@ -11,6 +11,9 @@ import Math3.D5.Ch05FiniteFields
 import Math3.D5.Ch06Cyclic
 import Math3.D5.Ch07ReedSolomon
 import Math3.D5.Ch08BerlekampWelch
+import Math3.D5.Ch09ReedMuller
+import Math3.D5.Ch10MacWilliams
+import Math3.D5.Ch11AssmusMattson
 
 /-!
 # D5 Coding Theory
