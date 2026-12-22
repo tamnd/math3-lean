@@ -11,6 +11,7 @@ import Math3.C1.Ch05TrigonometricFFT
 import Math3.C1.Ch06Quadrature
 import Math3.C1.Ch07DirectMethods
 import Math3.C1.Ch08IterativeMethods
+import Math3.C1.Ch09EigenvalueComputation
 
 /-!
 # C1 Numerical Analysis
