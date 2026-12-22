@@ -184,7 +184,7 @@ theorem srtInsSort_counts (l : List α) :
     rcases xs with _ | ⟨z, zs⟩
     · simp [srtInsSort, srtInsert]
     · have := ih.2
-      simp only [List.length_cons] at this
+      simp only [List.length_cons] at this ⊢
       omega
 
 /-- `srtInv (l ++ [x])` counts the inversions of `l` and the keys of `l` larger than `x`. -/
@@ -208,14 +208,14 @@ theorem srtInv_add_reverse (l : List α) (hl : l.Nodup) :
       congr 1
       refine List.countP_congr fun y hy => ?_
       have hne : y ≠ x := fun h => hl.1 (h ▸ hy)
-      simp only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
+      simp only [decide_eq_true_eq, decide_eq_false_iff_not, not_lt]
       exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne.symm⟩
     have := ih hl.2
     rw [List.reverse_cons, srtInv_append_singleton, List.countP_reverse]
     simp only [srtInv, List.length_cons]
     nlinarith
 
-theorem srt_ofFn_rev {n : ℕ} (f : Fin n → α) :
+theorem srt_ofFn_rev {β : Type*} {n : ℕ} (f : Fin n → β) :
     List.ofFn (fun i => f i.rev) = (List.ofFn f).reverse := by
   apply List.ext_getElem (by simp)
   intro i h1 h2
@@ -263,7 +263,7 @@ theorem srt_insertion_inversions :
       linarith
     have hsum : ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * r))) : ℝ) =
         ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ σ)) : ℝ) :=
-      (Equiv.mulRight r).sum_comp fun σ => (srtInv (List.ofFn (a ∘ σ)) : ℝ)
+      Equiv.sum_comp (Equiv.mulRight r) fun σ => (srtInv (List.ofFn (a ∘ σ)) : ℝ)
     have htot : 2 * (∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ σ)) : ℝ) +
         ∑ σ : Equiv.Perm (Fin n), (srtInv (List.ofFn (a ∘ ⇑(σ * r))) : ℝ)) =
         n.factorial * (n * n - n) := by

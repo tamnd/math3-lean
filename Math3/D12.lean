@@ -5,3 +5,4 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.D12.Ch01RamAmortized
 import Math3.D12.Ch02SortingSelection
+import Math3.D12.Ch03DivideConquer
