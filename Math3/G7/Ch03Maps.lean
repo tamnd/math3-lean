@@ -59,9 +59,10 @@ def MratMorphism (X : Set (PvarSpace k n)) (Y : Set (PvarSpace k m))
 /-- The quadratic Cremona transformation `κ([x : y : z]) = [yz : xz : xy]` on coordinates
 satisfies `κ(κ(v)) = (xyz) v`, so `κ ∘ κ = id` where `xyz ≠ 0`.
 
-In Lean: the identity of coordinate vectors only; the rational map and its domain of definition
-are not stated. -/
-@[book "prop:mrat-cremona"]
+In Lean: the identity of the coordinate vectors.
+
+Partial: The rational map `κ`, the claim that it is birational, and its domain of definition are
+left out. -/
 theorem mrat_cremona (x y z : k) :
     (fun v : Fin 3 → k => ![v 1 * v 2, v 0 * v 2, v 0 * v 1])
         ((fun v : Fin 3 → k => ![v 1 * v 2, v 0 * v 2, v 0 * v 1]) ![x, y, z]) =

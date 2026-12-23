@@ -133,11 +133,13 @@ theorem kill_cartan_semisimple [CharZero k] [FiniteDimensional k L] [Nontrivial 
 
 /-! ### Semisimple algebras -/
 
-/-- **Lemma (an ideal and its orthogonal space), first part.** When the Killing form is
+/-- **Lemma (an ideal and its orthogonal space).** When the Killing form is
 nondegenerate, `L = I ⊕ I^⊥` for every ideal `I`.
 
-In Lean: Mathlib's `LieIdeal.isCompl_killingCompl`. That `⁅I, I^⊥⁆ = 0`, that ideals of `I` are
-ideals of `L`, and that `I` and `I^⊥` are `0` or semisimple are not stated. -/
+In Lean: Mathlib's `LieIdeal.isCompl_killingCompl`.
+
+Partial: That `[I, I^⊥] = 0`, that ideals of `I` are ideals of `L`, and that `I` and `I^⊥` are `0`
+or semisimple are left out. -/
 @[book "lem:kill-split"]
 theorem kill_split [FiniteDimensional k L] [IsKilling k L] (I : LieIdeal k L) :
     IsCompl I (LieIdeal.killingCompl k L I) :=
@@ -169,8 +171,9 @@ theorem kill_derivations_inner [FiniteDimensional k L] [IsKilling k L]
 /-- **Proposition (isomorphisms preserve the Killing form).** An isomorphism `φ` satisfies
 `κ_L'(φ x, φ y) = κ_L(x, y)`.
 
-In Lean: Mathlib's `LieAlgebra.killingForm_of_equiv_apply`. The signature over the real numbers
-is not stated. -/
+In Lean: Mathlib's `LieAlgebra.killingForm_of_equiv_apply`.
+
+Partial: The claim on the signature over the real numbers is left out. -/
 @[book "prop:kill-iso"]
 theorem kill_iso [FiniteDimensional k L] {L' : Type w} [LieRing L'] [LieAlgebra k L']
     [FiniteDimensional k L'] (φ : L ≃ₗ⁅k⁆ L') (x y : L) :

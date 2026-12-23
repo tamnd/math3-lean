@@ -118,7 +118,8 @@ partition `t_0 < ... < t_k`, and let `f` be a continuous function on a set that 
 of `γ`. The line integral of `f` along `γ` with respect to arc length is
 `∫_γ f ds = ∑_{i=1}^k ∫_{t_{i-1}}^{t_i} f(γ(t)) ‖γ'(t)‖ dt`.
 
-In Lean: one integral over `[a, b]`. -/
+In Lean: one integral over `[a, b]`. For a piecewise smooth curve it is the sum of the integrals
+over the pieces. -/
 @[book "def:line-integral-scalar"]
 noncomputable def liArcIntegral (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (γ : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) : ℝ :=
@@ -130,7 +131,8 @@ trace of `γ`. The line integral of `F` along `γ` is
 `∫_γ F · dr = ∑_{i=1}^k ∫_{t_{i-1}}^{t_i} F(γ(t)) · γ'(t) dt`. If `F` is a force, the line
 integral is the work of `F` along `γ`.
 
-In Lean: one integral over `[a, b]`. -/
+In Lean: one integral over `[a, b]`. For a piecewise smooth curve it is the sum of the integrals
+over the pieces. -/
 @[book "def:line-integral-vector"]
 noncomputable def liIntegral (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (γ : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) : ℝ :=
@@ -183,7 +185,10 @@ the trace.
 In Lean: `γ` and `φ` are of class `C^1` on `ℝ`, and `F` is continuous on `ℝ^n`. The integral along
 `γ ∘ φ` on `[c, d]` is the integral along `γ` from `φ(c)` to `φ(d)`. When `φ` keeps the direction
 these ends are `a` and `b`, and when it reverses the direction they are `b` and `a`, so
-`liIntegral_symm` gives the sign. Part 3 is not stated. -/
+`liIntegral_symm` gives the sign.
+
+Partial: Part 3, on the integral of `f` with respect to arc length, and the case of a curve that is
+only piecewise smooth, are left out. -/
 @[book "thm:line-integral-reparametrization"]
 theorem line_integral_reparametrization
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {γ : ℝ → EuclideanSpace ℝ (Fin n)}
@@ -261,8 +266,10 @@ def LiConservative (U : Set (EuclideanSpace ℝ (Fin n)))
 2. `F` has path-independent line integrals in `U`.
 3. `∮_γ F · dr = 0` for each closed piecewise smooth curve `γ` in `U`.
 
-In Lean: statement 1 implies statements 2 and 3, for curves of class `C^1`. -/
-@[book "thm:conservative-iff-path-independent"]
+In Lean: statement 1 implies statements 2 and 3, for curves of class `C^1`.
+
+Partial: The steps from 2 to 1 and from 3 to 2 are left out, and so are the curves that are only
+piecewise smooth. -/
 theorem conservative_path_independent {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : LiConservative U F)
     {γ δ : ℝ → EuclideanSpace ℝ (Fin n)} (hγ : ContDiff ℝ 1 γ) (hδ : ContDiff ℝ 1 δ)

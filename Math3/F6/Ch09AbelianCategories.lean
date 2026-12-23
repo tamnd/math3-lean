@@ -224,7 +224,8 @@ theorem nonempty_abelian_of_isIso_coimageImageComparison [Preadditive C] [HasFin
 /-- For a small category `E` and an abelian category `A`, the functor category `E ⥤ A` is
 abelian.
 
-That the operations are computed at each object is not stated here. -/
+Partial: That kernels, cokernels and the other operations are computed at each object is left
+out. -/
 @[book "prop:abc-functor-category"]
 theorem nonempty_abelian_functor (E : Type u) [SmallCategory E] (A : Type u') [Category.{u} A]
     [Abelian A] : Nonempty (Abelian (E ⥤ A)) :=

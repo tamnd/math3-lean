@@ -241,8 +241,10 @@ theorem dominated_convergence {F : ℕ → ℝ → ℝ} {f g : ℝ → ℝ} {a b
 
 /-- The space `L^1[a, b]` with the metric `d_1` is complete.
 
-In Lean: `L^1[a, b]` is `Lp ℝ 1` for the measure `volume` on `[a, b]`. The density of the step
-functions is left out. -/
+In Lean: `L^1[a, b]` is `Lp ℝ 1` for the measure `volume` on `[a, b]`.
+
+Partial: That the classes of the step functions are dense in `L^1[a, b]`, so that it is a completion
+of them, is left out. -/
 @[book "thm:leb-l1-complete"]
 theorem l1_complete (a b : ℝ) : CompleteSpace (Lp ℝ 1 (volume.restrict (Icc a b))) :=
   inferInstance

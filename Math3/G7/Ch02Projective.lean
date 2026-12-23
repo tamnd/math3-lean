@@ -43,7 +43,10 @@ variable {k n}
 /-- The standard affine piece `Uᵢ`, the points `[a]` with `aᵢ ≠ 0`. The condition does not depend
 on the choice of homogeneous coordinates.
 
-In Lean: the map `φᵢ` is `pvarChart`, and the claim that it is a bijection is not stated. -/
+In Lean: the map `φᵢ` is `pvarChart`.
+
+Partial: The claim that `φᵢ` is a bijection, with the inverse that puts the number `1` at the place
+`i`, is left out. -/
 @[book "def:pvar-piece"]
 def pvarPiece (i : Fin (n + 1)) : Set (PvarSpace k n) :=
   {p | p.rep i ≠ 0}

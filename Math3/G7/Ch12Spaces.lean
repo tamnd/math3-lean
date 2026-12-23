@@ -64,8 +64,8 @@ theorem vspcX_ne_zero (n : ℕ) (i : Fin (n + 1)) : vspcX (k := k) n i ≠ 0 :=
 transition functions `g_ij = (x_j/x_i)^d`.
 
 In Lean: the bundle is given by its transition functions, as elements of `k(x₀, …, xₙ)`. That they
-satisfy the cocycle conditions is `vspcTwist_self` and `vspcTwist_mul`. The bundle as a variety
-`𝓛 → ℙⁿ` is not stated. -/
+satisfy the cocycle conditions is `vspcTwist_self` and `vspcTwist_mul`. As in the book, the cover by
+the sets `Uᵢ` and these functions give the bundle. -/
 @[book "def:vspc-twist"]
 noncomputable def vspcTwist (n : ℕ) (d : ℤ) (i j : Fin (n + 1)) :
     FractionRing (MvPolynomial (Fin (n + 1)) k) :=
@@ -82,10 +82,11 @@ theorem vspcTwist_mul (n : ℕ) (d : ℤ) (i j l : Fin (n + 1)) :
 /-- Sections are forms: for a form `F` of degree `d` the functions `sᵢ = F/xᵢ^d` are a section of
 `𝒪(d)` on `ℙⁿ`, that is `sᵢ = g_ij s_j`.
 
-In Lean: only that the `sᵢ` satisfy the rule `sᵢ = g_ij s_j` of a section, for `d ≥ 0`; this
-identity holds for every polynomial `F`. That this gives an isomorphism from `S_d` to the space of
-the sections, and that `𝒪(d)` has no section except `0` for `d < 0`, are not stated. -/
-@[book "prop:vspc-sections"]
+In Lean: the `sᵢ` satisfy the rule `sᵢ = g_ij s_j` of a section, for `d ≥ 0`. This identity holds
+for every polynomial `F`.
+
+Partial: The isomorphism from `S_d` to the space of the sections, and the claim that `𝒪(d)` has no
+section except `0` for `d < 0`, are left out. -/
 theorem vspc_sections (n d : ℕ) (F : MvPolynomial (Fin (n + 1)) k) (i j : Fin (n + 1)) :
     algebraMap _ _ F / vspcX n i ^ d =
       vspcTwist n d i j * (algebraMap _ (FractionRing (MvPolynomial (Fin (n + 1)) k)) F /

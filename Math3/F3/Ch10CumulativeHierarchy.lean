@@ -78,7 +78,7 @@ def tower : ℕ → ℕ
 `|V_n| = t(n)` for each `n ∈ ω`. The stage `V_ω` is countable, and `|V_{ω + α}| = ℶ_α` for each
 ordinal `α`.
 
-In Lean: the codes of the members of `V_n` are not formalised here. -/
+Partial: The codes of the members of `V_n` are left out. -/
 @[book "prop:cum-stage-sizes"]
 theorem cumStage_sizes :
     (∀ n : ℕ, (cumStage (n : Ordinal.{u})).card = tower n) ∧ (cumStage.{u} ω).card = ℵ₀ ∧

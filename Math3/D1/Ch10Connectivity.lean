@@ -1494,11 +1494,12 @@ theorem conn_max_trail_isEulerian (hG : G.Connected) {a v : V} (p : G.Walk a v)
 2. `G` has an Eulerian trail that is not closed if and only if exactly two vertices of `G`
 have an odd degree. Each such trail starts at one of the two and ends at the other.
 
-In Lean: `G` is a simple graph with finitely many vertices, not a multigraph. The theorem also
-holds without an edge, so the hypothesis "at least one edge" is not used. An Eulerian trail is
-Mathlib's `Walk.IsEulerian`. The third part says that the vertices of odd degree are exactly
-the two ends of an Eulerian trail that is not closed. -/
-@[book "thm:euler-trail"]
+In Lean: `G` is a simple graph with finitely many vertices. The theorem also holds without an edge,
+so the hypothesis "at least one edge" is not used. An Eulerian trail is Mathlib's `Walk.IsEulerian`.
+The third part says that the vertices of odd degree are exactly the two ends of an Eulerian trail
+that is not closed.
+
+Partial: The case of a multigraph, which is the case of the chapter, is left out. -/
 theorem conn_euler (hG : G.Connected) :
     ((∃ (u : V) (p : G.Walk u u), p.IsEulerian) ↔ ∀ v, Even (G.degree v)) ∧
     ((∃ (u v : V) (p : G.Walk u v), u ≠ v ∧ p.IsEulerian) ↔

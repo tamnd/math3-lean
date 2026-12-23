@@ -48,9 +48,10 @@ noncomputable def phtKernel (n : ℕ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n))
 
 /-- The heat kernel is positive and has the integral `1`.
 
-In Lean: part 1 without the smoothness and the heat equation, and the first claim of part 2;
-the second moment `2nt`, part 3 and part 4 are not stated. -/
-@[book "prop:pht-kernel"]
+In Lean: that `K_t` is positive, from part 1, and that its integral is `1`, from part 2.
+
+Partial: The smoothness and the heat equation of part 1, the second moment `2nt`, part 3 on the mass
+outside a ball and part 4, `K_s * K_t = K_{s+t}`, are left out. -/
 theorem pht_kernel {n : ℕ} {t : ℝ} (ht : 0 < t) :
     (∀ x, 0 < phtKernel n t x) ∧ ∫ x, phtKernel n t x = 1 := by
   refine ⟨fun x => by unfold phtKernel; positivity, ?_⟩
@@ -187,8 +188,9 @@ noncomputable def phtExplicitLine (lam : ℝ) (U0 : ℤ → ℝ) : ℕ → ℤ �
 `max(0, max_j U_j^0)`; on the whole line the data `(-1)^j` give `(1 - 4λ)^k (-1)^j`, which are
 unbounded for `λ > 1/2`.
 
-In Lean: part 1 with any bounds `lo ≤ 0 ≤ hi` of the data; part 2, the error bound, is not
-stated. -/
+In Lean: part 1 with any bounds `lo ≤ 0 ≤ hi` of the data.
+
+Partial: Part 2, the error bound, is left out. -/
 @[book "prop:pht-explicit"]
 theorem pht_explicit {lam : ℝ} (hl0 : 0 ≤ lam) :
     (lam ≤ 1 / 2 → ∀ (N : ℕ) (U0 : ℕ → ℝ) (lo hi : ℝ), lo ≤ 0 → 0 ≤ hi →

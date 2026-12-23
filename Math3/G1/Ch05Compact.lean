@@ -171,7 +171,7 @@ theorem isCountablyCompactBook_iff : IsCountablyCompactBook X ↔ CountablyCompa
 2. If `X` is countably compact, then `X` is limit point compact.
 3. If `X` is a Hausdorff space and limit point compact, then `X` is countably compact.
 
-The fourth part, for metric spaces, is not stated here. -/
+Partial: The fourth part, for metric spaces, is left out. -/
 @[book "thm:tcpt-variants"]
 theorem compact_variants :
     (CompactSpace X → IsCountablyCompactBook X) ∧ (SeqCompactSpace X → IsCountablyCompactBook X) ∧

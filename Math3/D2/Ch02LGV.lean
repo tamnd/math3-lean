@@ -88,8 +88,10 @@ def IsNonintersectingBook {k : ℕ} (P : Fin k → List V) : Prop :=
 that do not meet. In particular it is positive.
 
 In Lean: the inequality `C(n, k - 1) C(n, k + 1) < C(n, k)^2` for `1 ≤ k ≤ n`, proved from
-`Nat.choose_succ_right_eq`. The case `k = 0` is clear, and the count by pairs of paths is not
-stated. -/
+`Nat.choose_succ_right_eq`. The case `k = 0` is clear.
+
+Partial: The claim that the difference is the number of pairs of lattice paths that do not meet is
+left out. -/
 @[book "prop:lgv-log-concave-binomial"]
 theorem log_concave_binomial_book {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     n.choose (k - 1) * n.choose (k + 1) < n.choose k ^ 2 := by
@@ -143,8 +145,9 @@ def hankelBook (μ : ℕ → R) (n s : ℕ) : Matrix (Fin n) (Fin n) R :=
 /-- For all `n ≥ 1`, `det (C_{i+j}) = 1` and `det (C_{i+j+1}) = 1`.
 
 In Lean: the cases `n = 1, 2, 3`, by computation with `Matrix.det_fin_two` and
-`Matrix.det_fin_three`. The case of a general `n` is not stated. -/
-@[book "thm:lgv-catalan-hankel"]
+`Matrix.det_fin_three`.
+
+Partial: The case of a general `n` is left out. -/
 theorem catalan_hankel_book :
     ∀ s ∈ ({0, 1} : Finset ℕ),
       (hankelBook (fun m => (catalan m : ℤ)) 1 s).det = 1 ∧

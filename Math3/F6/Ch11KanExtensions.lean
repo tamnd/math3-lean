@@ -64,7 +64,7 @@ abbrev IsRightKanExtensionBook {K : C ⥤ D} {F : C ⥤ E} (R : D ⥤ E) (ε : K
 `K.lan` is left adjoint to the restriction `K^*`, with the units of the extensions as its unit.
 Dually, `K^*` is left adjoint to `K.ran`, with the counits as its counit.
 
-The uniqueness of the functor structure on `F ↦ Lan_K F` is not stated. -/
+Partial: The uniqueness of the functor structure on `F ↦ Lan_K F` is left out. -/
 @[book "thm:kan-adjoint"]
 theorem lan_adjoint (K : C ⥤ D) [∀ F : C ⥤ E, K.HasLeftKanExtension F]
     [∀ F : C ⥤ E, K.HasRightKanExtension F] :

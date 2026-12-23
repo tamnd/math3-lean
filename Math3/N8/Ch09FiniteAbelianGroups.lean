@@ -93,8 +93,8 @@ abbrev FagrDualGroup (G : Type*) [AddCommGroup G] : Type _ :=
 
 /-- `|Ĝ| = |G|`, and for each `x ≠ 0` there is a character with `χ(x) ≠ 1`.
 
-The restriction of the characters to a subgroup `H`, with `|G|/|H|` extensions of each character
-of `H`, is not stated. -/
+Partial: That each character of a subgroup `H` is the restriction of exactly `|G|/|H|` characters of
+`G` is left out. -/
 @[book "thm:fagr-dual-size"]
 theorem fagr_dual_size :
     Fintype.card (FagrDualGroup G) = Fintype.card G ∧
@@ -152,9 +152,10 @@ theorem fagr_plancherel (f g : G → ℂ) :
 noncomputable def fagrConv (f g : G → ℂ) (x : G) : ℂ :=
   (Fintype.card G : ℂ)⁻¹ * ∑ y, f (x - y) * g y
 
-/-- The transform of the translate `f(x - a)` is `conj(χ(a)) f̂(χ)`, and the transform of `f * g`
-is `f̂ ĝ`. The commutativity `f * g = g * f` and the transform of the product `fg` are not
-stated. -/
+/-- The transform of the translate `f(x - a)` is `conj(χ(a)) f̂(χ)`, and the transform of `f * g` is
+`f̂ ĝ`.
+
+Partial: The commutativity `f * g = g * f` and the transform of the product `fg` are left out. -/
 @[book "prop:fagr-convolution"]
 theorem fagr_convolution (f g : G → ℂ) (a : G) (χ : AddChar G ℂ) :
     fagrFourier (fun x => f (x - a)) χ = conj (χ a) * fagrFourier f χ ∧

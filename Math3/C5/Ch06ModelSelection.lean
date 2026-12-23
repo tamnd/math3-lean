@@ -171,8 +171,11 @@ noncomputable def expInErrMsel {n : ℕ} (P : Measure Ω) (y0 yhat : Fin n → �
 
 /-- The expected optimism `ω = E op = E Err_in - E err` of the training error.
 
-In Lean: only the means are defined. The optimism `op = Err_in - err` given `y` is not formed,
-and its mean is the difference of the means of the in-sample error and of the training error. -/
+In Lean: the means over `y` are defined. The mean of the optimism is the difference of the means of
+the in-sample error and of the training error.
+
+Partial: The in-sample error `Err_in` and the optimism `op = Err_in - err` for a given `y` are left
+out. Only their means over `y` are defined. -/
 @[book "def:msel-optimism"]
 noncomputable def expOptimismMsel {n : ℕ} (P : Measure Ω) (y y0 yhat : Fin n → Ω → ℝ) : ℝ :=
   expInErrMsel P y0 yhat - ∫ ω, trainErrMsel (fun i => y i ω) (fun i => i) (fun i => yhat i ω) ∂P

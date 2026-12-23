@@ -112,7 +112,10 @@ integral.
 
 In Lean: the second rule, for a continuous `f`, a `C¹` curve `γ` and a `C¹` change of parameter
 `φ : [c, d] → ℝ`. The integral along `γ ∘ φ` on `[c, d]` is the integral along `γ` on `[φ c, φ
-d]`. -/
+d]`.
+
+Partial: In rule 2 the function `f` is continuous on `ℂ` and the curve `γ` is continuously
+differentiable. The case of a piecewise smooth curve in rule 2 is left out. -/
 @[book "prop:cint-reparametrization"]
 theorem contour_reparam {f : ℂ → ℂ} {γ : ℝ → ℂ} {φ φ' : ℝ → ℝ} {c d : ℝ}
     (hf : Continuous f) (hγ : ContDiff ℝ 1 γ)
@@ -277,8 +280,10 @@ theorem goursat_rect (f : ℂ → ℂ) (z w : ℂ)
 /-- **Theorem (Cauchy's theorem for star-shaped sets).** A holomorphic function on a disc has a
 primitive there.
 
-In Lean: the case of an open disc. -/
-@[book "thm:cint-cauchy-disc"]
+In Lean: the case of an open disc.
+
+Partial: The case of a star-shaped open set that is not a disc, and the case of a piecewise smooth
+curve with corners, are left out. -/
 theorem cauchy_disc_primitive {f : ℂ → ℂ} {c : ℂ} {r : ℝ}
     (hf : DifferentiableOn ℂ f (Metric.ball c r)) : ∃ F, IsPrimitiveBook F f (Metric.ball c r) :=
   hf.isExactOn_ball
@@ -288,7 +293,6 @@ a disc along a closed curve in the disc is `0`.
 
 In Lean: for a curve that is differentiable at each point of `[a, b]`, with an integrable
 integrand. -/
-@[book "thm:cint-cauchy-disc"]
 theorem cauchy_disc {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hf : DifferentiableOn ℂ f (Metric.ball c r))
     {γ : ℝ → ℂ} {a b : ℝ} (hγ : ∀ t ∈ uIcc a b, DifferentiableAt ℝ γ t)
     (hU : ∀ t ∈ uIcc a b, γ t ∈ Metric.ball c r)
@@ -300,7 +304,6 @@ theorem cauchy_disc {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hf : DifferentiableOn
 /-- **Theorem (Cauchy's theorem for star-shaped sets).** The integral over a circle of a function
 that is continuous on the closed disc and holomorphic on the open disc without one point `p` is
 `0`. -/
-@[book "thm:cint-cauchy-disc"]
 theorem cauchy_circle {f : ℂ → ℂ} {c p : ℂ} {R : ℝ} (hR : 0 ≤ R)
     (hc : ContinuousOn f (Metric.closedBall c R))
     (hd : ∀ z ∈ Metric.ball c R \ {p}, DifferentiableAt ℂ f z) : (∮ z in C(c, R), f z) = 0 :=
@@ -408,9 +411,10 @@ boundary `∂D` consists of finitely many piecewise smooth closed curves. Let `f
 partial derivatives on an open set that contains `D` and `∂D`. Then `∮_{∂D} f(z) dz = 2i ∬_D
 ∂f/∂z̄ dA`. If `f` is holomorphic, the integral is `0`.
 
-In Lean: only for a rectangle `D`, with the boundary integral written as in `goursat_rect`. The
-case of a holomorphic `f` is `goursat_rect`. -/
-@[book "prop:cint-green"]
+In Lean: for a rectangle `D`, with the boundary integral written as in `goursat_rect`. The case of a
+holomorphic `f` is `goursat_rect`.
+
+Partial: Each region `D` that is not a rectangle is left out. -/
 theorem green_rect {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (z w : ℂ)
     (hR : [[z.re, w.re]] ×ℂ [[z.im, w.im]] ⊆ U) (hf : ContDiffOn ℝ 1 f U) :
     (∫ x : ℝ in z.re..w.re, f (x + z.im * Complex.I)) -
@@ -486,7 +490,9 @@ def IsSimplyConnectedRegionBook (U : Set ℂ) : Prop :=
 zeros has a logarithm `g` with `e^g = f`, and an `m`-th root `h` with `h^m = f`.
 
 In Lean: for a continuous `f` on an open set `U` with Mathlib's `IsSimplyConnected U`, there are
-continuous `g` and `h`. That `g` and `h` are holomorphic when `f` is, is not stated. -/
+continuous `g` and `h`.
+
+Partial: That `g` and `h` are holomorphic when `f` is holomorphic is left out. -/
 @[book "cor:cint-log-simply-connected"]
 theorem exists_log_root {U : Set ℂ} (hUc : IsSimplyConnected U) (hUo : IsOpen U) {f : ℂ → ℂ}
     (hf : ContinuousOn f U) (h0 : 0 ∉ f '' U) :

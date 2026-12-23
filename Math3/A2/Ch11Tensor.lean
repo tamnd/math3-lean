@@ -67,7 +67,9 @@ abbrev TpBilinear (F V W U : Type*) [Field F] [AddCommGroup V] [Module F V] [Add
 vectors `u_ij` in `U` there is exactly one bilinear map `β : V × W → U` with `β(e_i, f_j) = u_ij`
 for all `i` and `j`.
 
-In Lean: the formula for `β` in coordinates is not stated here. -/
+In Lean: the statement is the existence and uniqueness of `β`.
+
+Partial: The formula for `β` in coordinates is left out. -/
 @[book "prop:tp-bilinear-basis"]
 theorem tp_bilinear_basis {ι κ : Type*} (e : Basis ι F V) (f : Basis κ F W) (u : ι → κ → U) :
     ∃! β : TpBilinear F V W U, ∀ i j, β (e i) (f j) = u i j := by
@@ -260,8 +262,9 @@ theorem tp_hom [FiniteDimensional F V] [FiniteDimensional F W] :
 /-- The tensor contraction of `V^* ⊗ V` is the linear map `c : V^* ⊗ V → F` with
 `c(α ⊗ v) = α(v)`.
 
-In Lean: this is Mathlib's `contractLeft F V`, and `tpContraction_tmul` gives the formula. The
-contraction of two factors in a longer tensor product is not defined here. -/
+In Lean: this is Mathlib's `contractLeft F V`, and `tpContraction_tmul` gives the formula.
+
+Partial: The contraction of two factors in a longer tensor product is left out. -/
 @[book "def:tp-contraction"]
 abbrev tpContraction (F V : Type*) [Field F] [AddCommGroup V] [Module F V] :
     Dual F V ⊗[F] V →ₗ[F] F :=
@@ -308,8 +311,9 @@ commutative. Form the seven products `M_1, ..., M_7`. Then the entries of `C = A
 `C_11 = M_1 + M_4 - M_5 + M_7`, `C_12 = M_3 + M_5`, `C_21 = M_2 + M_4` and
 `C_22 = M_1 - M_2 + M_3 + M_6`.
 
-In Lean: the indices run over `Fin 2`, so `A 0 0` is `A_11`. The bound on the rank of
-`⟨2, 2, 2⟩` is not stated here. -/
+In Lean: the indices run over `Fin 2`, so `A 0 0` is `A_11`.
+
+Partial: The bound on the rank of `⟨2, 2, 2⟩` is left out. -/
 @[book "prop:tp-strassen"]
 theorem tp_strassen {R : Type*} [Ring R] (A B : Matrix (Fin 2) (Fin 2) R) :
     let M₁ := (A 0 0 + A 1 1) * (B 0 0 + B 1 1)

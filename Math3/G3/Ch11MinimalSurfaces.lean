@@ -63,11 +63,11 @@ noncomputable def msfVariationArea (x N : ℝ × ℝ → Fin 3 → ℝ) (φ : �
 /-- The first variation of area: let `x^t` be the normal variation of `x(D̄)` by `φ`. Then
 `A(t)` is defined for small `|t|`, and `A'(0) = -2 ∬_D H φ √(EG - F^2) du dv`.
 
-In Lean: the derivative at `t = 0` of the area element `√(E^t G^t - (F^t)^2)` at one point,
-with `x^t_u = x_u + t (φ_u N + φ N_u)` and `x^t_v = x_v + t (φ_v N + φ N_v)`, and with
-`e = -⟨x_u, N_u⟩`, `f = -⟨x_u, N_v⟩ = -⟨x_v, N_u⟩` and `g = -⟨x_v, N_v⟩`. The derivative under
-the integral sign is not stated. -/
-@[book "thm:msf-first-variation"]
+In Lean: the derivative at `t = 0` of the area element `√(E^t G^t - (F^t)^2)` at one point, with
+`x^t_u = x_u + t (φ_u N + φ N_u)` and `x^t_v = x_v + t (φ_v N + φ N_v)`, and with `e = -⟨x_u, N_u⟩`,
+`f = -⟨x_u, N_v⟩ = -⟨x_v, N_u⟩` and `g = -⟨x_v, N_v⟩`.
+
+Partial: The derivative under the integral sign, and so the formula for `A'(0)`, is left out. -/
 theorem msf_first_variation {xu xv N Nu Nv : Fin 3 → ℝ} {φ φu φv : ℝ}
     (hu : N ⬝ᵥ xu = 0) (hv : N ⬝ᵥ xv = 0) (hs : xu ⬝ᵥ Nv = xv ⬝ᵥ Nu)
     (hD : 0 < xu ⬝ᵥ xu * (xv ⬝ᵥ xv) - (xu ⬝ᵥ xv) ^ 2) :
@@ -212,9 +212,10 @@ theorem msf_revolution_mean (ρ ρ' ρ'' u : ℝ) (hρ : 0 < ρ) :
 to the axis or a piece of a catenoid.
 
 In Lean: the catenary `ρ(z) = a cosh(z/a)` has `ρ' = sinh(z/a)` and `ρ'' = cosh(z/a)/a`, and it
-solves `ρρ'' - 1 - ρ'^2 = 0`, so the catenoid is minimal by `lem:msf-revolution-mean`. That each
-connected minimal surface of revolution is of this kind is not stated. -/
-@[book "thm:msf-catenoid"]
+solves `ρρ'' - 1 - ρ'^2 = 0`, so the catenoid is minimal by `lem:msf-revolution-mean`.
+
+Partial: That each connected minimal surface of revolution is a piece of a plane or of a catenoid is
+left out. -/
 theorem msf_catenoid (a v : ℝ) (ha : a ≠ 0) :
     HasDerivAt (fun z => a * cosh (z / a)) (sinh (v / a)) v ∧
       HasDerivAt (fun z => sinh (z / a)) (cosh (v / a) / a) v ∧
@@ -344,9 +345,9 @@ with `f(z) ≠ 0`. There it is minimal, and its unit normal is
 `N = (2 Re g, 2 Im g, |g|^2 - 1)/(1 + |g|^2)`.
 
 In Lean: at one point, for the values `f(z)` and `g(z)`. Since `x_u = Re φ` and `x_v = -Im φ`,
-`E = ∑ (Re φ_k)^2`, `G = ∑ (Im φ_k)^2` and `F = -∑ Re φ_k Im φ_k`. The regular points, the
-minimality and the normal are not stated. -/
-@[book "thm:msf-weierstrass"]
+`E = ∑ (Re φ_k)^2`, `G = ∑ (Im φ_k)^2` and `F = -∑ Re φ_k Im φ_k`.
+
+Partial: The regular points, the minimality and the normal are left out. -/
 theorem msf_weierstrass (f g : ℂ) :
     ∑ k, (msfPhiAt f g k).re ^ 2 = normSq f * (1 + normSq g) ^ 2 / 4 ∧
       ∑ k, (msfPhiAt f g k).im ^ 2 = normSq f * (1 + normSq g) ^ 2 / 4 ∧
@@ -391,9 +392,10 @@ translation. For each `t` the map `x_t = cos t x + sin t x*` is minimal and isot
 same `λ` as `x`, and it has the same unit normal `N(u, v)`. So the maps `x(u, v) ↦ x_t(u, v)`
 are local isometries.
 
-In Lean: at one point, for `φ` with `∑ φ_k^2 = 0`. The map `x_t` has `φ_t = e^(it) φ`, and its
-`E`, `F` and `G` are those of `x`. The existence of `x*` and the normal are not stated. -/
-@[book "prop:msf-associate-family"]
+In Lean: at one point, for `φ` with `∑ φ_k^2 = 0`. The map `x_t` has `φ_t = e^(it) φ`, and its `E`,
+`F` and `G` are those of `x`.
+
+Partial: The existence of `x*` and the normal are left out. -/
 theorem msf_associate_family (φ : Fin 3 → ℂ) (h : ∑ k, φ k ^ 2 = 0) (t : ℝ) :
     let ψ : Fin 3 → ℂ := fun k => Complex.exp (t * I) * φ k
     ∑ k, ψ k ^ 2 = 0 ∧ ∑ k, (ψ k).re ^ 2 = ∑ k, (φ k).re ^ 2 ∧
@@ -432,8 +434,10 @@ theorem msf_nonpositive {k₁ k₂ : ℝ} (h : (k₁ + k₂) / 2 = 0) :
 conformal map of `S` into the unit sphere, with `μ^2 = -K` in `def:ffm-conformal`.
 
 In Lean: for the shape operator `W = -dN_p` with an orthonormal basis `e₁`, `e₂` of principal
-directions, with the principal curvatures `k` and `-k`, so that `K = k(-k)`. The statement on
-the conformal map is not stated. -/
+directions, with the principal curvatures `k` and `-k`, so that `K = k(-k)`.
+
+Partial: The statement that the Gauss map is a conformal map near each point with `K ≠ 0` is left
+out. -/
 @[book "thm:msf-gauss-map-conformal"]
 theorem msf_gauss_map_conformal (W : (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ) {e₁ e₂ : Fin 3 → ℝ} {k : ℝ}
     (h₁ : e₁ ⬝ᵥ e₁ = 1) (h₂ : e₂ ⬝ᵥ e₂ = 1) (h₁₂ : e₁ ⬝ᵥ e₂ = 0) (hW₁ : W e₁ = k • e₁)

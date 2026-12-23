@@ -88,8 +88,9 @@ def IsTopConjugacyBook {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Let `p` be an equilibrium. The stable set `W^s(p)` of `p` is the set of the points `ξ ∈ W`
 whose solution exists for all `t ≥ 0` and satisfies `φ_t(ξ) → p` as `t → ∞`.
 
-In Lean: the solution exists for all `t ≥ 0` when `[0, ∞) ⊆ J ξ`. The local stable set is not
-stated here. -/
+In Lean: the solution exists for all `t ≥ 0` when `[0, ∞) ⊆ J ξ`.
+
+Partial: The local stable set for a neighbourhood `U` of `p` is left out. -/
 @[book "def:lzn-stable-set"]
 def stableSetBook (W : Set E) (J : E → Set ℝ) (φ : ℝ → E → E) (p : E) : Set E :=
   {ξ ∈ W | Ici 0 ⊆ J ξ ∧ Tendsto (φ · ξ) atTop (𝓝 p)}
@@ -105,9 +106,8 @@ def unstableSetBook (W : Set E) (J : E → Set ℝ) (φ : ℝ → E → E) (p : 
 `r' = ε r³` in polar coordinates, and the solution from the radius `r₀ > 0` has
 `r(t) = r₀ / √(1 - 2 ε r₀² t)`.
 
-In Lean: two parts of the polar form. The square `ρ = x² + y² = r²` of the radius has the derivative
-`ρ' = 2 ε ρ²` along each solution, which is `r' = ε r³`. -/
-@[book "prop:lzn-center-fails"]
+In Lean: the square `ρ = x² + y² = r²` of the radius has the derivative `ρ' = 2 ε ρ²` along each
+solution, which is `r' = ε r³`. -/
 theorem center_family_radius_deriv_book (ε : ℝ) (x y : ℝ → ℝ) (t : ℝ)
     (hx : HasDerivAt x (-y t + ε * x t * (x t ^ 2 + y t ^ 2)) t)
     (hy : HasDerivAt y (x t + ε * y t * (x t ^ 2 + y t ^ 2)) t) :
@@ -117,8 +117,10 @@ theorem center_family_radius_deriv_book (ε : ℝ) (x y : ℝ → ℝ) (t : ℝ)
   ring
 
 /-- The function `ρ(t) = r₀² / (1 - 2 ε r₀² t)`, the square of `r(t) = r₀ / √(1 - 2 ε r₀² t)`,
-solves `ρ' = 2 ε ρ²` at each `t` with `1 - 2 ε r₀² t ≠ 0`. -/
-@[book "prop:lzn-center-fails"]
+solves `ρ' = 2 ε ρ²` at each `t` with `1 - 2 ε r₀² t ≠ 0`.
+
+Partial: The linearization, the equation `θ' = 1` and the behaviour of the solutions for each sign
+of `ε` are left out. -/
 theorem center_family_radius_sol_book (ε r₀ t : ℝ) (ht : 1 - 2 * ε * r₀ ^ 2 * t ≠ 0) :
     HasDerivAt (fun s => r₀ ^ 2 / (1 - 2 * ε * r₀ ^ 2 * s))
       (2 * ε * (r₀ ^ 2 / (1 - 2 * ε * r₀ ^ 2 * t)) ^ 2) t := by

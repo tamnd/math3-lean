@@ -28,7 +28,8 @@ open Complex ComplexConjugate MeasureTheory
 `x (2k) = (a k + d k) / √2`, `x (2k+1) = (a k - d k) / √2`.
 
 In Lean: the inverse formulas and `|a k|² + |d k|² = |x (2k)|² + |x (2k+1)|²` for each `k`.
-The sums over `k`, the norms in `ℓ²`, and the unitary map are not stated. -/
+
+Partial: The sums over `k`, the norms in `ℓ²`, and the unitary map are left out. -/
 @[book "prop:wvlt-haar-step"]
 theorem wvlt_haar_step (x : ℤ → ℂ) (k : ℤ) :
     let a := (x (2 * k) + x (2 * k + 1)) / Real.sqrt 2
@@ -68,7 +69,9 @@ noncomputable def wvltHaarFunction (j k : ℤ) (x : ℝ) : ℝ :=
 /-- A conjugate mirror filter: `m₀ = ĥ / √2` has `|m₀ ω|² + |m₀ (ω + π)|² = 1`.
 
 In Lean: for `h ∈ ℓ¹`, where `ĥ` is the sum `ltisTransform h` and is continuous, so that the
-condition holds for every `ω`. Filters in `ℓ²` that are not in `ℓ¹` are not covered. -/
+condition holds for every `ω`.
+
+Partial: The filters in `ℓ²` that are not in `ℓ¹` are left out. -/
 @[book "def:wvlt-conjugate-mirror"]
 def WvltConjugateMirror (h : LtisSignal) : Prop :=
   Summable (fun n => ‖h n‖) ∧ ∀ ω : ℝ,

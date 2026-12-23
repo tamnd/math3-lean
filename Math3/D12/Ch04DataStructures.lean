@@ -243,8 +243,9 @@ theorem dst_balanced_fib (t : DstTree α) (h : DstIsBalanced t) :
 Fibonacci number. So an AVL tree of `n` nodes has the height
 `h < 1.4405 log₂(n + 2) - 1.3277 < 1.45 log₂(n + 2)`.
 
-In Lean: the height `h` is `t.ht - 1`, so `F_{h+3} = F_{t.ht + 2}`. The bound on the height in
-terms of `log₂(n + 2)` is not stated here. -/
+In Lean: the height `h` is `t.ht - 1`, so `F_{h+3} = F_{t.ht + 2}`.
+
+Partial: The bound on the height in terms of `log₂(n + 2)` is left out. -/
 @[book "thm:dst-avl-height"]
 theorem dst_avl_height [LinearOrder α] (t : DstTree α) (h : DstIsAVL t) :
     Nat.fib (t.ht + 2) ≤ t.size + 1 :=
@@ -404,7 +405,9 @@ expected length of at most `α`. For a key `k` in the table, the chain of `k` ho
 expectation, for every set of keys.
 
 In Lean: the expectation is the mean over the family, and the chain of `k` under `h_i` holds the
-keys `x ∈ S` with `h_i(x) = h_i(k)`. The cost of the operations is not stated here. -/
+keys `x ∈ S` with `h_i(x) = h_i(k)`.
+
+Partial: The cost of the operations is left out. -/
 @[book "thm:dst-chaining"]
 theorem dst_chaining {ι U : Type*} [Fintype ι] [Nonempty ι] {m : ℕ}
     (hm : 0 < m) (h : ι → U → Fin m) (hu : DstIsUniversal m h) (S : Finset U) (k : U) :

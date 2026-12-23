@@ -438,8 +438,10 @@ theorem dypKnap_spec (i W : ℕ) : ∃ S ⊆ range i, ∑ k ∈ S, wt k ≤ W �
 otherwise `K(i, w) = max(K(i - 1, w), v_i + K(i - 1, w - w_i))`. So the algorithm finds the
 best value `K(n, W)` and a best set in `O(nW)` steps.
 
-In Lean: the recurrence, with the item `i` of the book as the item `i` of the step from
-`K(i, w)` to `K(i + 1, w)`. The count of steps is not stated. -/
+In Lean: the recurrence, with the item `i` of the book as the item `i` of the step from `K(i, w)` to
+`K(i + 1, w)`.
+
+Partial: That the algorithm finds the best value and a best set in `O(nW)` steps is left out. -/
 @[book "thm:dyp-knapsack"]
 theorem dyp_knapsack (i W : ℕ) :
     dypKnap wt v 0 W = 0 ∧
@@ -526,7 +528,10 @@ to `v` is a shortest path from `u` to `v`.
 
 In Lean: for walks. A walk from `s` to `t` of least weight is made of walks from `s` to `u`,
 from `u` to `v` and from `v` to `t`; then the middle walk has the least weight of a walk from
-`u` to `v`. For walks no condition on cycles is needed. -/
+`u` to `v`. For walks no condition on cycles is needed.
+
+Partial: The form for paths without repeated vertices in a graph with no cycle of negative weight is
+left out. -/
 @[book "prop:dyp-optimality"]
 theorem dyp_optimality {V : Type*} (G : Digraph V) (w : V → V → ℝ) {s u v t : V}
     {d₁ d₂ d₃ : ℝ} (h₁ : GraWalkW G w s u d₁) (h₃ : GraWalkW G w v t d₃)

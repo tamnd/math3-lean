@@ -67,7 +67,7 @@ for each choice of objects `c` for the variables. The formal morphisms are the m
 free monoidal category `FreeMonoidalCategory C`, and `FreeMonoidalCategory.project c` sends them
 to `D`.
 
-The equivalence with a strict monoidal category is not stated. -/
+Partial: The equivalence with a strict monoidal category is left out. -/
 @[book "thm:mcc-coherence"]
 theorem coherence {C : Type u} {D : Type u'} [Category.{v} D] [MonoidalCategory D] (c : C → D)
     {X Y : FreeMonoidalCategory C} (f g : X ⟶ Y) :
@@ -148,7 +148,7 @@ abbrev MonObjBook {C : Type u} [Category.{v} C] [MonoidalCategory C] (M : C) : T
 `R`-modules are the `R`-algebras, with the homomorphisms as morphisms in both cases. With
 `R = ℤ`, the monoid objects of the abelian groups, as `ℤ`-modules, are the rings.
 
-The topological monoids of part 4 are not stated. -/
+Partial: The topological monoids of part 4 are left out. -/
 @[book "thm:mcc-monoid-objects"]
 theorem monObj_equivalences (R : Type u) [CommRing R] :
     Nonempty (Mon (Type u) ≌ MonCat.{u}) ∧ Nonempty (Mon (ModuleCat.{u} R) ≌ AlgCat.{u} R) :=
@@ -201,7 +201,7 @@ theorem types_cartesianClosed :
 
 /-- The presheaves on a small category form a cartesian closed category.
 
-The formula for the exponential `G^F` is not stated. -/
+Partial: The formula for the exponential `G^F` is left out. -/
 @[book "thm:mcc-presheaf-ccc"]
 theorem presheaf_cartesianClosed (C : Type v) [SmallCategory C] :
     Nonempty (MonoidalClosed (Cᵒᵖ ⥤ Type v)) :=

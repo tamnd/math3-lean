@@ -34,9 +34,10 @@ def FormPerpDim : Prop :=
 theorem formPerpDim : FormPerpDim := by
   sorry
 
-/-- **Exercise (odd skew-symmetric matrices).** Let `F` be a field with `1 + 1 ≠ 0`, and let `A`
-be an `n × n` matrix over `F` with `Aᵀ = -A` and `n` odd. Prove that `det A = 0`. This is the
-first claim of the exercise in the book. -/
+/-- **Exercise (odd skew-symmetric matrices).** Let `F` be a field with `1 + 1 ≠ 0`, and let `A` be
+an `n × n` matrix over `F` with `Aᵀ = -A` and `n` odd. Prove that `det A = 0`.
+
+Partial: This is the first task. That the claim fails over `𝔽₂` is not proved in Lean. -/
 @[book "exr:form-odd-skew"]
 def FormOddSkew : Prop :=
   ∀ (F : Type) [Field F], (2 : F) ≠ 0 → ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) F),

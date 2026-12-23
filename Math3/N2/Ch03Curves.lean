@@ -378,9 +378,10 @@ theorem CurUnitSpeed.curRegular {I : Set ℝ} {β : ℝ → EuclideanSpace ℝ (
 /-- Curvature: the curvature of a unit speed curve `β` of class `C^2` is
 `κ(s) = ‖β''(s)‖ = ‖T'(s)‖`.
 
-In Lean: only the curvature of a unit speed curve `β : ℝ → ℝ^n`, with the derivatives `deriv`
-of Mathlib. By `curCurvature_eq_norm_deriv_unitTangent`, it is `‖T'(s)‖`. The curvature of a
-regular curve through its arc length parameter is not defined here. -/
+In Lean: the curvature of a unit speed curve `β : ℝ → ℝ^n`, with the derivatives `deriv` of Mathlib.
+By `curCurvature_eq_norm_deriv_unitTangent`, it is `‖T'(s)‖`.
+
+Partial: The curvature of a regular curve, by its reparametrization by arc length, is left out. -/
 @[book "def:curvature"]
 noncomputable def curCurvature (β : ℝ → EuclideanSpace ℝ (Fin n)) (s : ℝ) : ℝ :=
   ‖deriv (deriv β) s‖
@@ -408,9 +409,11 @@ theorem norm_curNormal {β : ℝ → EuclideanSpace ℝ (Fin n)} {s : ℝ} (hκ 
 `κ(t) > 0`, and let `N(t) = T'/κ`. The osculating circle of `γ` at `t` is the circle with the
 radius `ρ = 1/κ(t)` and the centre `γ(t) + ρ N(t)`.
 
-In Lean: only for a unit speed curve `β : ℝ → ℝ^n`, with the curvature `curCurvature` and the
-normal `curNormal`. The circle is the sphere `Metric.sphere (β s + ρ • N s) ρ`. By
-`mem_curOsculatingCircle`, it passes through `β s`. -/
+In Lean: for a unit speed curve `β : ℝ → ℝ^n`, with the curvature `curCurvature` and the normal
+`curNormal`. The circle is the sphere `Metric.sphere (β s + ρ • N s) ρ`. By
+`mem_curOsculatingCircle`, it passes through `β s`.
+
+Partial: A curve that does not have unit speed is left out. -/
 @[book "def:osculating-circle"]
 noncomputable def curOsculatingCircle (β : ℝ → EuclideanSpace ℝ (Fin n)) (s : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -462,8 +465,9 @@ theorem curTorsion_spec {β : ℝ → EuclideanSpace ℝ (Fin 3)} {s c : ℝ}
 /-- Frenet equations: let `β` be a unit speed curve in `ℝ^3` of class `C^3` with `κ > 0`. Then
 `T' = κ N`, `N' = -κ T + τ B` and `B' = -τ N`.
 
-In Lean: the first equation only, which holds wherever `κ > 0`. -/
-@[book "thm:frenet-equations"]
+In Lean: the first equation, which holds wherever `κ > 0`.
+
+Partial: The equations `N' = -κ T + τ B` and `B' = -τ N` are left out. -/
 theorem frenet_equations {β : ℝ → EuclideanSpace ℝ (Fin 3)} {s : ℝ}
     (hκ : 0 < curCurvature β s) :
     deriv (deriv β) s = curCurvature β s • curNormal β s := by

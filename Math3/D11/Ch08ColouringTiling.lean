@@ -112,10 +112,10 @@ end
 `T(3, n) = 4 T(3, n - 2) - T(3, n - 4)` for `n ≥ 4`, and `T(3, 0), T(3, 2), T(3, 4), …` are
 `1, 3, 11, 41, 153, 571, 2131, …`.
 
-In Lean: `tileF` and `tileG` are defined by these recurrences, so the statement is the
-consequence for `T(3, n) = f(n)`, written with `n + 4` in place of `n` and without subtraction.
-The match of the recurrences with the tilings is not formalised. -/
-@[book "prop:tile-three-by-n"]
+In Lean: `tileF` and `tileG` are defined by these recurrences, so the statement is the consequence
+for `T(3, n) = f(n)`, written with `n + 4` in place of `n` and without subtraction.
+
+Partial: That the numbers of tilings satisfy the recurrences is left out. -/
 theorem tile_three_by_n :
     (∀ n, tileF (n + 4) + tileF n = 4 * tileF (n + 2)) ∧
       (List.range 7).map (fun k => tileF (2 * k)) = [1, 3, 11, 41, 153, 571, 2131] := by

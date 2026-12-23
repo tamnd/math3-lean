@@ -45,10 +45,10 @@ noncomputable def tspcTangent (X : Set (Fin n → k)) (p : Fin n → k) : Submod
 /-- The differential `d_pφ : kⁿ → kᵐ` at `p` of the polynomial map `φ = (f₁, …, fₘ)`, the
 Jacobian map `v ↦ (d_pf₁(v), …, d_pfₘ(v))`.
 
-In Lean: the map of `kⁿ` to `kᵐ` given by the coordinates `f` of `φ`. The definition as the dual
-of the map `𝔪_{φ(p)}/𝔪_{φ(p)}² → 𝔪_p/𝔪_p²`, the form `D ↦ D ∘ φ*` for derivations, and the fact
-that it sends `T_pX` into `T_{φ(p)}Y` are not stated. -/
-@[book "def:tspc-differential"]
+In Lean: the map of `kⁿ` to `kᵐ` given by the coordinates `f` of `φ`.
+
+Partial: The map between the tangent spaces of `X` and `Y`, its definition as the dual of the map
+`𝔪_{φ(p)}/𝔪_{φ(p)}² → 𝔪_p/𝔪_p²`, and the form `D ↦ D ∘ φ*` for derivations are left out. -/
 noncomputable def tspcDifferential {m : ℕ} (f : Fin m → MvPolynomial (Fin n) k)
     (p : Fin n → k) : (Fin n → k) →ₗ[k] (Fin m → k) :=
   LinearMap.pi fun j => tspcD p (f j)
@@ -57,8 +57,10 @@ noncomputable def tspcDifferential {m : ℕ} (f : Fin m → MvPolynomial (Fin n)
 dimension of `X ∩ V` for each small open `V ∋ p`: there is an open `U ∋ p` such that
 `dim (X ∩ V) = dim T_pX` for each open `V` with `p ∈ V ⊆ U`.
 
-In Lean: `X` is a subset of `𝔸ⁿ`. Quasi-projective `X`, the singular locus `Sing X` and the name
-smooth variety are not stated. -/
+In Lean: `X` is a subset of `𝔸ⁿ`.
+
+Partial: Quasi-projective varieties that are not in `𝔸ⁿ`, the singular locus `Sing X` and the name
+smooth variety are left out. -/
 @[book "def:tspc-smooth"]
 def TspcSmooth (X : Set (Fin n → k)) (p : Fin n → k) : Prop :=
   ∃ U : Set (Fin n → k), IsOpen[avarZariski k n] U ∧ p ∈ U ∧
@@ -68,8 +70,8 @@ def TspcSmooth (X : Set (Fin n → k)) (p : Fin n → k) : Prop :=
 /-- Elements `u₁, …, u_r` of the maximal ideal `𝔪` of a local ring `R` are local parameters if
 their classes form a basis of `𝔪/𝔪²` over the residue field.
 
-In Lean: `R` is any local ring in place of `𝒪_{X,p}`. The local ring `𝒪_{X,p}` itself and the
-conditions that `p` is smooth and `r = dim_p X` are not stated. -/
+In Lean: `R` is any local ring in place of `𝒪_{X,p}`. In the book `R` is the local ring `𝒪_{X,p}`,
+the point `p` is smooth and `r = dim_p X`. -/
 @[book "def:tspc-parameters"]
 def TspcParameters (R : Type*) [CommRing R] [IsLocalRing R] {r : ℕ}
     (u : Fin r → IsLocalRing.maximalIdeal R) : Prop :=
@@ -79,8 +81,10 @@ def TspcParameters (R : Type*) [CommRing R] [IsLocalRing R] {r : ℕ}
 /-- `X` and `Y` meet transversally at `p`: `p` is a smooth point of both and
 `T_pX + T_pY = kⁿ`.
 
-In Lean: `X` and `Y` are subsets of `𝔸ⁿ` and the condition is at one point `p`. The projective
-case and the transversal intersection at each common point are not stated. -/
+In Lean: `X` and `Y` are subsets of `𝔸ⁿ` and the condition is at one point `p`.
+
+Partial: The case of subsets of `ℙⁿ` and the transversal intersection of varieties, which is
+transversal at each common point, are left out. -/
 @[book "def:tspc-transversal"]
 def TspcTransversal (X Y : Set (Fin n → k)) (p : Fin n → k) : Prop :=
   p ∈ X ∩ Y ∧ TspcSmooth X p ∧ TspcSmooth Y p ∧ tspcTangent X p ⊔ tspcTangent Y p = ⊤

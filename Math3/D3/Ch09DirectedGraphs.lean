@@ -57,8 +57,7 @@ def IsTopologicalOrderBook (D : Digraph V) (f : V → ℕ) : Prop :=
 
 /-- A directed graph with a topological order is acyclic.
 
-In Lean: only this direction is proved. -/
-@[book "thm:dig-topological-order"]
+Partial: The converse, that an acyclic graph has a topological order, is left out. -/
 theorem isAcyclic_of_isTopologicalOrder {D : Digraph V} {f : V → ℕ}
     (h : IsTopologicalOrderBook D f) : IsAcyclicBook D := by
   have key : ∀ u v, TransGen D.Adj u v → f u < f v := fun u v huv => by

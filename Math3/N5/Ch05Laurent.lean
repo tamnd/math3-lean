@@ -79,8 +79,9 @@ theorem laurent_coeff_estimate {f : ℂ → ℂ} {a : ℂ} {ρ M : ℝ} (hρ : 0
 each `n ≥ 1`, `B₁ = -1/2`, and `Bₙ = 0` for each odd `n ≥ 3`.
 
 In Lean: Mathlib's `bernoulli`, with `bernoulli_zero`, `sum_bernoulli`, `bernoulli_one` and
-`bernoulli_eq_zero_of_odd`. The radius of convergence and the series of `cot z` are not stated
-here. -/
+`bernoulli_eq_zero_of_odd`.
+
+Partial: Parts 1 and 4, the radius of convergence `2π` and the series of `cot z`, are left out. -/
 @[book "prop:laur-bernoulli"]
 theorem bernoulli_numbers :
     bernoulli 0 = 1 ∧
@@ -134,9 +135,11 @@ def IsEssentialBook (f : ℂ → ℂ) (a : ℂ) : Prop :=
 /-- **Theorem (Riemann's theorem on removable singularities).** Let `f` be holomorphic on
 `D'(a, s)` and bounded there. Then `a` is a removable singularity of `f`.
 
-In Lean: Mathlib's `Complex.differentiableOn_update_limUnder_of_bddAbove`. The extension takes
-the limit of `f` at `a` as its value at `a`. The form with `(z - a) f(z) → 0` is Mathlib's
-`Complex.differentiableOn_update_limUnder_of_isLittleO`, and is not stated here. -/
+In Lean: Mathlib's `Complex.differentiableOn_update_limUnder_of_bddAbove`. The extension takes the
+limit of `f` at `a` as its value at `a`.
+
+Partial: The more general form, with the condition `(z - a) f(z) → 0` in place of the bound, is left
+out. -/
 @[book "thm:laur-riemann-removable"]
 theorem riemann_removable {f : ℂ → ℂ} {a : ℂ} {s M : ℝ} (hs : 0 < s)
     (hd : DifferentiableOn ℂ f (ball a s \ {a})) (hM : ∀ z ∈ ball a s \ {a}, ‖f z‖ ≤ M) :

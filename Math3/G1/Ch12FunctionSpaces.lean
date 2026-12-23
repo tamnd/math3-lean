@@ -32,8 +32,9 @@ variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalS
 
 omit [TopologicalSpace X] in
 /-- The topology of pointwise convergence on `X → Y` is the topology with the subbasic open sets
-`{f | f x ∈ U}`, for `x ∈ X` and `U` open in `Y`. The subspace topology on `C(X, Y)` is not
-stated. -/
+`{f | f x ∈ U}`, for `x ∈ X` and `U` open in `Y`.
+
+Partial: The subspace topology on `C(X, Y)` is left out. -/
 @[book "def:fsp-pointwise", instance_reducible]
 def pointwiseBook : TopologicalSpace (X → Y) :=
   generateFrom {S | ∃ (x : X) (U : Set Y), IsOpen U ∧ S = {f | f x ∈ U}}
@@ -154,8 +155,8 @@ def HomotopicBook (f g : C(X, Y)) : Prop :=
   ∃ H, IsHomotopyBook f g H
 
 /-- If `X` is a locally compact Hausdorff space, then two maps `f` and `g` in `C(X, Y)` are
-homotopic exactly when a path in `C(X, Y)` joins `f` to `g`. The statement on the path components
-is not stated. -/
+homotopic exactly when a path in `C(X, Y)` joins `f` to `g`. So the classes of homotopic maps
+are the path components of `C(X, Y)`. -/
 @[book "prop:fsp-homotopy-paths"]
 theorem homotopic_iff_joined [LocallyCompactSpace X] [T2Space X] (f g : C(X, Y)) :
     HomotopicBook f g ↔ Joined f g := by

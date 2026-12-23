@@ -70,9 +70,9 @@ noncomputable def pontFourier {G : Type*} [AddCommGroup G] [TopologicalSpace G]
     [MeasurableSpace G] (μ : Measure G) (f : G → ℂ) (χ : PontDual G) : ℂ :=
   ∫ x, f x * conj ((χ (Multiplicative.ofAdd x) : Circle) : ℂ) ∂μ
 
-/-- The bound `|f̂(χ)| ≤ ‖f‖₁`. The continuity of `f̂` and its vanishing at infinity are not
-stated. -/
-@[book "prop:pont-riemann-lebesgue"]
+/-- The bound `|f̂(χ)| ≤ ‖f‖₁`.
+
+Partial: The continuity of `f̂` and its vanishing at infinity are left out. -/
 theorem pont_riemann_lebesgue {G : Type*} [AddCommGroup G] [TopologicalSpace G]
     [MeasurableSpace G] (μ : Measure G) (f : G → ℂ) (χ : PontDual G) :
     ‖pontFourier μ f χ‖ ≤ ∫ x, ‖f x‖ ∂μ := by

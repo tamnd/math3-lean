@@ -52,8 +52,10 @@ boundary of `R`, joined to the vertex opposite the edge. Then `χ(T') = χ(T)`. 
 triangulation obtained from `T` by finitely many moves has the Euler characteristic of `T`.
 
 In Lean: the first two moves add one vertex, three edges and two triangles, and the third move
-adds one vertex, two edges and one triangle. -/
-@[book "thm:ggb-refinement"]
+adds one vertex, two edges and one triangle.
+
+Partial: The triangulations and the moves themselves are left out, only the change of the three
+numbers is there. -/
 theorem ggb_refinement (V E F : ℤ) :
     ggbEuler (V + 1) (E + 3) (F + 2) = ggbEuler V E F ∧
       ggbEuler (V + 1) (E + 2) (F + 1) = ggbEuler V E F := by
@@ -67,8 +69,9 @@ theorem ggb_refinement (V E F : ℤ) :
 `χ(S) = 2 - 2g`. So its genus is determined by `S`, and `∬_S K dA = 4π(1 - g)`.
 
 In Lean: the last formula, from the global Gauss-Bonnet theorem `∬_S K dA = 2πχ(S)` and
-`χ(S) = 2 - 2g`. -/
-@[book "prop:ggb-genus-chi"]
+`χ(S) = 2 - 2g`.
+
+Partial: The claim `χ(S) = 2 - 2g` and that the genus is determined by `S` are left out. -/
 theorem ggb_genus_total (g : ℤ) (χ total : ℝ) (hgb : total = 2 * π * χ) (hχ : χ = 2 - 2 * g) :
     total = 4 * π * (1 - g) := by
   rw [hgb, hχ]
@@ -92,9 +95,11 @@ theorem ggb_discrete_gauss_bonnet (V E F : ℕ) (D θ : Fin V → ℝ) (hD : ∀
 
 /-- Descartes's theorem: the angle defects of a convex polyhedron add up to `4π`.
 
-In Lean: for a closed mesh with `V - E + F = 2`, as for the triangulated surface of a convex
-polyhedron by the formula of Euler. -/
-@[book "thm:ggb-descartes"]
+In Lean: the count for a closed mesh with `V - E + F = 2`, as for the triangulated surface of a
+convex polyhedron by the formula of Euler.
+
+Partial: The formula of Euler and the mesh of a convex polyhedron are hypotheses, so the theorem for
+a convex polyhedron is left out. -/
 theorem ggb_descartes (V E F : ℕ) (D θ : Fin V → ℝ) (hD : ∀ i, D i = 2 * π - θ i)
     (hθ : ∑ i, θ i = π * F) (hEF : 3 * F = 2 * E) (hχ : (V : ℤ) - E + F = 2) :
     ∑ i, D i = 4 * π := by

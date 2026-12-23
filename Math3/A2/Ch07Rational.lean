@@ -120,8 +120,11 @@ def rcfCompanion (p : F[X]) : Matrix (Fin p.natDegree) (Fin p.natDegree) F :=
 5. The smallest submodule that contains `v` is `{p(T)v : p ∈ F[x]}`, the span of
    `v, Tv, T^2 v, ...`
 
-In Lean: a submodule of `V_T` is a subspace closed under each `p(T)`, and a module map is a
-linear map `S` with `S (p(T) v) = p(T') (S v)`. Part 3 is not stated here. -/
+In Lean: a submodule of `V_T` is a subspace closed under each `p(T)`, and a module map is a linear
+map `S` with `S (p(T) v) = p(T') (S v)`.
+
+Partial: Part 3, that `V_T` and `V_T'` are isomorphic exactly when `T` and `T'` are similar, is left
+out. -/
 @[book "prop:rcf-dictionary"]
 theorem rcf_dictionary {V' : Type*} [AddCommGroup V'] [Module F V']
     (T : Module.End F V) (T' : Module.End F V') :

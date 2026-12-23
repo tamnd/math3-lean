@@ -260,9 +260,10 @@ noncomputable def definingSetBook {K : Type*} [Field K] [Algebra F K] (n : ℕ) 
 `R_n ≅ F_q[x]/(f_1) × ... × F_q[x]/(f_s)` by `c ↦ (c mod f_1, ..., c mod f_s)`, and the factor
 number `i` is a field with `q^{deg f_i}` elements.
 
-In Lean: the field `F` is any field and the count is `Nat.card`; the hypothesis
-`gcd(n, q) = 1` is not needed once the factors are distinct. The book also describes the image
-of a cyclic code; that part is not stated here. -/
+In Lean: the field `F` is any field and the count is `Nat.card`; the hypothesis `gcd(n, q) = 1` is
+not needed once the factors are distinct.
+
+Partial: The last sentence, on the image of a cyclic code, is left out. -/
 @[book "prop:cycc-crt"]
 theorem crt_book {s : ℕ} (f : Fin s → F[X]) (hmon : ∀ i, (f i).Monic)
     (hirr : ∀ i, Irreducible (f i)) (hinj : Function.Injective f)

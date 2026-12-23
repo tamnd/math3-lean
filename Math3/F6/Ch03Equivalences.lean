@@ -124,11 +124,11 @@ theorem skeletal_of_isIsoOfCategories {C : Type u} [Category.{v} C] {D : Type u'
 /-- **Proposition (matrices and spaces are not isomorphic).** The categories `Mat_K` and
 `FinVect_K` are not isomorphic.
 
-In Lean: the two steps of the proof of the book. In `Mat_K` two isomorphic objects are equal, and
-an isomorphism of categories to `Mat_K` makes the source category have the same property. The
-last step, two different isomorphic objects of `FinVect_K`, compares two types, and it is not
-stated. -/
-@[book "prop:eqv-mat-not-iso"]
+In Lean: the two steps of the proof of the book. In `Mat_K` two isomorphic objects are equal, and an
+isomorphism of categories to `Mat_K` makes the source category have the same property.
+
+Partial: The last step, two different isomorphic objects of `FinVect_K`, is left out, and with it
+the claim that the two categories are not isomorphic. -/
 theorem mat_not_iso (K : Type u) [Field K] :
     Skeletal (MatBook K) ∧
       ∀ {C : Type u'} [Category.{v'} C] (F : C ⥤ MatBook K), IsIsoOfCategoriesBook F →
@@ -337,8 +337,9 @@ theorem dualFunctor_isEquivalence (K : Type u) [Field K] : (dualFunctor K).IsEqu
 `P : FinSet → FinBool`, `X ↦ P(X)`, `f ↦ f⁻¹`, is a dual equivalence.
 
 In Lean: the functor is Mathlib's `fintypeToFinBoolAlgOp`, which sends `X` to the Boolean algebra
-`Set X` and `f` to the map of preimages. That it is an equivalence is not stated. -/
-@[book "thm:eqv-boolean"]
+`Set X` and `f` to the map of preimages.
+
+Partial: That this functor is an equivalence is left out. -/
 theorem powerset_functor {X Y : FintypeCat.{u}} (f : X ⟶ Y) (s : Set Y) :
     (fintypeToFinBoolAlgOp.obj X).unop.toBoolAlg = BoolAlg.of (Set X) ∧
       (fintypeToFinBoolAlgOp.map f).unop.hom.hom s = f ⁻¹' s :=

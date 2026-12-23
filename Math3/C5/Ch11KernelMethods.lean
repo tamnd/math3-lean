@@ -630,9 +630,7 @@ theorem krn_svm_gap {n : ℕ} (x : Fin n → X) (y : Fin n → ℝ) (C : ℝ) (l
 /-- **Theorem (SVM duality), weak duality.** For every `λ` with `0 ≤ λᵢ ≤ C` and
 `∑ᵢ λᵢ yᵢ = 0`, the dual value is at most the primal value at every `(f, β)`.
 
-In Lean: the existence of a primal minimizer and of a dual maximizer, and the equality of the
-two optimal values, are not stated. -/
-@[book "thm:krn-svm-dual"]
+In Lean: weak duality, that a dual value is never above a primal value. -/
 theorem krn_svm_weak_duality_book {n : ℕ} (x : Fin n → X) {y : Fin n → ℝ} {C : ℝ}
     {lam : Fin n → ℝ} (hlam : KrnSvmFeasibleBook y C lam) (f : H) (β : ℝ) :
     krnSvmDualBook H x y lam ≤ krnSvmObjBook x y C f β := by
@@ -646,8 +644,10 @@ theorem krn_svm_weak_duality_book {n : ℕ} (x : Fin n → X) {y : Fin n → ℝ
 value at `(f, β)`, then `(f, β)` minimizes the primal objective, `λ` maximizes the dual
 objective, and `f(x) + β = ∑ᵢ λᵢ yᵢ k(x, xᵢ) + β` for every `x`.
 
-In Lean: the existence of such a pair (strong duality) is not proved. -/
-@[book "thm:krn-svm-dual"]
+In Lean: the hypothesis is a pair with equal values.
+
+Partial: That the primal problem has a minimizer, that the dual problem has a maximizer, and that
+the two optimal values are equal, are left out. -/
 theorem krn_svm_dual_equal_book {n : ℕ} (x : Fin n → X) {y : Fin n → ℝ} {C : ℝ}
     {lam : Fin n → ℝ} (hlam : KrnSvmFeasibleBook y C lam) {f : H} {β : ℝ}
     (heq : krnSvmObjBook x y C f β = krnSvmDualBook H x y lam) :
@@ -678,7 +678,6 @@ theorem krn_hinge_mid (a b : ℝ) :
 omit [CompleteSpace H] in
 /-- **Theorem (SVM duality), uniqueness of `f`.** All minimizers `(f, β)` of the soft-margin
 objective have the same `f`. -/
-@[book "thm:krn-svm-dual"]
 theorem krn_svm_unique_book {n : ℕ} (x : Fin n → X) (y : Fin n → ℝ) {C : ℝ} (hC : 0 ≤ C)
     {f₁ f₂ : H} {b₁ b₂ : ℝ}
     (h₁ : ∀ (f : H) (β : ℝ), krnSvmObjBook x y C f₁ b₁ ≤ krnSvmObjBook x y C f β)
@@ -731,8 +730,11 @@ the dual problems, with margins `mᵢ = yᵢ(f*(xᵢ) + β*)` and `C > 0`. Then:
 `mᵢ < 1` implies `λᵢ = C`; and for labels `yᵢ ∈ {-1, 1}` with `0 < λᵢ < C`,
 `β* = yᵢ - f*(xᵢ)`.
 
-In Lean: we assume a feasible `λ` whose dual value equals the primal value at `(f, β)`, which
-is what strong duality gives for optimal pairs; strong duality itself is not proved. -/
+In Lean: we assume a feasible `λ` whose dual value equals the primal value at `(f, β)`, which is
+what strong duality gives for optimal pairs.
+
+Partial: That an optimal pair has equal primal and dual values (strong duality) is a hypothesis
+here, and its proof is left out. -/
 @[book "prop:krn-support-vectors"]
 theorem krn_support_vectors_book {n : ℕ} (x : Fin n → X) {y : Fin n → ℝ} {C : ℝ} (hC : 0 < C)
     {lam : Fin n → ℝ} (hlam : KrnSvmFeasibleBook y C lam) {f : H} {β : ℝ}
@@ -946,7 +948,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 are drawn from the normal distribution with covariance `σ⁻² I` and the `bⱼ` uniformly from
 `[0, 2π)`.
 
-In Lean: the map is defined for fixed `w` and `b`; the distributions are not stated. -/
+In Lean: the map is defined for fixed `w` and `b`.
+
+Partial: The random choice of the `w_j` (normal) and of the `b_j` (uniform) is left out. -/
 @[book "def:krn-random-features"]
 noncomputable def krnRffBook {D : ℕ} (w : Fin D → E) (b : Fin D → ℝ) (x : E) : Fin D → ℝ :=
   fun j => √(2 / D) * Real.cos (⟪w j, x⟫_ℝ + b j)
@@ -979,10 +983,10 @@ theorem krn_phase_avg (a c : ℝ) :
 /-- **Theorem (random Fourier features).** For the Gaussian kernel, `E⟨z(x), z(y)⟩ = k(x, y)`,
 and `P(|⟨z(x), z(y)⟩ - k(x, y)| ≥ ε) ≤ 2 exp(-D ε² / 8)`.
 
-In Lean: only the average over the phase is stated. For a fixed frequency `w`, the mean of
-`2 cos(⟨w, x⟩ + b) cos(⟨w, y⟩ + b)` over `b` uniform on `[0, 2π]` is `cos ⟨w, x - y⟩`. The
-average over `w`, which gives `k(x, y)`, and the tail bound are not stated. -/
-@[book "thm:krn-random-features"]
+In Lean: the average over the phase. For a fixed frequency `w`, the mean of
+`2 cos(⟨w, x⟩ + b) cos(⟨w, y⟩ + b)` over `b` uniform on `[0, 2π]` is `cos ⟨w, x - y⟩`.
+
+Partial: The average over `w`, which gives `k(x, y)`, and the tail bound are left out. -/
 theorem krn_random_features_phase_book (w x y : E) :
     1 / (2 * Real.pi) * ∫ b in (0 : ℝ)..(2 * Real.pi),
         2 * Real.cos (⟪w, x⟫_ℝ + b) * Real.cos (⟪w, y⟫_ℝ + b) =

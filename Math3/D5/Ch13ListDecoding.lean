@@ -228,8 +228,10 @@ theorem ldec_divides_book [Field F] [DecidableEq F] {n k D : ℕ} {α : Fin n �
 `Q^{[u,v]}(x, y) = ∑_{i ≥ u, j ≥ v} C(i, u) C(j, v) q_{ij} x^{i-u} y^{j-v}`.
 
 In Lean: the sum runs over all monomials of `Q`. The terms with `i < u` or `j < v` are `0`, since
-then the binomial coefficient is `0`. The remark that `Q^{[u,v]}(a, b)` is the coefficient of
-`x^u y^v` in `Q(x + a, y + b)` is not stated here. -/
+then the binomial coefficient is `0`.
+
+Partial: The last sentence, that `Q^{[u,v]}(a, b)` is the coefficient of `x^u y^v` in
+`Q(x + a, y + b)`, is left out. -/
 @[book "def:ldec-hasse"]
 noncomputable def hasseBook [Semiring F] (u v : ℕ) (Q : F[X][X]) : F[X][X] :=
   ∑ j ∈ Q.support, ∑ i ∈ (Q.coeff j).support,

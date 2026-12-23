@@ -149,8 +149,10 @@ theorem cip_polarization (u v : V) :
 /-- Let `e_1, ..., e_m` be an orthonormal list in a complex inner product space `V`. For each `v`
 in `V`, `∑ |⟨e_k, v⟩|² ≤ ‖v‖²`.
 
-In Lean: the list is a family `e` with Mathlib's `Orthonormal ℂ e`, and the sum runs over a
-finite set `s` of indices. The case of equality is not stated here. -/
+In Lean: the list is a family `e` with Mathlib's `Orthonormal ℂ e`, and the sum runs over a finite
+set `s` of indices.
+
+Partial: The case of equality is left out. -/
 @[book "prop:cip-bessel"]
 theorem cip_bessel {ι : Type*} {e : ι → V} (he : Orthonormal ℂ e) (s : Finset ι) (v : V) :
     ∑ k ∈ s, ‖⟪e k, v⟫_ℂ‖ ^ 2 ≤ ‖v‖ ^ 2 :=
@@ -162,7 +164,9 @@ theorem cip_bessel {ι : Type*} {e : ι → V} (he : Orthonormal ℂ e) (s : Fin
 functional on `V`. There is exactly one vector `u` in `V` such that `φ(v) = ⟨u, v⟩` for every
 `v` in `V`.
 
-In Lean: the formula for `u` in an orthonormal basis is not stated here. -/
+In Lean: the statement is the existence and uniqueness of `u`.
+
+Partial: The formula for `u` in an orthonormal basis is left out. -/
 @[book "thm:cip-riesz"]
 theorem cip_riesz [FiniteDimensional ℂ V] (φ : V →ₗ[ℂ] ℂ) :
     ∃! u : V, ∀ v : V, φ v = ⟪u, v⟫_ℂ := by
@@ -229,8 +233,9 @@ following are equivalent:
 3. `U^* U = I`;
 4. `U` is invertible and `U⁻¹ = U^*`.
 
-In Lean: part 4 says `U U^* = I` and `U^* U = I`. Parts 5 and 6, on orthonormal bases and on the
-columns of a matrix, are not stated here. -/
+In Lean: part 4 says `U U^* = I` and `U^* U = I`.
+
+Partial: Parts 5 and 6, on orthonormal bases and on the columns of a matrix, are left out. -/
 @[book "thm:cip-unitary-equivalent"]
 theorem cip_unitary_equivalent [FiniteDimensional ℂ V] (U : V →ₗ[ℂ] V) :
     (CipUnitary U ↔ ∀ v : V, ‖U v‖ = ‖v‖) ∧

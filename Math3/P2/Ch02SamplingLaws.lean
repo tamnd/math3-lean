@@ -188,7 +188,9 @@ def SdistIsMvn (P : Measure Ω) (X : Ω → Fin p → ℝ) (μ : Fin p → ℝ)
 `B X + c ∼ N_q(B μ + c, B Σ Bᵀ)`. In particular, each component `X_i` is `N(μ_i, Σ_ii)`, and
 each combination `aᵀ X` is `N(aᵀ μ, aᵀ Σ a)`.
 
-In Lean: the first sentence. The second sentence is not stated. -/
+In Lean: the first sentence.
+
+Partial: The special cases of one component `X_i` and of one combination `aᵀX` are left out. -/
 @[book "thm:sdist-mvn-affine"]
 theorem sdist_mvn_affine {q : ℕ} {X : Ω → Fin p → ℝ} {μ : Fin p → ℝ}
     {S : Matrix (Fin p) (Fin p) ℝ} (h : SdistIsMvn P X μ S) (B : Matrix (Fin q) (Fin p) ℝ)
@@ -263,8 +265,9 @@ def sdistT (k : ℕ) : Measure ℝ :=
 `F = (U / m) / (V / n)` is the **F distribution** with `m` and `n` degrees of freedom. We
 write `F ∼ F(m, n)`, and `F_{m,n,α}` for its upper point, with `P(F > F_{m,n,α}) = α`.
 
-In Lean: the image of the product law of `U` and `V` under `(u, v) ↦ (u / m) / (v / n)`. The
-upper point is not defined here. -/
+In Lean: the image of the product law of `U` and `V` under `(u, v) ↦ (u / m) / (v / n)`.
+
+Partial: The upper point `F_{m,n,α}` is left out. -/
 @[book "def:sdist-f"]
 def sdistF (m n : ℕ) : Measure ℝ :=
   ((sdistChiSq m).prod (sdistChiSq n)).map fun x => x.1 / m / (x.2 / n)
@@ -294,7 +297,9 @@ theorem sdist_f_inv (m n : ℕ) : (sdistF m n).map (fun x => 1 / x) = sdistF n m
 2. `Y_n X_n → c X` in distribution;
 3. `X_n / Y_n → X / c` in distribution if `c ≠ 0`.
 
-In Lean: parts 1 and 2, from Mathlib. Part 3 is not stated. -/
+In Lean: parts 1 and 2, from Mathlib.
+
+Partial: Part 3, that `X_n / Y_n` tends to `X / c` in law when `c ≠ 0`, is left out. -/
 @[book "thm:sdist-slutsky"]
 theorem sdist_slutsky {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
     {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P'] {X Y : ℕ → Ω → ℝ}
@@ -1461,7 +1466,9 @@ theorem sdist_chiSq_one : sdistChiSq 1 = (gaussianReal 0 1).map fun x => x ^ 2 :
 /-- 1. If `T ∼ t(k)`, then `T² ∼ F(1, k)`. So `F_{1,k,α} = t_{k,α/2}²`.
 
 In Lean: part 1 as an equation of laws, and for the upper points: if `P(T > t) = α/2`, then
-`P(F > t²) = α` for `F ∼ F(1, k)`. -/
+`P(F > t²) = α` for `F ∼ F(1, k)`.
+
+Partial: The equation `F_{m,n,1-α} = 1 / F_{n,m,α}` for the upper points is left out. -/
 @[book "prop:sdist-t-squared-f"]
 theorem sdist_t_sq (k : ℕ) : (sdistT k).map (fun x => x ^ 2) = sdistF 1 k ∧
     ∀ t α : ℝ, α < 1 → (sdistT k).real (Set.Ioi t) = α / 2 →

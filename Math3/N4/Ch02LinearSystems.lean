@@ -150,8 +150,10 @@ def IsCenterBook (A : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
 `x' = A x` is a saddle if `D < 0`, a node if `0 < D ≤ T^2/4`, a focus if `D > T^2/4` and `T ≠ 0`,
 and a center if `D > 0` and `T = 0`.
 
-In Lean: the four cases, from `Matrix.charpoly_fin_two`. The distinction between star and
-degenerate nodes for `D = T^2/4`, and the stability, are not stated here. -/
+In Lean: the four cases, from `Matrix.charpoly_fin_two`.
+
+Partial: The distinction between star nodes and degenerate nodes for `D = T^2/4` is left out. The
+statements on stability for `T < 0` and `T > 0` are left out too. -/
 @[book "thm:lsys-classification"]
 theorem classification_book (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (A.det < 0 → IsSaddleBook A) ∧
@@ -202,7 +204,10 @@ If `c^2 < 2ω₀^2`, the amplitude has its maximum over `ω > 0` at `ω_r = √(
 `a(ω_r) = 1 / (c √(ω₀^2 - c^2/4))`.
 
 In Lean: the first part of the proposition. The maximum is over all real `ω`, and the condition
-`ω₀ > 0` is not needed. -/
+`ω₀ > 0` is not needed.
+
+Partial: That the amplitude decreases on `(0, ∞)` for `c^2 ≥ 2ω₀^2`, and that there is an unbounded
+solution for `c = 0` and `ω = ω₀`, are left out. -/
 @[book "prop:lsys-resonance"]
 theorem resonance_book {ω₀ c : ℝ} (hc : 0 < c) (h : c ^ 2 < 2 * ω₀ ^ 2) :
     0 < √(ω₀ ^ 2 - c ^ 2 / 2) ∧

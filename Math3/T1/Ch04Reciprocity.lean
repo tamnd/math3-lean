@@ -77,8 +77,9 @@ theorem jacobi_reciprocity {m n : ℕ} (hm : Odd m) (hn : Odd n) :
 
 /-- An odd prime `p` divides `n² + 1` for some `n` exactly when `p ≡ 1 (mod 4)`.
 
-In Lean: only the part on `n² + 1` is proved, with the condition `p mod 4 ≠ 3`. -/
-@[book "prop:rcp-primes-n2-plus-1"]
+In Lean: the statement is the part on `n² + 1`, with the condition `p mod 4 ≠ 3`.
+
+Partial: The parts on `n² - 2` and on `n² + n + 1` are left out. -/
 theorem dvd_sq_add_one_iff {p : ℕ} [Fact p.Prime] :
     (∃ n : ℤ, (p : ℤ) ∣ n ^ 2 + 1) ↔ p % 4 ≠ 3 := by
   rw [← ZMod.exists_sq_eq_neg_one_iff]

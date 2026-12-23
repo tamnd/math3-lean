@@ -97,7 +97,8 @@ theorem continuous_extForm (A : Matrix (Fin n) (Fin n) ℝ) : Continuous (extFor
 matrix. Then there is an `m > 0` with `h^T A h ≥ m ‖h‖^2` for all `h ∈ ℝ^n`.
 
 In Lean: positive definite means `0 < h^T A h` for `h ≠ 0`; the symmetry of `A` is not needed.
-The claim of the book that the largest such `m` is the least eigenvalue of `A` is not stated. -/
+
+Partial: That the largest such `m` is the least eigenvalue of `A` is left out. -/
 @[book "lem:ext-definite-bound"]
 theorem ext_definite_bound (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ h : EuclideanSpace ℝ (Fin n), h ≠ 0 → 0 < extForm A h) :

@@ -17,8 +17,10 @@ namespace Math3.Exercises.A3
 
 open Math3.A3
 
-/-- **Exercise (orders in products), part 2.** Show that `Z/2 × Z/4` is not cyclic and that
-`Z/4 × Z/9` is cyclic. -/
+/-- **Exercise (orders in products).** Show that `Z/2 × Z/4` is not cyclic and that `Z/4 × Z/9` is
+cyclic.
+
+Partial: This is task 2. Tasks 1 and 3 are not proved in Lean. -/
 @[book "exr:sdp-orders"]
 def SdpOrders : Prop :=
   ¬IsAddCyclic (ZMod 2 × ZMod 4) ∧ IsAddCyclic (ZMod 4 × ZMod 9)
@@ -40,9 +42,12 @@ def SdpNormalSylow : Prop :=
 theorem sdpNormalSylow : SdpNormalSylow := by
   sorry
 
-/-- **Exercise (coprime orders split), parts 1 and 2.** Let `G` be an abelian group of order
-`mn` with `gcd(m, n) = 1`. Show that only `e` has both `g^m = e` and `g^n = e`, and that every
-`g` is a product `hk` with `h^m = e` and `k^n = e`. -/
+/-- **Exercise (coprime orders split).** Let `G` be an abelian group of order `mn` with
+`gcd(m, n) = 1`. Show that only `e` has both `g^m = e` and `g^n = e`, and that every `g` is a
+product `hk` with `h^m = e` and `k^n = e`.
+
+Partial: This is the content of tasks 1 and 2. Task 3, the orders of `H` and `K`, is not proved in
+Lean. -/
 @[book "exr:sdp-coprime-split"]
 def SdpCoprimeSplit : Prop :=
   ∀ (G : Type) [CommGroup G] [Finite G] (m n : ℕ), m.Coprime n → Nat.card G = m * n →

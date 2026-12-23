@@ -39,8 +39,9 @@ open scoped PowerSeries.WithPiTopology
 `(a; q)_n = (1 - a)(1 - aq)(1 - aq^2) ⋯ (1 - aq^{n-1})`, with `(a; q)_0 = 1`, and
 `(q)_n = (q; q)_n`.
 
-In Lean: `a` and `q` are elements of a commutative ring, such as a ring of power series. The
-infinite product `(a; q)_∞` is not defined here. -/
+In Lean: `a` and `q` are elements of a commutative ring, such as a ring of power series.
+
+Partial: The infinite product `(a; q)_∞` is left out. -/
 @[book "def:ptid-q-pochhammer"]
 def qPochhammerBook {R : Type*} [CommRing R] (a q : R) (n : ℕ) : R :=
   ∏ i ∈ range n, (1 - a * q ^ i)
@@ -89,7 +90,10 @@ theorem card_conjugate_parts_le_iff {n : ℕ} (p : n.Partition) (k : ℕ) :
 number of partitions of `n` with all parts at most `k`, and the generating function of the
 partitions with at most `k` parts is `1/(q)_k`.
 
-In Lean: the equality of the counts, by conjugation. The generating functions are not stated. -/
+In Lean: the equality of the counts, by conjugation.
+
+Partial: The generating function `1/(q)_k`, and the series `q^k/(q)_k` of the partitions with
+exactly `k` parts, are left out. -/
 @[book "prop:ptid-at-most-k-parts"]
 theorem at_most_k_parts_book (n k : ℕ) :
     #{p : n.Partition | Multiset.card p.parts ≤ k} = #{p : n.Partition | ∀ i ∈ p.parts, i ≤ k} := by
@@ -114,8 +118,9 @@ the partitions of `n` in which no part occurs `k` or more times are as many as t
 with no part divisible by `k`.
 
 In Lean: the equality of the counts, which is
-`Nat.Partition.card_restricted_eq_card_countRestricted`. The identity of products is not
-stated. -/
+`Nat.Partition.card_restricted_eq_card_countRestricted`.
+
+Partial: The identity of the two infinite products is left out. -/
 @[book "prop:ptid-k-regular"]
 theorem k_regular_book (n k : ℕ) (hk : 2 ≤ k) :
     #(Nat.Partition.restricted n (¬ k ∣ ·)) = #(Nat.Partition.countRestricted n k) :=
@@ -125,9 +130,10 @@ theorem k_regular_book (n k : ℕ) (hk : 2 ≤ k) :
 partitions of `n` into distinct parts. The number of different parts of `λ` equals the number of
 runs of `S(λ)`.
 
-In Lean: the equality of the counts, which is `Nat.Partition.card_odds_eq_card_distincts`. The map
-`S` and the statement on runs are not stated. -/
-@[book "thm:ptid-sylvester"]
+In Lean: the equality of the counts, which is `Nat.Partition.card_odds_eq_card_distincts`.
+
+Partial: The map `S`, the claim that it is a bijection, and the statement on the number of runs are
+left out. -/
 theorem sylvester_book (n : ℕ) : #(Nat.Partition.odds n) = #(Nat.Partition.distincts n) :=
   Nat.Partition.card_odds_eq_card_distincts n
 
@@ -149,9 +155,10 @@ theorem pentagonalNumberBook_eq (k : ℤ) : pentagonalNumberBook k = (pentagonal
 /-- As formal power series in `q`, `∏_{j ≥ 1} (1 - q^j) = ∑_{k ∈ ℤ} (-1)^k q^{k(3k-1)/2}`.
 
 In Lean: `PowerSeries.WithPiTopology.tprod_one_sub_X_pow`, with the series
-`PowerSeries.pentagonalSeries` on the right. Its coefficient at the pentagonal number with index
-`k` is `(-1)^k`, and the other coefficients are 0. The form with the sum over `k ≥ 1` is not
-stated. -/
+`PowerSeries.pentagonalSeries` on the right. Its coefficient at the pentagonal number with index `k`
+is `(-1)^k`, and the other coefficients are 0.
+
+Partial: The second form of the series, with the sum over `k ≥ 1`, is left out. -/
 @[book "thm:ptid-pentagonal"]
 theorem pentagonal_book (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     ∏' n, (1 - X ^ (n + 1) : PowerSeries R) = pentagonalSeries R ∧

@@ -245,8 +245,9 @@ def rsfTangentPlane (S : Set (Fin 3 → ℝ)) (p : Fin 3 → ℝ) : Set (Fin 3 �
 `T_pS = dx_q(ℝ^2)`, the plane through `0` spanned by `x_u(q)` and `x_v(q)`. It does not depend
 on the chart.
 
-In Lean: the inclusion `dx_q(ℝ^2) ⊆ T_pS`. -/
-@[book "thm:rsf-tangent-plane"]
+In Lean: the inclusion `dx_q(ℝ^2) ⊆ T_pS`.
+
+Partial: The other inclusion, `T_pS ⊆ dx_q(ℝ^2)`, is left out. -/
 theorem rsf_tangent_plane {S : Set (Fin 3 → ℝ)} {U : Set (ℝ × ℝ)} {x : ℝ × ℝ → Fin 3 → ℝ}
     (hx : RsfChart S U x) {q : ℝ × ℝ} (hq : q ∈ U) :
     range (fderiv ℝ x q) ⊆ rsfTangentPlane S (x q) := by

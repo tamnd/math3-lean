@@ -62,9 +62,9 @@ theorem srg_param_eq [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {n k a
 /-- The adjacency matrix `A` of a strongly regular graph satisfies
 `A² = kI + aA + c(J - I - A)`.
 
-In Lean: only this direction is proved, and `J - I - A` is the adjacency matrix of the
-complement. -/
-@[book "thm:srg-matrix-equation"]
+In Lean: `J - I - A` is the adjacency matrix of the complement.
+
+Partial: The converse, that a graph with this matrix equation is strongly regular, is left out. -/
 theorem srg_matrix_eq [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {n k a c : ℕ} (h : G.IsSRGWith n k a c) :
     G.adjMatrix ℤ ^ 2 = k • (1 : Matrix V V ℤ) + a • G.adjMatrix ℤ + c • Gᶜ.adjMatrix ℤ :=

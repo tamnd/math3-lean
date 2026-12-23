@@ -283,7 +283,8 @@ exactly one such string.
 the rest of the string has the code `(z - c) / b`. Adding the letter `c` at the end maps the code
 `z` to `b z + c`.
 
-Part 3, that these functions are computable, is not stated. -/
+Partial: Part 3, that these functions, the length and the code of a concatenation are computable, is
+left out. -/
 @[book "prop:rgm-strings"]
 theorem rgm_strings {b : ℕ} (hb : 1 ≤ b) :
     (∀ z : ℕ, ∃! w : List ℕ, (∀ c ∈ w, 1 ≤ c ∧ c ≤ b) ∧ rgmStr b w = z) ∧

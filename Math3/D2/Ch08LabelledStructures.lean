@@ -52,9 +52,10 @@ noncomputable def egfBook (a : ℕ → ℕ) : PowerSeries ℚ :=
 `(ι_S(α), ι_T(β))`, where `S` and `T` split `[k + m]` into two sets with `|S| = k` and `|T| = m`.
 The labelled product `𝒜 ⋆ ℬ` is the class of all labelled products.
 
-In Lean: the counting sequence `c_n = ∑_{k=0}^{n} C(n, k) a_k b_{n-k}` of `𝒜 ⋆ ℬ`, with one
-binomial coefficient for the choice of the set `S`. The objects are not modelled. -/
-@[book "def:lbl-labelled-product"]
+In Lean: the counting sequence `c_n = ∑_{k=0}^{n} C(n, k) a_k b_{n-k}` of `𝒜 ⋆ ℬ`, with one binomial
+coefficient for the choice of the set `S`.
+
+Partial: The class of the labelled products is left out. Only its counting sequence is defined. -/
 def labelledProductBook (a b : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ k ∈ range (n + 1), n.choose k * a k * b (n - k)
 
@@ -111,9 +112,10 @@ theorem derangements_egf_book :
 `∑_{n,k ≥ 0} S(n, k) u^k x^n/n! = exp(u (exp x - 1))`. Moreover the coefficient of `x^n/n!` in the
 first series is the rising factorial `u (u + 1) ⋯ (u + n - 1)`.
 
-In Lean: the last claim, as `∑_k c(n, k) u^k = u (u + 1) ⋯ (u + n - 1)` coefficient by coefficient,
-with Mathlib's `Nat.stirlingFirst` and `ascPochhammer`. The two series are not stated. -/
-@[book "thm:lbl-stirling-bgf"]
+In Lean: the last claim, for the numbers `c(n, k)`: `∑_k c(n, k) u^k = u (u + 1) ⋯ (u + n - 1)`
+coefficient by coefficient, with Mathlib's `Nat.stirlingFirst` and `ascPochhammer`.
+
+Partial: The two series with `exp` and `log` are left out. -/
 theorem stirling_bgf_book (n k : ℕ) :
     (ascPochhammer ℕ n).coeff k = Nat.stirlingFirst n k := by
   induction n generalizing k with
@@ -133,7 +135,9 @@ theorem stirling_bgf_book (n k : ℕ) :
 /-- A mapping of `[n]` is a function `f : [n] → [n]`. Its functional graph is the directed graph on
 `[n]` with an arc from `i` to `f(i)` for each `i`.
 
-In Lean: the type `Fin n → Fin n`. The functional graph is not modelled. -/
+In Lean: the type `Fin n → Fin n`.
+
+Partial: The functional graph of a mapping is left out. -/
 @[book "def:lbl-mapping"]
 abbrev MappingBook (n : ℕ) : Type := Fin n → Fin n
 
@@ -145,9 +149,10 @@ def IsCyclicPointBook {n : ℕ} (f : MappingBook n) (i : Fin n) : Prop :=
 /-- Let `ℳ` be the class of the mappings, with `m_n = n^n`. Then `ℳ ≅ SET(CYC(𝒯))`, and
 `M(x) = ∑_{n ≥ 0} n^n x^n/n! = 1/(1 - T(x))`.
 
-In Lean: the count `m_n = n^n`. The decomposition, the series and the connected mappings are not
-stated. -/
-@[book "thm:lbl-mappings"]
+In Lean: the count `m_n = n^n`.
+
+Partial: The decomposition `SET(CYC(T))` of the mappings, the series `1/(1 - T(x))` and the series
+of the connected mappings are left out. -/
 theorem mappings_book (n : ℕ) : Fintype.card (MappingBook n) = n ^ n := by
   simp [MappingBook]
 
@@ -180,8 +185,7 @@ def zigzagBook (n : ℕ) : ℕ :=
 
 In Lean: the counting sequence of `SET_k(𝒜)`, as in the rest of the chapter. An object of size `n`
 is a partition of `[n]` into `k` blocks with an object of `𝒜` on each block, so the count is the sum
-over these partitions of `∏_B a_{|B|}`. The objects are not modelled. -/
-@[book "def:lbl-set-construction"]
+over these partitions of `∏_B a_{|B|}`. -/
 def setKBook (a : ℕ → ℕ) (k n : ℕ) : ℕ :=
   ∑ P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin n)) => P.parts.card = k),
     ∏ B ∈ P.parts, a B.card
@@ -189,7 +193,6 @@ def setKBook (a : ℕ → ℕ) (k n : ℕ) : ℕ :=
 /-- The set construction `SET(𝒜)` is the sum of the classes `SET_k(𝒜)` over `k ≥ 0`.
 
 In Lean: its counting sequence. A partition of `[n]` has at most `n` blocks. -/
-@[book "def:lbl-set-construction"]
 def setBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ k ∈ range (n + 1), setKBook a k n
 
@@ -197,15 +200,16 @@ def setBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
 
 In Lean: its counting sequence, `(k - 1)!` times that of `SET_k(𝒜)`. The `k` parts of an object have
 disjoint labels, so they are distinct, and their `k!` orders fall into classes of `k` rotations.
-This count is the definition here; the rotations themselves are not modelled. -/
-@[book "def:lbl-set-construction"]
+This count is the definition here. -/
 def cycKBook (a : ℕ → ℕ) (k n : ℕ) : ℕ :=
   (k - 1)! * setKBook a k n
 
 /-- The labelled cycle construction `CYC(𝒜)` is the sum of the classes `CYC_k(𝒜)` over `k ≥ 1`.
 
-In Lean: its counting sequence. -/
-@[book "def:lbl-set-construction"]
+In Lean: its counting sequence.
+
+Partial: The classes of the sets and of the cycles are left out. Only their counting sequences are
+defined. -/
 def cycBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ k ∈ Icc 1 n, cycKBook a k n
 

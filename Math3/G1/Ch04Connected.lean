@@ -141,8 +141,9 @@ def quasiComponentBook (x : X) : Set X :=
 /-- Let `X` be a topological space. Each quasi-component is closed, and the component `C(x)` lies
 in the quasi-component `Q(x)`.
 
-In Lean: the partition into quasi-components and the example where the two differ are not stated
-here. -/
+In Lean: the statement is on the component and the quasi-component of a point `x`.
+
+Partial: The partition into quasi-components and the example where the two differ are left out. -/
 @[book "prop:tcon-quasi"]
 theorem quasi_component (x : X) :
     IsClosed (quasiComponentBook x) ∧ connectedComponent x ⊆ quasiComponentBook x :=

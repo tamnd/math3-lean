@@ -52,7 +52,7 @@ theorem plch_transform_schwartz (f : 𝓢(V, ℂ)) :
 /-- Plancherel's theorem: `ℱ` is a linear map of `L²` onto itself with `⟪ℱ f, ℱ g⟫ = ⟪f, g⟫` and
 `‖ℱ f‖₂ = ‖f‖₂`, and its inverse extends `g ↦ ǧ` from the Schwartz space.
 
-That `ℱ f = f̂` almost everywhere for `f ∈ L¹ ∩ L²` is not stated. -/
+Partial: That `ℱ f = f̂` almost everywhere for `f ∈ L¹ ∩ L²` is left out. -/
 @[book "thm:plch-plancherel"]
 theorem plch_plancherel :
     Function.Surjective (plchTransform (V := V)) ∧

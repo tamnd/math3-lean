@@ -23,7 +23,7 @@ This module states and proves the results of Chapter 1 of the volume G3.
   torsion `scvTorsion` of a curve in any parameter, and the algorithm `scvFrameAlg`.
 * The osculating plane, rigid motions and their form `x ↦ Q x + b`, proper rigid motions, the
   cross product under an orthogonal matrix, and the invariance of the curvature and the torsion.
-* The existence part of the theorem of Picard and Lindelöf.
+* The theorem of Picard and Lindelöf, without the smooth dependence on the initial values.
 * Spherical curves, generalized helices, Bertrand curves, involutes and evolutes, with the
   derivative `e' = ρ' N` of the evolute.
 
@@ -34,7 +34,7 @@ Mathlib. Its norm in Mathlib is the max norm, so the length of a vector is
 
 Not stated here: the local canonical form (`prop:scv-canonical-form`), the contact of the
 osculating plane (`prop:scv-osculating-contact`), linear systems (`thm:scv-linear-ode`), the
-uniqueness and the smooth dependence in `thm:scv-picard-lindelof`, skew-symmetric systems
+smooth dependence in `thm:scv-picard-lindelof`, skew-symmetric systems
 (`lem:scv-skew-orthonormal`), the fundamental theorem (`thm:scv-fundamental`) with its corollaries
 `cor:scv-helix-unique` and `cor:scv-periodic`, curves on a sphere (`thm:scv-spherical`), the
 theorem of Lancret (`thm:scv-lancret`), the length of the evolute in `prop:scv-evolute-centres`,
@@ -377,23 +377,72 @@ theorem scv_invariance {γ : ℝ → Fin 3 → ℝ} (hγ : ContDiff ℝ 3 γ)
 
 /-! ### The theorem of Picard and Lindelöf -/
 
+/-- Two solutions of `x' = f(t, x)` on `[t₀ - h, t₀ + h]` with values in a set `S` on which `f` is
+Lipschitz in `x`, and with the same value at `t₀`, are equal on this interval. -/
+private theorem scv_ode_unique {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E → E} {t₀ h : ℝ} {S : Set E} {L : ℝ≥0} (h0 : 0 ≤ h)
+    (hL : ∀ t ∈ Icc (t₀ - h) (t₀ + h), LipschitzOnWith L (f t) S) {α β : ℝ → E}
+    (hα : ∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt α (f t (α t)) (Icc (t₀ - h) (t₀ + h)) t ∧ α t ∈ S)
+    (hβ : ∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt β (f t (β t)) (Icc (t₀ - h) (t₀ + h)) t ∧ β t ∈ S)
+    (h₀ : β t₀ = α t₀) : EqOn β α (Icc (t₀ - h) (t₀ + h)) := by
+  rcases h0.eq_or_lt with rfl | hpos
+  · intro t ht
+    have : t = t₀ := by linarith [ht.1, ht.2]
+    rw [this, h₀]
+  have hd : ∀ {γ : ℝ → E}, (∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt γ (f t (γ t)) (Icc (t₀ - h) (t₀ + h)) t ∧ γ t ∈ S) →
+      ∀ t ∈ Ioo (t₀ - h) (t₀ + h), HasDerivAt γ (f t (γ t)) t := fun hγ t ht =>
+    (hγ t (Ioo_subset_Icc_self ht)).1.hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+  exact ODE_solution_unique_of_mem_Icc (s := fun _ => S)
+    (fun t ht => hL t (Ioo_subset_Icc_self ht)) ⟨by linarith, by linarith⟩
+    (fun t ht => (hβ t ht).1.continuousWithinAt) (hd hβ)
+    (fun t ht => (hβ t (Ioo_subset_Icc_self ht)).2)
+    (fun t ht => (hα t ht).1.continuousWithinAt) (hd hα)
+    (fun t ht => (hα t (Ioo_subset_Icc_self ht)).2) h₀
+
+/-- Under the hypotheses of Picard and Lindelöf in Mathlib, there is a solution with values in the
+ball `B̄(x₀, r)`. -/
+private theorem scv_exists_sol {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {f : ℝ → E → E} {tmin tmax : ℝ}
+    {t₀ : Icc tmin tmax} {x₀ : E} {r M L : ℝ≥0} (hf : IsPicardLindelof f t₀ x₀ r 0 M L) :
+    ∃ α : ℝ → E, α t₀ = x₀ ∧ ∀ t ∈ Icc tmin tmax,
+      HasDerivWithinAt α (f t (α t)) (Icc tmin tmax) t ∧ α t ∈ closedBall x₀ r := by
+  obtain ⟨α, hα₀, hα⟩ := hf.exists_eq_forall_mem_Icc_eq_picard (mem_closedBall_self le_rfl)
+  obtain ⟨β, hβ⟩ := ODE.FunSpace.exists_isFixedPt_next hf (mem_closedBall_self le_rfl)
+  refine ⟨β.compProj, by rw [ODE.FunSpace.compProj_val, ← hβ, ODE.FunSpace.next_apply₀],
+    fun t ht => ⟨?_, β.compProj_mem_closedBall hf.mul_max_le⟩⟩
+  apply ODE.hasDerivWithinAt_picard_Icc t₀.2 hf.continuousOn_uncurry
+    β.continuous_compProj.continuousOn (fun _ ht' ↦ β.compProj_mem_closedBall hf.mul_max_le)
+    x₀ ht |>.congr_of_mem _ ht
+  intro t' ht'
+  nth_rw 1 [← hβ]
+  rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+
 /-- Picard and Lindelöf for systems: let `U ⊆ ℝ^n` be open, `J` an open interval and
 `f : J × U → ℝ^n` continuous, with `‖f(s, x) - f(s, y)‖ ≤ L ‖x - y‖` for all `s ∈ J` and
 `x, y ∈ U`. For each `s₀ ∈ J` and `X₀ ∈ U` there is an interval `[s₀ - h, s₀ + h]` with `h > 0` on
-which `X' = f(s, X)`, `X(s₀) = X₀` has exactly one solution.
+which `X' = f(s, X)`, `X(s₀) = X₀` has exactly one solution. If `f` is of class `C^k` with `k ≥ 1`,
+the solution is a `C^k` function of `s`, `s₀` and `X₀` together.
 
-In Lean: the existence of a solution, through
-`IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt₀`. The set `J` is any open set, and
-the norm of `Fin n → ℝ` is the max norm of Mathlib; a Lipschitz condition for one norm gives one
-for the other with another constant. -/
+In Lean: the solution has its values in `U`, and it is the only one with this property. The set `J`
+is any open set, and the norm of `Fin n → ℝ` is the max norm of Mathlib; a Lipschitz condition for
+one norm gives one for the other with another constant.
+
+Partial: The last statement, that the solution is a `C^k` function of `s`, `s₀` and `X₀` together,
+is left out. -/
 @[book "thm:scv-picard-lindelof"]
 theorem scv_picard_lindelof {n : ℕ} {U : Set (Fin n → ℝ)} {J : Set ℝ}
     {f : ℝ → (Fin n → ℝ) → Fin n → ℝ} {L : ℝ≥0} (hU : IsOpen U) (hJ : IsOpen J)
     (hf : ContinuousOn (fun p : ℝ × (Fin n → ℝ) => f p.1 p.2) (J ×ˢ U))
     (hL : ∀ s ∈ J, LipschitzOnWith L (f s) U) {s₀ : ℝ} {X₀ : Fin n → ℝ} (hs₀ : s₀ ∈ J)
     (hX₀ : X₀ ∈ U) :
-    ∃ h > 0, ∃ X : ℝ → Fin n → ℝ, X s₀ = X₀ ∧ ∀ s ∈ Icc (s₀ - h) (s₀ + h),
-      HasDerivWithinAt X (f s (X s)) (Icc (s₀ - h) (s₀ + h)) s := by
+    ∃ h > 0, ∃ X : ℝ → Fin n → ℝ, X s₀ = X₀ ∧ (∀ s ∈ Icc (s₀ - h) (s₀ + h),
+        HasDerivWithinAt X (f s (X s)) (Icc (s₀ - h) (s₀ + h)) s ∧ X s ∈ U) ∧
+      ∀ Y : ℝ → Fin n → ℝ, Y s₀ = X₀ → (∀ s ∈ Icc (s₀ - h) (s₀ + h),
+        HasDerivWithinAt Y (f s (Y s)) (Icc (s₀ - h) (s₀ + h)) s ∧ Y s ∈ U) →
+        EqOn Y X (Icc (s₀ - h) (s₀ + h)) := by
   obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hU X₀ hX₀
   obtain ⟨δ, hδ, hδJ⟩ := Metric.isOpen_iff.1 hJ s₀ hs₀
   set r : ℝ≥0 := ⟨ε / 2, by positivity⟩
@@ -429,8 +478,12 @@ theorem scv_picard_lindelof {n : ℕ} {U : Set (Fin n → ℝ)} {J : Set ℝ}
           NNReal.coe_zero, sub_zero]
         calc (M : ℝ) * h ≤ M * (r / M) := mul_le_mul_of_nonneg_left (min_le_right _ _) hM.le
           _ = r := by field_simp }
-  obtain ⟨X, hX₀', hX⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
-  exact ⟨h, hh, X, hX₀', hX⟩
+  obtain ⟨X, hX₀', hX⟩ := scv_exists_sol hPL
+  have hX' : ∀ s ∈ Icc (s₀ - h) (s₀ + h),
+      HasDerivWithinAt X (f s (X s)) (Icc (s₀ - h) (s₀ + h)) s ∧ X s ∈ U :=
+    fun s hs => ⟨(hX s hs).1, hrU (hX s hs).2⟩
+  exact ⟨h, hh, X, hX₀', hX', fun Y hY₀ hY =>
+    scv_ode_unique hh.le (fun s hs => hL s (haJ (hIcc hs))) hX' hY (hY₀.trans hX₀'.symm)⟩
 
 /-! ### Special curves -/
 
@@ -481,7 +534,9 @@ Then `e' = ρ' N`. So the evolute is regular, its tangent line at `e(s)` is the 
 at `β(s)`, and its length from `s₁` to `s₂` is `|ρ(s₂) - ρ(s₁)|`.
 
 In Lean: the formula `e' = ρ' N` at one point, from the Frenet equations `β' = T` and `N' = -κ T`
-of a plane curve and `ρ κ = 1`. -/
+of a plane curve and `ρ κ = 1`.
+
+Partial: That the evolute is regular, its tangent line and its length are left out. -/
 @[book "prop:scv-evolute-centres"]
 theorem scv_evolute_centres {β T N : ℝ → Fin 3 → ℝ} {κ ρ : ℝ → ℝ} {ρ' : ℝ} {s : ℝ}
     (hβ : HasDerivAt β (T s) s) (hN : HasDerivAt N (-(κ s) • T s) s) (hρ : HasDerivAt ρ ρ' s)

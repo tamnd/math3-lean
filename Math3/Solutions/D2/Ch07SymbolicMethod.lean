@@ -19,7 +19,6 @@ open Finset
 
 /-- Solution of the exercise `exr:smb-parts-one-two`. Mathlib's `Nat.fib_succ_eq_sum_choose` gives
 the sum over the antidiagonal. Swap the two entries, and write the antidiagonal as a range. -/
-@[book "exr:smb-parts-one-two"]
 theorem smbPartsOneTwo : SmbPartsOneTwo :=
   fun n => by
     rw [Nat.fib_succ_eq_sum_choose, ← Finset.Nat.sum_antidiagonal_swap,

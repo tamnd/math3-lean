@@ -139,8 +139,10 @@ def PestStronglyConsistent (P : PestModel Θ 𝒳) (T : ℕ → 𝒳 → ℝ) (g
 The condition holds exactly when the bias and the variance of `T_n` both tend to 0, for every
 `θ`.
 
-In Lean: the first sentence, for `(T_n - g(θ))²` integrable. The second sentence is not
-stated. -/
+In Lean: the first sentence, for `(T_n - g(θ))²` integrable.
+
+Partial: That the condition holds exactly when the bias and the variance of `T_n` both tend to `0`
+is left out. -/
 @[book "prop:pest-mse-consistent"]
 theorem pest_mse_consistent (P : PestModel Θ 𝒳) [∀ θ, IsProbabilityMeasure (P θ)]
     (T : ℕ → 𝒳 → ℝ) (g : Θ → ℝ)
@@ -185,8 +187,9 @@ numbers `a` and `b`. If `h` is a function on `ℝ²` that is continuous at `(a, 
 `h(U_n, V_n) → h(a, b)` in probability. The same holds for almost sure convergence, and for any
 finite number of sequences.
 
-In Lean: the first sentence. The theorem `pest_continuous_map_ae` gives almost sure
-convergence. The case of more sequences is not stated. -/
+In Lean: the first sentence. The theorem `pest_continuous_map_ae` gives almost sure convergence.
+
+Partial: The case of more than two sequences is left out. -/
 @[book "lem:pest-continuous-map"]
 theorem pest_continuous_map (hh : ContinuousAt h (a, b))
     (hU : TendstoInMeasure μ U atTop fun _ => a) (hV : TendstoInMeasure μ V atTop fun _ => b) :
@@ -279,7 +282,10 @@ def PestSufficientMass (f : Θ → 𝒳 → ℝ) (t : 𝒳 → S) : Prop :=
 `f(x; θ)` on `ℝ^n`, with the condition for almost all `x`.
 
 In Lean: the first sentence, for a finite sample space and nonnegative mass functions, with
-sufficiency in the form `PestSufficientMass`. The case of densities is not stated. -/
+sufficiency in the form `PestSufficientMass`.
+
+Partial: The case of a countable sample space that is not finite, and the case of densities on `ℝⁿ`,
+are left out. -/
 @[book "thm:pest-factorization"]
 theorem pest_factorization (f : Θ → 𝒳 → ℝ) (t : 𝒳 → S) (hf : ∀ θ x, 0 ≤ f θ x) :
     PestSufficientMass f t ↔
@@ -327,7 +333,10 @@ of the integral for mass functions. Then `η` is the **natural parameter**, and 
 **log-normalizer**. The natural parameter space is the set of `η` with `A(η) < ∞`.
 
 In Lean: `PestExpFamily k f` is the first sentence. The log-normalizer is
-`pestLogNormalizer`, for densities on `ℝ`. -/
+`pestLogNormalizer`, for densities on `ℝ`.
+
+Partial: The natural parameter space, and the log-normalizer with a sum for mass functions, are left
+out. -/
 @[book "def:pest-exponential-family"]
 def PestExpFamily {Θ 𝒳 : Type*} (k : ℕ) (f : Θ → 𝒳 → ℝ) : Prop :=
   ∃ (h : 𝒳 → ℝ) (T : Fin k → 𝒳 → ℝ) (η : Fin k → Θ → ℝ) (B : Θ → ℝ),
@@ -345,9 +354,10 @@ has the joint function
 `∏ f(x_i; θ) = (∏ h(x_i)) exp(∑_j η_j(θ) ∑_i T_j(x_i) - n B(θ))`, and the vector of sums
 `(∑_i T_1(X_i), ..., ∑_i T_k(X_i))` is sufficient for `θ`.
 
-In Lean: the joint function. The sufficiency follows from the factorization theorem and is
-not stated here. -/
-@[book "prop:pest-expfam-sufficient"]
+In Lean: the joint function.
+
+Partial: That the vector of sums `(∑_i T_1(X_i), ..., ∑_i T_k(X_i))` is sufficient for `θ` is left
+out. -/
 theorem pest_expfam_joint {Θ 𝒳 : Type*} {k n : ℕ} (h : 𝒳 → ℝ) (T : Fin k → 𝒳 → ℝ)
     (η : Fin k → Θ → ℝ) (B : Θ → ℝ) (x : Fin n → 𝒳) (θ : Θ) :
     ∏ i, (h (x i) * Real.exp (∑ j, η j θ * T j (x i) - B θ)) =
@@ -375,9 +385,12 @@ all `θ`, and let `δ* = E(δ | T)`. Then for every `θ`:
 2. `MSE_{δ*}(θ) = MSE_δ(θ) - E_θ Var_θ(δ | T) ≤ MSE_δ(θ)`;
 3. equality holds in 2 only if `δ = δ*` with probability 1 under `P_θ`.
 
-In Lean: parts 1 and 2, for one `θ`, with `δ*` the conditional expectation of `δ` under `P θ`
-given a sub-σ-algebra `m`, such as the σ-algebra of `T`. Sufficiency makes `δ*` the same for
-all `θ`; the equations hold for each `θ` without it. Part 3 is not stated. -/
+In Lean: parts 1 and 2, for one `θ`, with `δ*` the conditional expectation of `δ` under `P θ` given
+a sub-σ-algebra `m`, such as the σ-algebra of `T`. Sufficiency makes `δ*` the same for all `θ`; the
+equations hold for each `θ` without it.
+
+Partial: Part 3, that equality holds in part 2 only if `δ = δ*` with probability `1`, is left
+out. -/
 @[book "thm:pest-rao-blackwell"]
 theorem pest_rao_blackwell {Θ 𝒳 : Type*} {m : MeasurableSpace 𝒳} [m₀ : MeasurableSpace 𝒳]
     (P : PestModel Θ 𝒳) (g : Θ → ℝ) (θ : Θ) [IsProbabilityMeasure (P θ)] (hm : m ≤ m₀)

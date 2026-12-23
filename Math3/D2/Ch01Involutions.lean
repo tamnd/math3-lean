@@ -124,9 +124,10 @@ whose fixed points are the pairs `(x, ∅)` with `P(x) = ∅`. So the signed sum
 the `x` with no property.
 
 In Lean: the count that the involution gives. The signed sum of `Ω` is written as a sum over `x` of
-a sum over the sets `T ⊆ P(x)`, and it is the number of the `x ∈ U` with `P(x) = ∅`. The involution
-itself is not stated. -/
-@[book "prop:invol-inclusion-exclusion"]
+a sum over the sets `T ⊆ P(x)`, and it is the number of the `x ∈ U` with `P(x) = ∅`.
+
+Partial: The involution `ι` with its fixed points, and the formula with the sum over `J ⊆ [n]` of
+`(-1)^|J| |A_J|`, are left out. -/
 theorem inclusion_exclusion_book {α ι : Type*} [DecidableEq ι] (U : Finset α)
     (P : α → Finset ι) :
     ∑ x ∈ U, ∑ T ∈ (P x).powerset, (-1 : ℤ) ^ #T = #{x ∈ U | P x = ∅} := by
@@ -136,9 +137,9 @@ theorem inclusion_exclusion_book {α ι : Type*} [DecidableEq ι] (U : Finset α
 involution that toggles the least fixed point of `σ` in `T`.
 
 In Lean: the formula for the number of derangements of `Fin n`, from
-`card_derangements_fin_eq_numDerangements` and `numDerangements_sum`. The involution is not
-stated. -/
-@[book "prop:invol-derangement-involution"]
+`card_derangements_fin_eq_numDerangements` and `numDerangements_sum`.
+
+Partial: The involution on the pairs `(σ, T)` and its fixed points are left out. -/
 theorem derangements_book (n : ℕ) :
     (Fintype.card (derangements (Fin n)) : ℤ) =
       ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * n.choose k * (n - k)! := by
@@ -160,8 +161,9 @@ theorem derangements_book (n : ℕ) :
 sign-reversing involution on the tournaments on `[n]`.
 
 In Lean: the identity, from `Matrix.det_vandermonde`, with the rows of the matrix indexed from `0`.
-The proof by tournaments is not stated. -/
-@[book "thm:invol-vandermonde-tournaments"]
+
+Partial: The map `ι` on the tournaments, the claim that it is a sign-reversing involution that keeps
+the weight, and the proof of the identity by it are left out. -/
 theorem vandermonde_book {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R) :
     (Matrix.vandermonde x).det = ∏ i : Fin n, ∏ j ∈ Ioi i, (x j - x i) :=
   Matrix.det_vandermonde x
@@ -206,8 +208,9 @@ def IsNoncrossingBook {n : ℕ} (P : Finpartition (univ : Finset (Fin n))) : Pro
 In Lean: the bijection between the Dyck words of semilength `n` and the binary trees with `n`
 internal nodes, from `DyckWord.equivTreesOfNumNodesEq`, and the two counts, from
 `DyckWord.card_dyckWord_semilength_eq_catalan` and `BinaryTree.treesOfNumNodesEq_card_eq_catalan`.
-The other bijections of the theorem are not stated. -/
-@[book "thm:invol-catalan-bijections"]
+
+Partial: The bijections of parts 1, 3 and 4, with the plane trees, the triangulations and the
+noncrossing partitions, are left out. -/
 theorem catalan_bijections_book (n : ℕ) :
     Nonempty ({p : DyckWord // p.semilength = n} ≃ BinaryTree.treesOfNumNodesEq n) ∧
       Fintype.card {p : DyckWord // p.semilength = n} = catalan n ∧
@@ -219,8 +222,8 @@ theorem catalan_bijections_book (n : ℕ) :
 `C_n = C(2n + 1, n) / (2n + 1) = C(2n, n) / (n + 1)`.
 
 In Lean: the count of the Dyck words, and the two formulas without division:
-`(2n + 1) C_n = C(2n + 1, n)` and `(n + 1) C_n = C(2n, n)`. The proof by the cycle lemma is not
-stated. -/
+`(2n + 1) C_n = C(2n + 1, n)` and `(n + 1) C_n = C(2n, n)`. The book proves this with the cycle
+lemma. -/
 @[book "cor:invol-catalan-third-proof"]
 theorem catalan_third_proof_book (n : ℕ) :
     Fintype.card {p : DyckWord // p.semilength = n} = catalan n ∧

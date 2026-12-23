@@ -502,8 +502,9 @@ theorem ballVolDmx_tendsto : Tendsto ballVolDmx atTop (𝓝 0) := by
 function `Γ`. The fraction `V_d / 2^d` of the cube `[-1, 1]^d` inside the ball decreases to 0 as
 `d → ∞`, and `V_d → 0` as well.
 
-In Lean: the volume formula for `d ≥ 1`, and the limits `V_d → 0` and `V_d / 2^d → 0`. That the
-fraction decreases is not stated. -/
+In Lean: the volume formula for `d ≥ 1`, and the limits `V_d → 0` and `V_d / 2^d → 0`.
+
+Partial: That the fraction `V_d / 2^d` decreases at each step is left out. -/
 @[book "prop:dmx-ball-volume"]
 theorem ball_volume_dmx :
     (∀ d : ℕ, 0 < d → MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) =

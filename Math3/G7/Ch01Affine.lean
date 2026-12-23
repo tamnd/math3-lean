@@ -72,10 +72,10 @@ def AvarIrreducible (X : Set (Fin n → k)) : Prop :=
 /-- The dictionary for `X = 𝔸ⁿ` over an algebraically closed field: `I(V(J)) = rad(J)` for every
 ideal `J`, and the maximal ideals are the ideals `𝔪_p = I({p})` of the points.
 
-In Lean: the case `X = 𝔸ⁿ` of parts 1 and 3 only; the bijection with the closed subvarieties,
-part 2 on prime ideals, part 4 on `k[X]/I_X(Y)` and the case of a general variety `X` are not
-stated. -/
-@[book "thm:avar-dictionary"]
+In Lean: parts 1 and 3 in the case `X = 𝔸ⁿ`.
+
+Partial: The bijection with the closed subvarieties in part 1, part 2 on prime ideals, part 4 on
+`k[X]/I_X(Y)` and the case of a general affine variety `X` are left out. -/
 theorem avar_dictionary [IsAlgClosed k] :
     (∀ J : Ideal (MvPolynomial (Fin n) k), vanishingIdeal k (zeroLocus k J) = J.radical) ∧
       ∀ J : Ideal (MvPolynomial (Fin n) k),

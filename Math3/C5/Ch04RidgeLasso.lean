@@ -178,9 +178,10 @@ theorem rgl_ridge_expand {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n
 2. Let `y = Xβ + ε` with `ε ~ N(0, σ² I)`, and give `β` the prior `N(0, τ² I)`. Then the
 posterior of `β` is normal, and its mean and its mode are `β̂_λ` with `λ = σ² / τ²`.
 
-In Lean: part 1, with `β̂_λ = (XᵀX + λI)⁻¹ Xᵀ y` and the ball written with squared norms. Part 2
-is not stated. -/
-@[book "prop:rgl-ridge-prior"]
+In Lean: part 1, with `β̂_λ = (XᵀX + λI)⁻¹ Xᵀ y` and the ball written with squared norms.
+
+Partial: Part 2, that `β̂_λ` is the mean and the mode of the posterior for a normal prior, is left
+out. -/
 theorem rgl_ridge_prior_book {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) {lam : ℝ}
     (hlam : 0 < lam) (b : Fin p → ℝ)
     (hb : b ⬝ᵥ b ≤ ((Xᵀ * X + lam • (1 : Matrix (Fin p) (Fin p) ℝ))⁻¹ *ᵥ (Xᵀ *ᵥ y)) ⬝ᵥ
@@ -384,8 +385,8 @@ the lasso objective has the unique minimizer `b_j = S_λ(x_jᵀ r_j / n) / (‖x
 standardized columns the denominator is 1.
 
 In Lean: for `λ ≥ 0` and a nonzero column `x_j`. The vector with `b_j` replaced by `t` is
-`Function.update b j t`, and `r_j = y - X (Function.update b j 0)`. The remark on standardized
-columns is not stated. -/
+`Function.update b j t`, and `r_j = y - X (Function.update b j 0)`. For standardized columns
+`‖x_j‖² / n = 1`, so the minimizer is the numerator. -/
 @[book "prop:rgl-coordinate-update"]
 theorem rgl_coordinate_update_book {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     {lam : ℝ} (hlam : 0 ≤ lam) (b : Fin p → ℝ) (j : Fin p) (hx : ∃ i, X i j ≠ 0) :
@@ -671,9 +672,9 @@ for every `λ > 0`. Then there are finitely many knots `0 < λ_K < ⋯ < λ_1 = 
 `λ ↦ β̂_λ` is affine on each interval between consecutive knots and on `(0, λ_K]`, and `β̂_λ = 0`
 for `λ ≥ λ_max`. The path is continuous.
 
-In Lean: only the claim that `β̂_λ = 0` for `λ ≥ λ_max`. The knots, the affine pieces and the
-continuity are not stated. -/
-@[book "thm:rgl-path-linear"]
+In Lean: the claim that `β̂_λ = 0` for `λ ≥ λ_max`.
+
+Partial: The knots, the affine pieces between them, and the continuity of the path are left out. -/
 theorem rgl_path_linear_book {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (h : ∀ lam : ℝ, 0 < lam →
       ∃! b : Fin p → ℝ, ∀ b', rglLassoObjBook X y lam b ≤ rglLassoObjBook X y lam b')

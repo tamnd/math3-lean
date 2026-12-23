@@ -61,8 +61,8 @@ theorem hasBoundedVariationBook_iff (f : ℝ → ℝ) (a b : ℝ) :
 
 /-- If `|f(x) - f(y)| ≤ L |x - y|` for all `x, y ∈ [a, b]`, then `V_a^b(f) ≤ L (b - a)`.
 
-In Lean: only this first part of the statement is given. -/
-@[book "prop:bv-lipschitz"]
+Partial: Part 2, the integral formula for the variation of a function with a continuous derivative,
+is left out. -/
 theorem variation_le_of_lipschitz {f : ℝ → ℝ} {a b : ℝ} {L : NNReal}
     (hf : LipschitzOnWith L f (Icc a b)) : variationBook f a b ≤ L * ENNReal.ofReal (b - a) := by
   have h := hf.comp_eVariationOn_le (g := id) (s := Icc a b) (mapsTo_id _)
@@ -113,7 +113,9 @@ theorem eVariationOn_sub_le (g h : ℝ → ℝ) (s : Set ℝ) :
 /-- A function `f : [a, b] → ℝ` has bounded variation exactly when it is the difference of two
 increasing functions.
 
-In Lean: "increasing" is `MonotoneOn`. The explicit functions `p` and `n` of the book are left
+In Lean: "increasing" is `MonotoneOn`.
+
+Partial: The formulas for `p` and `n` by the variation function `v`, with their properties, are left
 out. -/
 @[book "thm:bv-jordan"]
 theorem jordan {f : ℝ → ℝ} {a b : ℝ} :

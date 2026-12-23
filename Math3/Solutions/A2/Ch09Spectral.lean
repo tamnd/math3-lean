@@ -19,7 +19,6 @@ open Math3.Exercises.A2
 
 /-- Solution of the exercise `exr:spec-normal-poly`: the adjoint of `T - c` is `T^* - conj c`,
 and `T^*`, `T`, `conj c` and `c` commute with each other. -/
-@[book "exr:spec-normal-poly"]
 theorem specNormalPoly : SpecNormalPoly := by
   intro V _ _ _ T hT c
   have hadj : LinearMap.adjoint (T - c • 1) = LinearMap.adjoint T - conj c • 1 := by

@@ -140,7 +140,9 @@ below.
 2. `D = {(x, y) : c ≤ y ≤ d, ψ₁(y) ≤ x ≤ ψ₂(y)}` for continuous functions `ψ₁ ≤ ψ₂` on `[c, d]`.
 3. The boundary of `D` is a piecewise `C^1` closed curve.
 
-In Lean: the properties 1 and 2. The property 3 is not part of the definition. -/
+In Lean: the properties 1 and 2.
+
+Partial: Property 3, that the boundary of `D` is a piecewise `C^1` closed curve, is left out. -/
 @[book "def:elementary-region"]
 def GreenElementary (D : Set (ℝ × ℝ)) : Prop :=
   (∃ (a b : ℝ) (φ₁ φ₂ : ℝ → ℝ), ContinuousOn φ₁ (Icc a b) ∧ ContinuousOn φ₂ (Icc a b) ∧
@@ -173,8 +175,9 @@ def GreenSimpleClosed (γ : ℝ → ℝ × ℝ) (a b : ℝ) : Prop :=
 /-- Area as a line integral: let `D` be a region for which Green's theorem holds, as in
 `thm:green-general`. Then `area(D) = ∫_{∂D} x dy = -∫_{∂D} y dx = (1/2) ∫_{∂D} x dy - y dx`.
 
-In Lean: the case of a rectangle `D = [a, b] × [c, d]` with `a ≤ b` and `c ≤ d`. -/
-@[book "prop:area-line-integral"]
+In Lean: the case of a rectangle `D = [a, b] × [c, d]` with `a ≤ b` and `c ≤ d`.
+
+Partial: The area formula for a region `D` that is not a rectangle is left out. -/
 theorem area_line_integral {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (volume (Icc a b ×ˢ Icc c d)).toReal = greenRectBoundary 0 (fun p => p.1) a b c d ∧
     (volume (Icc a b ×ˢ Icc c d)).toReal = -greenRectBoundary (fun p => p.2) 0 a b c d ∧
@@ -208,8 +211,9 @@ noncomputable def greenDiv (P Q : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
 
 In Lean: the case of a rectangle `R`, as in `green_rectangle`. On the four sides of `R` the outward
 normal is `(0, -1)`, `(1, 0)`, `(0, 1)` and `(-1, 0)`, so the flux is the line integral
-`∫_{∂R} -Q dx + P dy`, which is `greenRectBoundary (-Q) P`. -/
-@[book "prop:green-flux-form"]
+`∫_{∂R} -Q dx + P dy`, which is `greenRectBoundary (-Q) P`.
+
+Partial: The flux form for a region `D` that is not a rectangle is left out. -/
 theorem green_flux_form {U : Set (ℝ × ℝ)} (hU : IsOpen U) {P Q : ℝ × ℝ → ℝ}
     (hP : ContDiffOn ℝ 1 P U) (hQ : ContDiffOn ℝ 1 Q U) {a b c d : ℝ}
     (hR : [[a, b]] ×ˢ [[c, d]] ⊆ U) :

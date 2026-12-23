@@ -42,7 +42,9 @@ open Finset
 /-- A chain in a poset `P` is a subset `C ⊆ P` in which each two elements are comparable: `s ≤ t` or
 `t ≤ s`.
 
-In Lean: Mathlib's `IsChain (· ≤ ·) C`. The length and the maximal chains are not stated. -/
+In Lean: Mathlib's `IsChain (· ≤ ·) C`.
+
+Partial: The length of a finite chain and the maximal chains are left out. -/
 @[book "def:mob-chain"]
 def IsChainBook {P : Type*} [Preorder P] (C : Set P) : Prop :=
   IsChain (· ≤ ·) C
@@ -76,8 +78,9 @@ has length `n`. Its rank function `ρ` gives to each `t ∈ P` the length of a m
 interval `[0̂, t]`.
 
 In Lean: the rank function, as Mathlib's class `GradeOrder ℕ P`: the function `grade ℕ` is strictly
-monotone and goes up by 1 along each cover. The condition on the maximal chains is not stated. -/
-@[book "def:mob-graded"]
+monotone and goes up by 1 along each cover.
+
+Partial: The condition that each maximal chain has the length `n` is left out. -/
 abbrev GradedBook (P : Type*) [Preorder P] : Type _ :=
   GradeOrder ℕ P
 
@@ -94,7 +97,7 @@ of `σ` lies inside a block of `τ`. The set partitions of `[n]` ordered by refi
 partition lattice `Π_n`.
 
 In Lean: Mathlib's `Finpartition` of the set `Fin n`, with its order of refinement. The join of two
-partitions is not stated. -/
+partitions is not part of this definition. -/
 @[book "def:mob-partition-lattice"]
 abbrev PartitionLatticeBook (n : ℕ) : Type :=
   Finpartition (univ : Finset (Fin n))
@@ -120,8 +123,9 @@ def zetaBook (P : Type*) [LE P] [DecidableLE P] : IncidenceAlgebraBook P :=
 multichains `s = u_0 ≤ u_1 ≤ ⋯ ≤ u_k = t`, and `(ζ - δ)^k(s, t)` is the number of chains
 `s = u_0 < u_1 < ⋯ < u_k = t`.
 
-In Lean: the case `k = 2`, `ζ^2(s, t) = |[s, t]|`. The other cases are not stated. -/
-@[book "prop:mob-zeta-powers"]
+In Lean: the case `k = 2`, `ζ^2(s, t) = |[s, t]|`.
+
+Partial: The case of a general `k` in part 1 and part 2 on the powers of `ζ - δ` are left out. -/
 theorem zeta_powers_book (P : Type*) [Preorder P] [LocallyFiniteOrder P] [DecidableLE P]
     (s t : P) : (zetaBook P * zetaBook P) s t = #(Icc s t) :=
   IncidenceAlgebra.zeta_mul_zeta s t
@@ -139,8 +143,10 @@ def muBook (P : Type*) [Preorder P] [LocallyFiniteOrder P] [DecidableEq P] :
 /-- Let `P` be a locally finite poset and `f ∈ I(P)`. Then `f` has an inverse in `I(P)` if and only
 if `f(s, s) ≠ 0` for each `s ∈ P`. The inverse `g` is unique, with `f g = g f = δ`.
 
-In Lean: the case `f = ζ`, with the inverse `μ` on both sides. The general case is not stated. -/
-@[book "thm:mob-incidence-inverse"]
+In Lean: the case `f = ζ`, with the inverse `μ` on both sides.
+
+Partial: The case of a general `f` in the incidence algebra, with the condition `f(s, s) ≠ 0`, the
+uniqueness and the recursion for the inverse, is left out. -/
 theorem incidence_inverse_book (P : Type*) [PartialOrder P] [LocallyFiniteOrder P] [DecidableEq P]
     [DecidableLE P] : muBook P * zetaBook P = 1 ∧ zetaBook P * muBook P = 1 := by
   unfold muBook zetaBook
@@ -164,9 +170,9 @@ theorem recursion_book {P : Type*} [PartialOrder P] [LocallyFiniteOrder P] [Deci
 /-- Let `P` be a poset in which each set `{s : s ≤ t}` is finite, and let `f, g : P → ℚ`. Then
 `g(t) = ∑_{s ≤ t} f(s)` for all `t` if and only if `f(t) = ∑_{s ≤ t} g(s) μ(s, t)` for all `t`.
 
-In Lean: the direction from `g` to `f`, for a locally finite poset with a least element. The
-converse is not stated. -/
-@[book "thm:mob-inversion-below"]
+In Lean: the direction from `g` to `f`, for a locally finite poset with a least element.
+
+Partial: The converse, from `f` to `g`, and the posets without a least element are left out. -/
 theorem inversion_below_book {P : Type*} [PartialOrder P] [OrderBot P] [LocallyFiniteOrder P]
     [DecidableEq P] (f g : P → ℚ) (h : ∀ t, g t = ∑ s ∈ Iic t, f s) (t : P) :
     f t = ∑ s ∈ Iic t, g s * muBook P s t := by
@@ -176,9 +182,9 @@ theorem inversion_below_book {P : Type*} [PartialOrder P] [OrderBot P] [LocallyF
 /-- Let `P` be a poset in which each set `{t : t ≥ s}` is finite, and let `f, g : P → ℚ`. Then
 `g(s) = ∑_{t ≥ s} f(t)` for all `s` if and only if `f(s) = ∑_{t ≥ s} μ(s, t) g(t)` for all `s`.
 
-In Lean: the direction from `g` to `f`, for a locally finite poset with a greatest element. The
-converse is not stated. -/
-@[book "thm:mob-inversion-above"]
+In Lean: the direction from `g` to `f`, for a locally finite poset with a greatest element.
+
+Partial: The converse, from `f` to `g`, and the posets without a greatest element are left out. -/
 theorem inversion_above_book {P : Type*} [PartialOrder P] [OrderTop P] [LocallyFiniteOrder P]
     [DecidableEq P] (f g : P → ℚ) (h : ∀ s, g s = ∑ t ∈ Ici s, f t) (s : P) :
     f s = ∑ t ∈ Ici s, muBook P s t * g t :=
@@ -273,7 +279,10 @@ def IsPrimitiveWordBook {α : Type*} (w : List α) : Prop :=
 /-- A Lyndon word is a primitive word that is smaller in the dictionary order than each of its other
 rotations.
 
-In Lean: the dictionary order is the order `<` of lists. The primitive necklaces are not stated. -/
+In Lean: the dictionary order is the order `<` of lists.
+
+Partial: The primitive necklaces, the classes of the primitive words under rotation, are left
+out. -/
 @[book "def:mob-lyndon"]
 def IsLyndonWordBook {α : Type*} [LinearOrder α] (w : List α) : Prop :=
   IsPrimitiveWordBook w ∧ ∀ k, 0 < k → k < w.length → w < w.rotate k

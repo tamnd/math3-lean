@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -133,7 +134,9 @@ theorem principalArgBook_spec (z : ℂ) :
 /-- **Proposition (products in polar form).** If `θ` is an argument of `z` and `φ` is an argument
 of `w`, then `θ + φ` is an argument of `zw`.
 
-In Lean: the first part. The equality of the sets of arguments is not stated. -/
+In Lean: the first part.
+
+Partial: The equality `arg(zw) = arg z + arg w` as sets is left out. -/
 @[book "prop:hol-polar-product"]
 theorem isArgument_mul {z w : ℂ} {θ φ : ℝ} (hz : IsArgumentBook z θ) (hw : IsArgumentBook w φ) :
     IsArgumentBook (z * w) (θ + φ) := by
@@ -146,11 +149,8 @@ theorem isArgument_mul {z w : ℂ} {θ φ : ℝ} (hz : IsArgumentBook z θ) (hw 
       rw [Complex.cos_add, Complex.sin_add]
       linear_combination (↑‖z‖ * ↑‖w‖ * Complex.sin θ * Complex.sin φ) * Complex.I_sq
 
-/-- **Proposition (n-th roots).** Let `w = |w| (cos φ + i sin φ)` and `n ≥ 1`. The numbers
-`z_k = |w|^{1/n} (cos ((φ + 2πk)/n) + i sin ((φ + 2πk)/n))` are solutions of `z^n = w`.
-
-In Lean: each `z_k` is a solution. That there are exactly `n` solutions is not stated. -/
-@[book "prop:hol-roots"]
+/-- Let `w = |w| (cos φ + i sin φ)` and `n ≥ 1`. Each number
+`z_k = |w|^{1/n} (cos ((φ + 2πk)/n) + i sin ((φ + 2πk)/n))` is a solution of `z^n = w`. -/
 theorem root_pow_eq {w : ℂ} {φ : ℝ} (hw : IsArgumentBook w φ) {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     (((‖w‖ ^ (n : ℝ)⁻¹ : ℝ) : ℂ) * (Complex.cos ((φ + 2 * Real.pi * k) / n : ℝ) +
       Complex.sin ((φ + 2 * Real.pi * k) / n : ℝ) * Complex.I)) ^ n = w := by
@@ -165,11 +165,56 @@ theorem root_pow_eq {w : ℂ} {φ : ℝ} (hw : IsArgumentBook w φ) {n : ℕ} (h
   rw [h1, h2, Complex.cos_add_nat_mul_two_pi, Complex.sin_add_nat_mul_two_pi]
   exact hw.symm
 
+/-- **Proposition (n-th roots).** Let `w = |w| (cos φ + i sin φ) ≠ 0` and `n ≥ 1`. The equation
+`z^n = w` has exactly `n` solutions, the numbers
+`z_k = |w|^{1/n} (cos ((φ + 2πk)/n) + i sin ((φ + 2πk)/n))` for `k = 0, 1, ..., n - 1`.
+
+In Lean: `z^n = w` holds exactly when `z` is one of the `z_k` with `k < n`, and these `z_k` are
+distinct. -/
+@[book "prop:hol-roots"]
+theorem root_pow_iff {w : ℂ} (h0 : w ≠ 0) {φ : ℝ} (hw : IsArgumentBook w φ) {n : ℕ}
+    (hn : n ≠ 0) :
+    (∀ z : ℂ, z ^ n = w ↔ ∃ k < n, z = ((‖w‖ ^ (n : ℝ)⁻¹ : ℝ) : ℂ) *
+      (Complex.cos ((φ + 2 * Real.pi * k) / n : ℝ) +
+        Complex.sin ((φ + 2 * Real.pi * k) / n : ℝ) * Complex.I)) ∧
+      InjOn (fun k : ℕ => ((‖w‖ ^ (n : ℝ)⁻¹ : ℝ) : ℂ) *
+        (Complex.cos ((φ + 2 * Real.pi * k) / n : ℝ) +
+          Complex.sin ((φ + 2 * Real.pi * k) / n : ℝ) * Complex.I)) (Iio n) := by
+  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / n) with hζ
+  have hp : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn
+  set r : ℂ := ((‖w‖ ^ (n : ℝ)⁻¹ : ℝ) : ℂ) * Complex.exp ((φ / n : ℝ) * Complex.I) with hr
+  have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hn
+  have e : ∀ k : ℕ, ((‖w‖ ^ (n : ℝ)⁻¹ : ℝ) : ℂ) *
+      (Complex.cos ((φ + 2 * Real.pi * k) / n : ℝ) +
+        Complex.sin ((φ + 2 * Real.pi * k) / n : ℝ) * Complex.I) = r * ζ ^ k := by
+    intro k
+    rw [← Complex.exp_mul_I, hr, hζ, ← Complex.exp_nat_mul,
+      mul_assoc _ (Complex.exp _) (Complex.exp _), ← Complex.exp_add]
+    congr 2
+    push_cast
+    field_simp
+  have hrn : r ^ n = w := by
+    have h := root_pow_eq hw hn 0
+    rw [e 0, pow_zero, mul_one] at h
+    exact h
+  have hr0 : r ≠ 0 := fun h => h0 (by rw [← hrn, h, zero_pow hn])
+  simp only [e]
+  refine ⟨fun z => ⟨fun hz => ?_, ?_⟩, fun i hi j hj hij => ?_⟩
+  · have : NeZero n := ⟨hn⟩
+    obtain ⟨i, hi, h⟩ := hp.eq_pow_of_pow_eq_one (ξ := z / r)
+      (by rw [div_pow, hz, hrn, div_self h0])
+    exact ⟨i, hi, by rw [h, mul_div_cancel₀ _ hr0]⟩
+  · rintro ⟨k, _, rfl⟩
+    rw [mul_pow, hrn, ← pow_mul, mul_comm k n, pow_mul, hp.pow_eq_one, one_pow, mul_one]
+  · exact hp.pow_inj hi hj (mul_left_cancel₀ hr0 hij)
+
 /-- **Proposition (where the principal argument is continuous).** `Arg` is continuous on
 `ℂ \ (-∞, 0]`.
 
-In Lean: the first part, on Mathlib's slit plane `Complex.slitPlane`. The parts on the
-discontinuity are not stated. -/
+In Lean: the first part, on Mathlib's slit plane `Complex.slitPlane`.
+
+Partial: That `Arg` is not continuous at any point of `(-∞, 0)`, and that `ℂ \ {0}` has no
+continuous choice of the argument, are left out. -/
 @[book "prop:hol-arg-continuous"]
 theorem arg_continuousOn : ContinuousOn Complex.arg Complex.slitPlane :=
   fun _ hz => (Complex.continuousAt_arg hz).continuousWithinAt
@@ -206,8 +251,9 @@ noncomputable def chordalBook (z w : OnePoint ℂ) : ℝ :=
 
 /-- **Proposition (the Riemann sphere is compact).**
 
-In Lean: the extended plane is compact for the topology of the one-point compactification. That
-this topology is the one of the chordal distance is not stated. -/
+In Lean: the extended plane is compact for the topology of the one-point compactification.
+
+Partial: That the chordal distance `χ` gives this topology is left out. -/
 @[book "prop:hol-sphere-compact"]
 theorem extendedPlane_compact : CompactSpace (OnePoint ℂ) := inferInstance
 
@@ -231,8 +277,7 @@ of `ℂ` onto a circle on `S` that misses `N`, and each line of `ℂ`, with `∞
 
 In Lean: the circles of `ℂ`. A point `z` lies on the circle `|z - c| = r` exactly when its image
 lies on a plane, which does not pass through `N = (0, 0, 1)`; a plane meets `S` in a circle. The
-lines are in `stereographic_line`. That the image is all of the circle on `S`, and the last
-sentence, are not stated. -/
+lines are in `stereographic_line`. -/
 @[book "thm:hol-stereographic-circles"]
 theorem stereographic_circle {c : ℂ} {r : ℝ} (hr : 0 ≤ r) (z : ℂ) :
     ‖z - c‖ = r ↔
@@ -252,7 +297,9 @@ of `ℂ` onto a circle on `S` that misses `N`, and each line of `ℂ`, with `∞
 
 In Lean: the lines of `ℂ`. A point `z` lies on the line `b₁ x + b₂ y = t` exactly when its image
 lies on a plane, which passes through `N`, the image of `∞` (see `stereographic_line_infty`).
-That the image is all of the circle on `S`, and the last sentence, are not stated. -/
+
+Partial: That the image of a circle or a line is all of the circle on `S`, and that each circle on
+`S` arises in one of these ways, are left out. -/
 @[book "thm:hol-stereographic-circles"]
 theorem stereographic_line {b : ℂ} {t : ℝ} (z : ℂ) :
     b.re * z.re + b.im * z.im = t ↔
@@ -327,7 +374,9 @@ exactly when it has a total derivative at `a` with `u_x = v_y` and `u_y = -v_x`.
 
 In Lean: the total derivative is a real linear map `L : ℂ →L[ℝ] ℂ`. Its values `L 1 = f_x` and
 `L i = f_y` are the partial derivatives, and the two equations of the book are the one equation
-`f_y = i f_x`. The part on the Jacobian determinant is not stated. -/
+`f_y = i f_x`.
+
+Partial: The Jacobian determinant `|f'(a)|²` is left out. -/
 @[book "thm:hol-cauchy-riemann"]
 theorem cauchy_riemann {f : ℂ → ℂ} {c a : ℂ} :
     HasDerivAt f c a ↔
@@ -535,9 +584,11 @@ and let `a ∈ U` with `f'(a) ≠ 0`. Then the gradients of `u` and `v` at `a` a
 nonzero and of the same length `|f'(a)|`. So the level curves of `u` and `v` through `a` meet at
 a right angle.
 
-In Lean: only the complex derivative `c` of `f` at `a` is assumed. The gradients are the
-derivatives `Lu` and `Lv` of `u` and `v` at `a`, with the components `Lu 1, Lu i` and `Lv 1, Lv
-i`. The last sentence on the level curves is not stated. -/
+In Lean: only the complex derivative `c` of `f` at `a` is assumed. The gradients are the derivatives
+`Lu` and `Lv` of `u` and `v` at `a`, with the components `Lu 1, Lu i` and `Lv 1, Lv i`.
+
+Partial: The last statement, that the level curves of `u` and `v` through `a` meet at a right angle,
+is left out. -/
 @[book "cor:hol-orthogonal-levels"]
 theorem orthogonal_levels {f : ℂ → ℂ} {a c : ℂ} (h : HasDerivAt f c a) (hc : c ≠ 0)
     {Lu Lv : ℂ →L[ℝ] ℝ} (hu : HasFDerivAt (fun z => (f z).re) Lu a)

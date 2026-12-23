@@ -60,8 +60,9 @@ theorem colorable_of_isChoosable {G : SimpleGraph V} {k : ℕ} (h : IsChoosableB
 
 /-- Every graph `G` has `χ(G) ≤ ch(G) ≤ col(G) ≤ Δ(G) + 1`.
 
-In Lean: only the first inequality `χ(G) ≤ ch(G)` is proved. -/
-@[book "prop:lcol-choice-bounds"]
+In Lean: the statement is the first inequality `χ(G) ≤ ch(G)`.
+
+Partial: The upper bounds `ch(G) ≤ col(G) ≤ Δ(G) + 1` are left out. -/
 theorem chromaticNumber_le_choiceNumber (G : SimpleGraph V) :
     G.chromaticNumber ≤ choiceNumberBook G :=
   le_iInf₂ fun _ hk => (colorable_of_isChoosable hk).chromaticNumber_le

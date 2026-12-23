@@ -49,8 +49,9 @@ The functions `a` and `b` satisfy `b_u - a_v = -K √(EG - F^2)`.
 In Lean: the first claim at one point, with the derivatives `e₁'`, `e₂'` of the frame along the
 curve and `c = ⟨e₁', e₂⟩ = a u' + b v'`. Then
 `w' = ψ'(-sin ψ e₁ + cos ψ e₂) + cos ψ e₁' + sin ψ e₂'`
-by the product rule. -/
-@[book "lem:lgb-frame"]
+by the product rule.
+
+Partial: The second claim, the formula for `b_u - a_v` with the curvature `K`, is left out. -/
 theorem lgb_frame (e₁ e₂ e₁' e₂' : Fin 3 → ℝ) (ψ ψ' : ℝ) (h₁₁ : e₁ ⬝ᵥ e₁ = 1)
     (h₂₂ : e₂ ⬝ᵥ e₂ = 1) (h₁₂ : e₁ ⬝ᵥ e₂ = 0) (hd₁ : e₁' ⬝ᵥ e₁ = 0) (hd₂ : e₂' ⬝ᵥ e₂ = 0)
     (hc : e₂' ⬝ᵥ e₁ = -(e₁' ⬝ᵥ e₂)) :
@@ -127,9 +128,10 @@ theorem lgb_hemisphere (s : ℝ) :
 interior angles `α_1, ..., α_n`. Then `α_1 + ... + α_n = (n - 2)π + ∬_P K dA`. In particular a
 geodesic triangle `T` with the interior angles `α`, `β`, `γ` has `α + β + γ = π + ∬_T K dA`.
 
-In Lean: from the Gauss-Bonnet formula `∬_P K dA + Σ θ_i = 2π` with the sides geodesics, and
-`θ_i = π - α_i`. -/
-@[book "thm:lgb-angle-sum"]
+In Lean: the step from the Gauss-Bonnet formula `∬_P K dA + Σ θ_i = 2π` with the sides geodesics,
+and `θ_i = π - α_i`.
+
+Partial: The Gauss-Bonnet formula is a hypothesis, so the theorem itself is left out. -/
 theorem lgb_angle_sum (n : ℕ) (θ α : Fin n → ℝ) (I : ℝ) (hgb : I + ∑ i, θ i = 2 * π)
     (hθ : ∀ i, θ i = π - α i) : ∑ i, α i = (n - 2) * π + I := by
   simp only [hθ, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -139,9 +141,10 @@ theorem lgb_angle_sum (n : ℕ) (θ α : Fin n → ℝ) (I : ℝ) (hgb : I + ∑
 /-- Girard's theorem: a geodesic triangle `T` on a sphere of radius `r` with the interior angles
 `α`, `β`, `γ` has the area `A(T) = r^2 (α + β + γ - π)`.
 
-In Lean: from the angle sum `α + β + γ = π + ∬_T K dA` with `K = 1/r^2`, so that
-`∬_T K dA = A/r^2`. -/
-@[book "thm:lgb-girard"]
+In Lean: the step from the angle sum `α + β + γ = π + ∬_T K dA` with `K = 1/r^2`, so that
+`∬_T K dA = A/r^2`.
+
+Partial: The angle sum is a hypothesis, so the theorem itself is left out. -/
 theorem lgb_girard (r A α β γ : ℝ) (hr : r ≠ 0) (h : α + β + γ = π + A / r ^ 2) :
     A = r ^ 2 * (α + β + γ - π) := by
   rw [h]

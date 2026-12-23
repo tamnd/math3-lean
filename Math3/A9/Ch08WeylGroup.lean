@@ -32,13 +32,14 @@ In Lean: Mathlib's `RootPairing.weylGroup P`. -/
 noncomputable abbrev wgrpWeylGroup (P : RootPairing ι R M N) : Subgroup (Aut P) :=
   P.weylGroup
 
-/-- **Proposition (the action on the roots), first part.** Every `w ∈ W` keeps every invariant
-form, and it permutes the roots: `w (P.root i) = P.root (w i)`. That the pairing is kept, the
-second part (`W` is finite) and the third part (`w s_α w⁻¹ = s_{wα}`) are not stated.
+/-- **Proposition (the action on the roots).** Every `w ∈ W` keeps every invariant form, and it
+permutes the roots: `w (P.root i) = P.root (w i)`.
 
 In Lean: Mathlib's `RootPairing.InvariantForm.apply_weylGroup_smul` and
-`RootPairing.weylGroup_apply_root`. -/
-@[book "prop:wgrp-finite"]
+`RootPairing.weylGroup_apply_root`.
+
+Partial: Only the first part is proved, without the claim on the pairing. That `W` is finite and
+that `w s_α w⁻¹ = s_{wα}` are left out. -/
 theorem wgrp_finite (P : RootPairing ι R M N) (w : P.weylGroup) :
     (∀ (B : P.InvariantForm) (x y : M), B.form (w • x) (w • y) = B.form x y) ∧
     ∀ i : ι, w • P.root i = P.root (P.weylGroupToPerm w i) :=

@@ -53,7 +53,8 @@ theorem integral_formula {f : ℂ → ℂ} {a z : ℂ} {r : ℝ}
 with `r > 0`. Then `f(a) = (2π)⁻¹ ∫_0^{2π} f(a + r e^{it}) dt`.
 
 In Lean: Mathlib's `DiffContOnCl.circleAverage`. The point `a + r e^{it}` is `circleMap a r t`.
-The form for the real and the imaginary parts is not stated here. -/
+
+Partial: The same formula for the real part and the imaginary part of `f` is left out. -/
 @[book "prop:cif-mean-value"]
 theorem mean_value {f : ℂ → ℂ} {a : ℂ} {r : ℝ} (hr : 0 < r)
     (hf : DifferentiableOn ℂ f (closedBall a r)) :
@@ -66,8 +67,9 @@ theorem mean_value {f : ℂ → ℂ} {a : ℂ} {r : ℝ} (hr : 0 < r)
 /-- **Theorem (holomorphic functions are analytic).** Let `f` be holomorphic on the disc
 `D(a, R)`. Then `f(z) = ∑ aₙ (z - a)^n` for `|z - a| < R`, with `aₙ = f⁽ⁿ⁾(a) / n!`.
 
-In Lean: Mathlib's `Complex.hasSum_taylorSeries_on_ball`. The form of `aₙ` as a circle integral
-is not stated here. -/
+In Lean: Mathlib's `Complex.hasSum_taylorSeries_on_ball`.
+
+Partial: The form of the coefficients `aₙ` as an integral over the circle `C(a, r)` is left out. -/
 @[book "thm:cif-analytic"]
 theorem holomorphic_analytic {f : ℂ → ℂ} {a z : ℂ} {R : ℝ}
     (hf : DifferentiableOn ℂ f (ball a R)) (hz : z ∈ ball a R) :
@@ -80,8 +82,10 @@ theorem holomorphic_analytic {f : ℂ → ℂ} {a z : ℂ} {R : ℝ}
 complex derivatives of all orders on `U`, and each of them is holomorphic on `U`.
 
 In Lean: Mathlib's `AnalyticOnNhd.iterated_deriv` for the analytic function of
-`DifferentiableOn.analyticOnNhd`. The statement on the real and imaginary parts is not stated
-here. -/
+`DifferentiableOn.analyticOnNhd`.
+
+Partial: That the real and imaginary parts have continuous partial derivatives of all orders and are
+harmonic is left out. -/
 @[book "cor:cif-smooth"]
 theorem holomorphic_smooth {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hf : DifferentiableOn ℂ f U) (n : ℕ) : DifferentiableOn ℂ (deriv^[n] f) U :=
@@ -110,8 +114,9 @@ theorem liouville {f : ℂ → ℂ} (hf : Differentiable ℂ f) {M : ℝ} (hM : 
 /-- **Theorem (fundamental theorem of algebra).** Each complex polynomial of degree at least `1`
 has a root in `ℂ`.
 
-In Lean: Mathlib's `Complex.exists_root`. The factorization into linear factors follows by
-induction on the degree, and is not stated here. -/
+In Lean: Mathlib's `Complex.exists_root`.
+
+Partial: The factorization `p(z) = cₙ (z - z₁) ⋯ (z - zₙ)` is left out. -/
 @[book "thm:cif-fta"]
 theorem fundamental_theorem_algebra {p : Polynomial ℂ} (hp : 0 < p.degree) :
     ∃ z, p.IsRoot z :=
@@ -240,8 +245,9 @@ with `|fₙ| ≤ uₙ` on `U` and `∑ uₙ < ∞`. Then `∑ fₙ` is holomorph
 
 In Lean: Mathlib's `Complex.differentiableOn_tsum_of_summable_norm` and
 `Complex.hasSum_deriv_of_summable_norm`. The book asks for the bound only on a closed disc about
-each point: apply this form on the open disc. The derivatives of higher order follow by
-induction, and are not stated here. -/
+each point: apply this form on the open disc.
+
+Partial: The formula `f^{(k)} = ∑ₙ fₙ^{(k)}` for `k ≥ 2` is left out. -/
 @[book "cor:cif-series"]
 theorem series_holomorphic {F : ℕ → ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) {u : ℕ → ℝ}
     (hu : Summable u) (hF : ∀ n, DifferentiableOn ℂ (F n) U)
@@ -330,7 +336,10 @@ let `f` be continuous on `Ū` and holomorphic on `U`. Then `|f|` takes its large
 at a point of the boundary `∂U`.
 
 In Lean: Mathlib's `Complex.exists_mem_frontier_isMaxOn_norm`, with `DiffContOnCl` for the
-conditions on `f`. The second statement of the book follows from `maximum_modulus`. -/
+conditions on `f`.
+
+Partial: The second statement, that `f` is constant when `|f|` also takes its largest value at a
+point of `U`, is left out. -/
 @[book "cor:cif-maximum-boundary"]
 theorem maximum_boundary {f : ℂ → ℂ} {U : Set ℂ} (hb : IsBounded U) (hne : U.Nonempty)
     (hf : DiffContOnCl ℂ f U) : ∃ z ∈ frontier U, IsMaxOn (norm ∘ f) (closure U) z :=
@@ -356,9 +365,9 @@ theorem minimum_modulus {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hc : Is
 function `g` is continuous on `U × U`. For each fixed `ζ ∈ U`, the function `z ↦ g(ζ, z)` is
 holomorphic on `U`.
 
-In Lean: `U` is open, and `g(ζ, z)` is Mathlib's `dslope f ζ z`. Only the second part is stated;
-the continuity of `g` on `U × U` is not. -/
-@[book "lem:cif-difference-quotient"]
+In Lean: `U` is open, and `g(ζ, z)` is Mathlib's `dslope f ζ z`.
+
+Partial: The first statement, that `g` is continuous on `U × U`, is left out. -/
 theorem difference_quotient {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hf : DifferentiableOn ℂ f U) {ζ : ℂ} (hζ : ζ ∈ U) :
     (∀ z, z ≠ ζ → dslope f ζ z = (f ζ - f z) / (ζ - z)) ∧ dslope f ζ ζ = deriv f ζ ∧

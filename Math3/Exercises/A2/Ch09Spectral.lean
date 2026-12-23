@@ -18,9 +18,10 @@ namespace Math3.Exercises.A2
 
 /-- **Exercise (polynomials of a normal operator).** Let `T` be a normal operator on a
 finite-dimensional complex inner product space, so `T^* T = T T^*`. Show that `T - c` is normal
-for each complex number `c`. This is part 1 of the exercise in the book, for the polynomials
-`p = X - c`. -/
-@[book "exr:spec-normal-poly"]
+for each complex number `c`.
+
+Partial: This is task 1 only for the polynomials `p = X - c`. The other polynomials and tasks 2 and
+3 are left out. -/
 def SpecNormalPoly : Prop :=
   ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
     (T : V →ₗ[ℂ] V), LinearMap.adjoint T * T = T * LinearMap.adjoint T →

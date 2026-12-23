@@ -19,7 +19,9 @@ namespace Math3.Exercises.A2
 open scoped InnerProductSpace
 
 /-- **Exercise (polarization in a real space).** In a real inner product space, prove
-`⟨u, v⟩ = (1/4) (‖u + v‖² - ‖u - v‖²)`. This is part 1 of the exercise in the book. -/
+`⟨u, v⟩ = (1/4) (‖u + v‖² - ‖u - v‖²)`.
+
+Partial: This is task 1. Tasks 2 and 3, on complex spaces, are not proved in Lean. -/
 @[book "exr:cip-polarization-real"]
 def CipPolarizationReal : Prop :=
   ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : E),
@@ -29,10 +31,11 @@ def CipPolarizationReal : Prop :=
 theorem cipPolarizationReal : CipPolarizationReal := by
   sorry
 
-/-- **Exercise (the kernel of `T^* T`).** Let `T : V → W` be a linear map between
-finite-dimensional complex inner product spaces. Show that `ker T^*T = ker T`. This is the first
-half of part 3 of the exercise in the book. -/
-@[book "exr:cip-kernel-range"]
+/-- **Exercise (the kernel of `T^* T`).** Let `T : V → W` be a linear map between finite-dimensional
+complex inner product spaces. Show that `ker T^*T = ker T`.
+
+Partial: This is the first half of task 3. The equality of the ranks and tasks 1 and 2 are left
+out. -/
 def CipKernelRange : Prop :=
   ∀ (V W : Type) [NormedAddCommGroup V] [InnerProductSpace ℂ V] [NormedAddCommGroup W]
     [InnerProductSpace ℂ W] [FiniteDimensional ℂ V] [FiniteDimensional ℂ W] (T : V →ₗ[ℂ] W),

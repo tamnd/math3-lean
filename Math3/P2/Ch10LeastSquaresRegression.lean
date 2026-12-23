@@ -316,7 +316,10 @@ theorem ols_dot_err_cross (h : OlsLinearModel P X Y β σ2) (u v : Fin n → ℝ
 /-- In the model, `E β̂ = β` and `Cov β̂ = σ² (XᵀX)⁻¹`. Moreover `E e = 0` and
 `Cov e = σ²(I - H)`, so `Var e_i = σ²(1 - h_ii)`, where `h_ii` is the entry `(i, i)` of `H`.
 
-In Lean: the first sentence, entry by entry. The second sentence is not stated. -/
+In Lean: the first sentence, entry by entry.
+
+Partial: The mean and the covariance of the residuals, `E e = 0` and `Cov e = σ²(I - H)`, are left
+out. -/
 @[book "thm:ols-moments"]
 theorem ols_moments [IsProbabilityMeasure P] (h : OlsLinearModel P X Y β σ2) (j k : Fin p) :
     ∫ ω, olsBeta X (Y ω) j ∂P = β j ∧
@@ -459,8 +462,9 @@ def olsR2 (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) : ℝ :=
 /-- If `X` has an intercept column, then `TSS = ESS + RSS`. So `R² = ESS/TSS = 1 - RSS/TSS`
 lies in `[0, 1]`. For a line, `R² = r²`, the square of the correlation of `x` and `y`.
 
-In Lean: the first two sentences, for `TSS > 0` in the second. The third sentence is not
-stated. -/
+In Lean: the first two sentences, for `TSS > 0` in the second.
+
+Partial: That `R² = r²` for a line is left out. -/
 @[book "prop:ols-r2-decomposition"]
 theorem ols_r2_decomposition (hX : X.rank = p) (hI : OlsHasIntercept X) (y : Fin n → ℝ) :
     olsTss y = olsEss X y + olsRss X y ∧
@@ -496,7 +500,9 @@ theorem ols_r2_decomposition (hX : X.rank = p) (hI : OlsHasIntercept X) (y : Fin
 /-- Let `λ > 0`. The **ridge regression** estimator is `β̂_λ = (XᵀX + λ I_p)⁻¹XᵀY`. It is the
 unique minimum of `‖Y - X b‖² + λ‖b‖²`.
 
-In Lean: the formula. The second sentence is not stated. -/
+In Lean: the formula.
+
+Partial: That it is the unique minimum of `‖Y - Xb‖² + λ‖b‖²` is left out. -/
 @[book "def:ols-ridge"]
 def olsRidge (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (y : Fin n → ℝ) : Fin p → ℝ :=
   (Xᵀ * X + lam • (1 : Matrix (Fin p) (Fin p) ℝ))⁻¹ *ᵥ (Xᵀ *ᵥ y)

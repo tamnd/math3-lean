@@ -151,8 +151,10 @@ theorem sprs_null_vector (A : Matrix (Fin m) (Fin N) 𝕜) (hA : SprsDictionary 
 /-- Unique sparse representations: if `‖x‖₀ < spark A / 2` and `A z = A x` with `z ≠ x`, then
 `‖z‖₀ > ‖x‖₀`; and `spark A ≥ 1 + 1/μ`.
 
-In Lean: parts 1 and 3, with part 3 for a redundant dictionary with `μ > 0`. Part 2, the two
-`k`-sparse vectors with the same image, and the last sentence are not stated. -/
+In Lean: parts 1 and 3, with part 3 for a redundant dictionary with `μ > 0`.
+
+Partial: Part 2, the two `k`-sparse vectors with the same image, and the last sentence are left
+out. -/
 @[book "thm:sprs-uniqueness"]
 theorem sprs_uniqueness (A : Matrix (Fin m) (Fin N) 𝕜) :
     (∀ x z : Fin N → 𝕜, 2 * sprsL0 x < sprsSpark A → A *ᵥ z = A *ᵥ x → z ≠ x →

@@ -30,8 +30,9 @@ variable {k : Type*} [Field k] {n : ℕ}
 /-- The intersection number `i_p(f, g) = dim_k 𝒪_{𝔸², p}/(f, g)` of `f, g ∈ k[x, y]` at
 `p ∈ 𝔸²`, a number `≥ 0` or `∞`.
 
-In Lean: for polynomials in `k[x, y]` at a point of `𝔸²`; the number `i_p(F, G)` of two forms at
-a point of `ℙ²` is not stated. -/
+In Lean: for polynomials in `k[x, y]` at a point of `𝔸²`.
+
+Partial: The number `i_p(F, G)` of two forms at a point of `ℙ²` is left out. -/
 @[book "def:bzt-number"]
 noncomputable def bztNumber (p : Fin 2 → k) (f g : MvPolynomial (Fin 2) k) : ℕ∞ :=
   Cardinal.toENat <| Module.rank k <|
@@ -42,9 +43,10 @@ noncomputable def bztNumber (p : Fin 2 → k) (f g : MvPolynomial (Fin 2) k) : �
 /-- Rules 4 and 7 for the intersection number: `i_p(f, g) = i_p(g, f)`, and
 `i_p(f, g + af) = i_p(f, g)`.
 
-In Lean: rules 1, 2, 3, 5 and 6 and the uniqueness of a function with the seven rules are not
-stated, and rule 7 holds for each `a`, with no condition `g + af ≠ 0`. -/
-@[book "thm:bzt-rules"]
+In Lean: rules 4 and 7. Rule 7 holds for each `a`, with no condition `g + af ≠ 0`.
+
+Partial: Rules 1, 2, 3, 5 and 6 and the uniqueness of a function with the seven rules are left
+out. -/
 theorem bzt_rules (p : Fin 2 → k) (f g : MvPolynomial (Fin 2) k) :
     bztNumber p f g = bztNumber p g f ∧
       ∀ a : MvPolynomial (Fin 2) k, bztNumber p f (g + a * f) = bztNumber p f g := by

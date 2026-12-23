@@ -180,7 +180,9 @@ curvature `II_p(T)`. If `k_n = II_p(T) ≠ 0`, the osculating circles at `p` of 
 with `κ ≠ 0` lie on the sphere with the centre `p + N(p)/k_n` and the radius `1/|k_n|`.
 
 In Lean: the first claim. The normal `N` has the derivative `L` at `p = α(0)`, so that
-`II_p(T) = -⟨L T, T⟩`, and `α'(t)` is orthogonal to `N(α(t))` near `0`. -/
+`II_p(T) = -⟨L T, T⟩`, and `α'(t)` is orthogonal to `N(α(t))` near `0`.
+
+Partial: The second claim, that the osculating circles lie on one sphere, is left out. -/
 @[book "thm:gmap-meusnier"]
 theorem gmap_meusnier {N : (Fin 3 → ℝ) → Fin 3 → ℝ} {L : (Fin 3 → ℝ) →L[ℝ] Fin 3 → ℝ}
     {α : ℝ → Fin 3 → ℝ} {T : Fin 3 → ℝ} (hN : HasFDerivAt N L (α 0)) (hα : HasDerivAt α T 0)
@@ -340,8 +342,10 @@ vector `T` with `k_n(T) ≠ 0`, the indicatrix meets the ray of `T` at the dista
 from `0`, and the ray misses it when `k_n(T) = 0`.
 
 In Lean: the planar point and the rays, for `T = (cos θ, sin θ)` and the point at the distance
-`r` on its ray. -/
-@[book "prop:gmap-dupin"]
+`r` on its ray.
+
+Partial: The shapes at an elliptic, a hyperbolic and a parabolic point, parts 1 to 3, are left
+out. -/
 theorem gmap_dupin (k₁ k₂ θ r : ℝ) :
     (k₁ = 0 → k₂ = 0 → gmapDupinPrincipal k₁ k₂ = ∅) ∧
       (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 ≠ 0 →
@@ -438,8 +442,9 @@ Compute `E`, `F`, `G` as in `alg:ffm-coefficients`, and the chart normal `N`. Co
 `m = (eG - 2fF + gE)/(2(EG - F^2))` and `d = (eg - f^2)/(EG - F^2)`, half the trace and the
 determinant of `M⁻¹B`. Return `k_{1,2} = m ± √(max(m^2 - d, 0))`.
 
-In Lean: steps 1 to 3, with steps 1 and 2 in `gmapFormsAlg`. The principal directions of step 4
-are left out. -/
+In Lean: steps 1 to 3, with steps 1 and 2 in `gmapFormsAlg`.
+
+Partial: The principal directions of step 4 are left out. -/
 @[book "alg:gmap-principal"]
 noncomputable def gmapPrincipalAlg (x : ℝ × ℝ → Fin 3 → ℝ) (u v h : ℝ) : ℝ × ℝ :=
   let c := gmapFormsAlg x u v h

@@ -142,8 +142,9 @@ theorem isQuotientMapBook_iff (f : X → Y) : IsQuotientMapBook f ↔ IsQuotient
 /-- Let `f : X → Y` be a quotient map, and let `g : X → Z` be continuous and constant on each set
 `f⁻¹(y)`. Then there is exactly one map `h : Y → Z` with `h ∘ f = g`, and `h` is continuous.
 
-In Lean: this is the first half of the theorem. The second half, on two quotient maps with the
-same fibres, is not stated here. -/
+In Lean: this is the first half of the theorem.
+
+Partial: The second half, on two quotient maps with the same fibres, is left out. -/
 @[book "thm:spq-quotient-universal"]
 theorem quotient_universal (f : X → Y) (hf : IsQuotientMap f) (g : X → Z) (hg : Continuous g)
     (hc : ∀ x x', f x = f x' → g x = g x') :

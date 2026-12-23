@@ -168,7 +168,7 @@ theorem isUniversalArrow_unit {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (X : C
 
 /-- A functor `G` with a universal arrow from each object has a left adjoint.
 
-The construction of the left adjoint with the unit `η` is not stated here. -/
+Partial: The construction of the left adjoint with the unit `η` is left out. -/
 @[book "thm:adj-universal-arrows"]
 theorem isRightAdjoint_of_universalArrows (G : D ⥤ C)
     (hG : ∀ X : C, ∃ (A : D) (η : X ⟶ G.obj A), IsUniversalArrowBook G η) :
@@ -317,8 +317,7 @@ theorem t2Quotient_existsUnique {X : Type u} {H : Type v} [TopologicalSpace X]
 /-- Each continuous map from `X` to a compact Hausdorff space factors through the Stone-Čech
 compactification `βX` by exactly one continuous map.
 
-The construction of `βX` as a closure in a cube `[0, 1]^J` is not stated here; Mathlib's
-`StoneCech X` is built from ultrafilters. -/
+Partial: The construction of `βX` as a closure in a cube `[0, 1]^J` is left out. -/
 @[book "prop:adj-stone-cech"]
 theorem stoneCech_existsUnique {X : Type u} {K : Type v} [TopologicalSpace X]
     [TopologicalSpace K] [T2Space K] [CompactSpace K] {f : X → K} (hf : Continuous f) :
@@ -479,8 +478,7 @@ theorem isAdjointEquivalence_toAdjunction (e : C ≌ D) :
 
 /-- If `η_X` is an isomorphism then `ε_{F(X)}` is an isomorphism.
 
-The adjoint equivalence of the two full subcategories is not stated here. -/
-@[book "prop:adj-fixed"]
+Partial: The adjoint equivalence of the two full subcategories is left out. -/
 theorem isIso_counit_app_of_isIso_unit_app {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (X : C)
     [IsIso (adj.unit.app X)] : IsIso (adj.counit.app (F.obj X)) := by
   have : IsIso (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X)) := by
@@ -490,7 +488,6 @@ theorem isIso_counit_app_of_isIso_unit_app {F : C ⥤ D} {G : D ⥤ C} (adj : F 
   exact IsIso.of_isIso_comp_left (F.map (adj.unit.app X)) _
 
 /-- If `ε_Y` is an isomorphism then `η_{G(Y)}` is an isomorphism. -/
-@[book "prop:adj-fixed"]
 theorem isIso_unit_app_of_isIso_counit_app {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (Y : D)
     [IsIso (adj.counit.app Y)] : IsIso (adj.unit.app (G.obj Y)) := by
   have : IsIso (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) := by

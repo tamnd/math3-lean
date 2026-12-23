@@ -68,8 +68,9 @@ theorem burnside_book (G Y : Type*) [Group G] [MulAction G Y] [Fintype G]
 /-- Let `g` be a permutation of `X` and `f : X → K` a colouring. Then `g · f = f` exactly when `f`
 is constant on each cycle of `g`.
 
-In Lean: `f ∘ g = f` exactly when `f x = f y` for all `x, y` in the same cycle of `g`. The count
-`k ^ c(g)` of the fixed colourings is not stated. -/
+In Lean: `f ∘ g = f` exactly when `f x = f y` for all `x, y` in the same cycle of `g`.
+
+Partial: The count `k^{c(g)}` of the colourings that are fixed by `g` is left out. -/
 @[book "lem:pol-fixed-colourings"]
 theorem fixed_colourings_book {X K : Type*} [Finite X] (g : Perm X) (f : X → K) :
     f ∘ g = f ↔ ∀ x y, g.SameCycle x y → f x = f y := by
@@ -103,8 +104,9 @@ def NecklaceBook (n k : ℕ) : Type :=
 
 /-- Let `p` be a prime and `k ≥ 1`. Then `N_k(p) = (k^p - k)/p + k`, and `p` divides `k^p - k`.
 
-In Lean: only the claim that `p` divides `k ^ p - k`, for all integers `k`. The value of `N_k(p)`
-is not stated. -/
+In Lean: the claim that `p` divides `k ^ p - k`, for all integers `k`.
+
+Partial: The value `N_k(p) = (k^p - k)/p + k` of the number of necklaces is left out. -/
 @[book "cor:pol-fermat"]
 theorem fermat_book (p : ℕ) (hp : p.Prime) (k : ℤ) : (p : ℤ) ∣ k ^ p - k := by
   have := Fact.mk hp
@@ -143,7 +145,9 @@ noncomputable def cycleIndexBook {X : Type*} [Fintype X] [DecidableEq X] (G : Su
 /-- The number of permutations of `[n]` with cycle type `m` is `n! / z_m`.
 
 In Lean: Mathlib's `Equiv.Perm.card_of_cycleType`, where the cycle type `m` lists the cycles of
-length at least 2. The formula for `Z(S_n)` is not stated. -/
+length at least 2.
+
+Partial: The formula for the cycle index `Z(S_n)` is left out. -/
 @[book "lem:pol-cycle-type-count"]
 theorem cycle_type_count_book {X : Type*} [Fintype X] [DecidableEq X] (m : Multiset ℕ) :
     #({g | g.cycleType = m} : Finset (Perm X)) =

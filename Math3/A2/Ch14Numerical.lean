@@ -145,8 +145,10 @@ an orthonormal basis of `K_k(A, b)`. With `Q_k = [q_1 ⋯ q_k]` and the `k × k`
 eigenvalue of `A`.
 
 In Lean: this is the last claim. For `h_{k+1,k} = 0` the relation is `AQ_k = Q_k H_k`, and the
-columns of `Q_k` are independent, so that `Q_k x = 0` only for `x = 0`. -/
-@[book "prop:nla-arnoldi"]
+columns of `Q_k` are independent, so that `Q_k x = 0` only for `x = 0`.
+
+Partial: The other claims, that the columns are orthonormal and the relation between `A` and `H_k`,
+are left out. -/
 theorem nla_arnoldi_eigenvalue {F n k : Type*} [Field F] [Fintype n] [Fintype k]
     (A : Matrix n n F) (Q : Matrix n k F) (H : Matrix k k F)
     (hQ : ∀ x : k → F, Q *ᵥ x = 0 → x = 0) (hAQ : A * Q = Q * H) {μ : F} {v : k → F}

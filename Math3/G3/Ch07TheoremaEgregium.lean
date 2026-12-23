@@ -60,7 +60,9 @@ matrix `M` of the first form, so it has exactly one solution.
 
 In Lean: the six equations, with the right sides written as `⟨x_uu, x_u⟩ = E_u/2`,
 `⟨x_uu, x_v⟩ = F_u - E_v/2`, `⟨x_uv, x_u⟩ = E_v/2`, `⟨x_uv, x_v⟩ = G_u/2`,
-`⟨x_vv, x_u⟩ = F_v - G_u/2` and `⟨x_vv, x_v⟩ = G_v/2`. -/
+`⟨x_vv, x_u⟩ = F_v - G_u/2` and `⟨x_vv, x_v⟩ = G_v/2`.
+
+Partial: That each system has exactly one solution and the formulas for `F = 0` are left out. -/
 @[book "prop:egr-christoffel-formulas"]
 theorem egr_christoffel_formulas {xu xv N xuu xuv xvv : Fin 3 → ℝ}
     {Γ : Fin 2 → Fin 2 → Fin 2 → ℝ} (hΓ : EgrChristoffel xu xv N xuu xuv xvv Γ)

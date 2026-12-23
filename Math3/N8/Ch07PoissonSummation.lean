@@ -36,7 +36,9 @@ noncomputable def psumPeriodization (f : ℝ → ℂ) (x : ℝ) : ℂ :=
 that `f` and `f̂` are `O(|x|^{-b})` at infinity for some `b > 1`, and for every Schwartz function.
 
 For a continuous `f` the bound `O(|x|^{-b})` at infinity is the bound `C (1 + |x|)^{-1-δ}` of the
-book, with `b = 1 + δ`. The absolute convergence of the two series is not stated. -/
+book, with `b = 1 + δ`.
+
+Partial: The absolute convergence of the two series is left out. -/
 @[book "thm:psum-poisson"]
 theorem psum_poisson :
     (∀ {f : ℝ → ℂ}, Continuous f → ∀ {b : ℝ}, 1 < b →
@@ -80,7 +82,7 @@ theorem psum_theta {t : ℝ} (ht : 0 < t) : psumTheta (1 / t) = Real.sqrt t * ps
 /-- The transformation law in two variables: for `x ∈ ℂ` and `Re z > 0`,
 `∑_n e^{-πz(x + n)²} = z^{-1/2} ∑_k e^{-πk²/z} e^{2πikx}`, with the principal square root.
 
-The rewriting of the law with the function `ϑ(x, z)` is not stated. -/
+Partial: The form of the law with the function `ϑ(x, z)` is left out. -/
 @[book "prop:psum-theta-two"]
 theorem psum_theta_two {z : ℂ} (hz : 0 < z.re) (x : ℂ) :
     ∑' n : ℤ, cexp (-π * z * (x + n) ^ 2) =

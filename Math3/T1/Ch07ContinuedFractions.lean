@@ -142,10 +142,12 @@ theorem legendre_criterion {x : ℝ} {q : ℚ} (h : |x - q| < 1 / (2 * (q.den : 
     ∃ n, q = convergentBook x n :=
   Real.exists_rat_eq_convergent h
 
-/-- **Proposition (Hurwitz's theorem, first part).** An irrational `x` has infinitely many
-fractions `p / q` with `|x - p / q| < 1 / (√5 q^2)`.
+/-- **Proposition (Hurwitz's theorem).** An irrational `x` has infinitely many fractions `p / q`
+with `|x - p / q| < 1 / (√5 q^2)`.
 
-In Lean: Mathlib's `Real.infinite_rat_abs_sub_lt_one_div_sqrt_five_mul_den_sq_of_irrational`. -/
+In Lean: Mathlib's `Real.infinite_rat_abs_sub_lt_one_div_sqrt_five_mul_den_sq_of_irrational`.
+
+Partial: That for the golden ratio `φ` no larger constant can take the place of `√5` is left out. -/
 @[book "prop:cfr-hurwitz"]
 theorem hurwitz {x : ℝ} (hx : Irrational x) :
     {q : ℚ | |x - q| < 1 / (√5 * (q.den : ℝ) ^ 2)}.Infinite :=

@@ -176,9 +176,10 @@ compression. Then at each moment:
 3. a root of rank `r` has at least `2 ^ r` nodes in its tree;
 4. `rank(x) ≤ ⌊log₂ n⌋` for each node `x`.
 
-In Lean: part 1 for the structure of Batteries, which keeps it as an invariant, and parts 3
-and 4 for the trees of `DsuRankTree`, where the root has the largest rank. Part 2 is not
-stated. -/
+In Lean: part 1 for the structure of Batteries, which keeps it as an invariant, and parts 3 and 4
+for the trees of `DsuRankTree`, where the root has the largest rank.
+
+Partial: Part 2, how the ranks change over time, is left out. -/
 @[book "prop:dsu-rank-properties"]
 theorem dsu_rank_properties :
     (∀ (u : DsuDisjointSets) (i : ℕ), u.parent i ≠ i → u.rank i < u.rank (u.parent i)) ∧

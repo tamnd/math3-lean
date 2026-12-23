@@ -100,9 +100,10 @@ theorem lmmConst_zero_one {k : ℕ} (M : LmmMethod k) :
 /-- Consistency (`prop:lmm-consistency`): the conditions `ρ(1) = 0` and `ρ'(1) = σ(1)` of a
 consistent method hold if and only if `C_0 = C_1 = 0`.
 
-In Lean: the equivalence with order at least 1 rests on the order conditions
-`thm:lmm-order-conditions`, and the bound `|τ_{n+k}| ≤ c h ω(k h)` of part 2 is not stated. -/
-@[book "prop:lmm-consistency"]
+In Lean: the first equivalence of part 1.
+
+Partial: That consistency is the same as order at least `1`, and part 2 with the bound
+`|τ_{n+k}| ≤ c h ω(k h)`, are left out. -/
 theorem lmm_consistency {k : ℕ} (M : LmmMethod k) :
     ((lmmRho M).eval 1 = 0 ∧ (derivative (lmmRho M)).eval 1 = (lmmSigma M).eval 1) ↔
       lmmConst M 0 = 0 ∧ lmmConst M 1 = 0 := by

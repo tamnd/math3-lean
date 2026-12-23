@@ -117,9 +117,10 @@ is admissible for a fragment when all attachments of the fragment lie on the bou
 face.
 
 In Lean: the fragment `B` is a subgraph of `G`. In the second kind `D` is the vertex set of a
-connected component `C` of `G[V \ V(H)]`, the vertices of `B` are `D` and the vertices of `H` with
-a neighbour in `D`, and the edges of `B` are the edges of `G` with an end in `D`. The admissible
-faces are not stated, since there are no plane drawings here. -/
+connected component `C` of `G[V \ V(H)]`, the vertices of `B` are `D` and the vertices of `H` with a
+neighbour in `D`, and the edges of `B` are the edges of `G` with an end in `D`.
+
+Partial: The admissible faces of a drawing of `H` are left out. -/
 @[book "def:kur-fragment"]
 def IsFragmentBook (G : SimpleGraph V) (H B : G.Subgraph) : Prop :=
   (∃ u v, ∃ huv : G.Adj u v, ¬ H.Adj u v ∧ u ∈ H.verts ∧ v ∈ H.verts ∧

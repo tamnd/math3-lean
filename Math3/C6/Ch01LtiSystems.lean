@@ -73,8 +73,8 @@ noncomputable def ltisConv (x h : LtisSignal) : LtisSignal :=
 /-- The rules `δ * x = x` and `h * x = x * h` of the convolution.
 
 In Lean: part (b) without the linearity, for all signals, with the sums `∑'` on both sides.
-Parts (a), (c) and (d) and the linearity are not stated. -/
-@[book "prop:ltis-convolution-rules"]
+
+Partial: Part (a), Young's inequality, parts (c) and (d), and the linearity are left out. -/
 theorem ltis_convolution_rules (h x : LtisSignal) :
     ltisConv ltisDelta x = x ∧ ltisConv h x = ltisConv x h := by
   refine ⟨funext fun n => ?_, funext fun n => ?_⟩
@@ -103,7 +103,9 @@ def LtisStable (h : LtisSignal) : Prop :=
 
 /-- A filter is stable if and only if its impulse response is in `ℓ¹`.
 
-In Lean: the first sentence. The norm of the map `x ↦ x * h` on `ℓ^∞` is not stated. -/
+In Lean: the first sentence.
+
+Partial: The norm of the map `x ↦ x * h` on `ℓ^∞` is left out. -/
 @[book "thm:ltis-stability"]
 theorem ltis_stability (h : LtisSignal) : LtisStable h ↔ Summable fun n => ‖h n‖ := by
   constructor
@@ -133,15 +135,18 @@ theorem ltis_stability (h : LtisSignal) : LtisStable h ↔ Summable fun n => ‖
 /-- The transform `x̂ ω = ∑ n, x n e^{-inω}` of a signal, and the frequency response `ĥ` of a
 filter with the impulse response `h`.
 
-In Lean: the sum `∑'` for `x ∈ ℓ¹`. The limit in `L²` for `x ∈ ℓ²` is not stated. -/
+In Lean: the sum `∑'` for `x ∈ ℓ¹`.
+
+Partial: The limit in `L²` for `x ∈ ℓ²` is left out. -/
 @[book "def:ltis-frequency-response"]
 noncomputable def ltisTransform (x : LtisSignal) (ω : ℝ) : ℂ :=
   ∑' n : ℤ, x n * exp (-(I * n * ω))
 
 /-- Tones are eigenvectors: `h * e_ω = ĥ ω e_ω`, and `ĥ (-ω) = conj (ĥ ω)` for a real `h`.
 
-In Lean: part (a), and the first sentence of part (c), with the sums `∑'`. Part (b) and the
-output of `cos ω n` are not stated. -/
+In Lean: part (a), and the first sentence of part (c), with the sums `∑'`.
+
+Partial: Part (b) and the output of `cos ω n` are left out. -/
 @[book "prop:ltis-eigenvectors"]
 theorem ltis_eigenvectors (h : LtisSignal) (ω : ℝ) :
     ltisConv h (fun n : ℤ => exp (I * ω * n)) =
@@ -176,8 +181,10 @@ noncomputable def ltisCorr (x y : LtisSignal) (k : ℤ) : ℂ :=
 
 /-- The autocorrelation has `r_x 0 = ‖x‖²` and `r_x (-k) = conj (r_x k)`.
 
-In Lean: part (a), with the sums `∑'`. Parts (b) and (c) are not stated. -/
-@[book "prop:ltis-autocorrelation"]
+In Lean: part (a), with the sums `∑'`.
+
+Partial: Part (b), the transform of `r_x`, and part (c), the bound `|r_x[k]| ≤ r_x[0]`, are left
+out. -/
 theorem ltis_autocorrelation (x : LtisSignal) (k : ℤ) :
     ltisCorr x x 0 = ∑' n, ((‖x n‖ ^ 2 : ℝ) : ℂ) ∧ ltisCorr x x (-k) = conj (ltisCorr x x k) := by
   refine ⟨?_, ?_⟩

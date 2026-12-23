@@ -62,8 +62,9 @@ theorem alexander {S : Set (Set X)} (hS : ‹TopologicalSpace X› = generateFro
 abbrev CantorCubeBook (J : Type*) : Type _ :=
   J → Bool
 
-/-- Each Cantor cube is a compact Hausdorff space. The homeomorphism of `{0, 1}^ℕ` with the Cantor
-set is not stated here. -/
+/-- Each Cantor cube is a compact Hausdorff space.
+
+Partial: The homeomorphism of `{0, 1}^ℕ` with the Cantor set is left out. -/
 @[book "thm:tych-cantor-cube"]
 theorem cantor_cube (J : Type*) : CompactSpace (CantorCubeBook J) ∧ T2Space (CantorCubeBook J) :=
   ⟨inferInstance, inferInstance⟩
@@ -88,9 +89,9 @@ def IsStoneCechBook {X : Type u} [TopologicalSpace X] {K : Type u} [TopologicalS
     ∀ (Z : Type u) [TopologicalSpace Z] [CompactSpace Z] [T2Space Z] (f : X → Z), Continuous f →
       ∃! g : K → Z, Continuous g ∧ g ∘ ι = f
 
-/-- Each completely regular space `X` has a Stone-Čech compactification, `StoneCech X` of
-Mathlib. The uniqueness up to a homeomorphism is not stated here. -/
-@[book "thm:tych-stone-cech"]
+/-- Each completely regular space `X` has a Stone-Čech compactification, `StoneCech X` of Mathlib.
+
+Partial: The uniqueness up to a homeomorphism is left out. -/
 theorem stone_cech {X : Type u} [TopologicalSpace X] (hX : IsCompletelyRegularBook X) :
     IsStoneCechBook (stoneCechUnit : X → StoneCech X) := by
   obtain ⟨_, _⟩ := isCompletelyRegularBook_iff.mp hX

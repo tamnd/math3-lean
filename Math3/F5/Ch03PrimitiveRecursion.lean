@@ -171,8 +171,9 @@ theorem precAck_eqns (m n : ℕ) :
       precAck (m + 1) (n + 1) = precAck m (precAck (m + 1) n) :=
   ⟨ack_zero n, ack_succ_zero m, ack_succ_succ m n⟩
 
-/-- The Ackermann-Péter function is a total computable function (part 2). Part 1, on the runs of
-the stack algorithm, is not stated. -/
+/-- The Ackermann-Péter function is a total computable function (part 2).
+
+Partial: Part 1, on the runs of the stack algorithm, is left out. -/
 @[book "prop:prec-ackermann-computable"]
 theorem prec_ackermann_computable : Computable₂ precAck := computable₂_ack
 

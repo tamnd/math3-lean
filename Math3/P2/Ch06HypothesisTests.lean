@@ -154,7 +154,9 @@ end Power
 with `E_0 φ(X) ≤ α`.
 
 In Lean: part 2, with the densities `f_0` and `f_1` for a measure `ν`, so that
-`E_i φ(X) = ∫ φ f_i dν`. Part 1 is not stated. -/
+`E_i φ(X) = ∫ φ f_i dν`.
+
+Partial: Part 1, that there is a test of this form with the size `α`, is left out. -/
 @[book "thm:hyt-neyman-pearson"]
 theorem hyt_neyman_pearson {𝒳 : Type*} [MeasurableSpace 𝒳] {ν : Measure 𝒳} {f₀ f₁ : 𝒳 → ℝ}
     {k α : ℝ} (hk : 0 ≤ k) {φs φ : 𝒳 → ℝ} (hφ : HytRandomized φ)

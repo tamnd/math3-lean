@@ -28,8 +28,10 @@ def ClsOrderNine : Prop :=
 theorem clsOrderNine : ClsOrderNine := by
   sorry
 
-/-- **Exercise (order 21), first part.** Show that `2` has order 3 in the unit group `U(7)`. -/
-@[book "exr:cls-order-21"]
+/-- **Exercise (order 21).** Show that `2` has order 3 in the unit group `U(7)`.
+
+Partial: This is a piece of task 1. That `φ` is a homomorphism, that `G` is not abelian, and tasks 2
+and 3 are left out. -/
 def ClsOrder21 : Prop :=
   ∀ u : (ZMod 7)ˣ, (u : ZMod 7) = 2 → orderOf u = 3
 
@@ -37,8 +39,11 @@ def ClsOrder21 : Prop :=
 theorem clsOrder21 : ClsOrder21 := by
   sorry
 
-/-- **Exercise (order 2p), last part.** Let `p` be an odd prime and `G` a group of order `2p`
-with exactly one element of order 2. Show that `G` is cyclic. -/
+/-- **Exercise (order 2p).** Let `p` be an odd prime and `G` a group of order `2p` with exactly one
+element of order 2. Show that `G` is cyclic.
+
+Partial: This is the last task, that `G` is cyclic. That there are either one or `p` elements of
+order 2, and that the element of order 2 is central, are not proved in Lean. -/
 @[book "exr:cls-two-p"]
 def ClsTwoP : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (G : Type) [Group G], p ≠ 2 → Nat.card G = 2 * p →

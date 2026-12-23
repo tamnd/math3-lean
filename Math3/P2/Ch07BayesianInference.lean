@@ -149,7 +149,9 @@ end Posterior
 /-- In the beta-binomial model, the posterior mean is
 `E(p | k) = (a + k)/(a + b + n) = w_n k/n + (1 - w_n) a/(a + b)`, `w_n = n/(a + b + n)`.
 
-In Lean: the identity of the two forms of the posterior mean, for `a, b, n > 0`. -/
+In Lean: the identity of the two forms of the posterior mean, for `a, b, n > 0`.
+
+Partial: That `(a + k)/(a + b + n)` is the mean of the posterior law is left out. -/
 @[book "prop:conj-posterior-mean-weights"]
 theorem conj_posterior_mean_weights {a b n : ℝ} (ha : 0 < a) (hb : 0 < b) (hn : 0 < n) (k : ℝ) :
     (a + k) / (a + b + n) =
@@ -225,8 +227,10 @@ theorem conj_post_sq_loss (post : Measure ℝ) [IsProbabilityMeasure post] (h : 
 value is the posterior variance.
 2. The estimator `δ*(x) = E(θ | x)` is a Bayes estimator for the squared loss.
 
-In Lean: part 1, for the posterior law `post`. -/
-@[book "thm:conj-posterior-mean-optimal"]
+In Lean: part 1, for the posterior law `post`.
+
+Partial: Part 2, that the posterior mean `δ*(x)` is a Bayes estimator for the squared loss, is left
+out. -/
 theorem conj_posterior_mean_optimal (post : Measure ℝ) [IsProbabilityMeasure post]
     (h : MemLp id 2 post) (a : ℝ) :
     conjPostLoss post conjSqLoss (∫ θ, θ ∂post) ≤ conjPostLoss post conjSqLoss a ∧

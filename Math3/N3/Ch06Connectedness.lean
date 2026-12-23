@@ -175,7 +175,9 @@ theorem component_eq (x : X) : component x = connectedComponent x :=
 3. Each connected subset of `X` lies in one component.
 4. Each component is closed. If there are finitely many components, each of them is also open.
 
-In Lean: part 3 is for nonempty connected sets, and part 4 is the closed part only. -/
+In Lean: part 3 is for nonempty connected sets.
+
+Partial: That each component is open when there are finitely many components is left out. -/
 @[book "thm:mcon-components"]
 theorem components (x y : X) :
     (IsPreconnected (connectedComponent x) ∧
@@ -237,8 +239,9 @@ theorem path_connected {s : Set X} (hs : IsPathConnected s) : IsConnected s :=
 /-- Let `U ⊆ ℝ^n` be open and connected. Then any two points of `U` are joined by a polygonal
 path in `U`. In particular, `U` is path-connected.
 
-In Lean: the path-connected part only. -/
-@[book "thm:mcon-open-path-connected"]
+In Lean: `U` is path-connected.
+
+Partial: The polygonal path between two points is left out. -/
 theorem open_path_connected {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     (hc : IsConnected U) : IsPathConnected U :=
   hU.isConnected_iff_isPathConnected.mp hc
@@ -255,7 +258,9 @@ def IsCutPoint (p : X) : Prop :=
 homeomorphic, and they have the same number of components. In particular, if `X` is connected,
 then `p` is a cut point of `X` exactly when `h(p)` is a cut point of `Y`.
 
-In Lean: the count of components is left out. -/
+In Lean: the two complements are homeomorphic, and `p` is a cut point if and only if `h(p)` is one.
+
+Partial: That the two complements have the same number of components is left out. -/
 @[book "prop:mcon-cut-points"]
 theorem cut_points (h : X ≃ₜ Y) (p : X) :
     Nonempty (({p}ᶜ : Set X) ≃ₜ ({h p}ᶜ : Set Y)) ∧ (IsCutPoint p ↔ IsCutPoint (h p)) := by

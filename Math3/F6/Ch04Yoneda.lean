@@ -37,8 +37,9 @@ open CategoryTheory Limits Opposite
 /-- **Theorem (Cayley's theorem, exact form).** A bijection `σ` of a group `G` commutes with
 every right multiplication exactly when `σ` is the left multiplication by `σ 1`.
 
-In Lean: the bijection is an `Equiv.Perm G`. The group isomorphism from `G` onto the group of
-these bijections is not stated. -/
+In Lean: the bijection is an `Equiv.Perm G`.
+
+Partial: The group isomorphism from `G` onto the group of these bijections is left out. -/
 @[book "thm:yon-cayley"]
 theorem perm_commute_mul_right_iff {G : Type u} [Group G] (σ : Equiv.Perm G) :
     (∀ k x : G, σ (x * k) = σ x * k) ↔ ∀ x, σ x = σ 1 * x := by
@@ -322,8 +323,9 @@ noncomputable def representableByOfUniversal {C : Type u} [Category.{v} C]
 element of a presheaf `F` exactly when there is a representation of `F` by `A` that sends `1_A`
 to `a`.
 
-In Lean: a representation is a structure `F.RepresentableBy A`. The covariant form is not
-stated. -/
+In Lean: a representation is a structure `F.RepresentableBy A`.
+
+Partial: The covariant form is left out. -/
 @[book "prop:yon-universal"]
 theorem isUniversalElement_iff {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type v) (A : C)
     (a : F.obj (op A)) :
@@ -341,7 +343,9 @@ theorem isUniversalElement_iff {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Ty
 `(B, b)` of a presheaf `F`, there is exactly one `h : A → B` with `F(h)(b) = a`, and it is an
 isomorphism.
 
-In Lean: the covariant form is not stated. -/
+In Lean: the statement is for a presheaf, that is a contravariant functor to `Set`.
+
+Partial: The covariant form is left out. -/
 @[book "thm:yon-unique"]
 theorem universalElement_unique {C : Type u} [Category.{v} C] {F : Cᵒᵖ ⥤ Type w} {A B : C}
     {a : F.obj (op A)} {b : F.obj (op B)} (ha : IsUniversalElementBook F A a)
@@ -375,8 +379,9 @@ abbrev PresheafElementsBook {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type 
 `G : C → Set`, the initial objects of the category of elements of `G` are exactly the universal
 elements of `G`.
 
-In Lean: the presheaf form, and the criterion for representability, are not stated. -/
-@[book "thm:yon-elements"]
+In Lean: the statement is for a functor from `C` to `Set`.
+
+Partial: The form for a presheaf and the criterion for representability are left out. -/
 theorem nonempty_isInitial_elements_iff {C : Type u} [Category.{v} C] (G : C ⥤ Type w) (A : C)
     (a : G.obj A) : Nonempty (IsInitial (G.elementsMk A a)) ↔ IsCouniversalElementBook G A a := by
   constructor

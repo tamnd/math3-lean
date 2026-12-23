@@ -294,10 +294,10 @@ theorem closure_filters :
       exact t2_iff_nhds.mpr fun {x y} hxy => h _ hxy x y inf_le_left inf_le_right
 
 /-- 1. A net converges to `p` exactly when its filter of tails converges to `p`, and `p` is a
-cluster point of the net exactly when it is a cluster point of its filter of tails. 4. The filter
-of tails of a subnet contains the filter of tails of the net. Parts 2 and 3, about the net of a
-filter, are not stated here. -/
-@[book "thm:fil-nets-filters"]
+cluster point of the net exactly when it is a cluster point of its filter of tails. 4. The
+filter of tails of a subnet contains the filter of tails of the net.
+
+Partial: Parts 2 and 3, on the net of a filter, are left out. -/
 theorem nets_filters {D : Type u} [Preorder D] (hD : IsDirectedBook D) (x : D → X) (p : X) :
     (NetTendstoBook x p ↔ map x atTop ≤ 𝓝 p) ∧
     (IsNetClusterPtBook x p ↔ ClusterPt p (map x atTop)) ∧

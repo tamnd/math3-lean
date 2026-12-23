@@ -58,7 +58,8 @@ noncomputable def gcvMean (W : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := W.trace / 2
 `K = (eg - f^2)/(EG - F^2)` and `H = (eG - 2fF + gE)/(2(EG - F^2))`.
 
 In Lean: for the matrix `W = M⁻¹ B`, the negative of the matrix of `thm:gmap-weingarten`.
-The smoothness of `K` and `H` is not stated. -/
+
+Partial: The smoothness of `K` and `H` is left out. -/
 @[book "thm:gcv-formulas"]
 theorem gcv_formulas {E F G e f g : ℝ} (hD : E * G - F ^ 2 ≠ 0) :
     gcvGauss !![(e * G - f * F) / (E * G - F ^ 2), (f * G - g * F) / (E * G - F ^ 2);
@@ -79,8 +80,9 @@ theorem gcv_formulas {E F G e f g : ℝ} (hD : E * G - F ^ 2 ≠ 0) :
 /-- Principal curvatures from `K` and `H`: at each point `H^2 ≥ K`, with equality exactly at the
 umbilical points, and `k_{1,2} = H ± √(H^2 - K)`.
 
-In Lean: for `k₂ ≤ k₁`, `K = k₁ k₂` and `H = (k₁ + k₂)/2`. The continuity and smoothness of `k₁`
-and `k₂` are not stated. -/
+In Lean: for `k₂ ≤ k₁`, `K = k₁ k₂` and `H = (k₁ + k₂)/2`.
+
+Partial: The continuity and smoothness of `k₁` and `k₂` are left out. -/
 @[book "prop:gcv-principal-from-kh"]
 theorem gcv_principal_from_kh {k₁ k₂ : ℝ} (h : k₂ ≤ k₁) :
     k₁ * k₂ ≤ ((k₁ + k₂) / 2) ^ 2 ∧ (((k₁ + k₂) / 2) ^ 2 = k₁ * k₂ ↔ k₁ = k₂) ∧
@@ -209,9 +211,11 @@ def gcvParallel (S : Set (Fin 3 → ℝ)) (N : (Fin 3 → ℝ) → Fin 3 → ℝ
 /-- Curvatures of a parallel surface: in a chart with the chart normal,
 `x^t_u × x^t_v = (1 - 2Ht + Kt^2) x_u × x_v`.
 
-In Lean: at one point, with `x^t_u = x_u + t N_u`, `x^t_v = x_v + t N_v` and the matrix `W` of
-the shape operator. The principal curvatures `k_i/(1 - tk_i)` of `S^t` are not stated. -/
-@[book "prop:gcv-parallel"]
+In Lean: at one point, with `x^t_u = x_u + t N_u`, `x^t_v = x_v + t N_v` and the matrix `W` of the
+shape operator.
+
+Partial: The regularity of the parallel surface, its principal curvatures `k_i/(1 - tk_i)`, and the
+formulas for `K^t` and `H^t` are left out. -/
 theorem gcv_parallel {xu xv Nu Nv : Fin 3 → ℝ} {w₁₁ w₁₂ w₂₁ w₂₂ : ℝ} (t : ℝ)
     (hu : Nu = -(w₁₁ • xu + w₂₁ • xv)) (hv : Nv = -(w₁₂ • xu + w₂₂ • xv)) :
     (xu + t • Nu) ⨯₃ (xv + t • Nv) =
@@ -240,7 +244,8 @@ corners `x_l`, find the angle `θ` at `x_l`, subtract `θ` from `D_l`, and add a
 of the triangle to `A_l`. Return `A_i` and `D_i`. Then `D_i/A_i` approximates `K`.
 
 In Lean: the pair `(D_l, A_l)` at the vertex `l`, for the vertices `X` and a list of triangles.
-The vector `L_i` and the estimate of `H` are left out. -/
+
+Partial: The vector `L_i` and the estimate of `H` are left out. -/
 @[book "alg:gcv-discrete"]
 noncomputable def gcvDiscreteAlg {n : ℕ} (X : Fin n → Fin 3 → ℝ)
     (T : List (Fin n × Fin n × Fin n)) (l : Fin n) : ℝ × ℝ :=

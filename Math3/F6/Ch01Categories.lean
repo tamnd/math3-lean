@@ -62,8 +62,8 @@ theorem category_axioms {C : Type u} [Category.{v} C] {W X Y Z : C} (f : W ⟶ X
 end have the same composite.
 
 In Lean: the commutative square, Mathlib's `CommSq f g h i`, which says `f ≫ h = g ≫ i`.
-Diagrams of other shapes are not stated. -/
-@[book "def:cat-commutative-diagram"]
+
+Partial: The commutative diagrams of other shapes are left out. -/
 abbrev CommSquareBook {C : Type u} [Category.{v} C] {W X Y Z : C} (f : W ⟶ X) (g : W ⟶ Y)
     (h : X ⟶ Z) (i : Y ⟶ Z) : Prop :=
   CommSq f g h i
@@ -330,8 +330,9 @@ theorem isSplit_iff {C : Type u} [Category.{v} C] {X Y : C} (f : X ⟶ Y) :
 /-- **Proposition (splitting in `Set`).** In `Set`, every injective function with a nonempty
 source is a split monomorphism, and every surjective function is a split epimorphism.
 
-In Lean: the axiom of choice is part of the logic of Lean, so the equivalence of the second part
-with the axiom of choice is not stated. -/
+In Lean: the second statement holds, since the axiom of choice is part of the logic of Lean.
+
+Partial: The equivalence of the second statement with the axiom of choice is left out. -/
 @[book "prop:cat-split-choice"]
 theorem types_split {X Y : Type u} (f : X ⟶ Y) :
     (Function.Injective f → Nonempty X → IsSplitMono f) ∧
@@ -428,7 +429,9 @@ abbrev FullSubcategoryBook {C : Type u} [Category.{v} C] (P : ObjectProperty C) 
 /-- **Proposition (the sets do not form a set).** The objects of `Set` do not form a set.
 
 In Lean: the types of the universe `u` do not form a type of the universe `u`, Mathlib's
-`not_small_type`. The cases of `Grp`, `Ring`, `Vect_K` and `Top` are not stated. -/
+`not_small_type`.
+
+Partial: The cases of `Grp`, `Ring`, `Vect_K` and `Top` are left out. -/
 @[book "prop:cat-no-set-of-sets"]
 theorem not_small_types : ¬Small.{u} (Type u) :=
   not_small_type.{u, u}

@@ -38,7 +38,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A solution `x` of `x' = f(x)` is periodic if it is defined on `ℝ`, it is not constant, and
 there is a `T > 0` with `x(t + T) = x(t)` for all `t`.
 
-In Lean: the smallest such `T`, the period, is not part of the definition. -/
+In Lean: the period `T` is any number with this property.
+
+Partial: The period as the smallest such `T` is left out. -/
 @[book "def:pbt-periodic-orbit"]
 def IsPeriodicSolBook (f : E → E) (x : ℝ → E) : Prop :=
   (∀ t, HasDerivAt x (f (x t)) t) ∧ (∃ s t, x s ≠ x t) ∧ ∃ T > 0, ∀ t, x (t + T) = x t
@@ -57,7 +59,9 @@ def IsLimitCycleBook (f : E → E) (Γ : Set E) : Prop :=
 /-- A limit cycle `Γ` is attracting if it has a neighbourhood `U` such that
 `dist(φ_t(ξ), Γ) → 0` as `t → ∞` for each `ξ ∈ U`.
 
-In Lean: the solution from `ξ` exists for all `t ≥ 0`. A repelling limit cycle is not stated. -/
+In Lean: the solution from `ξ` exists for all `t ≥ 0`.
+
+Partial: The repelling limit cycle is left out. -/
 @[book "def:pbt-limit-cycle"]
 def IsAttractingCycleBook (f : E → E) (J : E → Set ℝ) (φ : ℝ → E → E) (Γ : Set E) : Prop :=
   IsLimitCycleBook f Γ ∧ ∃ U ∈ 𝓝ˢ Γ, ∀ ξ ∈ U,
@@ -83,8 +87,10 @@ omit [NormedSpace ℝ E] in
 /-- Let the solution of `ξ` lie in a compact set `K` for all `t ≥ 0`. Then `ω(ξ)` is a nonempty,
 compact, connected and invariant subset of `K`, and `dist(φ_t(ξ), ω(ξ)) → 0` as `t → ∞`.
 
-In Lean: the first part, `ω(ξ)` is nonempty and lies in `K`. -/
-@[book "thm:pbt-limit-set"]
+In Lean: the first part, `ω(ξ)` is nonempty and lies in `K`.
+
+Partial: That `ω(ξ)` is compact, connected and invariant, and that the distance from the solution to
+`ω(ξ)` tends to `0`, is left out. -/
 theorem omegaLimit_nonempty_subset_book (φ : ℝ → E → E) (ξ : E) (K : Set E) (hK : IsCompact K)
     (hφ : ∀ t ≥ 0, φ t ξ ∈ K) :
     (omegaLimitBook φ ξ).Nonempty ∧ omegaLimitBook φ ξ ⊆ K := by

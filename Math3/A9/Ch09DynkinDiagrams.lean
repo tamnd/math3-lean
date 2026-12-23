@@ -40,12 +40,13 @@ noncomputable abbrev dynkCartanMatrix {P : RootPairing ι R M N} [P.IsCrystallog
     (b : P.Base) : Matrix b.support b.support ℤ :=
   b.cartanMatrix
 
-/-- **Theorem (the Cartan matrix determines the root system).** If two bases `b` and `b₂` of
-reduced root systems have the same Cartan matrix along a bijection `e` of the simple roots, then
-the root systems are isomorphic. That the isomorphism is the linear map with `α_i ↦ α'_{e i}` is
-not stated.
+/-- **Theorem (the Cartan matrix determines the root system).** If two bases `b` and `b₂` of reduced
+root systems have the same Cartan matrix along a bijection `e` of the simple roots, then the
+root systems are isomorphic.
 
-In Lean: Mathlib's `RootPairing.Base.equivOfCartanMatrixEq`. -/
+In Lean: Mathlib's `RootPairing.Base.equivOfCartanMatrixEq`.
+
+Partial: That the isomorphism is the linear map with `α_i ↦ α'_{e i}` is left out. -/
 @[book "thm:dynk-cartan-determines"]
 theorem dynk_cartan_determines [Finite ι] {P : RootPairing ι R M N} [P.IsRootSystem]
     [P.IsCrystallographic] [P.IsReduced] (b : P.Base) {ι₂ M₂ N₂ : Type*} [Finite ι₂]
@@ -56,14 +57,15 @@ theorem dynk_cartan_determines [Finite ι] {P : RootPairing ι R M N} [P.IsRootS
     Nonempty (P.Equiv P₂) :=
   ⟨b.equivOfCartanMatrixEq b₂ e he⟩
 
-/-- **Proposition (determinants of Cartan matrices), in part.** A Cartan matrix has a positive
-determinant, and the Cartan matrices of the types `E₆`, `E₇`, `E₈`, `F₄` and `G₂` have the
-determinants `3`, `2`, `1`, `1` and `1`. The positive principal minors and the determinants of the
-types `A_n` to `D_n` are not stated.
+/-- **Proposition (determinants of Cartan matrices).** A Cartan matrix has a positive determinant,
+and the Cartan matrices of the types `E₆`, `E₇`, `E₈`, `F₄` and `G₂` have the determinants `3`,
+`2`, `1`, `1` and `1`.
 
 In Lean: Mathlib's `Matrix.IsFiniteCartan.det_pos` and `CartanMatrix.E₆_det` and its
-companions. -/
-@[book "prop:dynk-det"]
+companions.
+
+Partial: The positive principal minors and the determinants of the types `A_n` to `D_n` are left
+out. -/
 theorem dynk_det [Finite ι] [DecidableEq ι] {P : RootPairing ι R M N} [P.IsRootSystem]
     [P.IsCrystallographic] (b : P.Base) :
     0 < b.cartanMatrix.det ∧ (CartanMatrix.E 6).det = 3 ∧ (CartanMatrix.E 7).det = 2 ∧
@@ -85,12 +87,12 @@ noncomputable def dynkDiagram [DecidableEq ι] {P : RootPairing ι R M N} [P.IsC
     (b : P.Base) : Matrix b.support b.support ℕ × (b.support → b.support → Prop) :=
   (dynkCoxeterGraph b, fun i j => b.cartanMatrix i j < -1)
 
-/-- **Proposition (connected diagrams), in part.** The Cartan matrix of a base of an irreducible
-root system is indecomposable, so its Dynkin diagram is connected. The converse and the
-components of the diagram of a reducible system are not stated.
+/-- **Proposition (connected diagrams).** The Cartan matrix of a base of an irreducible root system
+is indecomposable, so its Dynkin diagram is connected.
 
-In Lean: Mathlib's `RootPairing.Base.cartanMatrix_isIndecomposable`. -/
-@[book "prop:dynk-connected"]
+In Lean: Mathlib's `RootPairing.Base.cartanMatrix_isIndecomposable`.
+
+Partial: The converse and the components of the diagram of a reducible system are left out. -/
 theorem dynk_connected [Finite ι] {P : RootPairing ι R M N} [P.IsCrystallographic]
     [P.IsReduced] [P.IsIrreducible] (b : P.Base) :
     b.cartanMatrix.IsIndecomposable :=

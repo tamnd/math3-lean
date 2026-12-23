@@ -213,9 +213,10 @@ theorem flw_reach_stays {N : FlwNetwork V} {f : V → V → ℝ} {S : Finset V} 
 
 In particular, the largest value of a flow equals the least capacity of a cut.
 
-In Lean: the conditions 2 and 3 are equivalent, and 3 implies 1. That 1 implies 2 needs
-augmenting along a path, which is not stated here. -/
-@[book "thm:flw-max-flow-min-cut"]
+In Lean: the conditions 2 and 3 are equivalent, and 3 implies 1.
+
+Partial: That 1 implies 2, which needs augmenting along a path, is left out, and with it the
+equality of the largest flow and the least cut. -/
 theorem flw_max_flow_min_cut {N : FlwNetwork V} {f : V → V → ℝ} (hf : FlwIsFlow N f) :
     (¬ FlwHasAugPath N f ↔ ∃ S, FlwIsCut N S ∧ flwValue N f = flwCutCap N S) ∧
     ((∃ S, FlwIsCut N S ∧ flwValue N f = flwCutCap N S) →
@@ -289,9 +290,11 @@ flow from `s*` to `t*` has the value `D`. This happens exactly when
 `∑_{v ∈ A} d(v) ≤ c(V \ A, A)` for each set `A ⊆ V`. If all capacities and demands are
 integers and a circulation exists, then an integral circulation exists.
 
-In Lean: a circulation exists only if `∑_v d(v) = 0` and `∑_{v ∈ A} d(v) ≤ c(V \ A, A)` for
-each set `A`. The converse and the flow network are not stated. -/
-@[book "prop:flw-circulation"]
+In Lean: a circulation exists only if `∑_v d(v) = 0` and `∑_{v ∈ A} d(v) ≤ c(V \ A, A)` for each set
+`A`.
+
+Partial: The converse, the flow network with `s*` and `t*`, and the integral circulation are left
+out. -/
 theorem flw_circulation {c : V → V → ℝ} {d : V → ℝ} {f : V → V → ℝ}
     (hf : FlwIsCirculation c d f) :
     ∑ v, d v = 0 ∧ ∀ A : Finset V, ∑ v ∈ A, d v ≤ flwSum c Aᶜ A := by

@@ -61,10 +61,10 @@ theorem blw_plane_unique {a : Fin 2 → k} (ha : a ≠ 0) {q : PvarSpace k 1}
 /-- The blow-up of the plane: `σ : B → 𝔸²` is surjective, and over each point `a ≠ 0` it has
 exactly one point, so that `σ` is a bijection of `B ∖ E` onto `𝔸² ∖ {0}`.
 
-In Lean: only the surjectivity and the bijectivity over `𝔸² ∖ {0}`; part 1 (`B` is a smooth
-irreducible surface), the inverse as a morphism, and part 3 (`E ≅ ℙ¹` and `B` is the closure of
-`B ∖ E`) are not stated. -/
-@[book "prop:blw-plane"]
+In Lean: `σ` is surjective, and each `a ≠ 0` has exactly one point above it.
+
+Partial: Part 1 (`B` is a smooth irreducible surface), the isomorphism in part 2, whose inverse is a
+morphism, and part 3 (`E ≅ ℙ¹` and `B` is the closure of `B ∖ E`) are left out. -/
 theorem blw_plane (a : Fin 2 → k) :
     (∃ q : PvarSpace k 1, (a, q) ∈ blwPlane) ∧
       (a ≠ 0 → ∃! q : PvarSpace k 1, (a, q) ∈ blwPlane) := by
@@ -97,7 +97,9 @@ noncomputable def blwLowest (f : MvPolynomial (Fin n) k) : MvPolynomial (Fin n) 
 
 /-- The tangent cone `C₀X = {v : f_*(v) = 0 for all f ∈ I(X), f ≠ 0}` of `X ⊆ 𝔸ⁿ` at `0`.
 
-In Lean: at the origin; a point `p ≠ 0` is first moved to the origin, and this is not stated. -/
+In Lean: the tangent cone at the origin.
+
+Partial: The tangent cone at another point `p`, which is first moved to the origin, is left out. -/
 @[book "def:blw-tangent-cone"]
 def blwTangentCone (X : Set (Fin n → k)) : Set (Fin n → k) :=
   {v | ∀ f ∈ vanishingIdeal k X, f ≠ 0 → eval v (blwLowest f) = 0}
@@ -106,8 +108,10 @@ def blwTangentCone (X : Set (Fin n → k)) : Set (Fin n → k) :=
 field of fractions. Both are `k`-subspaces of the field of fractions, and the quotient is
 `𝒪' / (𝒪' ∩ 𝒪) = 𝒪'/𝒪`.
 
-In Lean: `𝒪` is any domain that is a `k`-algebra; the local ring of a plane curve at `p` is not
-stated. -/
+In Lean: `𝒪` is any domain that is a `k`-algebra.
+
+Partial: The local rings that are not domains, as at a point where two components of the curve meet,
+are left out. -/
 @[book "def:blw-delta"]
 noncomputable def blwDelta (O : Type*) [CommRing O] [IsDomain O] [Algebra k O] : ℕ∞ :=
   let O' : Submodule k (FractionRing O) :=

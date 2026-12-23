@@ -130,8 +130,9 @@ variable [MeasurableSpace 𝒳]
 /-- The **Fisher information** of one observation is `I(θ) = E_θ[S(θ; X)²] = Var_θ S(θ; X)`.
 The information of a sample `X_1, ..., X_n` is `I_n(θ) = Var_θ S_n(θ)`.
 
-In Lean: `mleFisher P f θ` is `E_θ[S(θ; X)²]`. The equality with the variance uses the mean
-of the score and is not stated. -/
+In Lean: `mleFisher P f θ` is `E_θ[S(θ; X)²]`.
+
+Partial: That `E_θ[S(θ; X)²]` is the variance of the score is left out. -/
 @[book "def:mle-fisher-information"]
 def mleFisher (P : ℝ → Measure 𝒳) (f : ℝ → 𝒳 → ℝ) (θ : ℝ) : ℝ :=
   ∫ x, mleScore f θ x ^ 2 ∂P θ
@@ -155,8 +156,9 @@ def MleEfficient (P : ℝ → Measure (Fin n → 𝒳)) (P₁ : ℝ → Measure 
 log-likelihood. At the MLE we write `J_n(θ̂)`. For a vector parameter, `J_n(θ) = -∇² ℓ_n(θ)` is
 minus the Hessian matrix.
 
-In Lean: a real parameter, with `ℓ_n(θ) = ∑ ln f(x_i; θ)`. The vector case is not
-defined. -/
+In Lean: a real parameter, with `ℓ_n(θ) = ∑ ln f(x_i; θ)`.
+
+Partial: The case of a vector parameter is left out. -/
 @[book "def:mle-observed-information"]
 def mleObsInfo (f : ℝ → 𝒳 → ℝ) (x : Fin n → 𝒳) (θ : ℝ) : ℝ :=
   -deriv (deriv fun θ => ∑ i, Real.log (f θ (x i))) θ
@@ -570,8 +572,11 @@ estimator `T` of `g(θ)` is efficient if and only if there is a function `a(θ) 
 `S_n(θ) = a(θ) (T - g(θ))` with probability 1, for every `θ`. If this holds, the model is an
 exponential family with the sufficient statistic `T`.
 
-In Lean: the first sentence, for a sample that is not empty. The variance of `T` is equal to
-the bound at every point of `Θ`. The second sentence is not stated. -/
+In Lean: the first sentence, for a sample that is not empty. The variance of `T` is equal to the
+bound at every point of `Θ`.
+
+Partial: That the model is then an exponential family with the sufficient statistic `T` is left
+out. -/
 @[book "cor:mle-efficiency"]
 theorem mle_efficiency [SigmaFinite ν] (hn : 0 < n) (h : MleRegular ν f Θ)
     (hI : ∀ θ ∈ Θ, 0 < mleFisher (fun θ => mleLaw ν (f θ)) f θ) {t : (Fin n → 𝒳) → ℝ}

@@ -94,8 +94,10 @@ decreasing order of finish time form a topological order, and it is found in `O(
 steps.
 
 In Lean: the first sentence. The order of the proof puts the vertices by the number of
-vertices that reach them, and not by finish times. -/
-@[book "thm:gra-topological-sort"]
+vertices that reach them, and not by finish times.
+
+Partial: The order of a depth-first search by finish times, and the bound of `O(n + m)` steps, are
+left out. -/
 theorem gra_topological_sort [Fintype V] (G : Digraph V) :
     (∃ σ, GraIsTopOrder G σ) ↔ GraAcyclic G := by
   classical
@@ -217,7 +219,9 @@ of `G`, and an arc `(C, C')` when `C ≠ C'` and some arc of `G` goes from `C` t
 acyclic. In a depth-first search of `G`, let `f(C)` be the largest finish time of a vertex of
 `C`. Then each arc `(C, C')` of the component graph has `f(C) > f(C')`.
 
-In Lean: the component graph is acyclic. The part on finish times is not stated. -/
+In Lean: the component graph is acyclic.
+
+Partial: The part on finish times is left out. -/
 @[book "prop:gra-component-graph"]
 theorem gra_component_graph (G : Digraph V) (C : Quotient (graStrongSetoid G)) :
     ¬ Relation.TransGen (GraCompArc G) C C := by
@@ -269,8 +273,9 @@ theorem graDelta_eq_top {G : Digraph V} {w : V → V → ℝ} {u v : V}
 /-- The **relaxation** of the arc `(u, v)` is the step: if `D(u) + w(u, v) < D(v)`, set
 `D(v) = D(u) + w(u, v)` and `P(v) = u`.
 
-In Lean: the estimates `D` take values in `WithTop ℝ`, with `⊤` for `∞`. The parents `P` are
-left out. -/
+In Lean: the estimates `D` take values in `WithTop ℝ`, with `⊤` for `∞`.
+
+Partial: The parents `P` are left out. -/
 @[book "def:gra-relax"]
 noncomputable def graRelax [DecidableEq V] (w : V → V → ℝ) (D : V → WithTop ℝ) (u v : V) :
     V → WithTop ℝ :=
@@ -321,10 +326,11 @@ theorem graRelax_cases [DecidableEq V] (w : V → V → ℝ) (D : V → WithTop 
    path; if the arcs `(v_0, v_1), ..., (v_{k-1}, v_k)` are relaxed in this order, perhaps
    with other relaxations between them, then `D(v_k) = δ(s, v_k)` afterwards.
 
-In Lean: part 1. The start estimates have the invariant, a relaxation of an arc keeps it and
-makes no estimate larger, the invariant gives `D(v) ≥ δ(s, v)`, and an estimate that is the
-least weight of a walk does not change. Part 2 is not stated. -/
-@[book "prop:gra-relaxation"]
+In Lean: part 1. The start estimates have the invariant, a relaxation of an arc keeps it and makes
+no estimate larger, the invariant gives `D(v) ≥ δ(s, v)`, and an estimate that is the least weight
+of a walk does not change.
+
+Partial: Part 2, on relaxing the arcs of a shortest path in order, is left out. -/
 theorem gra_relaxation [DecidableEq V] (G : Digraph V) (w : V → V → ℝ) (s : V) :
     GraRelaxInv G w s (graInitD s) ∧
     (∀ D u v, GraRelaxInv G w s D → G.Adj u v → GraRelaxInv G w s (graRelax w D u v)) ∧
@@ -413,9 +419,11 @@ from `v_0` finds it, or reports that there is none, in `O(n(n + m))` steps for `
 constraints.
 
 In Lean: the constraints `x_j - x_i ≤ b(i, j)` are given by the arcs `(i, j)` of `G` with the
-weights `b`. A solution makes `x_v - x_u` at most the weight of each walk from `u` to `v`, and
-so there is no negative cycle. The other direction and the algorithm are not stated. -/
-@[book "prop:gra-difference-constraints"]
+weights `b`. A solution makes `x_v - x_u` at most the weight of each walk from `u` to `v`, and so
+there is no negative cycle.
+
+Partial: The other direction, that a system without a negative cycle has a solution, and the
+algorithm are left out. -/
 theorem gra_difference_constraints (G : Digraph V) (b : V → V → ℝ) (x : V → ℝ)
     (hx : ∀ i j, G.Adj i j → x j - x i ≤ b i j) :
     (∀ u v d, GraWalkW G b u v d → x v - x u ≤ d) ∧ ¬ GraNegCycle G b := by

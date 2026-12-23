@@ -157,11 +157,12 @@ noncomputable def toughnessBook (G : SimpleGraph V) : ℝ≥0∞ :=
 def IsToughBook (G : SimpleGraph V) (t : ℝ≥0∞) : Prop :=
   t ≤ toughnessBook G
 
-/-- **Theorem (Hamiltonian graphs are 1-tough), in part.** In a Hamiltonian graph,
+/-- **Theorem (Hamiltonian graphs are 1-tough).** In a Hamiltonian graph,
 `c(G - S) ≤ |S|` for each nonempty set `S` of vertices.
 
-In Lean: the theorem `conn_hamilton_components` of D1. The bound `c(G - S) ≤ |S| + 1` for
-traceable graphs is not stated here. -/
+In Lean: the theorem `conn_hamilton_components` of D1.
+
+Partial: The bound `c(G - S) ≤ |S| + 1` for traceable graphs is left out. -/
 @[book "thm:ham-tough-necessary"]
 theorem hamiltonian_components [DecidableEq V] {G : SimpleGraph V}
     (hG : IsHamiltonianGraphBook G) (S : Finset V) (hS : S.Nonempty) :

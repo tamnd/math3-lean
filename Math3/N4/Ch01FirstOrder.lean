@@ -16,10 +16,9 @@ of `y` outside `J` play no part. A function on the plane is a function on `ℝ �
 
 These statements are not stated here: the fences `prop:foe-fences`, the test for exactness
 `thm:foe-exact-test`, the second part of `prop:foe-exact-levels` on the solution through a point,
-the integrating factors `prop:foe-integrating-factor`, the second part of `thm:foe-riccati-linear`
-on the linear equation of second order, the phase line `thm:foe-phase-line`, the sign test
-`prop:foe-sign-test`, and the bifurcations (`def:foe-bifurcation`, `lem:foe-no-bifurcation`,
-`prop:foe-saddle-node`).
+the integrating factors `prop:foe-integrating-factor`, the phase line `thm:foe-phase-line`, the
+sign test `prop:foe-sign-test`, and the bifurcations (`def:foe-bifurcation`,
+`lem:foe-no-bifurcation`, `prop:foe-saddle-node`).
 -/
 
 namespace Math3.N4
@@ -58,7 +57,10 @@ def IsExactBook (M N : ℝ × ℝ → ℝ) (U : Set (ℝ × ℝ)) : Prop :=
 `J`, with its graph in `U`, solves the equation if and only if `F(t, y(t))` is constant on `J`.
 
 In Lean: the first part of the proposition, for an open interval `J = (a, b)`. The derivative of
-`y` at `t` is `y' t`. -/
+`y` at `t` is `y' t`.
+
+Partial: Part 2, that there is exactly one solution near a point `(t₀, y₀)` with `N(t₀, y₀) ≠ 0`,
+and that its graph is a part of a level set of `F`, is left out. -/
 @[book "prop:foe-exact-levels"]
 theorem exact_solution_iff_const {F M N : ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)}
     (hF : IsPotentialBook F M N U) {y y' : ℝ → ℝ} {a b : ℝ}
@@ -186,7 +188,8 @@ def IsRiccatiSolBook (q₀ q₁ q₂ : ℝ → ℝ) (y : ℝ → ℝ) (J : Set �
 /-- Let `y₁` solve the Riccati equation on `J`. A function `y = y₁ + 1/v`, with `v ≠ 0`
 differentiable, is a solution if and only if `v` solves `v' = -(q₁ + 2 q₂ y₁) v - q₂`.
 
-In Lean: the first part of the theorem. The derivative of `v` at `t` is `v' t`. -/
+In Lean: part 1 of the theorem. The derivative of `v` at `t` is `v' t`. Part 2 is
+`riccati_iff_second_order`. -/
 @[book "thm:foe-riccati-linear"]
 theorem riccati_iff_linear {q₀ q₁ q₂ y₁ v v' : ℝ → ℝ} {J : Set ℝ}
     (hy₁ : IsRiccatiSolBook q₀ q₁ q₂ y₁ J) (hv : ∀ t ∈ J, HasDerivAt v (v' t) t)
@@ -219,6 +222,40 @@ theorem riccati_iff_linear {q₀ q₁ q₂ y₁ v v' : ℝ → ℝ} {J : Set ℝ
     have e := (key t ht).2 (h t ht)
     rw [← e]
     exact hd t ht
+
+/-- Let `q₂` be of class `C^1` with no zeros on `J`. A function `y = -u'/(q₂ u)`, with `u` twice
+differentiable and with no zeros, is a solution of the Riccati equation if and only if `u` solves
+the linear equation of second order `u'' - (q₁ + q₂'/q₂) u' + q₀ q₂ u = 0`.
+
+In Lean: part 2 of the theorem. The derivatives at `t` are `q₂' t`, `u' t` and `u'' t`, and `q₂'`
+need not be continuous. -/
+@[book "thm:foe-riccati-linear"]
+theorem riccati_iff_second_order {q₀ q₁ q₂ q₂' u u' u'' : ℝ → ℝ} {J : Set ℝ}
+    (hq : ∀ t ∈ J, HasDerivAt q₂ (q₂' t) t) (hq₀ : ∀ t ∈ J, q₂ t ≠ 0)
+    (hu : ∀ t ∈ J, HasDerivAt u (u' t) t) (hu' : ∀ t ∈ J, HasDerivAt u' (u'' t) t)
+    (hu₀ : ∀ t ∈ J, u t ≠ 0) :
+    IsRiccatiSolBook q₀ q₁ q₂ (fun s => -u' s / (q₂ s * u s)) J ↔
+      ∀ t ∈ J, u'' t - (q₁ t + q₂' t / q₂ t) * u' t + q₀ t * q₂ t * u t = 0 := by
+  refine forall₂_congr fun t ht => ?_
+  have h1 := hq₀ t ht
+  have h2 := hu₀ t ht
+  have hd := (hu' t ht).neg.div ((hq t ht).mul (hu t ht)) (mul_ne_zero h1 h2)
+  have key : (-u'' t * (q₂ t * u t) - -u' t * (q₂' t * u t + q₂ t * u' t)) / (q₂ t * u t) ^ 2 -
+      (q₀ t + q₁ t * (-u' t / (q₂ t * u t)) + q₂ t * (-u' t / (q₂ t * u t)) ^ 2) =
+      -(u'' t - (q₁ t + q₂' t / q₂ t) * u' t + q₀ t * q₂ t * u t) / (q₂ t * u t) := by
+    field_simp
+    ring
+  have h3 : HasDerivAt (fun s => -u' s / (q₂ s * u s)) _ t := hd
+  constructor
+  · intro h
+    have e := h3.unique h
+    simp only [Pi.neg_apply, Pi.mul_apply] at e
+    rw [← sub_eq_zero, key, div_eq_zero_iff, neg_eq_zero] at e
+    exact e.resolve_right (mul_ne_zero h1 h2)
+  · intro h
+    refine h3.congr_deriv (sub_eq_zero.1 ?_)
+    simp only [Pi.neg_apply, Pi.mul_apply]
+    rw [key, h, neg_zero, zero_div]
 
 /-! ### Autonomous equations -/
 

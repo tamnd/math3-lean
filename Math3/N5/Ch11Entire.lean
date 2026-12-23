@@ -78,7 +78,7 @@ theorem prod_one_add_converges_of_summable {a : ℕ → ℂ} (ha : Summable fun 
       have h0 : 1 + a n = 0 := by rw [hn]; ring
       exact Or.inl ⟨n, Finset.mem_range.2 (not_le.1 fun h => hne n h h0), h0⟩
 
-/-- **Theorem (products of holomorphic functions), in part.** Let `U` be open and `f n = 1 + g n`
+/-- **Theorem (products of holomorphic functions).** Let `U` be open and `f n = 1 + g n`
 holomorphic on `U`. Assume that `∑ sup_K |g n| < ∞` for each compact `K ⊆ U`. Then:
 
 1. The partial products `F_N = f 0 ⋯ f (N - 1)` converge locally uniformly on `U` to a
@@ -87,12 +87,13 @@ holomorphic on `U`. Assume that `∑ sup_K |g n| < ∞` for each compact `K ⊆ 
 3. On the set where `F ≠ 0`, `F'/F = ∑ f n'/f n`, and the series converges locally uniformly
    there.
 
-In Lean: the hypothesis on `K` is given as a summable sequence `u` with `|g n| ≤ u n` on `K`,
-which is the same, since `sup_K |g n|` is the least such bound. The limit `F` is
-`z ↦ ∏' n, (1 + g n z)`. Part 3 is the locally uniform convergence of the partial sums of
-`logDeriv (f n)` to `logDeriv F` on the set where `F ≠ 0`. The rest of part 2 of the book, that
-the order of a zero of `F` is the sum of its orders as a zero of the `f n`, is not stated
-here. -/
+In Lean: the hypothesis on `K` is given as a summable sequence `u` with `|g n| ≤ u n` on `K`, which
+is the same, since `sup_K |g n|` is the least such bound. The limit `F` is `z ↦ ∏' n, (1 + g n z)`.
+Part 3 is the locally uniform convergence of the partial sums of `logDeriv (f n)` to `logDeriv F` on
+the set where `F ≠ 0`.
+
+Partial: The second sentence of part 2, that the order of a zero of `F` is the sum of its orders as
+a zero of the `fₙ`, is left out. -/
 @[book "thm:ent-product-holomorphic"]
 theorem prod_one_add_holomorphic_of_summable {U : Set ℂ} (hU : IsOpen U) {g : ℕ → ℂ → ℂ}
     (hg : ∀ n, DifferentiableOn ℂ (g n) U)
@@ -161,8 +162,9 @@ theorem cotangent_partial_fractions {z : ℂ} (hz : z ∈ Complex.integerComplem
 /-- **Theorem (the sine product).** For all `z ∈ ℂ`, the partial products
 `πz ∏_{n=1}^{N} (1 - z²/n²)` tend to `sin πz`.
 
-In Lean: Mathlib's `Complex.tendsto_euler_sin_prod`. The locally uniform convergence is not
-stated here. -/
+In Lean: Mathlib's `Complex.tendsto_euler_sin_prod`.
+
+Partial: That the partial products converge locally uniformly on `ℂ` is left out. -/
 @[book "thm:ent-sine-product"]
 theorem sine_product (z : ℂ) :
     Tendsto (fun N : ℕ => Real.pi * z * ∏ j ∈ Finset.range N, (1 - z ^ 2 / ((j : ℂ) + 1) ^ 2))

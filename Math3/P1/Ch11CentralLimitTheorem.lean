@@ -1232,8 +1232,9 @@ variance `σ² > 0` and the finite third absolute central moment `ρ = E[|X₁ -
 In Lean: the proof of the rate needs the smoothing inequality of Esseen, which Mathlib does not
 have; the book proves it in Volume P3. The statement of the bound is `CltBerryEsseenBound`. This
 theorem proves the weaker form that follows from this chapter: under the same hypotheses, with a
-finite third moment `MemLp (X 0) 3 P`, the distance `sup_x |P(Zₙ ≤ x) - Φ(x)|` tends to `0`. -/
-@[book "prop:berry-esseen"]
+finite third moment `MemLp (X 0) 3 P`, the distance `sup_x |P(Zₙ ≤ x) - Φ(x)|` tends to `0`.
+
+Partial: The bound `C ρ / (σ³ √n)` with `C = 0.4748` for each `n ≥ 1` is left out. -/
 theorem clt_berry_esseen_weak [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hX : MemLp (X 0) 3 P)
     (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) {μ σ : ℝ}
     (hμ : P[X 0] = μ) (hσ : 0 < σ) (hvar : Var[X 0; P] = σ ^ 2) {ε : ℝ} (hε : 0 < ε) :

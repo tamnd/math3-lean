@@ -351,11 +351,14 @@ degrees positive.
    the indicator vectors `1_{A_1}, ..., 1_{A_k}`, and that of `L_sym` by
    `D^(1/2) 1_{A_1}, ..., D^(1/2) 1_{A_k}`.
 
-In Lean: part 1 does not need positive degrees. In part 2 the equivalences hold for every `u`,
-and the eigenvalues are nonnegative for `u ≠ 0`. Part 4 describes the null spaces as the vectors
-`f` that are constant on each connected component of `graphSpc W` (for `L` and `L_rw`), and the
-vectors with `f_i / √d_i` constant on each component (for `L_sym`); these are the spans of the
-indicator vectors. The count `k` of the multiplicity is not stated. -/
+In Lean: part 1 does not need positive degrees. In part 2 the equivalences hold for every `u`, and
+the eigenvalues are nonnegative for `u ≠ 0`. Part 4 describes the null spaces as the vectors `f`
+that are constant on each connected component of `graphSpc W` (for `L` and `L_rw`), and the vectors
+with `f_i / √d_i` constant on each component (for `L_sym`); these are the spans of the indicator
+vectors.
+
+Partial: That the eigenvalue `0` has the multiplicity `k`, the number of connected components, is
+left out. -/
 @[book "thm:spc-laplacians"]
 theorem laplacians_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (hd : ∀ i, 0 < degSpc W i) :
@@ -775,9 +778,10 @@ and let `λ₂ = λ₂(L_sym)`. Then `λ₂ / 2 ≤ φ(G) ≤ √(2 λ₂)`. Mor
 `L_rw` for `λ₂` with `gᵀ D 1 = 0`, and order the vertices so that `g_{v_1} ≤ ... ≤ g_{v_n}`. Then
 one of the sets `{v_1, ..., v_j}` with `1 ≤ j < n` has conductance at most `√(2 λ₂)`.
 
-In Lean: only the lower bound `λ₂ / 2 ≤ φ(G)` is stated, for a graph with at least two vertices.
-The upper bound `φ(G) ≤ √(2 λ₂)` and the sweep cut are not stated. -/
-@[book "thm:spc-cheeger"]
+In Lean: the lower bound `λ₂ / 2 ≤ φ(G)`, for a graph with at least two vertices.
+
+Partial: The upper bound `φ(G) ≤ √(2 λ₂)` and the sweep over the sets `{v₁, …, v_j}` are left
+out. -/
 theorem cheeger_lower_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (hd : ∀ i, 0 < degSpc W i) (hn : 2 ≤ n) : lambda2SymSpc W / 2 ≤ phiSpc W := by
   have h := cheeger_easy_spc hW hd hn
@@ -825,11 +829,12 @@ orthonormal columns span the null space of `L_sym`, and let `Z` have the columns
 3. Each run of k-means with k-means++ seeding on `t_1, ..., t_n` returns the components as its
    clusters.
 
-In Lean: the components are given by a labelling `c` onto `Fin k` with `c i = c i'` exactly when
-`i` and `i'` are joined by a walk, and `A_j = {i : c i = j}`. The hypothesis on `U` is that its
-`k` columns are orthonormal and lie in the null space of `L_sym`, which the book's `U` satisfies.
-The conclusion adds that `Z` has orthonormal columns; the rows of `Q` are orthonormal by
-`Q Qᵀ = 1`. Part 3 is not stated. -/
+In Lean: the components are given by a labelling `c` onto `Fin k` with `c i = c i'` exactly when `i`
+and `i'` are joined by a walk, and `A_j = {i : c i = j}`. The hypothesis on `U` is that its `k`
+columns are orthonormal and lie in the null space of `L_sym`, which the book's `U` satisfies. The
+conclusion adds that `Z` has orthonormal columns; the rows of `Q` are orthonormal by `Q Qᵀ = 1`.
+
+Partial: Part 3, that k-means with k-means++ seeding returns the components, is left out. -/
 @[book "thm:spc-ideal"]
 theorem ideal_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (hd : ∀ i, 0 < degSpc W i) {k : ℕ} (c : Fin n → Fin k) (hc : Function.Surjective c)

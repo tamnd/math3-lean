@@ -60,7 +60,9 @@ theorem grpSquareOfProduct : GrpSquareOfProduct := by
 `(r^a s)(r^b s) = r^(a-b)`.
 
 In Lean: the turn `r^k` is `DihedralGroup.r k` and the reflection `s` is `DihedralGroup.sr 0`.
-The third part of the exercise, on the products of `s` and `rs`, is not stated. -/
+
+Partial: Tasks 1 and 2 are stated and proved. Task 3, on the products of `s` and `rs`, is not proved
+in Lean. -/
 @[book "exr:grp-dihedral-reflections"]
 def GrpDihedralReflections : Prop :=
   ∀ n : ℕ, 3 ≤ n →

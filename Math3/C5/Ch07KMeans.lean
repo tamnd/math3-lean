@@ -349,8 +349,11 @@ changes a label.
 minimum of `φ`, with the distance `max_j ‖m'_j - m_j‖`. If moreover no cluster is empty, then
 `φ(M') > φ(M)` for all `M' ≠ M` near `M`.
 
-In Lean: parts 1 and 2, for `k ≥ 1` and any start state `s₀ = (c, M)`. In part 2, for some
-`t ≤ k^n` the state after round `t + 1` is fixed by a round. Part 3 is not stated. -/
+In Lean: parts 1 and 2, for `k ≥ 1` and any start state `s₀ = (c, M)`. In part 2, for some `t ≤ k^n`
+the state after round `t + 1` is fixed by a round.
+
+Partial: Part 3, that the final centres are a local minimum of `φ` when no point has two nearest
+centres, is left out. -/
 @[book "thm:kmc-lloyd-terminates"]
 theorem kmc_lloyd_terminates_book [Fintype ι] {k : ℕ} [NeZero k] (x : ι → E)
     (s₀ : (ι → Fin k) × (Fin k → E)) :
@@ -604,7 +607,7 @@ coefficients. Single linkage: `α_A = α_B = 1/2`, `β = 0`, `γ = -1/2`. Comple
 `β = γ = 0`. Ward linkage: `α_A = (a + c)/(a + b + c)`, `α_B = (b + c)/(a + b + c)`,
 `β = -c/(a + b + c)`, `γ = 0`.
 
-In Lean: the four identities, with the terms whose coefficient is `0` left out. -/
+In Lean: the four identities. A term with the coefficient `0` is not written. -/
 @[book "thm:kmc-lance-williams"]
 theorem kmc_lance_williams_book [DecidableEq ι] (x : ι → E) {A B C : Finset ι} (hAB : Disjoint A B)
     (hAC : Disjoint A C) (hBC : Disjoint B C) (hA : A.Nonempty) (hB : B.Nonempty)

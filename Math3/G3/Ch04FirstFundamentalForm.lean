@@ -208,7 +208,9 @@ sin t h(u, v)` has `E = G = cosh^2 v` and `F = 0`. So it is regular, and on each
 is a parametrization it is locally isometric to the catenoid `x_0`. The surface `x_{π/2}` is the
 helicoid.
 
-In Lean: the coefficients of `x_t` for each `t`, and `x_{π/2} = h`. -/
+In Lean: the coefficients of `x_t` for each `t`, and `x_{π/2} = h`.
+
+Partial: That `x_t` is locally isometric to the catenoid `x_0` is left out. -/
 @[book "prop:ffm-helicoid-catenoid"]
 theorem ffm_helicoid_catenoid (t u v : ℝ) :
     ffmE (ffmFamily t) u v = cosh v ^ 2 ∧ ffmF (ffmFamily t) u v = 0 ∧

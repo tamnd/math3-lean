@@ -37,9 +37,10 @@ def ImgpSeparable {K L : ℕ} (h : Matrix (Fin K) (Fin L) ℝ) : Prop :=
 
 /-- A separable mask that is not `0` has rank `1`.
 
-In Lean: the direction from separable to rank `1`. The converse, and the filter with the row
-`vᵀ` followed by the filter with the column `u`, are not stated. -/
-@[book "prop:imgp-separable"]
+In Lean: the direction from separable to rank `1`.
+
+Partial: The converse, and the filter with the row `vᵀ` followed by the filter with the column `u`,
+are left out. -/
 theorem imgp_separable {K L : ℕ} (h : Matrix (Fin K) (Fin L) ℝ) (hs : ImgpSeparable h)
     (h0 : h ≠ 0) : h.rank = 1 := by
   obtain ⟨u, v, rfl⟩ := hs
@@ -89,8 +90,10 @@ noncomputable def imgpRadon (f : ℝ × ℝ → ℝ) (φ s : ℝ) : ℝ :=
 `2 c n - c (n-1) - c (n+1) = (2 - 2 cos (πk/N)) c n` for all integers `n`, and the boundary values
 `c (-1) = c 0` and `c N = c (N-1)` of the matrix `T`.
 
-In Lean: the eigenvector equation, without the factor `α_k`, written for the sequence on `ℤ`
-with the two boundary values. That `c₀, …, c_{N-1}` are an orthonormal basis is not stated. -/
+In Lean: the eigenvector equation, without the factor `α_k`, written for the sequence on `ℤ` with
+the two boundary values.
+
+Partial: That `c₀, …, c_{N-1}` are an orthonormal basis is left out. -/
 @[book "prop:imgp-dct"]
 theorem imgp_dct (N : ℕ) (hN : N ≠ 0) (k : ℤ) :
     let c : ℤ → ℝ := fun n => cos (π * k / N * (n + 1 / 2))

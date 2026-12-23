@@ -549,9 +549,11 @@ theorem pigPatienceInv_foldl (a : List α) {rev : List α} {piles : List (α × 
 /-- `alg:patience-sorting` outputs an increasing subsequence, and its length, the number of
 piles, is the length of the longest increasing subsequence. It takes time `O(N log N)`.
 
-In Lean: a subsequence is a `List.Sublist`, and increasing means `List.Pairwise (· < ·)`. The
-last part says that no increasing subsequence is longer than the output. The time bound is not
-stated: the program here searches the piles in linear time. -/
+In Lean: a subsequence is a `List.Sublist`, and increasing means `List.Pairwise (· < ·)`. The last
+part says that no increasing subsequence is longer than the output. The program here searches the
+piles in linear time.
+
+Partial: The running time `O(N log N)` is left out. -/
 @[book "prop:patience-sorting"]
 theorem pig_patience_sorting (a : List α) :
     (pigPatienceSorting a).Sublist a ∧ (pigPatienceSorting a).Pairwise (· < ·) ∧

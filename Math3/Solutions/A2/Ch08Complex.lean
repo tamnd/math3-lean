@@ -27,7 +27,6 @@ theorem cipPolarizationReal : CipPolarizationReal := by
 
 /-- Solution of the exercise `exr:cip-kernel-range`: if `T^* T v = 0`, then
 `⟨Tv, Tv⟩ = ⟨v, T^* T v⟩ = 0`, so `Tv = 0`. -/
-@[book "exr:cip-kernel-range"]
 theorem cipKernelRange : CipKernelRange := by
   intro V W _ _ _ _ _ _ T
   ext v

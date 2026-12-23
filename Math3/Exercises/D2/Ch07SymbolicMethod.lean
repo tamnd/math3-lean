@@ -23,9 +23,9 @@ open Finset
 `n` with parts in `{1, 2}` and exactly `k` parts equal to 2. Show that `∑_{n,k} a_{n,k} x^n u^k =
 1/(1 - x - u x^2)`, that `a_{n,k} = C(n-k, k)`, and deduce `F_{n+1} = ∑_k C(n-k, k)`.
 
-In Lean: the identity `F_{n+1} = ∑_k C(n-k, k)` of part 2. The series of part 1 and the count
-`a_{n,k}` are not stated. -/
-@[book "exr:smb-parts-one-two"]
+In Lean: the identity `F_{n+1} = ∑_k C(n-k, k)` of part 2.
+
+Partial: The series of task 1 and the count `a_{n,k}` of task 2 are left out. -/
 def SmbPartsOneTwo : Prop :=
   ∀ n : ℕ, Nat.fib (n + 1) = ∑ k ∈ range (n + 1), (n - k).choose k
 

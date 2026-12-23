@@ -34,8 +34,9 @@ def FltrSpecification (ωp ωs δp δs : ℝ) (h : LtisSignal) : Prop :=
 /-- The response of the ideal low-pass filter with the cutoff `ωc`: the function `m` of period
 `2π` with `m ω = 1` for `|ω| ≤ ωc` and `m ω = 0` for `ωc < |ω| ≤ π`.
 
-In Lean: the function `m`. The system on `ℓ²` that multiplies `x̂` by `m` is not stated. -/
-@[book "def:fltr-ideal"]
+In Lean: the function `m`.
+
+Partial: The system on `ℓ²` that multiplies `x̂` by `m` is left out. -/
 noncomputable def fltrIdealResponse (ωc ω : ℝ) : ℝ :=
   if |toIocMod Real.two_pi_pos (-Real.pi) ω| ≤ ωc then 1 else 0
 

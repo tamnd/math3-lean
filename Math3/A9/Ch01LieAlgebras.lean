@@ -109,8 +109,7 @@ theorem lalg_classical_mem {V : Type w} [AddCommGroup V] [Module k V]
 
 /-- **Proposition (dimensions of the classical algebras).** `dim gl_n = n ^ 2`.
 
-The dimensions of `sl_n`, `so` and `sp` are not stated. -/
-@[book "prop:lalg-classical-dimensions"]
+Partial: The dimensions of `sl_n`, `so(V, β)` and `sp(V, β)` are left out. -/
 theorem lalg_classical_dimensions (n : ℕ) :
     Module.finrank k (Matrix (Fin n) (Fin n) k) = n ^ 2 := by
   simp [Module.finrank_matrix, sq]
@@ -119,8 +118,7 @@ theorem lalg_classical_dimensions (n : ℕ) :
 `u ↦ v × u` sends `v × w` to the commutator of the maps of `v` and `w`. So `v ↦ (u ↦ v × u)` is a
 homomorphism of Lie algebras from `k ^ 3` with the cross product to `gl_3`.
 
-That the image is `so_3` and the map a bijection onto it is not stated. -/
-@[book "prop:lalg-so3-cross"]
+Partial: That the image is `so_3` and that the map is a bijection onto it is left out. -/
 theorem lalg_so3_cross {R : Type u} [CommRing R] (v w : Fin 3 → R) :
     crossProduct (crossProduct v w) = ⁅crossProduct v, crossProduct w⁆ := by
   refine LinearMap.ext fun u => ?_
@@ -197,8 +195,10 @@ abbrev LalgHom (k : Type u) [Field k] (L : Type v) [LieRing L] [LieAlgebra k L]
 /-- **Theorem (isomorphism theorems), part 1.** For a homomorphism `φ`, the quotient by the kernel
 is isomorphic to the image.
 
-In Lean: Mathlib's `LieHom.quotKerEquivRange`. Parts 2 to 4 are not stated. -/
-@[book "thm:lalg-isomorphism"]
+In Lean: Mathlib's `LieHom.quotKerEquivRange`.
+
+Partial: Parts 2 to 4, on two ideals, on an ideal and a subalgebra, and on the ideals of a quotient,
+are left out. -/
 theorem lalg_isomorphism {L' : Type w} [LieRing L'] [LieAlgebra k L'] (φ : L →ₗ⁅k⁆ L') :
     Nonempty ((L ⧸ φ.ker) ≃ₗ⁅k⁆ φ.range) :=
   ⟨φ.quotKerEquivRange⟩

@@ -37,7 +37,8 @@ variable {K : Type*} [MetricSpace K] [CompactSpace K]
 /-- Each continuous function on `[a, b]` is a uniform limit of polynomials: for each `ε > 0` some
 polynomial `p` has `|p(x) - f(x)| < ε` for all `x ∈ [a, b]`.
 
-In Lean: only this last sentence of the statement is given. -/
+Partial: This is the last sentence of the theorem. The convergence of the integrals `P_n` with
+Landau's kernels is left out. -/
 @[book "thm:sw-weierstrass"]
 theorem weierstrass (a b : ℝ) (f : ℝ → ℝ) (hf : ContinuousOn f (Icc a b)) (ε : ℝ) (hε : 0 < ε) :
     ∃ p : ℝ[X], ∀ x ∈ Icc a b, |p.eval x - f x| < ε :=

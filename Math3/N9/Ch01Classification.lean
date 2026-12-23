@@ -39,9 +39,10 @@ noncomputable def pclDeriv {n : ℕ} (α : Fin n → ℕ) (u : (Fin n → ℝ) �
 multi-indices `α` of a finite set `S`. A linear equation is `Lu = f`, and it is homogeneous when
 `f = 0`; its order is the largest `|α|` with `a_α ≠ 0`.
 
-In Lean: the linear operator only. The semilinear, quasilinear and fully nonlinear equations of
-the book are not stated. -/
-@[book "def:pcl-order-linear"]
+In Lean: the linear operator only.
+
+Partial: The order of an equation, the homogeneous equations and the semilinear, quasilinear and
+fully nonlinear equations are left out. -/
 noncomputable def pclLinearOp {n : ℕ} (S : Finset (Fin n → ℕ))
     (a : (Fin n → ℕ) → (Fin n → ℝ) → ℝ) (u : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∑ α ∈ S, a α x * pclDeriv α u x
@@ -142,10 +143,10 @@ noncomputable def pclHadamardU (n : ℕ) (x y : ℝ) : ℝ :=
 /-- Hadamard's example: `u_n` solves `u_xx + u_yy = 0` with `u(x, 0) = 0` and
 `u_y(x, 0) = e^{-√n} sin nx`.
 
-In Lean: part 1. Parts 2 and 3 (the data go to zero with all their derivatives, the solutions
-blow up off the line `y = 0`) and the conclusion that the problem is not well posed are not
-stated. -/
-@[book "prop:pcl-hadamard"]
+In Lean: part 1.
+
+Partial: Part 2, that the data go to zero with all their derivatives, part 3, that the solutions
+blow up off the line `y = 0`, and the conclusion that the problem is not well posed are left out. -/
 theorem pcl_hadamard {n : ℕ} (hn : 0 < n) (x y : ℝ) :
     deriv (fun x => deriv (fun x => pclHadamardU n x y) x) x +
         deriv (fun y => deriv (fun y => pclHadamardU n x y) y) y = 0 ∧
@@ -184,8 +185,9 @@ theorem pcl_hadamard {n : ℕ} (hn : 0 < n) (x y : ℝ) :
 /-- A derivative costs a part of the radius: if `v` is holomorphic on the disc of radius `r` and
 bounded there by `M`, then `|v'| ≤ M / ε` on the disc of radius `r - ε`.
 
-In Lean: one complex variable, with values in a complex normed space. The polydiscs of `ℂⁿ` of
-the book are not stated. -/
+In Lean: one complex variable, with values in a complex normed space.
+
+Partial: The case of several variables, on a polydisc of `ℂⁿ`, is left out. -/
 @[book "lem:pcl-loss"]
 theorem pcl_loss {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {r ε M : ℝ} {v : ℂ → E}
     (hε : 0 < ε) (hv : DifferentiableOn ℂ v (ball 0 r)) (hM : ∀ z ∈ ball (0 : ℂ) r, ‖v z‖ ≤ M)

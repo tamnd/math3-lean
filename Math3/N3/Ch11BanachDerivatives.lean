@@ -62,7 +62,10 @@ theorem frechet_unique {f : X → Y} {A B : X →L[ℝ] Y} {a : X} (hA : HasFDer
 3. The map `inv` is continuous at `A`.
 
 In Lean: for `X = Y`, where `L(X)` is a ring and `GL(X)` is its group of units, and `Ring.inverse`
-is the inverse. The bound on `‖B⁻¹‖` is left out. -/
+is the inverse.
+
+Partial: The case of two different spaces `X` and `Y`, and the bound `‖B⁻¹‖ ≤ β / (1 - β ‖B - A‖)`,
+are left out. -/
 @[book "prop:bder-inverse-operators"]
 theorem inverse_operators [CompleteSpace X] (A : (X →L[ℝ] X)ˣ) :
     (∀ B : X →L[ℝ] X, ‖B - A‖ < ‖(↑A⁻¹ : X →L[ℝ] X)‖⁻¹ → IsUnit B) ∧

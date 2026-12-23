@@ -284,8 +284,9 @@ theorem lclz_noetherian [IsNoetherianRing A] (S : Submonoid A) :
 /-- A property of rings is a local property if a ring `A` has it exactly when `A_p` has it for
 every prime `p` of `A`.
 
-In Lean: the property is a predicate on the commutative rings of one universe. The form for modules
-and for maps is not stated on its own. It is used in `lclz_exact_local`. -/
+In Lean: the property is a predicate on the commutative rings of one universe.
+
+Partial: The form for properties of modules and of maps of modules is left out. -/
 @[book "def:lclz-local-property"]
 def LclzLocalProperty (P : ∀ (A : Type u) [CommRing A], Prop) : Prop :=
   ∀ (A : Type u) [CommRing A], P A ↔ ∀ (p : Ideal A) [p.IsPrime], P (Localization.AtPrime p)

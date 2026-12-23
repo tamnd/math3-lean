@@ -95,7 +95,10 @@ theorem mcp_svt_zero {m n r : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {U : Matrix 
 open Classical in
 /-- **Definition (sampling operator).** `P_Ω(A)ᵢⱼ = Aᵢⱼ` for `(i, j) ∈ Ω` and `0` otherwise.
 
-In Lean: the Bernoulli model for `Ω` is not stated. -/
+In Lean: `Ω` is any set of positions.
+
+Partial: The Bernoulli model, where each position is in `Ω` independently with probability `q`, is
+left out. -/
 @[book "def:mcp-sampling"]
 noncomputable def mcpSampleBook {m n : ℕ} (Ω : Set (Fin m × Fin n))
     (A : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
@@ -140,8 +143,7 @@ theorem mcp_sample_idem {m n : ℕ} (Ω : Set (Fin m × Fin n)) (A : Matrix (Fin
 observed, then `M = e_{i₀} e_{j₀}ᵀ` is not zero and `P_Ω(M) = P_Ω(0)`, so no rule that maps the
 samples to a matrix returns both `M` for `M` and `0` for `0`.
 
-In Lean: the position is any unobserved `(i₀, j₀)`, not only `(1, 1)`; the probability `1 - q`
-of this event under the Bernoulli model is not stated. -/
+In Lean: the position is any unobserved `(i₀, j₀)`, not only `(1, 1)`. -/
 @[book "prop:mcp-unrecoverable"]
 theorem mcp_unrecoverable_single_book {m n : ℕ} (Ω : Set (Fin m × Fin n)) {i₀ : Fin m}
     {j₀ : Fin n} (h : (i₀, j₀) ∉ Ω) :
@@ -169,7 +171,10 @@ theorem mcp_unrecoverable_single_book {m n : ℕ} (Ω : Set (Fin m × Fin n)) {i
 row `i` of `M` is not zero, then the matrix `M'` that doubles row `i` of `M` has `M' ≠ M`,
 `rank M' = rank M` and `P_Ω(M') = P_Ω(M)`.
 
-In Lean: the probability `(1 - q)^n` that row `i` is empty is not stated. -/
+In Lean: the second part, for a set `Ω` with no position in row `i`.
+
+Partial: The probabilities `1 - q` and `(1 - q)^n` of the two events under the Bernoulli model are
+left out. -/
 @[book "prop:mcp-unrecoverable"]
 theorem mcp_unrecoverable_row_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
     (M : Matrix (Fin m) (Fin n) ℝ) {i : Fin m} (hΩ : ∀ j, (i, j) ∉ Ω) (hM : M i ≠ 0) :
@@ -312,8 +317,10 @@ theorem mcp_major_le {m n : ℕ} (Ω : Set (Fin m × Fin n)) (Y W Z : Matrix (Fi
 
 In Lean: the proximal property of thresholding with its quadratic margin,
 `½‖A - D_λ(A)‖² + λ‖D_λ(A)‖_* + ½‖D_λ(A) - W‖² ≤ ½‖A - W‖² + λ‖W‖_*` for all `W`, which is the
-strong form of thm:mcp-svt, is the hypothesis `hprox` and is not proved here. -/
-@[book "thm:mcp-soft-impute"]
+strong form of thm:mcp-svt, is the hypothesis `hprox` and is not proved here.
+
+Partial: The proximal property of thresholding is a hypothesis, and its proof is left out. Part 3,
+that a fixed point and each limit point minimize `f`, is left out too. -/
 theorem mcp_soft_impute_descent_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
     (Y : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} {Z : ℕ → Matrix (Fin m) (Fin n) ℝ}
     (hZ : MCPSoftImputeBook Ω Y lam Z)
@@ -336,7 +343,6 @@ theorem mcp_soft_impute_descent_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
 `∑_{k < K} ‖Z_{k+1} - Z_k‖_F² ≤ 2 (f(Z₀) - f*)` for every `K`.
 
 In Lean: under the same hypothesis `hprox` as part 1. -/
-@[book "thm:mcp-soft-impute"]
 theorem mcp_soft_impute_sum_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
     (Y : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} {Z : ℕ → Matrix (Fin m) (Fin n) ℝ}
     (hZ : MCPSoftImputeBook Ω Y lam Z)
@@ -363,7 +369,6 @@ theorem mcp_soft_impute_sum_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
 series `∑_k ‖Z_{k+1} - Z_k‖_F²` converges.
 
 In Lean: under the same hypothesis `hprox` as part 1, with `f* = 0`. -/
-@[book "thm:mcp-soft-impute"]
 theorem mcp_soft_impute_summable_book {m n : ℕ} (Ω : Set (Fin m × Fin n))
     (Y : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} (hlam : 0 ≤ lam) {Z : ℕ → Matrix (Fin m) (Fin n) ℝ}
     (hZ : MCPSoftImputeBook Ω Y lam Z)
@@ -591,7 +596,9 @@ theorem mcp_als_nonneg {m n k : ℕ} (Ω : Set (Fin m × Fin n)) (Y : Matrix (Fi
 /-- **Theorem (ALS decreases the objective), part 1.** For a run of ALS,
 `F(U_{t+1}, V_{t+1}) ≤ F(U_{t+1}, V_t) ≤ F(U_t, V_t)`.
 
-In Lean: this holds for every `t`, including `t = 0`. Parts 2 and 3 are not stated. -/
+In Lean: this holds for every `t`, including `t = 0`.
+
+Partial: Parts 2 and 3, on the relation between the least values of `F` and `f`, are left out. -/
 @[book "thm:mcp-als-descent"]
 theorem mcp_als_descent_book {m n k : ℕ} (Ω : Set (Fin m × Fin n))
     (Y : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} {U : ℕ → Matrix (Fin m) (Fin k) ℝ}

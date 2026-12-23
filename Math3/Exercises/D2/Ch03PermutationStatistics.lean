@@ -21,7 +21,10 @@ open Finset Equiv
 /-- **Exercise (the sign at `q = -1`).** Deduce that for `n ≥ 2` there are as many even as odd
 permutations of `[n]`, and as many permutations with even major index as with odd major index.
 
-In Lean: the part on the sign. The part on the major index is not stated. -/
+In Lean: the claim on the sign.
+
+Partial: The first of the two claims, on even and odd permutations, is stated and proved. The
+second, on the major index, is not proved in Lean. -/
 @[book "exr:pst-sign-sum"]
 def PstSignSum : Prop :=
   ∀ n : ℕ, 2 ≤ n →

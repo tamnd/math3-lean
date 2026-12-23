@@ -223,8 +223,10 @@ theorem tgi_hasDerivAt_term (c : ℂ) (k : ℤ) (y : ℝ) :
 /-- The spectral derivative (`prop:tgi-spectral-derivative`): for `N = 2 n`, the derivative of the
 interpolant at the node `x_j` is `w_j = ∑_{k < N} d_k c̃_k ω^{jk}`.
 
-In Lean: the statement gives the derivative as a `HasDerivAt`. The matrix form `w = D f`, with
-the entries `D_{jl} = (1/2) (-1)^{j - l} cot ((j - l) h / 2)`, is not stated here. -/
+In Lean: the statement gives the derivative as a `HasDerivAt`.
+
+Partial: The matrix form `w = D f`, with the entries
+`D_{jl} = (1/2) (-1)^{j - l} cot ((j - l) h / 2)` for `j ≠ l` and `D_{jj} = 0`, is left out. -/
 @[book "prop:tgi-spectral-derivative"]
 theorem tgi_spectral_derivative {N : ℕ} [NeZero N] (hN : N % 2 = 0) (f : ZMod N → ℂ) (j : ℕ) :
     HasDerivAt (tgiInterp N f)

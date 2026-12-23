@@ -48,7 +48,10 @@ noncomputable abbrev extremalNumberBook (n : ℕ) {W : Type*} (H : SimpleGraph W
 
 /-- Mantel's theorem: a graph on `n` vertices with no triangle has at most `⌊n²/4⌋` edges.
 
-In Lean: only the bound is proved, not the part on the extremal graph. -/
+In Lean: the statement is the bound on the number of edges.
+
+Partial: The second sentence, that the only extremal graph is the complete bipartite graph with two
+parts of nearly equal size, is left out. -/
 @[book "thm:tur-mantel"]
 theorem mantel [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] (h : G.CliqueFree 3) :
     #G.edgeFinset ≤ Fintype.card V ^ 2 / 4 := by
@@ -287,11 +290,12 @@ noncomputable abbrev turanDensityBook {W : Type*} (H : SimpleGraph W) : ℝ :=
 /-- The Erdős-Stone theorem: let `r ≥ 1`, `t ≥ 1` and `ε > 0`. There is an `n₀` such that every
 graph on `n ≥ n₀` vertices with at least `(1 - 1/r + ε) n²/2` edges contains `K_{r+1}(t)`.
 
-In Lean: only the form with a minimum degree is proved: every graph on `n ≥ n₀` vertices with
-`δ(G) ≥ (1 - 1/r + ε) n` contains `K_{r+1}(t)`. This form needs no bound on `r` and `t`. The
-graph `K_{r+1}(t)` is Mathlib's `completeEquipartiteGraph (r + 1) t`, and `H ⊑ G` says that `G`
-contains a copy of `H`. The form with an edge count is not proved. -/
-@[book "thm:tur-erdos-stone"]
+In Lean: the statement is the form with a minimum degree: every graph on `n ≥ n₀` vertices with
+`δ(G) ≥ (1 - 1/r + ε) n` contains `K_{r+1}(t)`. This form needs no bound on `r` and `t`. The graph
+`K_{r+1}(t)` is Mathlib's `completeEquipartiteGraph (r + 1) t`, and `H ⊑ G` says that `G` contains a
+copy of `H`.
+
+Partial: The form of the theorem with an edge count is left out. -/
 theorem erdos_stone_minDegree (r t : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ n₀, ∀ n ≥ n₀, ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
       (1 - 1 / r + ε) * n ≤ G.minDegree → completeEquipartiteGraph (r + 1) t ⊑ G := by

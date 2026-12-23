@@ -168,7 +168,10 @@ theorem man_rho_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T :
 In Lean: this is the first part. The matrix is a continuous linear map `T` of a
 finite-dimensional complex normed space with the operator norm, and `spectralRadius ℂ T` is the
 spectral radius of Mathlib, the supremum of the `|λ|` over the spectrum of `T`, with values in
-`[0, ∞]`. In finite dimension the spectrum is the set of the eigenvalues. -/
+`[0, ∞]`. In finite dimension the spectrum is the set of the eigenvalues.
+
+Partial: The case of another norm on the matrices, and the second part, that `A^k → 0` exactly when
+`ρ(A) < 1`, are left out. -/
 @[book "thm:man-gelfand"]
 theorem man_gelfand {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [FiniteDimensional ℂ E] (T : E →L[ℂ] E) :
@@ -251,7 +254,10 @@ theorem manDisc_eq_closedBall {n : Type*} [Fintype n] [DecidableEq n] (A : Matri
 2. If the union of `k` of the discs meets none of the other `n - k` discs, then it holds exactly
    `k` eigenvalues of `A`, counted with algebraic multiplicity.
 
-In Lean: this is the first part. -/
+In Lean: this is the first part.
+
+Partial: The second part, on the number of eigenvalues in a union of discs that meets no other disc,
+is left out. -/
 @[book "thm:man-gershgorin"]
 theorem man_gershgorin {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) {μ : ℂ}
     (hμ : Module.End.HasEigenvalue (Matrix.toLin' A) μ) : ∃ i, μ ∈ manDisc A i := by

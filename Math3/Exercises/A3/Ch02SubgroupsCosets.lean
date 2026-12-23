@@ -69,8 +69,10 @@ theorem cosWilson : CosWilson := by
 /-- **Exercise (finite subgroups of a field are cyclic).** Let `F` be a field and let `G` be a
 finite subgroup of the multiplicative group `F^×`. Show that `G` is cyclic.
 
-In Lean: the statement is the main claim. The steps of the book, and the generators of `U(11)`
-and `U(13)`, are not stated. -/
+In Lean: the statement is the main claim.
+
+Partial: The main task, that `G` is cyclic, is stated and proved. The steps of tasks 1 and 2 and the
+generators of task 3 are not proved in Lean. -/
 @[book "exr:cos-finite-field-cyclic"]
 def CosFiniteFieldCyclic : Prop :=
   ∀ (F : Type) [Field F] (G : Subgroup Fˣ), Finite G → IsCyclic G

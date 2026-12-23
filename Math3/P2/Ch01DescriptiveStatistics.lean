@@ -138,7 +138,10 @@ theorem descHatVar_eq (x : Fin n → ℝ) (hn : 2 ≤ n) :
 `X_1, ..., X_n` is an i.i.d. sample from a law with the variance `σ² < ∞`, then
 `E[S_n²] = σ²` and `E[σ̂_n²] = ((n - 1)/n) σ²`.
 
-In Lean: the first sentence. The second sentence is not stated. -/
+In Lean: the first sentence.
+
+Partial: The means `E[S_n²] = σ²` and `E[σ̂_n²] = (n - 1)/n σ²` for an i.i.d. sample are left
+out. -/
 @[book "prop:desc-variance-identity"]
 theorem desc_variance_identity (x : Fin n → ℝ) :
     ∑ i, (x i - descMean x) ^ 2 = ∑ i, x i ^ 2 - n * descMean x ^ 2 := by
@@ -329,7 +332,9 @@ def descKde (K : ℝ → ℝ) (h : ℝ) (x : Fin n → ℝ) (t : ℝ) : ℝ :=
 /-- The function `f̂_h` is a probability density for every sample. If the `X_i` have the
 density `f`, then for every `x`, `E[f̂_h(x)] = ∫ K(u) f(x - hu) du`.
 
-In Lean: the first sentence, for `n ≥ 1`. The second sentence is not stated. -/
+In Lean: the first sentence, for `n ≥ 1`.
+
+Partial: The formula for the mean `E[f̂_h(x)]` is left out. -/
 @[book "prop:desc-kde-density"]
 theorem desc_kde_density {K : ℝ → ℝ} (hK0 : ∀ u, 0 ≤ K u) (hKi : Integrable K)
     (hK1 : ∫ u, K u = 1) {h : ℝ} (hh : 0 < h) (x : Fin n → ℝ) (hn : 0 < n) :

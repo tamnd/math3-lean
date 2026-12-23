@@ -691,9 +691,11 @@ def flpForwardRec (a : ℝ) : ℕ → ℝ
 recurrence run from `I₀ + ε` gives `I_n + (-1) ^ n n! ε`, and the recurrence
 `I_{k-1} = (1 - I_k) / k` run down from `I_m + ε` gives `I_n + (-1) ^ (m - n) ε n! / m!`.
 
-In Lean: `I` is any sequence that satisfies the recurrence, as the integrals
-`∫₀¹ xⁿ e^(x-1) dx` do. The backward run is given as a sequence `J` with `J m = I m + ε` and
-`J (k - 1) = (1 - J k) / k`. The bounds of the integrals are not stated. -/
+In Lean: `I` is any sequence that satisfies the recurrence, as the integrals `∫₀¹ xⁿ e^(x-1) dx` do.
+The backward run is given as a sequence `J` with `J m = I m + ε` and `J (k - 1) = (1 - J k) / k`.
+
+Partial: That the integrals satisfy the recurrence, and the bounds `1/(n + 2) < I_n < 1/(n + 1)`,
+are left out. -/
 @[book "prop:flp-recurrence-unstable"]
 theorem flp_recurrence_unstable (I : ℕ → ℝ) (hI : ∀ n, I (n + 1) = 1 - (n + 1) * I n) (ε : ℝ) :
     (∀ n, flpForwardRec (I 0 + ε) n = I n + (-1) ^ n * n.factorial * ε) ∧

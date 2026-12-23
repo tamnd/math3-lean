@@ -141,8 +141,9 @@ abbrev IsCoequalizerBook {C : Type u} [Category.{v} C] {X Y : C} {f g : X ⟶ Y}
 inclusion of `ker f` has `f ∘ ι = 1`, and each homomorphism `h : T → G` with `f ∘ h = 1`
 factors through it in exactly one way.
 
-In Lean: the statement for monoid homomorphisms of groups. The statement for abelian groups and
-`ker(f - g)` is not stated. -/
+In Lean: the statement for monoid homomorphisms of groups.
+
+Partial: The statement for abelian groups and `ker(f - g)` is left out. -/
 @[book "prop:lim-kernel-equalizer"]
 theorem ker_equalizer {G H T : Type u} [Group G] [Group H] [Group T] (f : G →* H) :
     f.comp f.ker.subtype = 1 ∧
@@ -244,7 +245,9 @@ theorem isLimit_existsUnique {J : Type w} [SmallCategory J] {C : Type u} [Catego
 exactly one morphism `m : L' → L` that commutes with the projections, and it is an isomorphism.
 
 In Lean: the morphism is `hL.lift L'`. Mathlib has the isomorphism as
-`IsLimit.conePointUniqueUpToIso`. The statement for colimits is not stated. -/
+`IsLimit.conePointUniqueUpToIso`.
+
+Partial: The statement for colimits is left out. -/
 @[book "thm:lim-unique"]
 theorem limit_unique {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C] {D : J ⥤ C}
     {L L' : Cone D} (hL : IsLimit L) (hL' : IsLimit L') :
@@ -341,8 +344,9 @@ abbrev HasFiniteLimitsBook (C : Type u) [Category.{v} C] : Prop :=
 /-- **Theorem (limits from products and equalizers).** A category with all products and all
 equalizers is complete.
 
-In Lean: Mathlib's `has_limits_of_hasEqualizers_and_products`. The explicit limit as an
-equalizer of two morphisms between products is not stated. -/
+In Lean: Mathlib's `has_limits_of_hasEqualizers_and_products`.
+
+Partial: The explicit limit as an equalizer of two morphisms between products is left out. -/
 @[book "thm:lim-products-equalizers"]
 theorem complete_of_products_equalizers (C : Type u) [Category.{v} C] [HasProducts.{v} C]
     [HasEqualizers C] : HasLimits C :=
@@ -357,8 +361,10 @@ theorem finiteLimits_of_products_equalizers (C : Type u) [Category.{v} C] [HasFi
 /-- **Theorem (limits and colimits of spaces).** The category of topological spaces is complete
 and cocomplete.
 
-In Lean: Mathlib's instances for `TopCat`. The description of the limit by the initial topology
-and of the colimit by the final topology is not stated. -/
+In Lean: Mathlib's instances for `TopCat`.
+
+Partial: The description of the limit by the initial topology and of the colimit by the final
+topology is left out. -/
 @[book "thm:lim-top"]
 theorem topCat_complete_cocomplete : HasLimits TopCat.{u} ∧ HasColimits TopCat.{u} :=
   ⟨inferInstance, inferInstance⟩
@@ -366,9 +372,9 @@ theorem topCat_complete_cocomplete : HasLimits TopCat.{u} ∧ HasColimits TopCat
 /-- **Proposition (complete posets are complete lattices).** In a complete poset, as a
 category, each subset `S` has a greatest lower bound, the product of the family `S`.
 
-In Lean: the statement `1 ⇒ 2`. The statement `3 ⇒ 1, 4` is `completeLattice_complete`. The
-other parts are not stated. -/
-@[book "prop:lim-complete-lattice"]
+In Lean: the statement `1 ⇒ 2`. The statement `3 ⇒ 1, 4` is `completeLattice_complete`.
+
+Partial: The equivalence of all four statements is left out. -/
 theorem isGLB_piObj {P : Type u} [PartialOrder P] [HasLimits P] (S : Set P) :
     IsGLB S (∏ᶜ (fun s : S => (s : P))) := by
   constructor
@@ -378,7 +384,6 @@ theorem isGLB_piObj {P : Type u} [PartialOrder P] [HasLimits P] (S : Set P) :
     exact leOfHom (Pi.lift (fun s : S => homOfLE (hb s.2)))
 
 /-- A complete lattice, as a category, is complete and cocomplete. -/
-@[book "prop:lim-complete-lattice"]
 theorem completeLattice_complete (P : Type u) [CompleteLattice P] :
     HasLimits P ∧ HasColimits P :=
   ⟨inferInstance, inferInstance⟩
@@ -447,8 +452,9 @@ theorem grpForget_createsLimits : Nonempty (CreatesLimits (forget GrpCat.{u})) :
 the functor category `C ⥤ E`, and the evaluation at each object preserves them.
 
 In Lean: Mathlib's instances `functorCategoryHasLimitsOfShape` and
-`evaluation_preservesLimitsOfShape`. The uniqueness of the functor structure on the pointwise
-limits is not stated. -/
+`evaluation_preservesLimitsOfShape`.
+
+Partial: The uniqueness of the functor structure on the pointwise limits is left out. -/
 @[book "thm:lim-pointwise"]
 theorem functorCategory_limits {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C]
     {E : Type u} [Category.{v} E] [HasLimitsOfShape J E] :

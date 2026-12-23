@@ -179,9 +179,10 @@ continuous `f` on `[-1, 1]`, then the interpolant `p_n` of `f` at the Chebyshev 
 `cos (j π / n)` has `|f t - p_n t| ≤ (1 + Λ_n) E_n(f)` on `[-1, 1]`, with the Lebesgue constant
 `Λ_n` of the Chebyshev points.
 
-In Lean: the bound `Λ_n ≤ 1 + (2 / π) log (n + 1)` is `prop:itp-chebyshev-log`, which is not
-stated, so the bound is given with `Λ_n`. -/
-@[book "prop:bap-near-best"]
+In Lean: the bound is given with the Lebesgue constant `Λ_n` of the Chebyshev points.
+
+Partial: The bound `Λ_n ≤ 1 + (2 / π) log (n + 1)`, which gives the factor
+`2 + (2 / π) log (n + 1)`, is left out. -/
 theorem bap_near_best {n : ℕ} (hn : 1 ≤ n) {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc (-1) 1))
     {p : ℝ[X]} (hp : BapMinimax (-1) 1 n f p) :
     ∀ t ∈ Set.Icc (-1 : ℝ) 1,

@@ -81,8 +81,9 @@ theorem wedge_alternating_rules {ι : Type*} [DecidableEq ι] [Fintype ι]
 /-- Let `D` be an alternating `n`-linear form on `(F^n)^n`. Then
 `D(v_1, ..., v_n) = D(e_1, ..., e_n) det[v_1 ⋯ v_n]` for all `v_1, ..., v_n`.
 
-In Lean: the matrix `[v_1 ⋯ v_n]` has the columns `v_j`, so its entry `(i, j)` is `v_j i`. The
-claim on the dimension of the space of these forms is not stated here. -/
+In Lean: the matrix `[v_1 ⋯ v_n]` has the columns `v_j`, so its entry `(i, j)` is `v_j i`.
+
+Partial: The claim on the dimension of the space of these forms is left out. -/
 @[book "prop:wedge-top-forms"]
 theorem wedge_top_forms {n : ℕ} (D : WedgeAlternating F (Fin n → F) F (Fin n))
     (v : Fin n → Fin n → F) :
@@ -116,9 +117,10 @@ theorem wedge_universal (k : ℕ) (f : WedgeAlternating F V W (Fin k)) :
 /-- Let `e_1, ..., e_n` be a basis of `V` and `0 ≤ k ≤ n`. The `C(n, k)` elements `e_S`, for the
 `k`-element subsets `S` of `{1, ..., n}`, form a basis of `Λ^k V`. So `dim Λ^k V = C(n, k)`.
 
-In Lean: the basis of `V` is indexed by a linearly ordered type `I`, and `e_S` is the wedge of
-the `e_i` for `i` in `S` in increasing order. The formula for the coordinates of a wedge is not
-stated here. -/
+In Lean: the basis of `V` is indexed by a linearly ordered type `I`, and `e_S` is the wedge of the
+`e_i` for `i` in `S` in increasing order.
+
+Partial: The formula for the coordinates of a wedge is left out. -/
 @[book "thm:wedge-basis"]
 theorem wedge_basis {I : Type*} [LinearOrder I] (e : Basis I F V) (k : ℕ) :
     (∃ B : Basis (Set.powersetCard I k) F (WedgePower F k V),
@@ -189,8 +191,9 @@ abbrev WedgeAlgebra (F V : Type*) [Field F] [AddCommGroup V] [Module F V] : Type
 /-- Let `V` have finite dimension. Vectors `v_1, ..., v_k ∈ V` are linearly independent if and only
 if `v_1 ∧ ... ∧ v_k ≠ 0`.
 
-In Lean: this is one direction, that `v_1 ∧ ... ∧ v_k ≠ 0` makes the vectors independent. -/
-@[book "thm:wedge-independence"]
+In Lean: this is one direction, that `v_1 ∧ ... ∧ v_k ≠ 0` makes the vectors independent.
+
+Partial: The other direction, that independent vectors have a wedge that is not `0`, is left out. -/
 theorem wedge_independence {k : ℕ} (v : Fin k → V) (h : ιMulti F k v ≠ 0) :
     LinearIndependent F v := by
   by_contra hv
@@ -199,7 +202,7 @@ theorem wedge_independence {k : ℕ} (v : Fin k → V) (h : ιMulti F k v ≠ 0)
 /-- A `k`-vector `ω ∈ Λ^k V` is decomposable if `ω = v_1 ∧ ... ∧ v_k` for some vectors
 `v_1, ..., v_k ∈ V`.
 
-In Lean: the Plücker coordinates of a subspace are not defined here. -/
+Partial: The Plücker coordinates of a subspace are left out. -/
 @[book "def:wedge-decomposable"]
 def WedgeDecomposable {k : ℕ} (ω : WedgePower F k V) : Prop :=
   ∃ v : Fin k → V, ω = ιMulti F k v
@@ -212,8 +215,9 @@ open scoped TensorProduct
 with a symmetric `k`-linear map `V^k → S^k V`, written `(v_1, ..., v_k) ↦ v_1 v_2 ⋯ v_k`, with
 the universal property for symmetric `k`-linear maps.
 
-In Lean: this is Mathlib's `Sym[F]^k V`, a quotient of the tensor power. The universal property
-is not stated here. -/
+In Lean: this is Mathlib's `Sym[F]^k V`, a quotient of the tensor power.
+
+Partial: The universal property is left out. -/
 @[book "def:wedge-symmetric-power"]
 abbrev WedgeSymPower (F : Type) (k : ℕ) (V : Type*) [Field F] [AddCommGroup V] [Module F V] :
     Type _ :=

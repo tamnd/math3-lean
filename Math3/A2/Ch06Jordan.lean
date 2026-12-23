@@ -195,9 +195,11 @@ block `C_k(a, b)` is the `2k × 2k` matrix with `k` copies of `C` on its block d
 each block position `(i, i+1)`, and `0` elsewhere. A real Jordan form is a block diagonal matrix
 whose blocks are Jordan blocks `J_k(λ)` with `λ` real and real Jordan blocks `C_k(a, b)`.
 
-In Lean: the rows and columns of `C_k(a, b)` are the pairs `(i, r)`, with `i` the block and `r`
-the row in the block. The real Jordan form is not defined here. -/
-@[book "def:jor-real-form"]
+In Lean: the rows and columns of `C_k(a, b)` are the pairs `(i, r)`, with `i` the block and `r` the
+row in the block.
+
+Partial: Only the real Jordan block is defined. The real Jordan form, a block diagonal matrix of
+such blocks, is left out. -/
 def jorRealBlock (k : ℕ) (a b : ℝ) : Matrix (Fin k × Fin 2) (Fin k × Fin 2) ℝ :=
   Matrix.of fun p q =>
     if p.1 = q.1 then !![a, -b; b, a] p.2 q.2
@@ -526,8 +528,10 @@ theorem jorForm_of_chains [FiniteDimensional F V] (T : Module.End F V) {ι : Typ
 over `F`. Then `T` has a Jordan form.
 
 In Lean: the field `F` is algebraically closed, so that each `χ_T` splits, and the blocks of the
-Jordan form have sizes at least `1`. Parts 1 to 3, on the diagonal entries, the number of blocks
-and the largest block, are not stated here. -/
+Jordan form have sizes at least `1`.
+
+Partial: Parts 1 to 3, on the diagonal entries, the number of blocks and the largest block, are left
+out. -/
 @[book "thm:jor-existence"]
 theorem exists_jordan_form [IsAlgClosed F] [FiniteDimensional F V] (T : Module.End F V) :
     ∃ bs : List (ℕ × F), (∀ p ∈ bs, 1 ≤ p.1) ∧ JorForm T bs := by

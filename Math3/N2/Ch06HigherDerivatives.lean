@@ -83,8 +83,10 @@ theorem hderHessian_apply {f : EuclideanSpace ℝ (Fin n) → ℝ} {a : Euclidea
 
 In Lean: the statement is for `ℝ^n` and any two indices `i` and `j`, with the hypotheses of
 `second_derivative_symmetric_of_eventually` of Mathlib: `f` is differentiable near `a` and its
-derivative is differentiable at `a`. The form of the book, with continuous mixed partial
-derivatives, is not stated. -/
+derivative is differentiable at `a`.
+
+Partial: The form of the book, where only the partial derivatives `f_x`, `f_y`, `f_xy` and `f_yx`
+exist and the last two are continuous at the point, is left out. -/
 @[book "thm:schwarz"]
 theorem schwarz {f : EuclideanSpace ℝ (Fin n) → ℝ} {a : EuclideanSpace ℝ (Fin n)}
     (hf : ∀ᶠ y in 𝓝 a, DifferentiableAt ℝ f y) (h2 : DifferentiableAt ℝ (fderiv ℝ f) a)

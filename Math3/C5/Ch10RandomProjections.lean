@@ -246,9 +246,11 @@ theorem dot_self_nonneg_jll (v : Fin n → ℝ) : 0 ≤ v ⬝ᵥ v :=
 /-- **Theorem (Sarlós).** Let `S` be an `ε`-subspace embedding for the column space of `[X y]`.
 Then `S X` has rank `p`, so `b̃` is unique, and `‖X b̃ - y‖² ≤ (1 + ε)/(1 - ε) ‖X b̂ - y‖²`.
 
-In Lean: the rank `p` of `X` and of `S X` is the injectivity of `b ↦ X b` and of `b ↦ S X b`;
-the uniqueness of `b̃` that follows is not stated. The bound is proved against every `b`, so in
-particular against the minimizer `b̂`, and only `ε < 1` is used. -/
+In Lean: the rank `p` of `X` and of `S X` is the injectivity of `b ↦ X b` and of `b ↦ S X b`. The
+bound is proved against every `b`, so in particular against the minimizer `b̂`, and only `ε < 1` is
+used.
+
+Partial: That the minimizer `b̃` is unique is left out. -/
 @[book "thm:jll-sketch"]
 theorem sarlos_jll {S : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin p) ℝ}
     {y : Fin n → ℝ} {ε : ℝ} (hε : ε < 1) (hS : IsSubspaceEmbJll S (colSpanJll X y) ε)

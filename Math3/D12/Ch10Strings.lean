@@ -56,8 +56,9 @@ open Polynomial in
    `(n - m + 1)(m - 1)/q`, and its expected number of comparisons is at most
    `m k + (n - m + 1)(m - 1)m/q`, where `k` is the number of occurrences.
 
-In Lean: part 1, as a count. At most `m - 1` of the `q` values of `b` give
-`h_b(x) = h_b(y)`. Part 2 is not stated. -/
+In Lean: part 1, as a count. At most `m - 1` of the `q` values of `b` give `h_b(x) = h_b(y)`.
+
+Partial: Part 2, on the expected number of false matches, is left out. -/
 @[book "thm:str-rabin-karp"]
 theorem str_rabin_karp {q : ℕ} [Fact q.Prime] {x y : List ℕ} (hlen : x.length = y.length)
     (hx : ∀ a ∈ x, a < q) (hy : ∀ a ∈ y, a < q) (hne : x ≠ y) :
@@ -260,7 +261,10 @@ when `w[p:]` is a border of `w`, that is, when `w` has a border of length `n - p
 periods of `w` up to `n` are the numbers `n - k` for `k ∈ π^*(n)`, where `π` is the prefix
 function of `w`, and the least period is `n - π(n)`.
 
-In Lean: the first sentence. -/
+In Lean: the first sentence.
+
+Partial: The second sentence, on the list of all periods from the prefix function and the least
+period, is left out. -/
 @[book "prop:str-period-border"]
 theorem str_period_border (w : List α) (p : ℕ) (hp : 1 ≤ p) (hpn : p ≤ w.length) :
     StrIsPeriod w p ↔ StrIsBorder (w.drop p) w := by

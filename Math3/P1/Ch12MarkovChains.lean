@@ -1072,9 +1072,10 @@ is geometric with the mean `f_i / (1 - f_i)`.
 
 In Lean: the mean number of returns `𝔼_i[R_i] = ∑_{n ≥ 1} P^n(i, i)` (see
 `McChain.lintegral_returns`) is `∞` for a recurrent state and `f_i / (1 - f_i)` for a transient
-state. The geometric law itself needs the strong Markov property at the return times, which is
-not formalized here. -/
-@[book "prop:markov-returns-geometric"]
+state. The geometric law needs the strong Markov property at the return times.
+
+Partial: The law `P_i(R_i ≥ k) = f_i^k`, and that `R_i` is infinite or finite with probability `1`,
+are left out. -/
 theorem mc_returns_geometric (hT : McTransition T) (i : S) :
     (McRecurrent T i → ∑' n, mcPow T (n + 1) i i = ∞) ∧
     (McTransient T i →
@@ -1525,9 +1526,10 @@ theorem mc_tsum_eq_top_of_le (p : ℕ → ℝ≥0∞)
 /-- **Theorem (Pólya's theorem).** The simple random walk on `ℤ^d` is recurrent for `d = 1` and
 `d = 2`, and transient for `d = 3`.
 
-In Lean: the cases `d = 1` and `d = 2`, for the start `0`; the walk is irreducible, so each
-state is recurrent by `mc_recurrence_class`. The case `d = 3` is not formalized. -/
-@[book "thm:polya-recurrence"]
+In Lean: the cases `d = 1` and `d = 2`, for the start `0`; the walk is irreducible, so each state is
+recurrent by `mc_recurrence_class`.
+
+Partial: That the walk is transient for `d = 3` is left out. -/
 theorem mc_polya_recurrence : McRecurrent mcWalkZ 0 ∧ McRecurrent mcWalkZ2 (0, 0) := by
   have h1 : ∀ n : ℕ, 1 ≤ n → (4 * (n : ℝ≥0∞))⁻¹ ≤ mcPow mcWalkZ (2 * n) 0 0 := by
     intro n hn
@@ -2489,11 +2491,12 @@ finite set `S` with the stationary law `π`, and any initial law. For each funct
 `f : S → ℝ`, with probability 1, `(1/n) ∑_{t=0}^{n-1} f(X_t) → ∑_{i ∈ S} π(i) f(i)`. In
 particular, the fraction of the times `t < n` with `X_t = i` tends to `π(i) = 1 / E_i[T_i]`.
 
-In Lean: a weaker form for an aperiodic chain. The means `∑_i ℙ(X_t = i) f(i)` of `f(X_t)`
-have Cesàro averages that tend to `∑_i π(i) f(i)`, and the mean fraction of the times `t < n`
-with `X_t = i` tends to `π(i)`. The convergence with probability 1 and the periodic case are not
-formalized; `π(i) = 1 / E_i[T_i]` is `thm:stationary-exists-unique`. -/
-@[book "thm:markov-ergodic"]
+In Lean: a weaker form for an aperiodic chain. The means `∑_i ℙ(X_t = i) f(i)` of `f(X_t)` have
+Cesàro averages that tend to `∑_i π(i) f(i)`, and the mean fraction of the times `t < n` with
+`X_t = i` tends to `π(i)`. The equation `π(i) = 1 / E_i[T_i]` is `thm:stationary-exists-unique`.
+
+Partial: The convergence with probability `1` of the averages along the path, and the chains with a
+period, are left out. -/
 theorem mc_ergodic {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     [MeasurableSingletonClass S] {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → S}
     {μ : S → ℝ≥0∞} (hT : McTransition T) (hirr : McIrreducible T) (hap : McAperiodic T)

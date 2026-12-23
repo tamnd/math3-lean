@@ -243,10 +243,12 @@ def recLines : ℕ → ℕ
 
 /-- For each `n ≥ 1`, `L_n = L_{n-1} + n`. So `L_n = 1 + n(n+1)/2` for each `n ≥ 0`.
 
-In Lean: the regions of the plane are not formalized. `recLines` is defined by the rule
-`L_n = L_{n-1} + n` that the proof of the book draws from the geometry, and the theorem proves
-the rule and the closed formula. -/
-@[book "prop:lines-regions"]
+In Lean: the statement is on the numbers `recLines n` only. `recLines` is defined by the rule
+`L_n = L_{n-1} + n` that the proof of the book draws from the geometry, and the theorem proves the
+rule and the closed formula.
+
+Partial: The regions of the plane, and so the proof that `n` lines give `L_n = L_{n-1} + n` regions,
+are left out. -/
 theorem rec_lines_regions :
     (∀ n, 1 ≤ n → recLines n = recLines (n - 1) + n) ∧ ∀ n, recLines n = 1 + n * (n + 1) / 2 := by
   refine ⟨fun n hn => ?_, fun n => ?_⟩

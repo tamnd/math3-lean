@@ -18,7 +18,6 @@ open Math3.Exercises.D2
 
 /-- Solution of the exercise `exr:lgv-other-involution`. Write `p = A ++ v :: B` with `v ∉ A`, and
 the same for `q`. Then `takeWhile` and `dropWhile` cut each new list at the same place. -/
-@[book "exr:lgv-other-involution"]
 theorem lgvOtherInvolution : LgvOtherInvolution :=
   fun V _ v p q hp hq => by
     have key : ∀ A B : List V, (∀ x ∈ A, x ≠ v) →

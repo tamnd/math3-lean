@@ -35,8 +35,9 @@ noncomputable def fftpBinFrequency (F : ℝ) (N k : ℕ) : ℝ :=
 
 /-- The bins of a real record have `X (N - k) = conj (X k)`.
 
-In Lean: part (c), with `-k` in `ZMod N` for `N - k`. Parts (a) and (b) are not stated. -/
-@[book "prop:fftp-bins"]
+In Lean: part (c), with `-k` in `ZMod N` for `N - k`.
+
+Partial: Parts (a) and (b), that the bins are samples of one curve, are left out. -/
 theorem fftp_bins {N : ℕ} [NeZero N] (x : ZMod N → ℂ) (hx : ∀ n, conj (x n) = x n)
     (k : ZMod N) : 𝓕 x (-k) = conj (𝓕 x k) := by
   simp only [dft_apply, smul_eq_mul, map_sum, map_mul, hx]
@@ -85,7 +86,9 @@ noncomputable def fftpDFT (N : ℕ) (x : ℕ → ℂ) (k : ℕ) : ℂ :=
 `k = k₂ + N₂ k₁`,
 `X (k₂ + N₂ k₁) = ∑ n₁, e^{-2πin₁k₁/N₁} (e^{-2πin₁k₂/N} ∑ n₂, x (n₁ + N₁ n₂) e^{-2πin₂k₂/N₂})`.
 
-In Lean: the formula. The count of the operations is not stated. -/
+In Lean: the formula.
+
+Partial: The count of the operations is left out. -/
 @[book "thm:fftp-cooley-tukey"]
 theorem fftp_cooley_tukey (N₁ N₂ : ℕ) (hN₁ : N₁ ≠ 0) (hN₂ : N₂ ≠ 0) (x : ℕ → ℂ) (k₁ k₂ : ℕ) :
     fftpDFT (N₁ * N₂) x (k₂ + N₂ * k₁) =
@@ -123,8 +126,9 @@ def FftpToeplitz (N : ℕ) (T : Matrix (Fin N) (Fin N) ℂ) : Prop :=
 /-- A circulant matrix `C` with the first column `c` has `C x = c ⊛ x`, and the vector with the
 entries `e^{2πijk/N}` is an eigenvector of `C` with the eigenvalue `𝓕 c k`.
 
-In Lean: part (a). Part (b), the Toeplitz matrix inside a circulant matrix, is not stated. -/
-@[book "prop:fftp-toeplitz-product"]
+In Lean: part (a).
+
+Partial: Part (b), the Toeplitz matrix inside a circulant matrix, is left out. -/
 theorem fftp_toeplitz_product {N : ℕ} [NeZero N] (c x : ZMod N → ℂ) (k : ZMod N) :
     (∀ j, (Matrix.circulant c).mulVec x j = ∑ m, c (j - m) * x m) ∧
       (Matrix.circulant c).mulVec (fun j => stdAddChar (j * k)) =
@@ -148,8 +152,9 @@ noncomputable def fftpPeriodogram {N : ℕ} [NeZero N] (x : ZMod N → ℂ) (k :
 `Q Z` for an orthogonal map `Q`.
 
 In Lean: the law of `Q Z` is the law of `Z`, for the standard Gaussian measure on
-`EuclideanSpace ℝ (Fin N)`. That this is the law of `N` independent standard normal entries
-is not stated. -/
+`EuclideanSpace ℝ (Fin N)`.
+
+Partial: That this measure is the law of `N` independent standard normal entries is left out. -/
 @[book "lem:fftp-rotation"]
 theorem fftp_rotation (N : ℕ) (Q : EuclideanSpace ℝ (Fin N) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin N)) :
     (ProbabilityTheory.stdGaussian (EuclideanSpace ℝ (Fin N))).map Q =

@@ -34,8 +34,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Invariance under rigid motions and scaling: for an orthogonal map `R`, a vector `b` and a
 number `λ`, the function `v(x) = u(λRx + b)` has `Δv(x) = λ² (Δu)(λRx + b)`.
 
-In Lean: `u` is of class `C²` on all of `E`; the open set `U` of the book is not stated, and
-neither is the remark that `v` is harmonic when `u` is. -/
+In Lean: `u` is of class `C²` on all of `E`.
+
+Partial: The case of a function on an open set `U`, and the remark that `v` is harmonic when `u` is,
+are left out. -/
 @[book "prop:plp-rotation"]
 theorem plp_rotation (R : E ≃ₗᵢ[ℝ] E) (b : E) (lam : ℝ) {u : E → ℝ} (hu : ContDiff ℝ 2 u)
     (x : E) :
@@ -65,8 +67,9 @@ variable [MeasureSpace E] [BorelSpace E]
 /-- The spherical mean `M_u(x, r)`: the average of `u(x + rξ)` over the unit sphere `S^{n-1}`
 for the surface measure `σ`, and `M_u(x, 0) = u(x)`.
 
-In Lean: the surface measure is Mathlib's `volume.toSphere`, whose total mass is `n ω_n`; the
-second form, the integral over the sphere `∂B(x, r)`, is not stated. -/
+In Lean: the surface measure is Mathlib's `volume.toSphere`, whose total mass is `n ω_n`.
+
+Partial: The second form, the integral over the sphere `∂B(x, r)`, is left out. -/
 @[book "def:plp-spherical-mean"]
 noncomputable def plpSphericalMean (u : E → ℝ) (x : E) (r : ℝ) : ℝ :=
   if r = 0 then u x else ⨍ ξ, u (x + r • (ξ : E)) ∂(volume : Measure E).toSphere
@@ -85,8 +88,9 @@ omit [MeasureSpace E] [BorelSpace E] in
 `u` and its derivative extend continuously to `Ū`, and the extended derivative in the direction
 `ν` is `h` on the boundary.
 
-In Lean: the outer unit normal `ν` is given as a function; the condition that the boundary is of
-class `C¹` and that `ν` is its normal is not stated. -/
+In Lean: the outer unit normal `ν` is given as a function.
+
+Partial: The condition that the boundary is of class `C¹` and that `ν` is its normal is left out. -/
 @[book "def:plp-neumann"]
 def PlpNeumann (U : Set E) (ν : E → E) (f h u : E → ℝ) : Prop :=
   ContDiffOn ℝ 2 u U ∧ (∀ x ∈ U, -Δ u x = f x) ∧ ContinuousOn u (closure U) ∧
@@ -101,9 +105,9 @@ end Space
 is harmonic on a neighbourhood of the closed disc or harmonic on the open disc and continuous on
 the closed disc.
 
-In Lean: the plane `ℂ` only, with the circle mean `circleAverage`; the ball mean and part 2, the
-converse, are not stated. -/
-@[book "thm:plp-mean-value"]
+In Lean: the plane `ℂ` only, with the circle mean `circleAverage`.
+
+Partial: The case of `ℝⁿ`, the mean over a ball and part 2, the converse, are left out. -/
 theorem plp_mean_value {f : ℂ → ℝ} {c : ℂ} {R : ℝ} (hR : 0 < R) :
     (HarmonicOnNhd f (closedBall c R) → circleAverage f c R = f c) ∧
       (HarmonicContOnCl f (ball c R) → circleAverage f c R = f c) := by
@@ -116,26 +120,28 @@ theorem plp_mean_value {f : ℂ → ℝ} {c : ℂ} {R : ℝ} (hR : 0 < R) :
 /-- Harmonic functions are smooth: a harmonic function on `U` has continuous derivatives of all
 orders on `U`.
 
-In Lean: the plane `ℂ` only; the claim that each partial derivative is again harmonic is not
-stated. -/
-@[book "cor:plp-smooth"]
+In Lean: the plane `ℂ` only.
+
+Partial: The case of `ℝⁿ`, and that each partial derivative is again harmonic, are left out. -/
 theorem plp_smooth {f : ℂ → ℝ} {U : Set ℂ} (hf : HarmonicOnNhd f U) : ContDiffOn ℝ ∞ f U :=
   fun x hx => (HarmonicAt.analyticAt (hf x hx)).contDiffAt.contDiffWithinAt
 
 /-- Harmonic functions are analytic: at each point of `U` a harmonic function is the sum of a
 convergent power series.
 
-In Lean: the plane `ℂ` only, as `AnalyticAt ℝ f x`; the radius `r / (2 e n^{3/2})` and the form
-of the Taylor series are not stated. -/
-@[book "prop:plp-analytic"]
+In Lean: the plane `ℂ` only, as `AnalyticAt ℝ f x`.
+
+Partial: The case of `ℝⁿ`, the radius `r / (2 e n^{3/2})` and the form of the Taylor series are left
+out. -/
 theorem plp_analytic {f : ℂ → ℝ} {U : Set ℂ} (hf : HarmonicOnNhd f U) {x : ℂ} (hx : x ∈ U) :
     AnalyticAt ℝ f x :=
   HarmonicAt.analyticAt (hf x hx)
 
 /-- Liouville's theorem: a bounded harmonic function on the whole space is constant.
 
-In Lean: the plane `ℂ` only; part 2, the polynomial growth, is not stated. -/
-@[book "cor:plp-liouville"]
+In Lean: the plane `ℂ` only.
+
+Partial: The case of `ℝⁿ`, and part 2 on harmonic functions of polynomial growth, are left out. -/
 theorem plp_liouville {f : ℂ → ℝ} (hf : HarmonicOnNhd f univ)
     (hb : Bornology.IsBounded (range f)) :
     ∃ C, ∀ z, f z = C :=

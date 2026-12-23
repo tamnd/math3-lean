@@ -23,8 +23,11 @@ open scoped Nat
 2-cycles. Compute `t_n` for `n ≤ 6` with the sum `t_n = ∑_j n!/(j! 2^j (n - 2j)!)`, and check the
 recurrence `t_n = t_{n-1} + (n - 1) t_{n-2}`.
 
-In Lean: the values `1, 1, 2, 4, 10, 26, 76` of the sum for `n ≤ 6`, and the recurrence for `2 ≤ n ≤
-6`. The list of the involutions of `[4]` is not stated. -/
+In Lean: the values `1, 1, 2, 4, 10, 26, 76` of the sum for `n ≤ 6`, and the recurrence for
+`2 ≤ n ≤ 6`.
+
+Partial: Task 2 is stated and proved. Task 1, the list of the involutions of `[4]`, is not given in
+Lean. -/
 @[book "exr:lbl-involutions-small"]
 def LblInvolutionsSmall : Prop :=
   (List.range 7).map (fun n => ∑ j ∈ range (n / 2 + 1), n ! / (j ! * 2 ^ j * (n - 2 * j)!)) =
@@ -40,7 +43,9 @@ theorem lblInvolutionsSmall : LblInvolutionsSmall := by
 /-- **Exercise (mappings with no fixed point).** Count the mappings of `[n]` with no fixed point
 directly. Show that their series is `exp(-T(x))/(1 - T(x))`, and check its coefficients for `n ≤ 3`.
 
-In Lean: part 1, the count `(n - 1)^n`. The series of parts 2 and 3 is not stated. -/
+In Lean: part 1, the count `(n - 1)^n`.
+
+Partial: Task 1 is stated and proved. Tasks 2 and 3, on the series, are not proved in Lean. -/
 @[book "exr:lbl-no-fixed-maps"]
 def LblNoFixedMaps : Prop :=
   ∀ n : ℕ, Fintype.card {f : Fin n → Fin n // ∀ i, f i ≠ i} = (n - 1) ^ n

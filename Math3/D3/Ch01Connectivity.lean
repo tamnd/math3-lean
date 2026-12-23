@@ -75,12 +75,12 @@ In Lean: the second condition is Mathlib's `SimpleGraph.IsEdgeConnected`. -/
 def IsKEdgeConnectedBook (G : SimpleGraph V) (k : ℕ) : Prop :=
   Nontrivial V ∧ G.IsEdgeConnected k
 
-/-- **Theorem (Whitney's inequality), in part.** A `k`-edge-connected graph has minimum degree
+/-- **Theorem (Whitney's inequality).** A `k`-edge-connected graph has minimum degree
 at least `k`, so `κ'(G) ≤ δ(G)`.
 
-In Lean: Mathlib's `SimpleGraph.IsEdgeConnected.le_degree` at a vertex of least degree. The
-inequality `κ(G) ≤ κ'(G)` is not stated here. -/
-@[book "thm:kcon-whitney-inequality"]
+In Lean: Mathlib's `SimpleGraph.IsEdgeConnected.le_degree` at a vertex of least degree.
+
+Partial: The first inequality `κ(G) ≤ κ'(G)` is left out. -/
 theorem edgeConnected_le_minDegree [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {k : ℕ} (h : IsKEdgeConnectedBook G k) : k ≤ G.minDegree := by
   have := h.1

@@ -39,7 +39,9 @@ are an integer `N ≥ 1` and polynomials `f_0, …, f_{N-1}` with `f(n) = f_i(n)
 `n ≡ i (mod N)`.
 
 In Lean: the polynomials are `g 0, …, g (N - 1)`, and `n ≡ i (mod N)` with `0 ≤ i < N` means
-`i = n % N`. The period and the degree are not defined here. -/
+`i = n % N`.
+
+Partial: The period and the degree are left out. -/
 @[book "def:tfm-quasipolynomial"]
 def IsQuasipolynomialBook (f : ℕ → ℂ) : Prop :=
   ∃ N : ℕ, 1 ≤ N ∧ ∃ g : ℕ → ℂ[X], ∀ n, f n = (g (n % N)).eval (n : ℂ)
@@ -71,10 +73,11 @@ constant term 1 and degree at most `m`, and the numerator has degree at most `m 
 `Q` is `x^m p_A(1/x)`, and `Q(x) = 1 - (tr A) x + ⋯ + (-1)^m (det A) x^m`.
 
 In Lean: `Q` is `Matrix.charpolyRev A`. The statement gives the adjugate identity
-`(I - xA) adj(I - xA) = Q(x) I`, from which the formula follows, the constant term 1, the
-coefficient `-tr A` of `x`, and `Q` as the reverse of the characteristic polynomial. The bounds on
-the degrees and the last coefficient are not stated. -/
-@[book "prop:tfm-cramer-entries"]
+`(I - xA) adj(I - xA) = Q(x) I`, the constant term 1, the coefficient `-tr A` of `x`, and `Q` as the
+reverse of the characteristic polynomial.
+
+Partial: The formula for the series `∑_{n ≥ 0} (A^n)_{ij} x^n` as a quotient of determinants, the
+bounds on the degrees and the last coefficient are left out. -/
 theorem cramer_entries_book {m R : Type*} [Fintype m] [DecidableEq m] [CommRing R]
     (A : Matrix m m R) :
     A.charpolyRev = (1 - (Polynomial.X : R[X]) • A.map Polynomial.C).det ∧
@@ -112,8 +115,11 @@ weights of the walks of length `n` from `i` to `j`, and let `Q(x) = det(I - xA)`
 `W_{ij}(n) = (A^n)_{ij}`, so `∑ W_{ij}(n) x^n = (-1)^{i+j} det(I - xA)_{(j,i)} / Q(x)`, and the
 closed walks have the generating function `-x Q'(x)/Q(x)`.
 
-In Lean: `W_{ij}(n) = (A^n)_{ij}`, with `W` given by `walkWeightBook`. The generating functions
-then come from `thm:tfm-walk-gf` and `prop:tfm-cramer-entries`, and they are not stated again. -/
+In Lean: `W_{ij}(n) = (A^n)_{ij}`, with `W` given by `walkWeightBook`. The series of the powers
+`A^n` is in `thm:tfm-walk-gf`.
+
+Partial: The generating function of the numbers `W_{ij}(n)` as a quotient of determinants, and that
+of the closed walks, `-x Q'(x)/Q(x)`, are left out. -/
 @[book "thm:tfm-transfer"]
 theorem transfer_book {E V R : Type*} [Fintype E] [Fintype V] [DecidableEq V] [CommRing R]
     (src tgt : E → V) (w : E → R) (n : ℕ) (i j : V) :
@@ -162,9 +168,10 @@ theorem fib_matrix_pow_succ (n : ℕ) :
 /-- The number of domino tilings of a `2 × n` strip is the Fibonacci number `F_{n+1}`.
 
 In Lean: the last step of the proof. On the states 0 and 3 the transfer matrix of the strip is
-`[[1, 1], [1, 0]]`, and the entry `(0, 0)` of its `n`-th power is `F_{n+1}`. The bijection between
-the tilings of `dominoTilingsBook 2 n` and the walks is not stated. -/
-@[book "prop:tfm-domino-2n"]
+`[[1, 1], [1, 0]]`, and the entry `(0, 0)` of its `n`-th power is `F_{n+1}`.
+
+Partial: The number of the tilings itself is left out, since the bijection between the tilings of
+`dominoTilingsBook 2 n` and the walks is missing. -/
 theorem domino_2n_book (n : ℕ) :
     ((!![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℕ) ^ n) 0 0 = Nat.fib (n + 1) := by
   rcases n with _ | n

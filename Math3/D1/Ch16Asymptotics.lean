@@ -882,8 +882,10 @@ noncomputable def dijLoop (w : V → V → ℝ≥0∞) :
 /-- Dijkstra's algorithm: it starts with `D(s) = 0`, `D(v) = ∞` for `v ≠ s`, `F = ∅`, and runs
 the loop. It returns `D`.
 
-In Lean: the weights form a function `w : V → V → ℝ≥0∞` on ordered pairs, with `w u v = ⊤` if
-there is no edge `uv`, so the graph may also be directed. The predecessors `P` are left out. -/
+In Lean: the weights form a function `w : V → V → ℝ≥0∞` on ordered pairs, with `w u v = ⊤` if there
+is no edge `uv`, so the graph may also be directed.
+
+Partial: The predecessors `P` are left out. -/
 @[book "alg:dijkstra"]
 noncomputable def dijkstra (w : V → V → ℝ≥0∞) (s : V) : V → ℝ≥0∞ :=
   (dijLoop w (Fintype.card V + 1) (Function.update (fun _ => ⊤) s 0, ∅)).1
@@ -957,7 +959,10 @@ theorem dijLoop_spec (w : V → V → ℝ≥0∞) (s : V) :
 
 /-- Dijkstra's algorithm is correct: when it stops, `D(v) = d_w(s, v)` for every vertex `v`.
 
-In Lean: the weights are as in `dijkstra`, and the part on the predecessors `P` is left out. -/
+In Lean: the weights are as in `dijkstra`.
+
+Partial: The second claim, that the walk back along the predecessors `P` is a shortest path, is left
+out. -/
 @[book "thm:dijkstra-correct"]
 theorem dijkstra_correct (w : V → V → ℝ≥0∞) (s v : V) : dijkstra w s v = wdist w s v := by
   have hI0 : DijInv w s (Function.update (fun _ => ⊤) s 0, ∅) := by
@@ -1080,7 +1085,9 @@ theorem card_image_run_le (t : DTree n) (S : Finset (Fin n → ℕ)) :
 /-- Lower bound for sorting: a decision tree that sorts `n` distinct numbers makes at least
 `⌈log₂ n!⌉` comparisons on some input.
 
-In Lean: the inputs are natural numbers. The consequence `Ω(n log n)` is not stated. -/
+In Lean: the inputs are natural numbers.
+
+Partial: The consequence that `Ω(n log n)` comparisons are needed in the worst case is left out. -/
 @[book "thm:comparison-lower-bound"]
 theorem lower_bound (t : DTree n) (ht : t.Sorts) :
     ∃ a : Fin n → ℕ, Function.Injective a ∧ Nat.clog 2 n.factorial ≤ t.comps a := by

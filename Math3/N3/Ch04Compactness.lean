@@ -330,8 +330,10 @@ length `n` in the digits 0 and 2, and these intervals are disjoint.
 2. A number `x` lies in `C` exactly when `x = ∑ a_k 3^{-k}` with each `a_k ∈ {0, 2}`. For `x ∈ C`
 this sequence of digits is unique.
 
-In Lean: only part 2 is stated. The digits are a sequence `a : ℕ → Fin 3` with no digit `1`, and
-`Real.ofDigits a` is the sum of the series. -/
+In Lean: part 2. The digits are a sequence `a : ℕ → Fin 3` with no digit `1`, and `Real.ofDigits a`
+is the sum of the series.
+
+Partial: Part 1, that `C_n` is the union of the `2^n` disjoint intervals `I_w`, is left out. -/
 @[book "prop:cpt-cantor-digits"]
 theorem cantor_digits :
     (∀ x : ℝ, x ∈ cantor ↔ ∃ a : ℕ → Fin 3, (∀ k, a k ≠ 1) ∧ Real.ofDigits a = x) ∧

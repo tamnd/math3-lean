@@ -202,7 +202,10 @@ theorem rationals :
 /-- Let `f : X → Y` be a map between metric spaces. The set of the points of continuity of `f` is a
 `G_δ` set of `X`.
 
-In Lean: the last part. The sets `G_n` of the book are not stated. -/
+In Lean: the last part.
+
+Partial: That each set `G_n` is open and that `f` is continuous exactly at the points of `⋂_n G_n`
+is left out. -/
 @[book "thm:baire-continuity-points"]
 theorem continuity_points {Y : Type*} [MetricSpace Y] (f : X → Y) :
     IsGδ {x | ContinuousAt f x} :=
@@ -241,7 +244,10 @@ variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddComm
 and let `(T_i)` be a family of bounded linear maps `V → W`. If `sup_i ‖T_i x‖ < ∞` for each
 `x ∈ V`, then `sup_i ‖T_i‖ < ∞`.
 
-In Lean: part 1. The residual set of part 2 is left out. -/
+In Lean: part 1.
+
+Partial: Part 2, that the points `x` with `sup_i ‖T_i x‖ = ∞` form a residual set when
+`sup_i ‖T_i‖ = ∞`, is left out. -/
 @[book "thm:baire-uniform-boundedness"]
 theorem uniform_boundedness [CompleteSpace V] {ι : Type*} (T : ι → V →L[ℝ] W)
     (h : ∀ x, ∃ C, ∀ i, ‖T i x‖ ≤ C) : ∃ C, ∀ i, ‖T i‖ ≤ C :=

@@ -332,8 +332,8 @@ for all `x ∈ I₀`. There is such a solution on an open interval around `x₀`
 it is unique.
 
 In Lean: the domain of the equation is `D = I × J`, and the interval `I₀` has more than one point.
-The hypotheses that `J` is an open interval, `y₀ ∈ J` and `h(y₀) ≠ 0` follow from the others or
-are not needed, and are left out. The open interval around `x₀` is `(x₀ - δ, x₀ + δ)`. -/
+The proof does not need that `J` is an open interval. That `y₀ ∈ J` and `h(y₀) ≠ 0` follows from the
+hypotheses on `J₀`. The open interval around `x₀` is `(x₀ - δ, x₀ + δ)`. -/
 @[book "prop:ode-separable"]
 theorem ode_separable {g h : ℝ → ℝ} {I J J₀ : Set ℝ} (hIo : IsOpen I) (hIc : I.OrdConnected)
     (hg : ContinuousOn g I) (hh : ContinuousOn h J) {x₀ y₀ : ℝ} (hx₀ : x₀ ∈ I)

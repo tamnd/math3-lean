@@ -33,8 +33,10 @@ variable {k : Type*} [Field k]
 /-- A plane curve of degree `d`: a nonzero form `F` of degree `d` in `k[x, y, z]`, where `F` and
 `cF` with `c ≠ 0` are the same curve. Its points are `V(F) ⊆ ℙ²`, see `pcrvPoints`.
 
-In Lean: the bound `d ≥ 1` is not part of the definition, and the components and their
-multiplicities are not defined. -/
+In Lean: the bound `d ≥ 1` is not part of the definition.
+
+Partial: The components of the curve, their multiplicities and the repeated components are left
+out. -/
 @[book "def:pcrv-curve"]
 def PcrvCurve (d : ℕ) : Type _ :=
   Quot fun F G : {F : MvPolynomial (Fin 3) k // F ≠ 0 ∧ F.IsHomogeneous d} =>
@@ -54,8 +56,10 @@ noncomputable def pcrvShift (p : Fin 2 → k) (f : MvPolynomial (Fin 2) k) :
 tangent line is a linear form `ℓ` that divides `f_m` (`PcrvTangentLine`, the line
 `ℓ(x - a, y - b) = 0`), and its multiplicity is `pcrvTangentMult`.
 
-In Lean: for `f ∈ k[x, y]` at a point of `𝔸²`; the multiplicity and the tangent lines of a form
-at a point of `ℙ²`, read off an affine part, are not stated. -/
+In Lean: for `f ∈ k[x, y]` at a point of `𝔸²`.
+
+Partial: The multiplicity and the tangent lines of a form `F` at a point of `ℙ²`, which come from an
+affine part, are left out. -/
 @[book "def:pcrv-multiplicity"]
 noncomputable def pcrvMult (p : Fin 2 → k) (f : MvPolynomial (Fin 2) k) : ℕ :=
   sInf {j | homogeneousComponent j (pcrvShift p f) ≠ 0}
@@ -113,7 +117,9 @@ def PcrvTypeA (f : MvPolynomial (Fin 2) k) (p : Fin 2 → k) (m : ℕ) : Prop :=
 /-- The Hessian `h_F = det (∂²F/∂xᵢ∂xⱼ)` of a form `F ∈ k[x, y, z]`. If it is not constant, it
 defines the Hessian curve of `F`.
 
-In Lean: the fact that `h_F` is `0` or a form of degree `3(d - 2)` is not stated. -/
+In Lean: the polynomial `h_F`, for any polynomial `F`.
+
+Partial: The claim that `h_F` is `0` or a form of degree `3(d - 2)` is left out. -/
 @[book "def:pcrv-hessian"]
 noncomputable def pcrvHessian (F : MvPolynomial (Fin 3) k) : MvPolynomial (Fin 3) k :=
   (Matrix.of fun i j : Fin 3 => pderiv i (pderiv j F)).det
@@ -132,10 +138,10 @@ def pcrvBasePoints (W : Submodule k (MvPolynomial (Fin 3) k)) : Set (PvarSpace k
 /-- The cubic `y²z = x³ + axz² + bz³` with `4a³ + 27b² ≠ 0` is smooth: if `2 ≠ 0` in `k`, then each
 point `(x, y)` of the affine part `y² = x³ + ax + b` is a nonsingular point.
 
-In Lean: only this part of part 2, for the affine part `z ≠ 0`. Part 1 (the normal form), the
-irreducibility, the converse of the smoothness criterion and part 3 (nodes and cusps) are not
-stated. -/
-@[book "thm:pcrv-cubics"]
+In Lean: one direction of the smoothness criterion in part 2, for the affine part `z ≠ 0`.
+
+Partial: Part 1 (the normal form), the irreducibility, the converse of the smoothness criterion and
+part 3 (nodes and cusps) are left out. -/
 theorem pcrv_cubics_smooth (h2 : (2 : k) ≠ 0) {a b : k} (h : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0)
     {x y : k} (hxy : (⟨0, 0, 0, a, b⟩ : WeierstrassCurve k).toAffine.Equation x y) :
     (⟨0, 0, 0, a, b⟩ : WeierstrassCurve k).toAffine.Nonsingular x y := by

@@ -516,10 +516,12 @@ end EM
 `Σ̂_j` is positive definite, then `θ̂` is the unique maximizer of
 `Q(θ | θ') = ∑_i ∑_j γ_{ij}(θ') (log π_j + log f(x_i; μ_j, Σ_j))`.
 
-In Lean: the weights only. The part `∑_j N_j log π_j` of `Q` that depends on the weights is
-largest, over the positive weights, exactly at `π̂_j = N_j / n`, where `n = ∑_j N_j` (since the
-responsibilities of each point add to `1`). The means and the covariances are not stated. -/
-@[book "thm:gmm-m-step"]
+In Lean: the weights. The part `∑_j N_j log π_j` of `Q` that depends on the weights is largest, over
+the positive weights, exactly at `π̂_j = N_j / n`, where `n = ∑_j N_j` (since the responsibilities
+of each point add to `1`).
+
+Partial: The formulas for the means `μ̂_j` and the covariances `Σ̂_j`, and the maximum over all the
+parameters together, are left out. -/
 theorem gmm_m_step_book {k : ℕ} (N : Fin k → ℝ) (hN : ∀ j, 0 < N j) (w : Fin k → ℝ)
     (hw : ∀ j, 0 < w j) (hw1 : ∑ j, w j = 1) :
     ∑ j, N j * Real.log (w j) ≤ ∑ j, N j * Real.log (N j / ∑ l, N l) ∧
@@ -571,9 +573,10 @@ noncomputable def gmmGapExpBook {k : ℕ} (x : E) (μ : Fin k → E) (c l : Fin 
 for `t < T`, each point has a unique nearest centre in `M^t` and no cluster is empty. Let
 `M_σ^0 = M^0` and `M_σ^{t+1} = E_σ(M_σ^t)`. Then `M_σ^t → M^t` as `σ → 0`, for each `t ≤ T`.
 
-In Lean: part 1, for a point `x` and centres `μ` in a normed group, as `σ → 0+`. Part 2 is not
-stated. -/
-@[book "thm:gmm-hard-limit"]
+In Lean: part 1, for a point `x` and centres `μ` in a normed group, as `σ → 0+`.
+
+Partial: Part 2, that the run of EM tends to the run of Lloyd's algorithm as `σ → 0`, is left
+out. -/
 theorem gmm_hard_limit_book {k : ℕ} (x : E) (μ : Fin k → E) (c : Fin k)
     (hc : ∀ l, l ≠ c → ‖x - μ c‖ < ‖x - μ l‖) (j : Fin k) :
     Tendsto (fun σ => gmmSphericalRespBook x μ σ j) (𝓝[>] 0)

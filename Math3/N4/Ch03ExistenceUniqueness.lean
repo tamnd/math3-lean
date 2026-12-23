@@ -20,9 +20,9 @@ A solution of `x' = f(t, x)` on an interval `J` is a function `x : ℝ → E` wi
 and with the derivative `f(t, x(t))` within `J` at each `t ∈ J`, so that the end points of a
 closed interval are allowed.
 
-These statements are not stated here: `lem:exu-compact-lipschitz`, the uniqueness and the Picard
-iterates in `thm:exu-picard-lindelof`, the local uniqueness `lem:exu-uniqueness`, the gluing of
-solutions `lem:exu-gluing`, the existence of maximal solutions and their behaviour at the ends
+These statements are not stated here: `lem:exu-compact-lipschitz`, the Picard iterates in
+`thm:exu-picard-lindelof`, the uniqueness `lem:exu-uniqueness`, the gluing of solutions
+`lem:exu-gluing`, the existence of maximal solutions and their behaviour at the ends
 (`thm:exu-maximal`, `thm:exu-blowup`, `cor:exu-blowup-strip`, `prop:exu-linear-growth`), the
 theorem of Osgood `thm:exu-osgood`, the properties of the flow `thm:exu-flow`,
 `prop:exu-orbits-disjoint`, and the change of time `prop:exu-time-change`.
@@ -88,22 +88,70 @@ theorem isLocallyLipschitz_of_fderiv_book {f : ℝ → E → E} {U : Set (ℝ ×
 
 /-! ### Existence -/
 
+/-- Two solutions of `x' = f(t, x)` on `[t₀ - h, t₀ + h]` with values in a set `S` on which `f` is
+Lipschitz in `x`, and with the same value at `t₀`, are equal on this interval. -/
+theorem ode_unique_Icc {f : ℝ → E → E} {t₀ h : ℝ} {S : Set E} {L : ℝ≥0} (h0 : 0 ≤ h)
+    (hL : ∀ t ∈ Icc (t₀ - h) (t₀ + h), LipschitzOnWith L (f t) S) {α β : ℝ → E}
+    (hα : ∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt α (f t (α t)) (Icc (t₀ - h) (t₀ + h)) t ∧ α t ∈ S)
+    (hβ : ∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt β (f t (β t)) (Icc (t₀ - h) (t₀ + h)) t ∧ β t ∈ S)
+    (h₀ : β t₀ = α t₀) : EqOn β α (Icc (t₀ - h) (t₀ + h)) := by
+  rcases h0.eq_or_lt with rfl | hpos
+  · intro t ht
+    have : t = t₀ := by linarith [ht.1, ht.2]
+    rw [this, h₀]
+  have hd : ∀ {γ : ℝ → E}, (∀ t ∈ Icc (t₀ - h) (t₀ + h),
+      HasDerivWithinAt γ (f t (γ t)) (Icc (t₀ - h) (t₀ + h)) t ∧ γ t ∈ S) →
+      ∀ t ∈ Ioo (t₀ - h) (t₀ + h), HasDerivAt γ (f t (γ t)) t := fun hγ t ht =>
+    (hγ t (Ioo_subset_Icc_self ht)).1.hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+  exact ODE_solution_unique_of_mem_Icc (s := fun _ => S)
+    (fun t ht => hL t (Ioo_subset_Icc_self ht)) ⟨by linarith, by linarith⟩
+    (fun t ht => (hβ t ht).1.continuousWithinAt) (hd hβ)
+    (fun t ht => (hβ t (Ioo_subset_Icc_self ht)).2)
+    (fun t ht => (hα t ht).1.continuousWithinAt) (hd hα)
+    (fun t ht => (hα t (Ioo_subset_Icc_self ht)).2) h₀
+
+/-- Under the hypotheses of Picard and Lindelöf in Mathlib, there is a solution with values in the
+ball `B̄(x₀, r)`. -/
+theorem exists_sol_mem_closedBall [CompleteSpace E] {f : ℝ → E → E} {tmin tmax : ℝ}
+    {t₀ : Icc tmin tmax} {x₀ : E} {r M L : ℝ≥0} (hf : IsPicardLindelof f t₀ x₀ r 0 M L) :
+    ∃ α : ℝ → E, α t₀ = x₀ ∧ ∀ t ∈ Icc tmin tmax,
+      HasDerivWithinAt α (f t (α t)) (Icc tmin tmax) t ∧ α t ∈ closedBall x₀ r := by
+  obtain ⟨α, hα₀, hα⟩ := hf.exists_eq_forall_mem_Icc_eq_picard (mem_closedBall_self le_rfl)
+  obtain ⟨β, hβ⟩ := ODE.FunSpace.exists_isFixedPt_next hf (mem_closedBall_self le_rfl)
+  refine ⟨β.compProj, by rw [ODE.FunSpace.compProj_val, ← hβ, ODE.FunSpace.next_apply₀],
+    fun t ht => ⟨?_, β.compProj_mem_closedBall hf.mul_max_le⟩⟩
+  apply ODE.hasDerivWithinAt_picard_Icc t₀.2 hf.continuousOn_uncurry
+    β.continuous_compProj.continuousOn (fun _ ht' ↦ β.compProj_mem_closedBall hf.mul_max_le)
+    x₀ ht |>.congr_of_mem _ ht
+  intro t' ht'
+  nth_rw 1 [← hβ]
+  rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+
 /-- Let `f` be continuous and locally Lipschitz in `x`, and let `(t₀, x₀) ∈ U`. Let `a, r > 0` be
 such that the box `R = [t₀ - a, t₀ + a] × B̄(x₀, r)` lies in `U`, let `M > 0` be a bound for `‖f‖`
 on `R`, and let `h = min(a, r/M)`. Then the initial value problem `x' = f(t, x)`, `x(t₀) = x₀` has
-a solution on `[t₀ - h, t₀ + h]`.
+exactly one solution on `[t₀ - h, t₀ + h]` with values in `B̄(x₀, r)`. The Picard iterates converge
+to it uniformly.
 
-In Lean: the existence part, through `IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt₀`.
-The field is Lipschitz in `x` with a constant `L` on the box, and continuous in `t`; for a field
-that is locally Lipschitz this is `lem:exu-compact-lipschitz`. The space `E` is complete. -/
+In Lean: the field is Lipschitz in `x` with a constant `L` on the box, and continuous in `t`; for a
+field that is locally Lipschitz this is `lem:exu-compact-lipschitz`. The space `E` is complete.
+
+Partial: That the Picard iterates converge uniformly to the solution is left out. -/
 @[book "thm:exu-picard-lindelof"]
 theorem picard_lindelof_book [CompleteSpace E] {f : ℝ → E → E} {t₀ a : ℝ} {x₀ : E}
     {r M L : ℝ≥0} (ha : 0 < a) (hM : 0 < M)
     (hlip : ∀ t ∈ Icc (t₀ - a) (t₀ + a), LipschitzOnWith L (f t) (closedBall x₀ r))
     (hcont : ∀ x ∈ closedBall x₀ r, ContinuousOn (f · x) (Icc (t₀ - a) (t₀ + a)))
     (hbound : ∀ t ∈ Icc (t₀ - a) (t₀ + a), ∀ x ∈ closedBall x₀ r, ‖f t x‖ ≤ M) :
-    ∃ α : ℝ → E, α t₀ = x₀ ∧ ∀ t ∈ Icc (t₀ - min a (r / M)) (t₀ + min a (r / M)),
-      HasDerivWithinAt α (f t (α t)) (Icc (t₀ - min a (r / M)) (t₀ + min a (r / M))) t := by
+    ∃ α : ℝ → E, α t₀ = x₀ ∧ (∀ t ∈ Icc (t₀ - min a (r / M)) (t₀ + min a (r / M)),
+        HasDerivWithinAt α (f t (α t)) (Icc (t₀ - min a (r / M)) (t₀ + min a (r / M))) t ∧
+          α t ∈ closedBall x₀ r) ∧
+      ∀ β : ℝ → E, β t₀ = x₀ → (∀ t ∈ Icc (t₀ - min a (r / M)) (t₀ + min a (r / M)),
+        HasDerivWithinAt β (f t (β t)) (Icc (t₀ - min a (r / M)) (t₀ + min a (r / M))) t ∧
+          β t ∈ closedBall x₀ r) →
+        EqOn β α (Icc (t₀ - min a (r / M)) (t₀ + min a (r / M))) := by
   set h := min a ((r : ℝ) / M)
   have hM' : (0 : ℝ) < M := hM
   have hh0 : 0 ≤ h := le_min ha.le (div_nonneg r.coe_nonneg hM'.le)
@@ -121,8 +169,9 @@ theorem picard_lindelof_book [CompleteSpace E] {f : ℝ → E → E} {t₀ a : �
           NNReal.coe_zero, sub_zero]
         calc (M : ℝ) * h ≤ M * (r / M) := mul_le_mul_of_nonneg_left (min_le_right _ _) hM'.le
           _ = r := by field_simp }
-  obtain ⟨α, hα₀, hα⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
-  exact ⟨α, hα₀, hα⟩
+  obtain ⟨α, hα₀, hα⟩ := exists_sol_mem_closedBall hPL
+  exact ⟨α, hα₀, hα, fun β hβ₀ hβ =>
+    ode_unique_Icc hh0 (fun t ht => hlip t (hIcc ht)) hα hβ (hβ₀.trans hα₀.symm)⟩
 
 /-! ### Maximal solutions -/
 

@@ -37,9 +37,10 @@ noncomputable abbrev logDerivBook (f : ℂ → ℂ) : ℂ → ℂ :=
 /-- **Proposition (residues of `f'/f`), part 3.** If `f` is holomorphic at `a` with `f(a) ≠ 0`,
 then `f'/f` is holomorphic at `a`.
 
-In Lean: Mathlib's `AnalyticAt.deriv` and `AnalyticAt.div`. Parts 1 and 2, on the residues at
-zeros and poles, are not stated here. -/
-@[book "prop:argp-log-derivative-residues"]
+In Lean: Mathlib's `AnalyticAt.deriv` and `AnalyticAt.div`.
+
+Partial: Parts 1 and 2, on the residues of `f'/f` at the zeros and the poles of `f`, are left
+out. -/
 theorem logDeriv_analyticAt {f : ℂ → ℂ} {a : ℂ} (hf : AnalyticAt ℂ f a) (ha : f a ≠ 0) :
     AnalyticAt ℂ (logDerivBook f) a :=
   hf.deriv.div hf ha
@@ -73,8 +74,9 @@ open Metric Filter Topology
 2. There are `ε > 0` and `δ > 0` such that each `w` with `0 < |w - f(a)| < δ` has exactly `m`
    preimages in `D(a, ε)`, and `f' ≠ 0` at each of them.
 
-In Lean: part 1, with the order of the zero given by Mathlib's `analyticOrderAt`. Part 2 is not
-stated here. -/
+In Lean: part 1, with the order of the zero given by Mathlib's `analyticOrderAt`.
+
+Partial: Part 2, on the `m` preimages of each `w` near `f(a)`, is left out. -/
 @[book "thm:argp-local-form"]
 theorem local_form {f : ℂ → ℂ} {a : ℂ} {m : ℕ} (hf : AnalyticAt ℂ f a) (hm : 1 ≤ m)
     (ho : analyticOrderAt (fun z => f z - f a) a = m) :
@@ -132,8 +134,9 @@ with `f_n → f` locally uniformly on `U`. Suppose that `f` is not identically `
 2. If no `f_n` has a zero in `U`, then `f` has no zero in `U`.
 
 In Lean: part 2, for a preconnected open set `U`, with Mathlib's `TendstoLocallyUniformlyOn`.
-Part 1 is not stated here. -/
-@[book "thm:argp-hurwitz"]
+
+Partial: Part 1, that `fₙ` and `f` have the same number of zeros in `D(a, r)` for all large `n`, is
+left out. -/
 theorem hurwitz_no_zeros {F : ℕ → ℂ → ℂ} {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hc : IsPreconnected U) (hF : ∀ n, DifferentiableOn ℂ (F n) U)
     (hlim : TendstoLocallyUniformlyOn F f atTop U) (hf0 : ∃ z ∈ U, f z ≠ 0)

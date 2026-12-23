@@ -95,9 +95,11 @@ def CintPivot (P : PestModel Θ 𝒳) (Q : 𝒳 → Θ → ℝ) (G : Measure ℝ
 exact level `1 - α`. If `θ ↦ Q(x, θ)` is continuous and strictly monotone for each `x`, then
 `C(X)` is an interval.
 
-In Lean: the first sentence. The conditions on `G`, `a` and `b` are put as
-`G([a, b]) = 1 - α`, which is what they give for a continuous `G`. The coverage is then
-`1 - α` for every `θ`. The second sentence is not stated. -/
+In Lean: the first sentence. The conditions on `G`, `a` and `b` are put as `G([a, b]) = 1 - α`,
+which is what they give for a continuous `G`. The coverage is then `1 - α` for every `θ`.
+
+Partial: That `C(X)` is an interval when `Q(x, θ)` is continuous and strictly monotone in `θ` is
+left out. -/
 @[book "thm:cint-pivot-interval"]
 theorem cint_pivot_interval (P : PestModel Θ 𝒳) {Q : 𝒳 → Θ → ℝ} {G : Measure ℝ}
     (hQ : CintPivot P Q G) (hm : ∀ θ, Measurable fun x => Q x θ) {a b α : ℝ}

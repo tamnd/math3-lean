@@ -610,7 +610,9 @@ end Equality
 3. `¬∃ x φ ⊢ ∀ x ¬φ`;
 4. `∀ x ¬φ ⊢ ¬∃ x φ`.
 
-In Lean: the remark of the book that parts 2, 3 and 4 need no RAA is not stated. -/
+In Lean: each part is one statement on derivability from one formula.
+
+Partial: The last sentence, that parts 2, 3 and 4 have derivations without RAA, is left out. -/
 @[book "prop:fnd-quantifier-negation"]
 theorem fol_quantifier_negation (x : α) (φ : L.Formula α) :
     FolDerivable {(folAll x φ).not} (folEx x φ.not) ∧
