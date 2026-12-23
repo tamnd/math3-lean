@@ -8,6 +8,12 @@ import Math3.C8.Ch01NewtonTwoBody
 import Math3.C8.Ch02LagrangianMechanics
 import Math3.C8.Ch03VariationalPrinciples
 import Math3.C8.Ch04SmallOscillations
+import Math3.C8.Ch05SymmetryNoether
+import Math3.C8.Ch06RigidBodies
+import Math3.C8.Ch07HamiltonianMechanics
+import Math3.C8.Ch08CanonicalTransformations
+import Math3.C8.Flow
+import Math3.C8.Rotations
 import Math3.C8.Stability
 
 /-!
