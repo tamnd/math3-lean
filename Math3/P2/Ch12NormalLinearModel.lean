@@ -664,7 +664,6 @@ theorem nlm_nc_eq {r : ℕ} {μ ν : Fin r → ℝ} (h : μ ⬝ᵥ μ = ν ⬝�
 
 /-- The law of `‖Y‖²` depends on `μ` only through `λ = ‖μ‖²`, so it is `χ²(r, λ)` for every `μ`
 with `‖μ‖² = λ`. -/
-@[book "def:nlm-noncentral-chi-squared"]
 theorem nlm_nc_param {r : ℕ} {μ : Fin r → ℝ} {lam : ℝ≥0} (h : μ ⬝ᵥ μ = lam) :
     nlmNcChiSqOf μ = nlmNcChiSq r lam := by
   refine nlm_nc_eq ?_

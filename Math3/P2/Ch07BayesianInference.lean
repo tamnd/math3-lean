@@ -446,7 +446,6 @@ theorem conj_rule_of_succession {n k : ℕ} (x : Fin n → Bool)
 
 /-- The mass function `C(m, j) B(a + j, b + m - j)/B(a, b)` of the beta-binomial law
 `BetaBin(m, a, b)`. -/
-@[book "prop:conj-beta-binomial-predictive"]
 def conjBetaBin (m : ℕ) (a b : ℝ) (j : ℕ) : ℝ :=
   m.choose j * (beta (a + j) (b + (m - j : ℕ)) / beta a b)
 
