@@ -11,6 +11,10 @@ import Math3.N7.Ch05BaireAtWork
 import Math3.N7.Ch06LpDualsReflexivity
 import Math3.N7.Ch07WeakTopologies
 import Math3.N7.Ch08Spectrum
+import Math3.N7.Ch09CompactFredholm
+import Math3.N7.Ch10CompactSpectralTheorem
+import Math3.N7.Ch11BanachAlgebras
+import Math3.N7.Ch12Distributions
 
 /-!
 # N7 Functional Analysis
