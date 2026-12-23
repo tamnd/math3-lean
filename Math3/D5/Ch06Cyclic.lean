@@ -22,20 +22,20 @@ This module states and proves results of Chapter 6 of the volume D5.
 * The length of a burst on a circle and the defining set of a cyclic code.
 * The Chinese remainder theorem for `R_n`: a product of fields `F[x]/(f_i)` with `q^{deg f_i}`
   elements.
-* The algorithm for the generating idempotent `a g mod (x^n - 1)`.
+* Cyclic codes as the ideals of `R_n`, and the generator matrix and the dimension of a cyclic code
+  from its generator polynomial.
+* The algorithm for the generating idempotent `a g mod (x^n - 1)`, and the theorem that a cyclic
+  code has exactly one identity.
 * The binary quadratic residue codes.
 
-Not stated here: the correspondence of cyclic codes and ideals (thm:cycc-ideals), the
-generator theorem (thm:cycc-generator), the dual of a cyclic code (thm:cycc-dual), the number of
-cyclic codes (prop:cycc-count), the list of all cyclic codes (alg:cycc-codes), the encoding
-algorithm (alg:cycc-encode), the detection of bursts (prop:cycc-burst), the zeros of a cyclic
-code (thm:cycc-zeros), the Hamming and Golay codes as cyclic codes (prop:cycc-hamming-cyclic,
-prop:cycc-golay-cyclic), the generating idempotent as a theorem and as a definition
-(thm:cycc-idempotent, def:cycc-idempotent), the dimension of the quadratic residue codes
-(prop:cycc-qr-dimension), the square root bound (thm:cycc-square-root), the construction of the
-quadratic residue codes (alg:cycc-qr), the multipliers (prop:cycc-multiplier), the
-Gleason-Prange theorem (prop:cycc-gleason-prange) and its corollary on odd distances
-(cor:cycc-odd-distance).
+Not stated here: the dual of a cyclic code (thm:cycc-dual), the number of cyclic codes
+(prop:cycc-count), the list of all cyclic codes (alg:cycc-codes), the encoding algorithm
+(alg:cycc-encode), the detection of bursts (prop:cycc-burst), the zeros of a cyclic code
+(thm:cycc-zeros), the Hamming and Golay codes as cyclic codes (prop:cycc-hamming-cyclic,
+prop:cycc-golay-cyclic), the dimension of the quadratic residue codes (prop:cycc-qr-dimension), the
+square root bound (thm:cycc-square-root), the construction of the quadratic residue codes
+(alg:cycc-qr), the multipliers (prop:cycc-multiplier), the Gleason-Prange theorem
+(prop:cycc-gleason-prange) and its corollary on odd distances (cor:cycc-odd-distance).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -424,5 +424,351 @@ def IsQRCodeBook {K : Type*} [Field K] [Algebra (ZMod 2) K] (p : ℕ) (α : K)
     (C : LinearCodeBook (ZMod 2) p) : Prop :=
   p.Prime ∧ (p % 8 = 1 ∨ p % 8 = 7) ∧ orderOf α = p ∧
     (C = zerosCodeBook p α (qrSetBook p) ∨ C = zerosCodeBook p α (qnrSetBook p))
+
+section CyclicIdeals
+
+/-- The polynomial `c(x) = c_0 + c_1 x + ... + c_{n-1} x^{n-1}` of a word, as a linear map. -/
+noncomputable def wordPolyBook (F : Type*) [Field F] (n : ℕ) : (Fin n → F) →ₗ[F] F[X] where
+  toFun c := ∑ i : Fin n, monomial (i : ℕ) (c i)
+  map_add' u v := by simp only [Pi.add_apply, map_add, sum_add_distrib]
+  map_smul' r u := by simp only [Pi.smul_apply, RingHom.id_apply, smul_sum, smul_monomial]
+
+theorem wordPolyBook_apply (c : Fin n → F) :
+    wordPolyBook F n c = ∑ i : Fin n, monomial (i : ℕ) (c i) := rfl
+
+theorem coeff_wordPolyBook (c : Fin n → F) (i : Fin n) : (wordPolyBook F n c).coeff i = c i := by
+  rw [wordPolyBook_apply, finsetSum_coeff, sum_eq_single i]
+  · simp
+  · intro j _ hj
+    rw [coeff_monomial, Finsupp.single_apply, ite_eq_right fun h => hj (Fin.ext h)]
+  · simp
+
+theorem degree_wordPolyBook_lt (c : Fin n → F) : (wordPolyBook F n c).degree < n := by
+  rw [wordPolyBook_apply]
+  refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe n)).2 fun i _ => ?_)
+  exact (degree_monomial_le _ _).trans_lt (WithBot.coe_lt_coe.2 i.2)
+
+theorem wordPolyBook_coeff {p : F[X]} (hp : p.degree < n) :
+    wordPolyBook F n (fun i => p.coeff i) = p := by
+  ext j
+  by_cases hj : j < n
+  · exact coeff_wordPolyBook (fun i => p.coeff i) ⟨j, hj⟩
+  · have h1 : (n : WithBot ℕ) ≤ j := by exact_mod_cast not_lt.1 hj
+    rw [coeff_eq_zero_of_degree_lt ((degree_wordPolyBook_lt _).trans_le h1),
+      coeff_eq_zero_of_degree_lt (hp.trans_le h1)]
+
+theorem wordPolyBook_injective : Function.Injective (wordPolyBook F n) := by
+  intro c d h
+  funext i
+  rw [← coeff_wordPolyBook c, h, coeff_wordPolyBook]
+
+/-- The class of `c(x)` in `R_n`: the way to see a word as an element of `R_n`. -/
+noncomputable def toCycRingBook (c : Fin n → F) : cycRingBook F n :=
+  cycMkBook F n (wordPolyBook F n c)
+
+/-- Each element of `R_n` is the class of exactly one word. -/
+theorem toCycRingBook_bijective (hn : 0 < n) :
+    Function.Bijective (toCycRingBook : (Fin n → F) → cycRingBook F n) := by
+  have hmon := X_pow_sub_one_monic_book (F := F) hn
+  have hdeg : (X ^ n - 1 : F[X]).degree = n := by simpa using degree_X_pow_sub_C hn (1 : F)
+  constructor
+  · intro c d h
+    apply wordPolyBook_injective
+    rw [← sub_eq_zero]
+    refine eq_zero_of_dvd_of_degree_lt (p := X ^ n - 1) ?_ ?_
+    · exact Ideal.mem_span_singleton.1 (Ideal.Quotient.eq.1 h)
+    · rw [hdeg, ← map_sub]
+      exact degree_wordPolyBook_lt _
+  · intro a
+    obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
+    refine ⟨fun i => (p %ₘ (X ^ n - 1)).coeff i, ?_⟩
+    rw [toCycRingBook, wordPolyBook_coeff (by rw [← hdeg]; exact degree_modByMonic_lt _ hmon),
+      Ideal.Quotient.eq, modByMonic_eq_sub_mul_div, sub_sub_cancel_left]
+    exact Ideal.mem_span_singleton.2 (dvd_neg.2 (dvd_mul_right _ _))
+
+/-- The cyclic shift of a word is the multiplication by `x` in `R_n`. -/
+theorem toCycRingBook_shift (c : Fin n → F) :
+    toCycRingBook (cycShiftBook c) = cycMkBook F n X * toCycRingBook c := by
+  cases n with
+  | zero =>
+    rw [toCycRingBook, toCycRingBook, wordPolyBook_apply, wordPolyBook_apply]
+    simp
+  | succ k =>
+    rw [toCycRingBook, toCycRingBook, ← map_mul, Ideal.Quotient.eq, Ideal.mem_span_singleton]
+    refine ⟨-C (c (Fin.last k)), ?_⟩
+    rw [wordPolyBook_apply, wordPolyBook_apply, Fin.sum_univ_succ, Fin.sum_univ_castSucc]
+    simp only [cycShiftBook_zero, cycShiftBook_succ, Fin.val_zero, Fin.val_succ, Fin.val_castSucc,
+      Fin.val_last, mul_add, mul_sum, ← C_mul_X_pow_eq_monomial, pow_zero]
+    have e : ∀ x : Fin k, (X : F[X]) * (C (c x.castSucc) * X ^ (x : ℕ)) =
+        C (c x.castSucc) * X ^ ((x : ℕ) + 1) := fun x => by ring
+    simp only [e]
+    ring
+
+/-- For an ideal `I` of `R_n` the words with a class in `I`. -/
+noncomputable def idealCodeBook (I : Ideal (cycRingBook F n)) : LinearCodeBook F n where
+  carrier := {c | toCycRingBook c ∈ I}
+  add_mem' {a b} ha hb := by
+    rw [Set.mem_ofPred_eq, toCycRingBook, map_add, map_add]
+    exact I.add_mem ha hb
+  zero_mem' := by
+    rw [Set.mem_ofPred_eq, toCycRingBook, map_zero, map_zero]
+    exact I.zero_mem
+  smul_mem' r a ha := by
+    rw [Set.mem_ofPred_eq, toCycRingBook, map_smul, smul_eq_C_mul, map_mul]
+    exact I.mul_mem_left _ ha
+
+theorem mem_idealCodeBook {I : Ideal (cycRingBook F n)} {c : Fin n → F} :
+    c ∈ idealCodeBook I ↔ toCycRingBook c ∈ I := Iff.rfl
+
+theorem isCyclicBook_idealCodeBook (I : Ideal (cycRingBook F n)) :
+    IsCyclicBook (idealCodeBook I) := by
+  intro c hc
+  rw [mem_idealCodeBook, toCycRingBook_shift]
+  exact I.mul_mem_left _ hc
+
+/-- For a cyclic code `C` the set of the classes of its words is an ideal. -/
+noncomputable def codeIdealBook (C : LinearCodeBook F n) (hC : IsCyclicBook C) :
+    Ideal (cycRingBook F n) where
+  carrier := toCycRingBook '' C
+  add_mem' := by
+    rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
+    exact ⟨a + b, C.add_mem ha hb, by simp only [toCycRingBook, map_add]⟩
+  zero_mem' := ⟨0, C.zero_mem, by simp only [toCycRingBook, map_zero]⟩
+  smul_mem' := by
+    rintro a _ ⟨c, hc, rfl⟩
+    obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
+    rw [smul_eq_mul]
+    induction p using Polynomial.induction_on' with
+    | add p q hp hq =>
+      obtain ⟨u, hu, hu'⟩ := hp
+      obtain ⟨w, hw, hw'⟩ := hq
+      refine ⟨u + w, C.add_mem hu hw, ?_⟩
+      rw [map_add, add_mul, ← hu', ← hw']
+      simp only [toCycRingBook, map_add]
+    | monomial m r =>
+      have h : ∀ m : ℕ, ∃ u ∈ C, toCycRingBook u = cycMkBook F n X ^ m * toCycRingBook c := by
+        intro m
+        induction m with
+        | zero => exact ⟨c, hc, by rw [pow_zero, one_mul]⟩
+        | succ m ih =>
+          obtain ⟨u, hu, hu'⟩ := ih
+          exact ⟨cycShiftBook u, hC u hu, by rw [toCycRingBook_shift, hu', pow_succ]; ring⟩
+      obtain ⟨u, hu, hu'⟩ := h m
+      refine ⟨r • u, C.smul_mem r hu, ?_⟩
+      rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, mul_assoc, ← hu']
+      simp only [toCycRingBook, map_smul, smul_eq_C_mul, map_mul]
+
+theorem mem_codeIdealBook (hn : 0 < n) {C : LinearCodeBook F n} (hC : IsCyclicBook C)
+    {c : Fin n → F} : toCycRingBook c ∈ codeIdealBook C hC ↔ c ∈ C := by
+  constructor
+  · rintro ⟨d, hd, h⟩
+    rwa [← (toCycRingBook_bijective hn).1 h]
+  · exact fun h => ⟨c, h, rfl⟩
+
+/-- **Theorem (Cyclic codes are ideals).** A subset `C` of `R_n` is a cyclic code exactly when it
+is an ideal of `R_n`.
+
+In Lean: `n ≥ 1`. The words are the elements of `R_n` by the bijection `toCycRingBook`
+(`toCycRingBook_bijective`), so a subset `S` of `R_n` is a cyclic code when it is the image of
+one. -/
+@[book "thm:cycc-ideals"]
+theorem cyclic_iff_ideal_book (hn : 0 < n) (S : Set (cycRingBook F n)) :
+    (∃ C : LinearCodeBook F n, IsCyclicBook C ∧ toCycRingBook '' (C : Set (Fin n → F)) = S) ↔
+      ∃ I : Ideal (cycRingBook F n), (I : Set (cycRingBook F n)) = S := by
+  constructor
+  · rintro ⟨C, hC, rfl⟩
+    exact ⟨codeIdealBook C hC, rfl⟩
+  · rintro ⟨I, rfl⟩
+    refine ⟨idealCodeBook I, isCyclicBook_idealCodeBook I, ?_⟩
+    ext a
+    constructor
+    · rintro ⟨c, hc, rfl⟩
+      exact hc
+    · intro ha
+      obtain ⟨c, rfl⟩ := (toCycRingBook_bijective hn).2 a
+      exact ⟨c, ha, rfl⟩
+
+/-- The generator polynomial of a cyclic code of words. -/
+noncomputable def codeGeneratorBook (C : LinearCodeBook F n) (hC : IsCyclicBook C) : F[X] :=
+  cycGeneratorBook (codeIdealBook C hC)
+
+theorem mem_iff_dvd_book (hn : 0 < n) {C : LinearCodeBook F n} (hC : IsCyclicBook C)
+    (c : Fin n → F) : c ∈ C ↔ codeGeneratorBook C hC ∣ wordPolyBook F n c := by
+  obtain ⟨-, hd, hI⟩ := cycGeneratorBook_spec hn (codeIdealBook C hC)
+  rw [← mem_codeIdealBook hn hC, codeGeneratorBook, ← Ideal.mem_span_singleton,
+    ← comap_span_cycMkBook hd, ← hI, Ideal.mem_comap, toCycRingBook]
+
+theorem natDegree_codeGeneratorBook_le (hn : 0 < n) {C : LinearCodeBook F n}
+    (hC : IsCyclicBook C) : (codeGeneratorBook C hC).natDegree ≤ n := by
+  have h := natDegree_le_of_dvd (cycGeneratorBook_spec hn (codeIdealBook C hC)).2.1
+    (X_pow_sub_one_ne_zero_book hn)
+  rwa [show (X ^ n - 1 : F[X]).natDegree = n by simpa using natDegree_X_pow_sub_C (a := (1 : F))]
+    at h
+
+/-- The words `g, x g, ..., x^{m-1} g` for a monic `g` with `deg g + m ≤ n` are linearly
+independent, and they span the words `c` such that `g` divides `c(x)` when `deg g + m = n`. -/
+theorem shifts_book {g : F[X]} (hg : g ≠ 0) (hgn : g.natDegree ≤ n) :
+    LinearIndependent F (fun (i : Fin (n - g.natDegree)) (j : Fin n) => (X ^ (i : ℕ) * g).coeff j) ∧
+      ∀ c : Fin n → F, c ∈ Submodule.span F (Set.range
+        fun (i : Fin (n - g.natDegree)) (j : Fin n) => (X ^ (i : ℕ) * g).coeff j) ↔
+          g ∣ wordPolyBook F n c := by
+  have hdeg : ∀ p : F[X], p.degree < (n - g.natDegree : ℕ) → (p * g).degree < n := by
+    intro p hp
+    by_cases hp0 : p = 0
+    · rw [hp0, zero_mul, degree_zero]
+      exact WithBot.bot_lt_coe n
+    · rw [degree_eq_natDegree (mul_ne_zero hp0 hg), natDegree_mul hp0 hg]
+      rw [degree_eq_natDegree hp0] at hp
+      have : p.natDegree < n - g.natDegree := by exact_mod_cast hp
+      exact_mod_cast (by omega : p.natDegree + g.natDegree < n)
+  have hrow : ∀ i : Fin (n - g.natDegree),
+      wordPolyBook F n (fun j => (X ^ (i : ℕ) * g).coeff j) = X ^ (i : ℕ) * g := by
+    intro i
+    apply wordPolyBook_coeff
+    apply hdeg
+    rw [degree_X_pow]
+    exact_mod_cast i.2
+  have hsum : ∀ m : Fin (n - g.natDegree) → F,
+      wordPolyBook F n (∑ i, m i • fun j : Fin n => (X ^ (i : ℕ) * g).coeff j) =
+        wordPolyBook F (n - g.natDegree) m * g := by
+    intro m
+    rw [map_sum, wordPolyBook_apply m, sum_mul]
+    refine sum_congr rfl fun i _ => ?_
+    rw [map_smul, hrow, smul_eq_C_mul, ← C_mul_X_pow_eq_monomial, mul_assoc]
+  constructor
+  · rw [Fintype.linearIndependent_iff]
+    intro m hm i
+    have h := hsum m
+    rw [hm, map_zero, eq_comm, mul_eq_zero] at h
+    rw [← coeff_wordPolyBook m i, h.resolve_right hg, coeff_zero]
+  · intro c
+    rw [Submodule.mem_span_range_iff_exists_fun]
+    constructor
+    · rintro ⟨m, rfl⟩
+      rw [hsum]
+      exact dvd_mul_left _ _
+    · rintro ⟨p, hp⟩
+      have hpd : p.degree < (n - g.natDegree : ℕ) := by
+        by_cases hp0 : p = 0
+        · rw [hp0, degree_zero]
+          exact WithBot.bot_lt_coe _
+        · have h1 := degree_wordPolyBook_lt c
+          rw [hp, degree_eq_natDegree (mul_ne_zero hg hp0), natDegree_mul hg hp0] at h1
+          have h2 : g.natDegree + p.natDegree < n := by exact_mod_cast h1
+          rw [degree_eq_natDegree hp0]
+          exact_mod_cast (by omega : p.natDegree < n - g.natDegree)
+      refine ⟨fun i => p.coeff i, wordPolyBook_injective ?_⟩
+      rw [hsum, wordPolyBook_coeff hpd, hp, mul_comm]
+
+/-- **Theorem (Codewords are the multiples of the generator).** Let `C` be a cyclic code of length
+`n` with the generator polynomial `g = g_0 + ... + g_r x^r` of degree `r`.
+
+1. A word `c` lies in `C` exactly when `g` divides `c(x)` in `F_q[x]`.
+2. Each codeword is `m(x) g(x)` for exactly one `m` that is 0 or has degree less than `n - r`. So
+   `dim C = n - r`. If `r < n`, the words `g, x g, ..., x^{n-r-1} g` are the rows of a generator
+   matrix.
+3. If `C ≠ {0}`, then `g` is the only monic polynomial of least degree among the nonzero
+   codewords.
+
+In Lean: the field `F` is any field, `n ≥ 1`, and the polynomial `c(x)` of a word `c` is
+`wordPolyBook F n c`. The degree of the polynomial 0 is less than each number. Part 3 says that
+`g` is the polynomial of a codeword, that no nonzero codeword has a smaller degree, and that a
+codeword with a monic polynomial of degree `r` has the polynomial `g`. -/
+@[book "thm:cycc-generator"]
+theorem cyc_generator_book (hn : 0 < n) {C : LinearCodeBook F n} (hC : IsCyclicBook C) {g : F[X]}
+    (hg : g = codeGeneratorBook C hC) :
+    (∀ c, c ∈ C ↔ g ∣ wordPolyBook F n c) ∧
+    ((∀ c ∈ C, ∃! m : F[X], m.degree < (n - g.natDegree : ℕ) ∧ wordPolyBook F n c = m * g) ∧
+      Module.finrank F C = n - g.natDegree ∧
+      IsGeneratorBook (Matrix.of fun (i : Fin (n - g.natDegree)) (j : Fin n) =>
+        (X ^ (i : ℕ) * g).coeff j) C) ∧
+    (C ≠ ⊥ → (∃ c ∈ C, wordPolyBook F n c = g) ∧
+      (∀ c ∈ C, c ≠ 0 → g.natDegree ≤ (wordPolyBook F n c).natDegree) ∧
+      ∀ c ∈ C, (wordPolyBook F n c).Monic → (wordPolyBook F n c).natDegree = g.natDegree →
+        wordPolyBook F n c = g) := by
+  have h1 : ∀ c, c ∈ C ↔ g ∣ wordPolyBook F n c := hg ▸ mem_iff_dvd_book hn hC
+  have hmon : g.Monic := hg ▸ (cycGeneratorBook_spec hn (codeIdealBook C hC)).1
+  have hle : g.natDegree ≤ n := hg ▸ natDegree_codeGeneratorBook_le hn hC
+  clear hg
+  obtain ⟨hli, hspan⟩ := shifts_book hmon.ne_zero hle
+  have hgen : IsGeneratorBook (Matrix.of fun (i : Fin (n - g.natDegree)) (j : Fin n) =>
+      (X ^ (i : ℕ) * g).coeff j) C := by
+    refine ⟨hli, ?_⟩
+    ext c
+    rw [h1]
+    exact hspan c
+  have hne : ∀ c : Fin n → F, c ≠ 0 → wordPolyBook F n c ≠ 0 := fun c hc h0 =>
+    hc (wordPolyBook_injective (h0.trans (map_zero _).symm))
+  refine ⟨h1, ⟨fun c hc => ?_, ?_, hgen⟩, fun hbot => ⟨?_, ?_, ?_⟩⟩
+  · obtain ⟨m, hm⟩ := (h1 c).1 hc
+    refine ⟨m, ⟨?_, by rw [hm, mul_comm]⟩, ?_⟩
+    · by_cases hm0 : m = 0
+      · rw [hm0, degree_zero]
+        exact WithBot.bot_lt_coe _
+      · have h2 := degree_wordPolyBook_lt c
+        rw [hm, degree_eq_natDegree (mul_ne_zero hmon.ne_zero hm0),
+          natDegree_mul hmon.ne_zero hm0] at h2
+        have h3 : g.natDegree + m.natDegree < n := by exact_mod_cast h2
+        rw [degree_eq_natDegree hm0]
+        exact_mod_cast (by omega : m.natDegree < n - g.natDegree)
+    · rintro m' ⟨-, hm'⟩
+      rw [hm, mul_comm g] at hm'
+      exact (mul_right_cancel₀ hmon.ne_zero hm').symm
+  · rw [← hgen.2, finrank_span_eq_card hgen.1, Fintype.card_fin]
+  · obtain ⟨c, hc, hc0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
+    have h2 : g.degree < n := (degree_le_of_dvd ((h1 c).1 hc) (hne c hc0)).trans_lt
+      (degree_wordPolyBook_lt c)
+    refine ⟨fun i => g.coeff i, ?_, wordPolyBook_coeff h2⟩
+    rw [h1, wordPolyBook_coeff h2]
+  · exact fun c hc hc0 => natDegree_le_of_dvd ((h1 c).1 hc) (hne c hc0)
+  · intro c hc hcm hdeg
+    exact eq_of_monic_of_dvd_of_natDegree_le hmon hcm ((h1 c).1 hc) hdeg.le
+
+/-- **Definition (Generating idempotent).** Let `gcd(n, q) = 1`. The generating idempotent of a
+cyclic code `C` is the idempotent `e` of `cyc_idempotent_book`.
+
+In Lean: `C` is an ideal of `R_n`, and `e` is the output of the algorithm `idempotentBook` for the
+generator polynomial of `C`. -/
+@[book "def:cycc-idempotent"]
+noncomputable def cycIdempotentBook (I : Ideal (cycRingBook F n)) : cycRingBook F n :=
+  cycMkBook F n (idempotentBook n (cycGeneratorBook I))
+
+/-- **Theorem (Each cyclic code has one identity).** Let `gcd(n, q) = 1`, and let `C` be a cyclic
+code of length `n` over `F_q`. There is exactly one `e ∈ C` with `e c = c` for all `c ∈ C`. It is
+idempotent and generates `C` as an ideal, and no other idempotent generates `C`. A word `c ∈ R_n`
+lies in `C` exactly when `e c = c`.
+
+In Lean: `gcd(n, q) = 1` is the hypothesis `(n : F) ≠ 0`, `C` is an ideal of `R_n`
+(`cyclic_iff_ideal_book`), and `e` is `cycIdempotentBook C`. -/
+@[book "thm:cycc-idempotent"]
+theorem cyc_idempotent_book (hn : (n : F) ≠ 0) (I : Ideal (cycRingBook F n)) :
+    (cycIdempotentBook I ∈ I ∧ ∀ c ∈ I, cycIdempotentBook I * c = c) ∧
+    (∀ e ∈ I, (∀ c ∈ I, e * c = c) → e = cycIdempotentBook I) ∧
+    cycIdempotentBook I * cycIdempotentBook I = cycIdempotentBook I ∧
+    I = Ideal.span {cycIdempotentBook I} ∧
+    (∀ e, e * e = e → I = Ideal.span {e} → e = cycIdempotentBook I) ∧
+    ∀ c, c ∈ I ↔ cycIdempotentBook I * c = c := by
+  have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; exact hn Nat.cast_zero)
+  obtain ⟨-, hd, hI⟩ := cycGeneratorBook_spec hn0 I
+  obtain ⟨h1, h2, h3⟩ := idempotentBook_spec hn hd
+  rw [← hI] at h1 h2
+  change cycIdempotentBook I ∈ I at h1
+  change ∀ c ∈ I, cycIdempotentBook I * c = c at h2
+  have huniq : ∀ e ∈ I, (∀ c ∈ I, e * c = c) → e = cycIdempotentBook I := by
+    intro e he h
+    rw [← h2 e he, mul_comm, h _ h1]
+  refine ⟨⟨h1, h2⟩, huniq, h3, le_antisymm (fun c hc => ?_) ?_, fun e he hIe => ?_,
+    fun c => ⟨h2 c, fun h => ?_⟩⟩
+  · rw [← h2 c hc]
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
+  · rwa [Ideal.span_singleton_le_iff_mem]
+  · refine huniq e (hIe ▸ Ideal.mem_span_singleton_self e) fun c hc => ?_
+    rw [hIe] at hc
+    obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.1 hc
+    rw [mul_left_comm, he]
+  · rw [← h]
+    exact I.mul_mem_right _ h1
+
+end CyclicIdeals
 
 end Math3.D5

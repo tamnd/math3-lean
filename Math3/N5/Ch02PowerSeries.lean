@@ -16,6 +16,7 @@ import Mathlib.Analysis.Analytic.RadiusLiminf
 import Mathlib.Analysis.Complex.SqrtDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
 import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Math3.N5.Ch01Holomorphic
 
 /-!
@@ -27,8 +28,7 @@ its radius of convergence `radius`. The exponential, the sine, the cosine, the p
 and the principal power are the functions `Complex.exp`, `Complex.sin`, `Complex.cos`,
 `Complex.log` and `x ^ y` of Mathlib. A function analytic at a point is `AnalyticAt ℂ`.
 
-These statements are not stated here: the formula for the derivatives `cor:cps-smooth`, and the
-second part of `thm:cps-branches` on two branches.
+This statement is not stated here: the second part of `thm:cps-branches` on two branches.
 -/
 
 namespace Math3.N5
@@ -527,5 +527,96 @@ In Lean: the Taylor series is not stated. -/
 theorem analytic_holomorphic {f : ℂ → ℂ} {U : Set ℂ} (hf : AnalyticOnNhd ℂ f U) :
     DifferentiableOn ℂ f U ∧ AnalyticOnNhd ℂ (deriv f) U :=
   ⟨hf.differentiableOn, hf.deriv⟩
+
+/-- The derivative of the sum of a power series is the sum of the derived series. -/
+theorem hasDerivAt_powerSeries (a : ℕ → ℂ) (c : ℂ) {z : ℂ}
+    (hz : z ∈ discOfConvergenceBook a c) :
+    HasDerivAt (fun z => ∑' n, a n * (z - c) ^ n)
+      (∑' n : ℕ, ((n : ℂ) + 1) * a (n + 1) * (z - c) ^ n) z := by
+  have h0 : 0 < (FormalMultilinearSeries.ofScalars ℂ a).radius :=
+    lt_of_le_of_lt zero_le (Metric.mem_eball.1 hz)
+  have hd := (powerSeries_differentiableOn a c h0).differentiableAt
+    (Metric.isOpen_eball.mem_nhds hz)
+  obtain ⟨r, hzr, hr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp (Metric.mem_eball.1 hz)
+  have hsum : Summable fun n => ‖a n‖ * (r : ℝ) ^ n := by
+    simpa only [FormalMultilinearSeries.ofScalars_norm] using
+      (FormalMultilinearSeries.ofScalars ℂ a).summable_norm_mul_pow hr
+  have hzr' : z ∈ Metric.ball c r := by
+    rw [Metric.mem_ball, dist_nndist]
+    rw [edist_nndist] at hzr
+    exact_mod_cast hzr
+  have h1 := Complex.hasSum_deriv_of_summable_norm hsum
+    (F := fun n w => a n * (w - c) ^ n) (U := Metric.ball c r)
+    (fun n => by fun_prop) Metric.isOpen_ball (fun n w hw => by
+      rw [norm_mul, norm_pow]
+      rw [Metric.mem_ball, dist_eq_norm] at hw
+      gcongr) hzr'
+  have h2 : ∀ n, deriv (fun w => a n * (w - c) ^ n) z = a n * (n * (z - c) ^ (n - 1)) := by
+    intro n
+    simp
+  simp only [h2] at h1
+  have h4 := (hasSum_nat_add_iff' 1).2 h1
+  simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, zero_mul, mul_zero, sub_zero,
+    Nat.add_sub_cancel] at h4
+  have h5 : HasSum (fun n : ℕ => ((n : ℂ) + 1) * a (n + 1) * (z - c) ^ n)
+      (deriv (fun w => ∑' n, a n * (w - c) ^ n) z) := by
+    refine h4.congr_fun fun n => ?_
+    push_cast
+    ring
+  rw [h5.tsum_eq]
+  exact hd.hasDerivAt
+
+/-- **Corollary (all derivatives).** The sum `f` of a power series with radius `R > 0` has
+complex derivatives of all orders on `D(c, R)`, and
+`f^{(k)}(z) = ∑_{n ≥ k} n(n - 1) ⋯ (n - k + 1) aₙ (z - c)^{n-k}`.
+
+In Lean: the series is written with `n + k` in place of `n`, so its coefficient is the falling
+product `(n + k)(n + k - 1) ⋯ (n + 1)` times `a_{n+k}`. Each derivative is `iteratedDeriv`, and
+it has a complex derivative at each point of the disc. -/
+@[book "cor:cps-smooth"]
+theorem powerSeries_iteratedDeriv (a : ℕ → ℂ) (c : ℂ) (k : ℕ) :
+    ∀ z ∈ discOfConvergenceBook a c,
+      DifferentiableAt ℂ (iteratedDeriv k fun z => ∑' n, a n * (z - c) ^ n) z ∧
+        HasSum (fun n => ((n + k).descFactorial k : ℂ) * a (n + k) * (z - c) ^ n)
+          (iteratedDeriv k (fun z => ∑' n, a n * (z - c) ^ n) z) := by
+  -- the k-th derived series has the same disc, and its sum is the k-th derivative
+  have key : ∀ k : ℕ,
+      (FormalMultilinearSeries.ofScalars ℂ fun n =>
+          ((n + k).descFactorial k : ℂ) * a (n + k)).radius =
+        (FormalMultilinearSeries.ofScalars ℂ a).radius ∧
+      ∀ z ∈ discOfConvergenceBook a c, iteratedDeriv k (fun z => ∑' n, a n * (z - c) ^ n) z =
+        ∑' n, ((n + k).descFactorial k : ℂ) * a (n + k) * (z - c) ^ n := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hc : (fun n : ℕ => ((n + (k + 1)).descFactorial (k + 1) : ℂ) * a (n + (k + 1))) =
+          fun n : ℕ => ((n : ℂ) + 1) *
+            (((n + 1 + k).descFactorial k : ℂ) * a (n + 1 + k)) := by
+        funext n
+        rw [show n + (k + 1) = n + 1 + k by ring, Nat.descFactorial_succ, Nat.add_sub_cancel]
+        push_cast
+        ring
+      refine ⟨?_, fun z hz => ?_⟩
+      · rw [hc]
+        exact (derived_radius fun n => ((n + k).descFactorial k : ℂ) * a (n + k)).1.trans ih.1
+      · have hev : iteratedDeriv k (fun z => ∑' n, a n * (z - c) ^ n) =ᶠ[𝓝 z]
+            fun z => ∑' n, ((n + k).descFactorial k : ℂ) * a (n + k) * (z - c) ^ n :=
+          eventually_of_mem (Metric.isOpen_eball.mem_nhds hz) ih.2
+        have hd := hasDerivAt_powerSeries (fun n => ((n + k).descFactorial k : ℂ) * a (n + k)) c
+          (z := z) (by rw [discOfConvergenceBook, ih.1]; exact hz)
+        rw [iteratedDeriv_succ, hev.deriv_eq]
+        exact hd.deriv.trans (tsum_congr fun n => congrArg (· * (z - c) ^ n) (congrFun hc n).symm)
+  intro z hz
+  have hz' : z ∈ discOfConvergenceBook (fun n => ((n + k).descFactorial k : ℂ) * a (n + k)) c := by
+    rw [discOfConvergenceBook, (key k).1]
+    exact hz
+  constructor
+  · have hev : iteratedDeriv k (fun z => ∑' n, a n * (z - c) ^ n) =ᶠ[𝓝 z]
+        fun z => ∑' n, ((n + k).descFactorial k : ℂ) * a (n + k) * (z - c) ^ n :=
+      eventually_of_mem (Metric.isOpen_eball.mem_nhds hz) (key k).2
+    exact (hasDerivAt_powerSeries _ c hz').differentiableAt.congr_of_eventuallyEq hev
+  · rw [(key k).2 z hz]
+    exact ((cauchy_hadamard _ c).2.1 z hz').of_norm.hasSum
 
 end Math3.N5

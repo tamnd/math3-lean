@@ -5,6 +5,8 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Real.Pi.Bounds
 import Math3.N5.Ch05Laurent
 
 /-!
@@ -14,12 +16,12 @@ The statements of Chapter 6 of N5 Complex Analysis. The residue is the Laurent c
 `c₋₁` of Chapter 5, that is the circle integral of `f` divided by `2πi`. The upper half circle
 `S_R` is the curve `circleMap 0 R` on `[0, π]`.
 
-These statements are not stated here: the residues at poles of higher order
-`prop:res-higher-pole`, the residue theorem `thm:res-residue-theorem`, the sum of all residues
-`thm:res-sphere-sum`, the trigonometric integrals `prop:res-trigonometric`, the integrals of
-rational functions `prop:res-rational`, the Dirichlet integral `prop:res-dirichlet-integral`, the
-beta integral `prop:res-keyhole`, the bound for the cotangent `lem:res-cot-bound`, the sums by
-residues `thm:res-series-sum`, and the Fresnel integrals `prop:res-fresnel`.
+These statements are not stated here: the residues at poles of higher order `prop:res-higher-pole`,
+the residue theorem `thm:res-residue-theorem`, the sum of all residues `thm:res-sphere-sum`, the
+trigonometric integrals `prop:res-trigonometric`, the integrals of rational functions
+`prop:res-rational`, the Dirichlet integral `prop:res-dirichlet-integral`, the beta integral
+`prop:res-keyhole`, the sums by residues `thm:res-series-sum`, and the Fresnel integrals
+`prop:res-fresnel`.
 -/
 
 namespace Math3.N5
@@ -391,5 +393,84 @@ theorem jordan_lemma {f : ℂ → ℂ} {a : ℝ} {M : ℝ → ℝ} (ha : 0 < a)
   refine squeeze_zero_norm' ?_ hl
   filter_upwards [eventually_gt_atTop 0] with R hR
   exact jordan_bound ha hR (hM R hR)
+
+theorem sq_norm_cos_book (x y : ℝ) :
+    ‖Complex.cos (x + y * Complex.I)‖ ^ 2 = Real.cos x ^ 2 + Real.sinh y ^ 2 := by
+  have h : Complex.cos (x + y * Complex.I) =
+      ⟨Real.cos x * Real.cosh y, -(Real.sin x * Real.sinh y)⟩ := by
+    rw [Complex.cos_add_mul_I]
+    apply Complex.ext <;> simp [← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      ← Complex.ofReal_cosh, ← Complex.ofReal_sinh]
+  rw [h, Complex.sq_norm, Complex.normSq_mk]
+  linear_combination (Real.cos x) ^ 2 * Real.cosh_sq y + Real.sinh y ^ 2 * Real.sin_sq_add_cos_sq x
+
+theorem sq_norm_sin_book (x y : ℝ) :
+    ‖Complex.sin (x + y * Complex.I)‖ ^ 2 = Real.sin x ^ 2 + Real.sinh y ^ 2 := by
+  have h : Complex.sin (x + y * Complex.I) =
+      ⟨Real.sin x * Real.cosh y, Real.cos x * Real.sinh y⟩ := by
+    rw [Complex.sin_add_mul_I]
+    apply Complex.ext <;> simp [← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      ← Complex.ofReal_cosh, ← Complex.ofReal_sinh]
+  rw [h, Complex.sq_norm, Complex.normSq_mk]
+  linear_combination (Real.sin x) ^ 2 * Real.cosh_sq y + Real.sinh y ^ 2 * Real.sin_sq_add_cos_sq x
+
+/-- The boundary `C_N^*` of the square with the vertices `(N + 1/2)(± 1 ± i)`. -/
+def cotSquareBook (N : ℕ) : Set ℂ :=
+  {z | (|z.re| = N + 1 / 2 ∧ |z.im| ≤ N + 1 / 2) ∨ (|z.im| = N + 1 / 2 ∧ |z.re| ≤ N + 1 / 2)}
+
+/-- **Lemma (the cotangent on the squares).** For each `N ≥ 1` and `z ∈ C_N^*`,
+`|cot πz| ≤ coth (π/2) < 2`.
+
+In Lean: `coth` is written as the quotient of `Real.cosh` and `Real.sinh`, and `C_N^*` is the
+boundary of the square with the vertices `(N + 1/2)(± 1 ± i)`. -/
+@[book "lem:res-cot-bound"]
+theorem cot_bound_book {N : ℕ} (hN : 1 ≤ N) {z : ℂ} (hz : z ∈ cotSquareBook N) :
+    ‖Complex.cot (Real.pi * z)‖ ≤ Real.cosh (Real.pi / 2) / Real.sinh (Real.pi / 2) ∧
+      Real.cosh (Real.pi / 2) / Real.sinh (Real.pi / 2) < 2 := by
+  have hpi := Real.pi_pos
+  have hs : 0 < Real.sinh (Real.pi / 2) := Real.sinh_pos_iff.2 (by positivity)
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  constructor
+  · set x := Real.pi * z.re with hx
+    set y := Real.pi * z.im with hy
+    have hw : (Real.pi : ℂ) * z = x + y * Complex.I := by
+      rw [hx, hy]
+      push_cast
+      linear_combination (Real.pi : ℂ) * (Complex.re_add_im z).symm
+    have h1 := sq_norm_cos_book x y
+    have h2 := sq_norm_sin_book x y
+    have h3 : Real.cos x ^ 2 = 0 ∨ Real.sinh (Real.pi / 2) ^ 2 ≤ Real.sinh y ^ 2 := by
+      rcases hz with ⟨hz, -⟩ | ⟨hz, -⟩
+      · left
+        have h4 : Real.cos |x| = 0 := by
+          rw [hx, abs_mul, abs_of_pos hpi, hz, Real.cos_eq_zero_iff]
+          exact ⟨N, by push_cast; ring⟩
+        rw [← Real.cos_abs, h4]
+        ring
+      · right
+        rw [sq_le_sq, Real.abs_sinh, Real.abs_sinh, Real.sinh_le_sinh, abs_of_pos (by positivity),
+          hy, abs_mul, abs_of_pos hpi, hz]
+        nlinarith
+    have h5 := Real.cos_sq_add_sin_sq x
+    have h6 := Real.cosh_sq (Real.pi / 2)
+    have hs2 : 0 < Real.sinh (Real.pi / 2) ^ 2 := by positivity
+    have hsin : 0 < ‖Complex.sin (x + y * Complex.I)‖ := by
+      refine norm_pos_iff.2 fun h0 => ?_
+      rw [h0, norm_zero] at h2
+      rcases h3 with h3 | h3 <;> nlinarith [sq_nonneg (Real.sinh y), sq_nonneg (Real.sin x)]
+    rw [hw, Complex.cot, norm_div, div_le_div_iff₀ hsin hs]
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, mul_pow, h1, h2, h6]
+    rcases h3 with h3 | h3
+    · rw [h3] at h5 ⊢
+      nlinarith [sq_nonneg (Real.sinh y), sq_nonneg (Real.sin x)]
+    · nlinarith [sq_nonneg (Real.sin x), sq_nonneg (Real.cos x),
+        mul_nonneg hs2.le (sq_nonneg (Real.sin x))]
+  · rw [div_lt_iff₀ hs, Real.cosh_eq, Real.sinh_eq]
+    have h1 : 3 * Real.exp (-(Real.pi / 2)) < Real.exp (Real.pi / 2) := by
+      rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (Real.exp_pos _), ← Real.exp_add,
+        add_halves]
+      linarith [Real.add_one_le_exp Real.pi, Real.pi_gt_three]
+    linarith
 
 end Math3.N5

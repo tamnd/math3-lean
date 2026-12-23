@@ -8,6 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import Mathlib.RingTheory.Polynomial.Pochhammer
 import Math3.D5.Ch02LinearCodes
+import Math3.D5.Ch03HammingGolay
 import Math3.D5.Ch05FiniteFields
 
 /-!
@@ -21,10 +22,11 @@ This module states and proves results of Chapter 10 of the volume D5.
   character, and the sum of a character over a code.
 * The Krawtchouk polynomials and their first values.
 * The distance distribution of a code.
+* The MacWilliams identity, the dual weight distribution by Krawtchouk polynomials, the
+  nonnegative transform of a distance distribution, and the weights of the extended Golay codes.
 
-Not stated here: the computation of the weight distribution by enumeration, the MacWilliams
-identity and its examples, the weights of the extended Golay codes, the dual weight distribution
-by Krawtchouk polynomials, their orthogonality and recurrence and the algorithms for their table
+Not stated here: the computation of the weight distribution by enumeration, the orthogonality of
+the Krawtchouk polynomials and recurrence and the algorithms for their table
 and for the MacWilliams transform, the weights of MDS codes, the power moments, Gleason's
 theorem and the length of doubly even self-dual codes, the bound of Mallows and Sloane, and the
 linear programming bound of Delsarte with its algorithm and the bound of McEliece, Rodemich,
@@ -355,5 +357,289 @@ noncomputable def distDistBook {A : Type*} [DecidableEq A] {n : ℕ} (C : Finset
   ((C ×ˢ C).filter (fun uv => hammingDist uv.1 uv.2 = i)).card / C.card
 
 end Distance
+
+section Transform
+
+/-- The character sum behind the identity of MacWilliams: the sum over all words `v` of
+`χ(u · v) x ^ (n - wt v) y ^ wt v`. -/
+theorem sum_char_weight_book {R S : Type*} [CommRing R] [Fintype R] [DecidableEq R] [CommRing S]
+    [Algebra ℂ S] {n : ℕ} {χ : AddChar R ℂ} (hχ : χ.IsPrimitive) (u : Fin n → R) (x y : S) :
+    ∑ v : Fin n → R, algebraMap ℂ S (χ (u ⬝ᵥ v)) *
+        (x ^ (n - hammingNorm v) * y ^ hammingNorm v) =
+      (x + ((Fintype.card R : S) - 1) * y) ^ (n - hammingNorm u) * (x - y) ^ hammingNorm u := by
+  have hprod : ∀ (v : Fin n → R) (a b : S), a ^ (n - hammingNorm v) * b ^ hammingNorm v =
+      ∏ i, if v i = 0 then a else b := by
+    intro v a b
+    have h2 := card_filter_add_card_filter_not (s := (univ : Finset (Fin n))) (fun i => v i = 0)
+    rw [card_univ, Fintype.card_fin] at h2
+    have h1 : #(univ.filter fun i => ¬ v i = 0) = hammingNorm v := rfl
+    rw [prod_ite, prod_const, prod_const, h1,
+      show #(univ.filter fun i => v i = 0) = n - hammingNorm v by omega]
+  have hone : ∀ c : R, ∑ a : R, algebraMap ℂ S (χ (c * a)) * (if a = 0 then x else y) =
+      if c = 0 then x + ((Fintype.card R : S) - 1) * y else x - y := by
+    intro c
+    have hs := AddChar.sum_mulShift c hχ
+    have e : ∀ a : R, algebraMap ℂ S (χ (c * a)) * (if a = 0 then x else y) =
+        algebraMap ℂ S (χ (a * c)) * y + if a = 0 then x - y else 0 := by
+      intro a
+      by_cases ha : a = 0
+      · simp [ha]
+      · simp [ha, mul_comm c a]
+    rw [sum_congr rfl fun a _ => e a, sum_add_distrib, ← sum_mul, ← map_sum, hs]
+    split_ifs
+    · simp only [map_natCast, sum_ite_eq', mem_univ, ite_true]
+      ring
+    · simp
+  rw [hprod u]
+  calc _ = ∑ v : Fin n → R, ∏ i, algebraMap ℂ S (χ (u i * v i)) * (if v i = 0 then x else y) := by
+        refine sum_congr rfl fun v _ => ?_
+        have hs : χ (∑ i, u i * v i) = ∏ i, χ (u i * v i) :=
+          map_prod χ.toMonoidHom (fun i => Multiplicative.ofAdd (u i * v i)) univ
+        rw [hprod v, prod_mul_distrib, dotProduct, hs, map_prod]
+    _ = ∏ i, ∑ a : R, algebraMap ℂ S (χ (u i * a)) * (if a = 0 then x else y) :=
+        (Fintype.prod_sum fun (i : Fin n) (a : R) =>
+          algebraMap ℂ S (χ (u i * a)) * (if a = 0 then x else y)).symm
+    _ = _ := prod_congr rfl fun i _ => hone (u i)
+
+variable {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n : ℕ}
+
+theorem exists_primitive_char_book (F : Type*) [Field F] [Finite F] :
+    ∃ χ : AddChar F ℂ, χ.IsPrimitive ∧ ¬ IsTrivialCharBook χ := by
+  obtain ⟨p, hp⟩ := CharP.exists F
+  have : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
+  let := ZMod.algebra F p
+  have h1 : ¬ IsTrivialCharBook (traceCharBook p (1 : F)) :=
+    fun h => one_ne_zero (((macw_characters_all_book p).2 (1 : F)).1 h)
+  exact ⟨_, AddChar.IsPrimitive.of_ne_one fun h => h1 fun a => by rw [h, one_apply], h1⟩
+
+/-- The identity of MacWilliams with values in any commutative algebra over `ℂ`. -/
+theorem macw_identity_aux_book {S : Type*} [CommRing S] [Algebra ℂ S]
+    (C : Submodule F (Fin n → F)) (x y : S) :
+    ∑ u ∈ codeWordsBook C,
+        (x + ((Fintype.card F : S) - 1) * y) ^ (n - hammingNorm u) * (x - y) ^ hammingNorm u =
+      (codeWordsBook C).card *
+        ∑ v ∈ codeWordsBook (dualBook C), x ^ (n - hammingNorm v) * y ^ hammingNorm v := by
+  classical
+  obtain ⟨χ, hχ, hχ1⟩ := exists_primitive_char_book F
+  have hmem : codeWordsBook (dualBook C) = univ.filter fun v => v ∈ dualBook C := by
+    ext v
+    rw [mem_codeWordsBook, mem_filter]
+    exact ⟨fun h => ⟨mem_univ _, h⟩, fun h => h.2⟩
+  rw [sum_congr rfl fun u _ => (sum_char_weight_book hχ u x y).symm, sum_comm, hmem, sum_filter,
+    mul_sum]
+  refine sum_congr rfl fun v _ => ?_
+  rw [← sum_mul, ← map_sum]
+  have h := macw_code_sum_book C v χ hχ1
+  split_ifs with hv
+  · rw [h.1 hv, map_natCast]
+  · rw [h.2 hv, map_zero, zero_mul, mul_zero]
+
+/-- **MacWilliams identity.** Let `C` be a linear code of length `n` over `𝔽_q`. Then
+`W_{C^⊥}(x, y) = (1 / |C|) W_C(x + (q - 1) y, x - y)`. This is the MacWilliams identity.
+
+In Lean: the coefficients are integers, so the identity is multiplied by `|C|`. The value of a
+polynomial at two polynomials is `MvPolynomial.bind₁`. -/
+@[book "thm:macw-identity"]
+theorem macw_identity_book (C : Submodule F (Fin n → F)) :
+    ((codeWordsBook C).card : MvPolynomial (Fin 2) ℤ) * weightEnumBook (dualBook C) =
+      MvPolynomial.bind₁
+        ![MvPolynomial.X 0 + ((Fintype.card F : MvPolynomial (Fin 2) ℤ) - 1) * MvPolynomial.X 1,
+          MvPolynomial.X 0 - MvPolynomial.X 1] (weightEnumBook C) := by
+  apply MvPolynomial.map_injective (Int.castRingHom ℂ) Int.cast_injective
+  have h := macw_identity_aux_book C (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℂ)
+    (MvPolynomial.X 1)
+  simp only [weightEnumBook, map_mul, map_sum, map_pow, map_natCast, MvPolynomial.map_X,
+    MvPolynomial.bind₁_X_right, Matrix.cons_val_zero, Matrix.cons_val_one, map_add, map_sub,
+    map_one]
+  exact h.symm
+
+theorem eval_binomPolyBook (i j : ℕ) : (binomPolyBook j).eval (i : ℚ) = i.choose j := by
+  have hk : ((j.factorial : ℕ) : ℚ) ≠ 0 := by exact_mod_cast j.factorial_ne_zero
+  rw [binomPolyBook, Polynomial.eval_mul, Polynomial.eval_C, descPochhammer_eval_eq_descFactorial,
+    Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, inv_mul_cancel_left₀ hk]
+
+/-- The value of a Krawtchouk polynomial at an integer `i ≤ n` is a coefficient of the
+polynomial `(1 + (q - 1) z) ^ (n - i) (1 - z) ^ i`. -/
+theorem eval_krawtchoukBook {n i : ℕ} (hi : i ≤ n) (q k : ℕ) :
+    (krawtchoukBook n q k).eval (i : ℚ) =
+      ((1 + Polynomial.C ((q : ℚ) - 1) * Polynomial.X) ^ (n - i) *
+        (1 - Polynomial.X) ^ i : Polynomial ℚ).coeff k := by
+  have h1 : ∀ j, ((1 - Polynomial.X) ^ i : Polynomial ℚ).coeff j = (-1) ^ j * i.choose j := by
+    intro j
+    have e : (1 - Polynomial.X : Polynomial ℚ) =
+        (1 + Polynomial.X).comp (Polynomial.C (-1) * Polynomial.X) := by
+      simp [sub_eq_add_neg]
+    rw [e, ← Polynomial.pow_comp, Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_one_add_X_pow,
+      mul_comm]
+  have h2 : ∀ j, ((1 + Polynomial.C ((q : ℚ) - 1) * Polynomial.X) ^ (n - i) :
+      Polynomial ℚ).coeff j = ((q : ℚ) - 1) ^ j * (n - i).choose j := by
+    intro j
+    have e : (1 + Polynomial.C ((q : ℚ) - 1) * Polynomial.X : Polynomial ℚ) =
+        (1 + Polynomial.X).comp (Polynomial.C ((q : ℚ) - 1) * Polynomial.X) := by simp
+    rw [e, ← Polynomial.pow_comp, Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_one_add_X_pow,
+      mul_comm]
+  rw [mul_comm, Polynomial.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk, krawtchoukBook,
+    Polynomial.eval_finsetSum]
+  refine sum_congr rfl fun j _ => ?_
+  simp only [h1, h2, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_comp,
+    Polynomial.eval_sub, Polynomial.eval_X, eval_binomPolyBook]
+  rw [← Nat.cast_sub hi, eval_binomPolyBook]
+  ring
+
+/-- **The dual weight distribution.** Let `C` be a linear code of length `n` over `𝔽_q` with
+weight distribution `(A_i)`, and let `(A'_k)` be the weight distribution of `C^⊥`. Then
+`A'_k = (1 / |C|) ∑_{i = 0}^{n} A_i K_k(i)` for `0 ≤ k ≤ n`. -/
+@[book "thm:macw-krawtchouk"]
+theorem macw_krawtchouk_book (C : Submodule F (Fin n → F)) {k : ℕ} (hk : k ≤ n) :
+    (weightDistBook (dualBook C) k : ℚ) =
+      1 / (codeWordsBook C).card *
+        ∑ i ∈ range (n + 1),
+          (weightDistBook C i : ℚ) * (krawtchoukBook n (Fintype.card F) k).eval (i : ℚ) := by
+  have h := congrArg (MvPolynomial.aeval ![(1 : Polynomial ℚ), Polynomial.X])
+    (macw_identity_book C)
+  rw [weightEnumBook_eq, weightEnumBook_eq] at h
+  simp only [map_mul, map_sum, map_pow, map_natCast, MvPolynomial.aeval_X,
+    MvPolynomial.bind₁_X_right, Matrix.cons_val_zero, Matrix.cons_val_one, map_add, map_sub,
+    map_one, one_pow, mul_one] at h
+  have hc := congrArg (fun P : Polynomial ℚ => P.coeff k) h
+  have hC : ((codeWordsBook C).card : ℚ) ≠ 0 := by
+    exact_mod_cast (card_pos.2 ⟨0, mem_codeWordsBook.2 C.zero_mem⟩).ne'
+  have hl : (((codeWordsBook C).card : Polynomial ℚ) * ∑ i ∈ range (n + 1),
+      (weightDistBook (dualBook C) i : Polynomial ℚ) * Polynomial.X ^ i).coeff k =
+      (codeWordsBook C).card * weightDistBook (dualBook C) k := by
+    rw [← Polynomial.C_eq_natCast, Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff]
+    congr 1
+    rw [sum_eq_single_of_mem k (mem_range.2 (by omega))]
+    · rw [← Polynomial.C_eq_natCast, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow_self, mul_one]
+    · intro i _ hi
+      rw [← Polynomial.C_eq_natCast, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+        ite_eq_right (Ne.symm hi), mul_zero]
+  have hr : ∀ i ∈ range (n + 1), (weightDistBook C i : ℚ) *
+      (krawtchoukBook n (Fintype.card F) k).eval (i : ℚ) =
+      ((weightDistBook C i : Polynomial ℚ) *
+        (1 + ((Fintype.card F : Polynomial ℚ) - 1) * Polynomial.X) ^ (n - i) *
+        (1 - Polynomial.X) ^ i).coeff k := by
+    intro i hi
+    rw [eval_krawtchoukBook (Nat.lt_succ_iff.1 (mem_range.1 hi)), mul_assoc,
+      ← Polynomial.C_eq_natCast, Polynomial.coeff_C_mul, Polynomial.C_sub, Polynomial.C_1,
+      Polynomial.C_eq_natCast]
+  rw [sum_congr rfl hr, ← Polynomial.finsetSum_coeff, eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ hC,
+    ← hl]
+  exact hc.symm
+
+/-- **The transform is nonnegative.** Let `(A_i)` be the distance distribution of a nonempty code
+of length `n` over `q` letters. Then `∑_{i = 0}^{n} A_i K_k(i) ≥ 0` for `0 ≤ k ≤ n`.
+
+In Lean: the statement holds also for the empty code, whose distance distribution is 0, and for
+`k > n`. -/
+@[book "prop:macw-lp-nonnegative"]
+theorem macw_lp_nonnegative_book {A : Type*} [Fintype A] [DecidableEq A] (hA : 1 ≤ Fintype.card A)
+    (C : Finset (Fin n → A)) (k : ℕ) :
+    0 ≤ ∑ i ∈ range (n + 1),
+      distDistBook C i * (krawtchoukBook n (Fintype.card A) k).eval (i : ℚ) := by
+  set q := Fintype.card A with hq
+  have : NeZero q := ⟨by omega⟩
+  let e : A ≃ ZMod q := Fintype.equivOfCardEq (by rw [ZMod.card])
+  let f : (Fin n → A) → Fin n → ZMod q := fun c i => e (c i)
+  set K : ℕ → ℚ := fun i => (krawtchoukBook n q k).eval (i : ℚ)
+  have hdist : ∀ u v : Fin n → A, hammingDist u v = hammingNorm (f u - f v) := by
+    intro u v
+    have h := hammingDist_comp (fun _ : Fin n => (e : A → ZMod q)) (x := v) (y := u)
+      fun _ => e.injective
+    rw [hammingDist_comm, ← h, hammingDist_eq_hammingNorm, neg_add_eq_sub]
+  -- the value at a weight is a sum of characters
+  have hK : ∀ w : Fin n → ZMod q, ((K (hammingNorm w) : ℚ) : ℂ) =
+      ∑ v : Fin n → ZMod q with hammingNorm v = k, ZMod.stdAddChar (w ⬝ᵥ v) := by
+    intro w
+    have hw : hammingNorm w ≤ n := by
+      simpa using hammingNorm_le_card_fintype (x := w)
+    have h := congrArg (fun P : Polynomial ℂ => P.coeff k)
+      (sum_char_weight_book (ZMod.isPrimitive_stdAddChar q) w (1 : Polynomial ℂ) Polynomial.X)
+    simp only [Polynomial.finsetSum_coeff, one_pow, one_mul, ZMod.card] at h
+    simp only [K]
+    rw [eval_krawtchoukBook hw]
+    have h3 : ((((1 + Polynomial.C ((q : ℚ) - 1) * Polynomial.X) ^ (n - hammingNorm w) *
+        (1 - Polynomial.X) ^ hammingNorm w : Polynomial ℚ).coeff k : ℚ) : ℂ) =
+        ((1 + ((q : Polynomial ℂ) - 1) * Polynomial.X) ^ (n - hammingNorm w) *
+          (1 - Polynomial.X) ^ hammingNorm w).coeff k := by
+      rw [← eq_ratCast (algebraMap ℚ ℂ), ← Polynomial.coeff_map]
+      simp
+    rw [h3, ← h, sum_filter]
+    refine sum_congr rfl fun v _ => ?_
+    rw [Polynomial.algebraMap_apply, Algebra.algebraMap_self_apply, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_pow]
+    simp only [eq_comm (a := k), mul_ite, mul_one, mul_zero]
+  -- the sum over the distances is a sum over pairs
+  have hpairs : ∑ i ∈ range (n + 1), distDistBook C i * K i =
+      (∑ uv ∈ C ×ˢ C, K (hammingDist uv.1 uv.2)) / C.card := by
+    have hmaps : ∀ uv ∈ C ×ˢ C, hammingDist uv.1 uv.2 ∈ range (n + 1) := by
+      intro uv _
+      have := hammingDist_le_card_fintype (x := uv.1) (y := uv.2)
+      rw [Fintype.card_fin] at this
+      exact mem_range.2 (Nat.lt_succ_of_le this)
+    rw [← sum_fiberwise_of_maps_to' hmaps K, sum_div]
+    refine sum_congr rfl fun i _ => ?_
+    rw [sum_const, nsmul_eq_mul, distDistBook]
+    ring
+  rw [hpairs]
+  refine div_nonneg ?_ (Nat.cast_nonneg _)
+  have hsq : ((∑ uv ∈ C ×ˢ C, K (hammingDist uv.1 uv.2) : ℚ) : ℂ) =
+      ((∑ v : Fin n → ZMod q with hammingNorm v = k,
+        ‖∑ u ∈ C, ZMod.stdAddChar (f u ⬝ᵥ v)‖ ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    calc _ = ∑ uv ∈ C ×ˢ C, ∑ v : Fin n → ZMod q with hammingNorm v = k,
+          ZMod.stdAddChar ((f uv.1 - f uv.2) ⬝ᵥ v) :=
+          sum_congr rfl fun uv _ => by rw [hdist, hK]
+      _ = _ := by
+          rw [sum_comm]
+          refine sum_congr rfl fun v _ => ?_
+          rw [← Complex.mul_conj', map_sum, sum_mul_sum, ← sum_product']
+          refine sum_congr rfl fun uv _ => ?_
+          rw [sub_dotProduct, sub_eq_add_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj]
+  have h0 : (0 : ℝ) ≤ ((∑ uv ∈ C ×ˢ C, K (hammingDist uv.1 uv.2) : ℚ) : ℝ) := by
+    have h1 : ((∑ uv ∈ C ×ˢ C, K (hammingDist uv.1 uv.2) : ℚ) : ℝ) =
+        ∑ v : Fin n → ZMod q with hammingNorm v = k,
+          ‖∑ u ∈ C, ZMod.stdAddChar (f u ⬝ᵥ v)‖ ^ 2 := by
+      exact_mod_cast hsq
+    rw [h1]
+    exact sum_nonneg fun _ _ => by positivity
+  exact_mod_cast h0
+
+theorem weightDistBook_eq_zero {C : Submodule F (Fin n → F)} {i : ℕ}
+    (h : ∀ c ∈ C, hammingNorm c ≠ i) : weightDistBook C i = 0 := by
+  rw [weightDistBook, card_eq_zero, filter_eq_empty_iff]
+  exact fun c hc => h c (mem_codeWordsBook.1 hc)
+
+/-- **The weights of the extended Golay codes.** The nonzero numbers of the weight
+distributions are as follows.
+
+1. For `G_24`: `A_0 = A_24 = 1`, `A_8 = A_16 = 759` and `A_12 = 2576`.
+2. For `G_12`: `A_0 = 1`, `A_6 = 264`, `A_9 = 440` and `A_12 = 24`.
+
+In Lean: the last statement of each part says that all other numbers are 0. -/
+@[book "prop:macw-golay-weights"]
+theorem macw_golay_weights_book :
+    (weightDistBook golay24Book 0 = 1 ∧ weightDistBook golay24Book 24 = 1 ∧
+      weightDistBook golay24Book 8 = 759 ∧ weightDistBook golay24Book 16 = 759 ∧
+      weightDistBook golay24Book 12 = 2576 ∧
+      ∀ i ∉ ({0, 8, 12, 16, 24} : Finset ℕ), weightDistBook golay24Book i = 0) ∧
+    weightDistBook golay12Book 0 = 1 ∧ weightDistBook golay12Book 6 = 264 ∧
+      weightDistBook golay12Book 9 = 440 ∧ weightDistBook golay12Book 12 = 24 ∧
+      ∀ i ∉ ({0, 6, 9, 12} : Finset ℕ), weightDistBook golay12Book i = 0 := by
+  refine ⟨⟨weightDistBook_zero _, ?_, ?_, ?_, ?_, fun i hi => weightDistBook_eq_zero ?_⟩,
+    weightDistBook_zero _, ?_, ?_, ?_, fun i hi => weightDistBook_eq_zero ?_⟩
+  · exact golay24_counts_book.2.2.2
+  · exact golay24_counts_book.1
+  · exact golay24_counts_book.2.2.1
+  · exact golay24_counts_book.2.1
+  · rintro c hc rfl
+    exact hi (by simpa using golay24_weights_book hc)
+  · exact golay12_counts_book.1
+  · exact golay12_counts_book.2.1
+  · exact golay12_counts_book.2.2
+  · rintro c hc rfl
+    exact hi (by simpa using golay12_weights_book hc)
+
+end Transform
 
 end Math3.D5
