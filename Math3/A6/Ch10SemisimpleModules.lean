@@ -24,9 +24,8 @@ This module states and proves results of Chapter 10 of the volume A6.
 
 Not stated here: the column module of `prop:ssm-matrix-simple`, the choice of the summands in
 `lem:ssm-complement`, the converse of `thm:ssm-cyclic-group` and its part 3, the formula for
-`M_S` in `prop:ssm-isotypic`, the converse from projective modules in `thm:ssm-ring-modules`,
-the finite count in `cor:ssm-ring-finite`, and the rows of the chapter that the sort marks as
-not now.
+`M_S` in `prop:ssm-isotypic`, the finite count in `cor:ssm-ring-finite`, and the rows of the
+chapter that the sort marks as not now.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -307,16 +306,30 @@ universe u
 /-- **Theorem.** For a ring `R` the following are equivalent. 1. `R` is semisimple. 2. Each
 left `R`-module is semisimple. 3. Each left `R`-module is projective.
 
-In Lean: 1 and 2 are equivalent, by the instance `IsSemisimpleRing.isSemisimpleModule`, and 1
-implies 3, by `Module.projective_of_isSemisimpleRing`.
-
-Partial: That 3 implies 1 is left out. -/
+In Lean: the modules are in the universe of `R`. That 1 implies 2 is the instance
+`IsSemisimpleRing.isSemisimpleModule`, and that 1 implies 3 is
+`Module.projective_of_isSemisimpleRing`. That 3 implies 1: for a left ideal `I` the projection
+`R → R/I` splits, so `I` has a complement. -/
 @[book "thm:ssm-ring-modules"]
 theorem ring_modules_book (R : Type u) [Ring R] :
     (IsSemisimpleRing R ↔ ∀ (M : Type u) [AddCommGroup M] [Module R M], IsSemisimpleModule R M) ∧
-      (IsSemisimpleRing R → ∀ (M : Type u) [AddCommGroup M] [Module R M], Module.Projective R M) :=
-  ⟨⟨fun _ _ _ _ => inferInstance, fun h => h R⟩, fun _ M _ _ =>
-    Module.projective_of_isSemisimpleRing R M⟩
+      (IsSemisimpleRing R ↔
+        ∀ (M : Type u) [AddCommGroup M] [Module R M], Module.Projective R M) := by
+  refine ⟨⟨fun _ _ _ _ => inferInstance, fun h => h R⟩,
+    fun _ M _ _ => Module.projective_of_isSemisimpleRing R M, fun h => ?_⟩
+  refine (isSemisimpleModule_iff R R).2 ⟨fun I => ?_⟩
+  have := h (R ⧸ I)
+  obtain ⟨g, hg⟩ := Module.projective_lifting_property I.mkQ LinearMap.id I.mkQ_surjective
+  have hc := LinearMap.isCompl_of_proj (f := (LinearMap.id - g ∘ₗ I.mkQ).codRestrict I fun x => by
+    have hx : I.mkQ (g (I.mkQ x)) = I.mkQ x := LinearMap.congr_fun hg (I.mkQ x)
+    refine (Submodule.Quotient.mk_eq_zero I).1 ?_
+    change I.mkQ _ = 0
+    rw [LinearMap.sub_apply, map_sub, LinearMap.comp_apply, hx, LinearMap.id_apply,
+      sub_self]) (p := I) fun x => by
+      ext
+      have : I.mkQ (x : R) = 0 := (Submodule.Quotient.mk_eq_zero I).2 x.2
+      simp [this]
+  exact ⟨_, hc⟩
 
 /-- **Corollary.** Let `R` be a semisimple ring. Then `R = L_1 ⊕ ... ⊕ L_N` for finitely many
 simple left ideals `L_a`. Each simple left `R`-module is isomorphic to some `L_a`, so `R` has
