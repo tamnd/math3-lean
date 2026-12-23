@@ -600,7 +600,7 @@ theorem indep_dot_quad (h : SdistStd P Z) {A : Matrix ι ι ℝ} (hs : Aᵀ = A)
     rw [mulVec, dotProduct_comm] at h2
     exact h2
   have h3 := (h.indep h1).comp (φ := fun v : Fin 1 → ℝ => v 0) (ψ := fun w : ι → ℝ => w ⬝ᵥ w)
-    (measurable_pi_apply 0) (by simp only [dotProduct]; fun_prop)
+    (measurable_pi_apply (0 : Fin 1)) (by simp only [dotProduct]; fun_prop)
   simp only [sdist_quad_eq hs hi]
   exact h3
 
