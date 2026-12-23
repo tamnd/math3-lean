@@ -207,6 +207,16 @@ import Math3.Solutions.C5.Ch09SpectralClustering
 import Math3.Solutions.C5.Ch10RandomProjections
 import Math3.Solutions.C5.Ch11KernelMethods
 import Math3.Solutions.C5.Ch12MatrixCompletion
+import Math3.Solutions.C6.Ch01LtiSystems
+import Math3.Solutions.C6.Ch02Sampling
+import Math3.Solutions.C6.Ch03DiscreteFourier
+import Math3.Solutions.C6.Ch04Filters
+import Math3.Solutions.C6.Ch05ZTransform
+import Math3.Solutions.C6.Ch06TimeFrequency
+import Math3.Solutions.C6.Ch07Wavelets
+import Math3.Solutions.C6.Ch08ImageProcessing
+import Math3.Solutions.C6.Ch09Sparse
+import Math3.Solutions.C6.Ch10CompressedSensing
 
 /-!
 # Solutions
