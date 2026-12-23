@@ -391,7 +391,7 @@ theorem implicit_function_prod {U : Set (E₁ × E₂)} (hU : IsOpen U) {F : E�
   ext x
   constructor
   · rintro ⟨hxW, hFx⟩
-    have h := (hWp x hxW).2.mp hFx
+    have h : ψ x.1 = x.2 := (hWp x hxW).2.mp hFx
     refine ⟨x.1, ?_, ?_⟩
     · change (x.1, ψ x.1) ∈ W
       rw [h]
