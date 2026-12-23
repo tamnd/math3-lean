@@ -7,6 +7,10 @@ import Math3.A6.Ch01ModulesOverRings
 import Math3.A6.Ch02ExactSequences
 import Math3.A6.Ch03ProjectiveModules
 import Math3.A6.Ch04PIDModules
+import Math3.A6.Ch05TensorModules
+import Math3.A6.Ch06HomAdjunction
+import Math3.A6.Ch07InjectiveFlat
+import Math3.A6.Ch08TensorAlgebras
 
 /-!
 # A6 Modules
