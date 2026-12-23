@@ -22,6 +22,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G4 Chapter 7 in `Math3.G4`: covector fields and line integrals, tensor fields, Riemannian metrics and manifolds, the length of a curve, the Riemannian distance, isometries and the gradient, with 9 ties.
 - G4 Chapter 8 in `Math3.G4`: alternating tensors, the interior product, differential forms, the pullback of a form and Hamiltonian vector fields, with 5 ties.
 - The Lean exercises of G4 Chapters 5 to 8 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
+- G4 Chapter 9 in `Math3.G4`: pointwise orientations, oriented atlases, orientable manifolds, volume forms, maps that keep or reverse the orientation, and the orientation cover, with 5 ties.
+- G4 Chapter 10 in `Math3.G4`: the fundamental theorem of algebra and good covers, with 2 ties.
+- G4 Chapter 11 in `Math3.G4`: distributions, integral manifolds, integrable and involutive distributions, and flat charts, with 5 ties.
+- G4 Chapter 12 in `Math3.G4`: Lie groups, translations, matrix Lie groups, a neighbourhood of the identity generates a connected group, left-invariant fields, Lie algebras and the Lie algebra of a Lie group, `so(3)` as the cross product, one-parameter subgroups, homomorphisms, smooth actions and homogeneous spaces, with 12 ties.
+- The Lean exercises of G4 Chapters 9 to 12 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
 
 ## v0.2.28 (2026-12-24)
 
