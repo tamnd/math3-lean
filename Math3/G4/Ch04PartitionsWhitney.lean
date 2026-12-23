@@ -84,7 +84,7 @@ theorem flat_function :
   have hsub : closure (Iio (0 : ℝ)) ⊆ {x : ℝ | iteratedDeriv k expNegInvGlue x = 0} :=
     hcl.closure_subset_iff.2 fun x hx => hneg k x hx
   rw [closure_Iio] at hsub
-  exact hsub right_mem_Iic
+  exact hsub (mem_Iic.2 le_rfl)
 
 /-- **A smooth step.** Let $h(t) = g(t) / (g(t) + g(1 - t))$. Then $h$ is smooth on
 $\mathbb{R}$, $h(t) = 0$ for $t \le 0$, $h(t) = 1$ for $t \ge 1$, and $0 < h(t) < 1$ for
@@ -170,7 +170,7 @@ sigma-compact, which holds for a second countable manifold of finite dimension. 
 theorem exists_smoothPartitionOfUnity {ι : Type*} (U : ι → Set M) (hU : ∀ i, IsOpen (U i))
     (hcov : ⋃ i, U i = univ) : ∃ ψ : ι → M → ℝ, IsSmoothPartitionOfUnity I U ψ := by
   obtain ⟨f, hf⟩ := SmoothPartitionOfUnity.exists_isSubordinate I isClosed_univ U hU hcov.ge
-  exact ⟨fun i => f i, fun i => f.contMDiff i, fun i x => ⟨f.nonneg i x, f.le_one i x⟩, hf,
+  exact ⟨fun i => f i, fun i => (f i).contMDiff, fun i x => ⟨f.nonneg i x, f.le_one i x⟩, hf,
     f.locallyFinite.closure, fun p => f.sum_eq_one (mem_univ p)⟩
 
 /-- **Bump functions exist.** Let $M$ be a smooth manifold, $A \subseteq M$ closed and
@@ -259,7 +259,7 @@ theorem hasMeasureZero_image {n : ℕ} {U A : Set (EuclideanSpace ℝ (Fin n))}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : ContDiffOn ℝ 1 F U)
     (hAU : A ⊆ U) (hA : HasMeasureZero A) : HasMeasureZero (F '' A) :=
   addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume
-    ((hF.differentiableOn le_rfl).mono hAU) hA
+    ((hF.differentiableOn one_ne_zero).mono hAU) hA
 
 /-- **Slices of measure zero.** Let $K \subseteq \mathbb{R} \times \mathbb{R}^{n-1}$ be compact,
 and suppose that each slice $K_t = \{ \mathbf{y} : (t, \mathbf{y}) \in K \}$ has measure zero in
@@ -327,7 +327,7 @@ inclusion of $M$ is transverse to $Z$, that is, $T_qM + T_qZ = T_qN$ at each $q 
 @[book "def:pou-transverse"]
 def AreTransverse {j k : ℕ} (S Z : Set N) [ChartedSpace (EuclideanSpace ℝ (Fin j)) S]
     [ChartedSpace (EuclideanSpace ℝ (Fin k)) Z] : Prop :=
-  IsTransverse (𝓡 j) I' (Subtype.val : S → N) Z
+  IsTransverse (k := k) (𝓡 j) I' (Subtype.val : S → N) Z
 
 end Maps
 
