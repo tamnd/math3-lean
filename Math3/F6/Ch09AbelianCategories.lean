@@ -3,6 +3,8 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Category.Grp.Basic
+import Mathlib.Algebra.Exact.Basic
 import Mathlib.Algebra.FiveLemma
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
@@ -13,6 +15,10 @@ import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Mathlib.CategoryTheory.Preadditive.Biproducts
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
+import Mathlib.Data.Fintype.Prod
+import Mathlib.GroupTheory.QuotientGroup.Defs
+import Mathlib.LinearAlgebra.FreeModule.Basic
+import Mathlib.RingTheory.Finiteness.Basic
 import Math3.F6.Ch08Monads
 
 /-!
@@ -23,9 +29,11 @@ The statements of Chapter 9 of F6 Category Theory. A preadditive category is Mat
 `Abelian C`, a left exact functor is one that preserves finite limits, and a right exact functor
 is one that preserves finite colimits.
 
-The free abelian groups of finite rank as a non-abelian additive category
-(`prop:abc-free-not-abelian`) and the three by three lemma (`lem:abc-three-by-three`) are not
-stated. The parts of the other statements that are not stated are named in the docstring of
+These statements are not stated here: the kernel and cokernel of an integer matrix `alg:abc-kernel`,
+since Mathlib has only the existence of a Smith normal form, `Submodule.smithNormalForm`, with no
+computation of the matrices `P`, `Q` and `D` that the other steps read off, and the three by three
+lemma `lem:abc-three-by-three`, since its proof is three diagram chases with nine objects and twelve
+maps, over 150 lines. The parts of the statements that are not stated are named in the docstring of
 each declaration.
 -/
 
@@ -341,5 +349,144 @@ theorem freyd_mitchell (E : Type u) [SmallCategory E] [Abelian E] :
     ∃ (R : Type u) (_ : Ring R) (F : E ⥤ ModuleCat.{u} R),
       F.Full ∧ F.Faithful ∧ PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
   Abelian.freyd_mitchell E
+
+/-! ### Free abelian groups of finite rank and algorithms on finite abelian groups -/
+
+/-- The free abelian groups of finite rank: the groups `A` with `Module.Free ℤ A` and
+`Module.Finite ℤ A`. -/
+abbrev freeFinRankPropBook : ObjectProperty AddCommGrpCat.{0} :=
+  fun A => Module.Free ℤ A ∧ Module.Finite ℤ A
+
+/-- The full subcategory `𝓕` of `Ab` of the free abelian groups of finite rank. -/
+abbrev FreeFinRankBook : Type 1 :=
+  freeFinRankPropBook.FullSubcategory
+
+/-- The category `𝓕` has no abelian structure: multiplication by `2` on `ℤ` is a monomorphism
+and an epimorphism of `𝓕`, but it is not an isomorphism, while an abelian category is
+balanced.
+
+Partial: the additive structure of `𝓕` and its kernels and cokernels are left out. -/
+@[book "prop:abc-free-not-abelian"]
+theorem freeFinRankBook_not_abelian : IsEmpty (Abelian FreeFinRankBook) := by
+  refine ⟨fun hA => ?_⟩
+  let Z : FreeFinRankBook := ⟨AddCommGrpCat.of ℤ, inferInstance, inferInstance⟩
+  let t : Z ⟶ Z := ObjectProperty.homMk (AddCommGrpCat.ofHom (AddMonoidHom.mulLeft (2 : ℤ)))
+  have hm : Mono t := by
+    refine ⟨fun g h e => ObjectProperty.hom_ext _ (AddCommGrpCat.ext fun x => ?_)⟩
+    have e' : (2 : ℤ) * g.hom.hom x = 2 * h.hom.hom x := congrArg (fun k => k.hom.hom x) e
+    exact mul_left_cancel₀ two_ne_zero e'
+  have he : Epi t := by
+    refine ⟨fun {W} g h e => ObjectProperty.hom_ext _ (AddCommGrpCat.hom_ext
+      (AddMonoidHom.ext_int ?_))⟩
+    have e' : g.hom.hom ((2 : ℤ) • (1 : ℤ)) = h.hom.hom ((2 : ℤ) • (1 : ℤ)) :=
+      congrArg (fun k => k.hom.hom (1 : ℤ)) e
+    rw [map_zsmul, map_zsmul] at e'
+    have : Module.Free ℤ W.obj := W.property.1
+    exact (smul_right_inj (M := W.obj) (two_ne_zero (α := ℤ))).1 e'
+  let _ : HasZeroMorphisms FreeFinRankBook :=
+    @Preadditive.preadditiveHasZeroMorphisms _ _ hA.toPreadditive
+  have hi : IsIso t := isIso_of_mono_of_epi t
+  have e : (2 : ℤ) * (inv t).hom.hom (1 : ℤ) = 1 :=
+    congrArg (fun k => k.hom.hom (1 : ℤ)) (IsIso.inv_hom_id t)
+  obtain ⟨n, hn⟩ : ∃ n : ℤ, 2 * n = 1 := ⟨_, e⟩
+  omega
+
+/-- **Algorithm (exactness of a pair of maps of finite abelian groups).** Let `I` be the image of
+`f` and `N` the kernel of `g`, and return whether `I = N`.
+
+In Lean: the Bool test that the `Finset` image of `f` is the `Finset` of the `y` with
+`g y = 0`. -/
+@[book "alg:abc-exact"]
+def exactPairBook {A B C : Type u} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+    [Fintype A] [Fintype B] [DecidableEq B] [DecidableEq C] (f : A →+ B) (g : B →+ C) : Bool :=
+  decide (Finset.univ.image f = Finset.univ.filter fun y => g y = 0)
+
+/-- The test is `true` exactly when the pair is exact at `B`. -/
+@[book "alg:abc-exact"]
+theorem exactPairBook_spec {A B C : Type u} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+    [Fintype A] [Fintype B] [DecidableEq B] [DecidableEq C] (f : A →+ B) (g : B →+ C) :
+    exactPairBook f g = true ↔ Function.Exact f g := by
+  rw [exactPairBook, decide_eq_true_iff, Finset.ext_iff]
+  simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter, Function.Exact,
+    Set.mem_range]
+  exact ⟨fun h y => (h y).symm, fun h y => (h y).symm⟩
+
+/-- **Algorithm (exactness of a sequence of finite abelian groups).** For each pair `f k`,
+`f (k + 1)` of consecutive maps, test the pair by `exactPairBook`, and return `false` at the
+first pair that fails.
+
+In Lean: the groups are indexed by `ℕ`, and the test looks at the pairs with `k < n`, so at the
+groups `A 0, ..., A (n + 1)`. -/
+@[book "alg:abc-exact"]
+def exactSeqBook (A : ℕ → Type u) [∀ k, AddCommGroup (A k)] [∀ k, Fintype (A k)]
+    [∀ k, DecidableEq (A k)] (f : ∀ k, A k →+ A (k + 1)) (n : ℕ) : Bool :=
+  decide (∀ k < n, exactPairBook (f k) (f (k + 1)) = true)
+
+/-- The test is `true` exactly when the sequence is exact at each inner group. -/
+@[book "alg:abc-exact"]
+theorem exactSeqBook_spec (A : ℕ → Type u) [∀ k, AddCommGroup (A k)] [∀ k, Fintype (A k)]
+    [∀ k, DecidableEq (A k)] (f : ∀ k, A k →+ A (k + 1)) (n : ℕ) :
+    exactSeqBook A f n = true ↔ ∀ k < n, Function.Exact (f k) (f (k + 1)) := by
+  rw [exactSeqBook, decide_eq_true_iff]
+  exact forall₂_congr fun k _ => exactPairBook_spec (f k) (f (k + 1))
+
+/-- The classes `[x] ∈ A' / im a` of the pairs `(y, x)` with `p y = z` and `i' x = b y`, the
+values of `e` in steps 2 to 5 of `alg:abc-snake`. -/
+@[book "alg:abc-snake"]
+def snakeClassesBook {A B C A' B' : Type u} [AddCommGroup A] [AddCommGroup B]
+    [AddCommGroup C] [AddCommGroup A'] [AddCommGroup B'] [Fintype B] [Fintype A']
+    [DecidableEq C] [DecidableEq B'] (p : B →+ C) (i' : A' →+ B') (a : A →+ A') (b : B →+ B')
+    [DecidableEq (A' ⧸ a.range)] (z : C) : Finset (A' ⧸ a.range) :=
+  (Finset.univ.filter fun yx : B × A' => p yx.1 = z ∧ i' yx.2 = b yx.1).image
+    fun yx => (yx.2 : A' ⧸ a.range)
+
+/-- **Algorithm (the connecting map on finite groups).** For `z ∈ ker c`, for each `y ∈ B` with
+`p y = z`, find the `x ∈ A'` with `i' x = b y`, fail if there is none, and fail if two such `y`
+give two classes `[x] ∈ A' / im a`. Return the class.
+
+In Lean: `none` for a failure, and `some e` when each `y` has an `x` and the classes found are
+the one class `e`. -/
+@[book "alg:abc-snake"]
+noncomputable def snakeBook {A B C A' B' : Type u} [AddCommGroup A] [AddCommGroup B]
+    [AddCommGroup C] [AddCommGroup A'] [AddCommGroup B'] [Fintype B] [Fintype A']
+    [DecidableEq C] [DecidableEq B'] (p : B →+ C) (i' : A' →+ B') (a : A →+ A') (b : B →+ B')
+    [DecidableEq (A' ⧸ a.range)] (z : C) : Option (A' ⧸ a.range) :=
+  if (∀ y, p y = z → ∃ x, i' x = b y) ∧ (snakeClassesBook p i' a b z).card = 1 then
+    (snakeClassesBook p i' a b z).toList.head?
+  else none
+
+/-- For the snake diagram with exact rows `A → B → C` and `A' → B' → C'`, `i'` injective and
+commuting squares, the algorithm does not fail at `z ∈ ker c`, and its output is the class of
+any `x` with `i' x = b y` for a `y` with `p y = z`.
+
+Partial: the link to Mathlib's connecting map `ShortComplex.SnakeInput.δ` is left out. -/
+@[book "alg:abc-snake"]
+theorem snakeBook_spec {A B C A' B' C' : Type u} [AddCommGroup A] [AddCommGroup B]
+    [AddCommGroup C] [AddCommGroup A'] [AddCommGroup B'] [AddCommGroup C'] [Fintype B]
+    [Fintype A'] [DecidableEq C] [DecidableEq B'] (i : A →+ B) (p : B →+ C) (i' : A' →+ B')
+    (p' : B' →+ C') (a : A →+ A') (b : B →+ B') (c : C →+ C') [DecidableEq (A' ⧸ a.range)]
+    (hi' : Function.Injective i') (hip : Function.Exact i p) (hip' : Function.Exact i' p')
+    (h1 : ∀ u, b (i u) = i' (a u)) (h2 : ∀ y, c (p y) = p' (b y)) {z : C} (hz : c z = 0)
+    {y : B} (hy : p y = z) {x : A'} (hx : i' x = b y) :
+    snakeBook p i' a b z = some (x : A' ⧸ a.range) := by
+  have lift : ∀ y', p y' = z → ∃ x', i' x' = b y' := fun y' hy' =>
+    (hip' (b y')).1 (by rw [← h2, hy', hz])
+  have key : ∀ y' x', p y' = z → i' x' = b y' → (x' : A' ⧸ a.range) = x := by
+    intro y' x' hy' hx'
+    obtain ⟨u, hu⟩ := (hip (y' - y)).1 (by rw [map_sub, hy', hy, sub_self])
+    rw [QuotientAddGroup.eq_iff_sub_mem, AddMonoidHom.mem_range]
+    refine ⟨u, hi' ?_⟩
+    rw [← h1, hu, map_sub, map_sub, hx, hx']
+  have hE : snakeClassesBook p i' a b z = {(x : A' ⧸ a.range)} := by
+    ext e
+    simp only [snakeClassesBook, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
+      Finset.mem_singleton, Prod.exists]
+    constructor
+    · rintro ⟨y', x', ⟨hy', hx'⟩, rfl⟩
+      exact key y' x' hy' hx'
+    · rintro rfl
+      exact ⟨y, x, ⟨hy, hx⟩, rfl⟩
+  rw [snakeBook, hE, Finset.card_singleton, ite_eq_left ⟨lift, rfl⟩, Finset.toList_singleton,
+    List.head?_cons]
 
 end Math3.F6

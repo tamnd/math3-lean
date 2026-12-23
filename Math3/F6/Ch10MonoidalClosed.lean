@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Category.ModuleCat.Adjunctions
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 import Mathlib.CategoryTheory.Distributive.Monoidal
@@ -14,6 +15,11 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Types
 import Mathlib.CategoryTheory.Monoidal.Free.Coherence
 import Mathlib.CategoryTheory.Monoidal.Internal.Module
 import Mathlib.CategoryTheory.Monoidal.Internal.Types.Basic
+import Mathlib.Data.ZMod.IntUnitsPower
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.LinearAlgebra.TensorProduct.Graded.External
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Topology.CompactOpen
 import Math3.F6.Ch09AbelianCategories
 
@@ -30,10 +36,12 @@ category, such as a cartesian one, the two agree through the braiding. A cartesi
 is a closed monoidal category whose monoidal structure is cartesian, given by
 `CartesianMonoidalCategory C`.
 
-The sign rule on graded vector spaces (`prop:mcc-graded-symmetric`), the failure of `- × ℚ` to
-have a right adjoint (`prop:mcc-top-not-ccc`) and the `β` and `η` rules of the typed lambda
-calculus (`prop:mcc-beta-eta`) are not stated. The parts of the other statements that are not
-stated are named in the docstring of each declaration.
+These statements are not stated here: the failure of `- × ℚ` to have a right adjoint
+`prop:mcc-top-not-ccc`, since the proof that `q` times the identity of `ℚ` is not a quotient map
+needs the explicit construction of an open saturated set, which is long, and the `β` and `η` rules
+of the typed lambda calculus `prop:mcc-beta-eta`, since Mathlib has no simply typed lambda calculus,
+no substitution and no interpretation of terms in a cartesian closed category. The parts of the
+statements that are not stated are named in the docstring of each declaration.
 -/
 
 universe v u u'
@@ -228,5 +236,137 @@ theorem distributive {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     ext <;> simp [leftDistrib_hom]
   rw [← this]
   infer_instance
+
+/-! ### Algorithms on matrices and finite sets, and the sign rule -/
+
+/-- **Algorithm (tensor product of two matrices).** For an `n × m` matrix `A` and a `p × q`
+matrix `B`, set `c (i p + k) (j q + l) = a i j * b k l`.
+
+In Lean: the index `i p + k` is `finProdFinEquiv (i, k)`, so the entry at `(r, s)` is read off
+from the pairs `finProdFinEquiv.symm r` and `finProdFinEquiv.symm s`. -/
+@[book "alg:mcc-kronecker"]
+def kroneckerBook {R : Type u} [Mul R] {n m p q : ℕ} (A : Matrix (Fin n) (Fin m) R)
+    (B : Matrix (Fin p) (Fin q) R) : Matrix (Fin (n * p)) (Fin (m * q)) R :=
+  fun r s => A (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm s).1 *
+    B (finProdFinEquiv.symm r).2 (finProdFinEquiv.symm s).2
+
+/-- The output is Mathlib's Kronecker product `Matrix.kronecker A B` with its rows and columns
+renumbered by `finProdFinEquiv`, and its entry at `(i p + k, j q + l)` is `a i j * b k l`. -/
+@[book "alg:mcc-kronecker"]
+theorem kroneckerBook_spec {R : Type u} [Mul R] {n m p q : ℕ} (A : Matrix (Fin n) (Fin m) R)
+    (B : Matrix (Fin p) (Fin q) R) :
+    kroneckerBook A B =
+        Matrix.reindex finProdFinEquiv finProdFinEquiv (Matrix.kronecker A B) ∧
+      ∀ i j k l, kroneckerBook A B (finProdFinEquiv (i, k)) (finProdFinEquiv (j, l)) =
+        A i j * B k l := by
+  refine ⟨?_, fun i j k l => ?_⟩
+  · ext r s
+    rfl
+  · simp only [kroneckerBook, Equiv.symm_apply_apply]
+
+/-- The renumbering `Fin (a c) ≃ Fin (b d)` of the basis of a tensor product for renumberings
+`e` and `f` of the bases of the factors: the index map of `e ⊗ f`. -/
+def tensorIdxBook {a b c d : ℕ} (e : Fin a ≃ Fin b) (f : Fin c ≃ Fin d) :
+    Fin (a * c) ≃ Fin (b * d) :=
+  finProdFinEquiv.symm.trans ((e.prodCongr f).trans finProdFinEquiv)
+
+/-- The index map of the associator `α_{U, V, W}`, which sends the basis vector with index
+`((i, j), k)` to the one with index `(i, (j, k))`. -/
+def assocIdxBook (u v w : ℕ) : Fin (u * v * w) ≃ Fin (u * (v * w)) :=
+  finProdFinEquiv.symm.trans <| (finProdFinEquiv.symm.prodCongr (Equiv.refl (Fin w))).trans <|
+    (Equiv.prodAssoc (Fin u) (Fin v) (Fin w)).trans <|
+      ((Equiv.refl (Fin u)).prodCongr finProdFinEquiv).trans finProdFinEquiv
+
+/-- **Algorithm (the pentagon for four spaces).** For spaces `U, V, W, X` of dimensions
+`u, v, w, x`, compare `P = α_{U, V, W ⊗ X} α_{U ⊗ V, W, X}` with
+`Q = (1_U ⊗ α_{V, W, X}) α_{U, V ⊗ W, X} (α_{U, V, W} ⊗ 1_X)`.
+
+In Lean: each associator is a permutation matrix, so `P` and `Q` are compared through their
+index maps, built with `assocIdxBook` and `tensorIdxBook`. -/
+@[book "alg:mcc-pentagon"]
+def pentagonCheckBook (u v w x : ℕ) : Bool :=
+  decide (∀ s, ((assocIdxBook (u * v) w x).trans (assocIdxBook u v (w * x))) s =
+    ((tensorIdxBook (assocIdxBook u v w) (Equiv.refl (Fin x))).trans
+      ((assocIdxBook u (v * w) x).trans
+        (tensorIdxBook (Equiv.refl (Fin u)) (assocIdxBook v w x)))) s)
+
+/-- The test is `true` for all dimensions.
+
+Partial: the permutation matrices themselves and the link to the associator of `ModuleCat` are
+left out. -/
+@[book "alg:mcc-pentagon"]
+theorem pentagonCheckBook_spec (u v w x : ℕ) : pentagonCheckBook u v w x = true := by
+  rw [pentagonCheckBook, decide_eq_true_iff]
+  intro s
+  obtain ⟨⟨r, l⟩, rfl⟩ := finProdFinEquiv.surjective s
+  obtain ⟨⟨r', k⟩, rfl⟩ := finProdFinEquiv.surjective r
+  obtain ⟨⟨i, j⟩, rfl⟩ := finProdFinEquiv.surjective r'
+  simp only [assocIdxBook, tensorIdxBook, Equiv.trans_apply, Equiv.symm_apply_apply,
+    Equiv.prodCongr_apply, Prod.map_apply, Equiv.prodAssoc_apply, Equiv.refl_apply]
+
+section GradedSymmetry
+
+open DirectSum (lof)
+
+variable (R : Type u) [CommRing R] (𝒜 ℬ : ZMod 2 → Type u) [∀ i, AddCommGroup (𝒜 i)]
+  [∀ i, AddCommGroup (ℬ i)] [∀ i, Module R (𝒜 i)] [∀ i, Module R (ℬ i)]
+
+/-- **The sign rule.** On `ℤ/2`-graded modules, the map with
+`σ (v ⊗ w) = (-1)^(|v| |w|) w ⊗ v` on homogeneous `v` and `w` sends `v ⊗ w` to `-(w ⊗ v)` when
+both are odd, and `σ_{W, V} σ_{V, W} = 1`.
+
+In Lean: the graded modules are `⨁ i, 𝒜 i` and `⨁ i, ℬ i` over a commutative ring `R`, and `σ`
+is Mathlib's `TensorProduct.gradedComm`.
+
+Partial: the hexagon identities, and that `σ` is not the swap when the characteristic is not
+`2`, are left out. -/
+@[book "prop:mcc-graded-symmetric"]
+theorem gradedComm_sign_rule_book :
+    (∀ (i j : ZMod 2) (a : 𝒜 i) (b : ℬ j),
+      TensorProduct.gradedComm R 𝒜 ℬ (TensorProduct.tmul R (lof R _ 𝒜 i a) (lof R _ ℬ j b)) =
+        (-1 : ℤˣ) ^ (j * i) • TensorProduct.tmul R (lof R _ ℬ j b) (lof R _ 𝒜 i a)) ∧
+    (∀ (a : 𝒜 1) (b : ℬ 1),
+      TensorProduct.gradedComm R 𝒜 ℬ (TensorProduct.tmul R (lof R _ 𝒜 1 a) (lof R _ ℬ 1 b)) =
+        -TensorProduct.tmul R (lof R _ ℬ 1 b) (lof R _ 𝒜 1 a)) ∧
+    (TensorProduct.gradedComm R 𝒜 ℬ).trans (TensorProduct.gradedComm R ℬ 𝒜) =
+      LinearEquiv.refl R _ := by
+  refine ⟨fun i j a b => TensorProduct.gradedComm_of_tmul_of R 𝒜 ℬ i j a b, fun a b => ?_,
+    LinearEquiv.ext fun t => (TensorProduct.gradedComm R 𝒜 ℬ).symm_apply_apply t⟩
+  rw [TensorProduct.gradedComm_of_tmul_of, mul_one, uzpow_one, Units.neg_smul, one_smul]
+
+end GradedSymmetry
+
+/-- **Algorithm (currying).** For the table `f` of a map `X × Y → Z`, with `f (x, y)` at the
+place `x |Y| + y`, let `curryBook f x` be the code `∑ y, f (x, y) |Z|^y` of the map
+`y ↦ f (x, y)`.
+
+In Lean: sets are `Fin X`, `Fin Y` and `Fin Z`, the place `x |Y| + y` is
+`finProdFinEquiv (x, y)`, and the code is `finFunctionFinEquiv`. -/
+@[book "alg:mcc-curry"]
+def curryBook {X Y Z : ℕ} (f : Fin (X * Y) → Fin Z) (x : Fin X) : Fin (Z ^ Y) :=
+  finFunctionFinEquiv fun y => f (finProdFinEquiv (x, y))
+
+/-- **Algorithm (uncurrying).** For `g : X → Z^Y`, list `ev (g x, y)` at the place `x |Y| + y`.
+
+In Lean: `ev (g x, y)` is the value at `y` of the map with code `g x`. -/
+@[book "alg:mcc-curry"]
+def uncurryBook {X Y Z : ℕ} (g : Fin X → Fin (Z ^ Y)) (r : Fin (X * Y)) : Fin Z :=
+  finFunctionFinEquiv.symm (g (finProdFinEquiv.symm r).1) (finProdFinEquiv.symm r).2
+
+/-- The code of `curryBook f x` is `∑ y, f (x, y) |Z|^y`, and currying and uncurrying are
+inverse to each other. -/
+@[book "alg:mcc-curry"]
+theorem curryBook_spec {X Y Z : ℕ} :
+    (∀ (f : Fin (X * Y) → Fin Z) (x : Fin X),
+      (curryBook f x : ℕ) = ∑ y : Fin Y, (f (finProdFinEquiv (x, y)) : ℕ) * Z ^ (y : ℕ)) ∧
+    (∀ f : Fin (X * Y) → Fin Z, uncurryBook (curryBook f) = f) ∧
+    ∀ g : Fin X → Fin (Z ^ Y), curryBook (uncurryBook g) = g := by
+  refine ⟨fun _ _ => finFunctionFinEquiv_apply _, fun f => ?_, fun g => ?_⟩
+  · funext r
+    simp only [curryBook, uncurryBook, Equiv.symm_apply_apply, Prod.mk.eta,
+      Equiv.apply_symm_apply]
+  · funext x
+    simp only [curryBook, uncurryBook, Equiv.symm_apply_apply]
+    exact finFunctionFinEquiv.apply_symm_apply (g x)
 
 end Math3.F6
