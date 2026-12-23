@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Math3.F7.Ch02SimpleTypes
+import Mathlib.Data.Finset.Powerset
+import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # F7 Chapter 3: The Curry-Howard Correspondence
@@ -30,9 +32,8 @@ Kripke models are `KripkeCuho W`, with forcing `forcesCuho`. The negative transl
 The normalization theorem `thm:cuho-normalization` is stated for its first part, strong
 normalization without `∨`; the normal forms of Prawitz in the second part are not stated.
 
-These statements are not stated here: `lem:cuho-normal-shape`, `thm:cuho-subformula`,
-`prop:cuho-disjunction`, `thm:cuho-inhabitation-decidable`, `thm:cuho-statman`,
-`thm:cuho-kripke-complete`, `lem:cuho-prime` and `lem:cuho-truth`.
+These statements are not stated here: `thm:cuho-inhabitation-decidable` and
+`thm:cuho-statman`.
 -/
 
 namespace Math3.F7
@@ -1466,5 +1467,1063 @@ theorem normalizationCuho {Γ : List FmCuho} {M : PtCuho} {A : FmCuho} (h : HasT
   have hR := taitCuho h hM PtCuho.var (fun _ => trivial) fun i A _ => redCuho_var A i
   rw [sbCuho_var] at hR
   exact snCuho_of_acc ((crCuho A).1 M hR)
+
+/-! ### The normalization algorithm -/
+
+/-- The reduct of a detour at the root of a proof term, with the kind of the detour: `1` for an
+elimination of an introduction, `2` for an elimination of an `abort`, and `3` for an elimination
+of a `case`. The value is `none` if the term is not a detour. -/
+def rootCuho : PtCuho → Option (PtCuho × ℕ)
+  | .app (.lam _ M) N => some (sbCuho (consCuho N .var) M, 1)
+  | .app (.abort (.imp _ B) M) _ => some (.abort B M, 2)
+  | .app (.caseOf (.imp _ B) M N₁ N₂) N =>
+    some (.caseOf B M (.app N₁ (renCuho Nat.succ N)) (.app N₂ (renCuho Nat.succ N)), 3)
+  | .fst (.pair M _) => some (M, 1)
+  | .fst (.abort (.conj A _) M) => some (.abort A M, 2)
+  | .fst (.caseOf (.conj A _) M N₁ N₂) => some (.caseOf A M (.fst N₁) (.fst N₂), 3)
+  | .snd (.pair _ N) => some (N, 1)
+  | .snd (.abort (.conj _ B) M) => some (.abort B M, 2)
+  | .snd (.caseOf (.conj _ B) M N₁ N₂) => some (.caseOf B M (.snd N₁) (.snd N₂), 3)
+  | .caseOf _ (.inl _ M) N₁ _ => some (sbCuho (consCuho M .var) N₁, 1)
+  | .caseOf _ (.inr _ M) _ N₂ => some (sbCuho (consCuho M .var) N₂, 1)
+  | .caseOf C (.abort (.disj _ _) M) _ _ => some (.abort C M, 2)
+  | .caseOf C (.caseOf (.disj _ _) M N₁ N₂) P₁ P₂ =>
+    some (.caseOf C M
+      (.caseOf C N₁ (renCuho (upRenUlc Nat.succ) P₁) (renCuho (upRenUlc Nat.succ) P₂))
+      (.caseOf C N₂ (renCuho (upRenUlc Nat.succ) P₁) (renCuho (upRenUlc Nat.succ) P₂)), 3)
+  | .abort C (.abort .bot M) => some (.abort C M, 2)
+  | .abort C (.caseOf .bot M N₁ N₂) => some (.caseOf C M (.abort C N₁) (.abort C N₂), 3)
+  | _ => none
+
+/-- One step that replaces the leftmost outermost detour of a proof term, with the kind of the
+detour. The value is `none` if the term has no detour. -/
+def stepLoCuho : PtCuho → Option (PtCuho × ℕ)
+  | .var _ => none
+  | .lam A M => (stepLoCuho M).map fun r => (.lam A r.1, r.2)
+  | .app M N => (rootCuho (.app M N)).orElse fun _ =>
+    match stepLoCuho M with
+    | some r => some (.app r.1 N, r.2)
+    | none => (stepLoCuho N).map fun r => (.app M r.1, r.2)
+  | .pair M N =>
+    match stepLoCuho M with
+    | some r => some (.pair r.1 N, r.2)
+    | none => (stepLoCuho N).map fun r => (.pair M r.1, r.2)
+  | .fst M => (rootCuho (.fst M)).orElse fun _ => (stepLoCuho M).map fun r => (.fst r.1, r.2)
+  | .snd M => (rootCuho (.snd M)).orElse fun _ => (stepLoCuho M).map fun r => (.snd r.1, r.2)
+  | .inl B M => (stepLoCuho M).map fun r => (.inl B r.1, r.2)
+  | .inr A M => (stepLoCuho M).map fun r => (.inr A r.1, r.2)
+  | .caseOf C M N₁ N₂ => (rootCuho (.caseOf C M N₁ N₂)).orElse fun _ =>
+    match stepLoCuho M with
+    | some r => some (.caseOf C r.1 N₁ N₂, r.2)
+    | none =>
+      match stepLoCuho N₁ with
+      | some r => some (.caseOf C M r.1 N₂, r.2)
+      | none => (stepLoCuho N₂).map fun r => (.caseOf C M N₁ r.1, r.2)
+  | .abort A M =>
+    (rootCuho (.abort A M)).orElse fun _ => (stepLoCuho M).map fun r => (.abort A r.1, r.2)
+
+/-- **Algorithm (Normalize a proof term).** Input: a proof term `M` with `Γ ⊢ M : A`, and a
+limit on the number of steps. Output: the terms of a reduction from `M`, with the kind of each
+step. 1. If `M` is a detour, replace it by its reduct. 2. Otherwise, find the leftmost outermost
+detour in the parts of `M`, and replace it. 3. Repeat until there is no detour, or until the
+limit is reached.
+
+In Lean: the output is the list of the terms after each step, each with the kind `1`, `2` or `3`
+of its detour. The type of the reduct of a detour of the kind `⊥` is read from the annotations
+of `abort` and `case`, so the context `Γ` is not an input. -/
+@[book "alg:cuho-normalize"]
+def cuhoNormalizeAlg : ℕ → PtCuho → List (PtCuho × ℕ)
+  | 0, _ => []
+  | n + 1, M =>
+    match stepLoCuho M with
+    | none => []
+    | some r => r :: cuhoNormalizeAlg n r.1
+
+example : cuhoNormalizeAlg 5 (.fst (.pair (.var 0) (.var 1))) = [(.var 0, 1)] := by rfl
+
+example : cuhoNormalizeAlg 5 (.app (.lam (.atom 0) (.var 0)) (.var 3)) = [(.var 3, 1)] := by
+  rfl
+
+/-! ### The shape of normal terms -/
+
+/-- The forms of normal terms. `ShapeCuho false S` says that `S` is a spine
+`S ::= x | S N | fst S | snd S`, where each argument `N` has the form `ShapeCuho true N` and is
+normal, and `ShapeCuho true N` says that `N` has one of the forms
+`λx:A.N | ⟨N, N⟩ | inl_B N | inr_A N | S | abort_A S | case S of inl x ⇒ N | inr y ⇒ N`. -/
+inductive ShapeCuho : Bool → PtCuho → Prop
+  | var (i : ℕ) : ShapeCuho false (.var i)
+  | app {S N : PtCuho} : ShapeCuho false S → ShapeCuho true N → NormalCuho N →
+      ShapeCuho false (.app S N)
+  | fst {S : PtCuho} : ShapeCuho false S → ShapeCuho false (.fst S)
+  | snd {S : PtCuho} : ShapeCuho false S → ShapeCuho false (.snd S)
+  | lam (A : FmCuho) {N : PtCuho} : ShapeCuho true N → ShapeCuho true (.lam A N)
+  | pair {N₁ N₂ : PtCuho} : ShapeCuho true N₁ → ShapeCuho true N₂ → ShapeCuho true (.pair N₁ N₂)
+  | inl (B : FmCuho) {N : PtCuho} : ShapeCuho true N → ShapeCuho true (.inl B N)
+  | inr (A : FmCuho) {N : PtCuho} : ShapeCuho true N → ShapeCuho true (.inr A N)
+  | spine {S : PtCuho} : ShapeCuho false S → ShapeCuho true S
+  | abort (A : FmCuho) {S : PtCuho} : ShapeCuho false S → ShapeCuho true (.abort A S)
+  | caseOf (C : FmCuho) {S N₁ N₂ : PtCuho} : ShapeCuho false S → ShapeCuho true N₁ →
+      ShapeCuho true N₂ → ShapeCuho true (.caseOf C S N₁ N₂)
+
+theorem spineOfAppCuho {Γ : List FmCuho} {M N : PtCuho} {A B : FmCuho}
+    (h : HasTypeCuho Γ M (.imp A B)) (hn : NormalCuho (.app M N)) (hM : ShapeCuho true M) :
+    ShapeCuho false M := by
+  cases hM with
+  | spine hS => exact hS
+  | lam => exact (hn _ (.root (.beta _ _ _))).elim
+  | pair => cases h
+  | inl => cases h
+  | inr => cases h
+  | abort =>
+    cases h
+    exact (hn _ (.root (.appAbort _ _ _ _))).elim
+  | caseOf =>
+    cases h
+    exact (hn _ (.root (.appCase _ _ _ _ _ _))).elim
+
+theorem spineOfFstCuho {Γ : List FmCuho} {M : PtCuho} {A B : FmCuho}
+    (h : HasTypeCuho Γ M (.conj A B)) (hn : NormalCuho (.fst M)) (hM : ShapeCuho true M) :
+    ShapeCuho false M := by
+  cases hM with
+  | spine hS => exact hS
+  | lam => cases h
+  | pair => exact (hn _ (.root (.fstPair _ _))).elim
+  | inl => cases h
+  | inr => cases h
+  | abort =>
+    cases h
+    exact (hn _ (.root (.fstAbort _ _ _))).elim
+  | caseOf =>
+    cases h
+    exact (hn _ (.root (.fstCase _ _ _ _ _))).elim
+
+theorem spineOfSndCuho {Γ : List FmCuho} {M : PtCuho} {A B : FmCuho}
+    (h : HasTypeCuho Γ M (.conj A B)) (hn : NormalCuho (.snd M)) (hM : ShapeCuho true M) :
+    ShapeCuho false M := by
+  cases hM with
+  | spine hS => exact hS
+  | lam => cases h
+  | pair => exact (hn _ (.root (.sndPair _ _))).elim
+  | inl => cases h
+  | inr => cases h
+  | abort =>
+    cases h
+    exact (hn _ (.root (.sndAbort _ _ _))).elim
+  | caseOf =>
+    cases h
+    exact (hn _ (.root (.sndCase _ _ _ _ _))).elim
+
+theorem spineOfCaseCuho {Γ : List FmCuho} {M N₁ N₂ : PtCuho} {A B C : FmCuho}
+    (h : HasTypeCuho Γ M (.disj A B)) (hn : NormalCuho (.caseOf C M N₁ N₂))
+    (hM : ShapeCuho true M) : ShapeCuho false M := by
+  cases hM with
+  | spine hS => exact hS
+  | lam => cases h
+  | pair => cases h
+  | inl => exact (hn _ (.root (.caseInl _ _ _ _ _))).elim
+  | inr => exact (hn _ (.root (.caseInr _ _ _ _ _))).elim
+  | abort =>
+    cases h
+    exact (hn _ (.root (.caseAbort _ _ _ _ _ _))).elim
+  | caseOf =>
+    cases h
+    exact (hn _ (.root (.caseCase _ _ _ _ _ _ _ _))).elim
+
+theorem spineOfAbortCuho {Γ : List FmCuho} {M : PtCuho} {C : FmCuho}
+    (h : HasTypeCuho Γ M .bot) (hn : NormalCuho (.abort C M)) (hM : ShapeCuho true M) :
+    ShapeCuho false M := by
+  cases hM with
+  | spine hS => exact hS
+  | lam => cases h
+  | pair => cases h
+  | inl => cases h
+  | inr => cases h
+  | abort =>
+    cases h
+    exact (hn _ (.root (.abortAbort _ _))).elim
+  | caseOf =>
+    cases h
+    exact (hn _ (.root (.abortCase _ _ _ _))).elim
+
+/-- **Lemma (Shape of normal terms).** Every normal proof term is of one of the forms
+`N ::= λx:A.N | ⟨N, N⟩ | inl_B N | inr_A N | S | abort_A S | case S of inl x ⇒ N | inr y ⇒ N`,
+where the arguments `N` in the spines are normal too.
+
+In Lean: a proof term is a term `M` with `Γ ⊢ M : A`, the forms `N` are `ShapeCuho true` and
+the spines are `ShapeCuho false`. -/
+@[book "lem:cuho-normal-shape"]
+theorem cuhoNormalShape {Γ : List FmCuho} {M : PtCuho} {A : FmCuho} (h : HasTypeCuho Γ M A) :
+    NormalCuho M → ShapeCuho true M := by
+  induction h with
+  | var => exact fun _ => .spine (.var _)
+  | lam _ ih => exact fun hn => .lam _ (ih fun _ s => hn _ (.lam _ s))
+  | @app Γ A B M N hM _ ihM ihN =>
+    intro hn
+    have nN : NormalCuho N := fun _ s => hn _ (.appR _ s)
+    exact .spine (.app (spineOfAppCuho hM hn (ihM fun _ s => hn _ (.appL _ s))) (ihN nN) nN)
+  | pair _ _ ih1 ih2 =>
+    exact fun hn => .pair (ih1 fun _ s => hn _ (.pairL _ s)) (ih2 fun _ s => hn _ (.pairR _ s))
+  | fst hM ih =>
+    exact fun hn => .spine (.fst (spineOfFstCuho hM hn (ih fun _ s => hn _ (.fst s))))
+  | snd hM ih =>
+    exact fun hn => .spine (.snd (spineOfSndCuho hM hn (ih fun _ s => hn _ (.snd s))))
+  | inl _ ih => exact fun hn => .inl _ (ih fun _ s => hn _ (.inl _ s))
+  | inr _ ih => exact fun hn => .inr _ (ih fun _ s => hn _ (.inr _ s))
+  | caseOf hM _ _ ihM ih1 ih2 =>
+    exact fun hn => .caseOf _ (spineOfCaseCuho hM hn (ihM fun _ s => hn _ (.caseM _ _ _ s)))
+      (ih1 fun _ s => hn _ (.case1 _ _ _ s)) (ih2 fun _ s => hn _ (.case2 _ _ _ s))
+  | abort hM ih =>
+    exact fun hn => .abort _ (spineOfAbortCuho hM hn (ih fun _ s => hn _ (.abort _ s)))
+
+/-! ### The subformula property -/
+
+/-- The set `Sub(A)` of the subformulas of `A`: it contains `A` and, if `A` is `B ∧ C`, `B ∨ C`
+or `B → C`, the sets `Sub(B)` and `Sub(C)`. -/
+def subfmsCuho : FmCuho → Finset FmCuho
+  | .atom n => {.atom n}
+  | .bot => {.bot}
+  | .conj A B => insert (.conj A B) (subfmsCuho A ∪ subfmsCuho B)
+  | .disj A B => insert (.disj A B) (subfmsCuho A ∪ subfmsCuho B)
+  | .imp A B => insert (.imp A B) (subfmsCuho A ∪ subfmsCuho B)
+
+theorem mem_subfmsCuho_self (A : FmCuho) : A ∈ subfmsCuho A := by
+  cases A <;> simp [subfmsCuho]
+
+theorem mem_subfmsCuho_conj {A B C : FmCuho} :
+    C ∈ subfmsCuho (.conj A B) ↔ C = .conj A B ∨ C ∈ subfmsCuho A ∨ C ∈ subfmsCuho B := by
+  simp only [subfmsCuho, Finset.mem_insert, Finset.mem_union]
+
+theorem mem_subfmsCuho_disj {A B C : FmCuho} :
+    C ∈ subfmsCuho (.disj A B) ↔ C = .disj A B ∨ C ∈ subfmsCuho A ∨ C ∈ subfmsCuho B := by
+  simp only [subfmsCuho, Finset.mem_insert, Finset.mem_union]
+
+theorem mem_subfmsCuho_imp {A B C : FmCuho} :
+    C ∈ subfmsCuho (.imp A B) ↔ C = .imp A B ∨ C ∈ subfmsCuho A ∨ C ∈ subfmsCuho B := by
+  simp only [subfmsCuho, Finset.mem_insert, Finset.mem_union]
+
+theorem subfmsCuho_trans {A B C : FmCuho} (hB : B ∈ subfmsCuho A) (hC : C ∈ subfmsCuho B) :
+    C ∈ subfmsCuho A := by
+  revert hB
+  induction A with
+  | atom n =>
+    intro hB
+    simp only [subfmsCuho, Finset.mem_singleton] at hB
+    subst hB
+    exact hC
+  | bot =>
+    intro hB
+    simp only [subfmsCuho, Finset.mem_singleton] at hB
+    subst hB
+    exact hC
+  | conj A₁ A₂ ih₁ ih₂ =>
+    intro hB
+    rcases mem_subfmsCuho_conj.1 hB with rfl | hB | hB
+    · exact hC
+    · exact mem_subfmsCuho_conj.2 (.inr (.inl (ih₁ hB)))
+    · exact mem_subfmsCuho_conj.2 (.inr (.inr (ih₂ hB)))
+  | disj A₁ A₂ ih₁ ih₂ =>
+    intro hB
+    rcases mem_subfmsCuho_disj.1 hB with rfl | hB | hB
+    · exact hC
+    · exact mem_subfmsCuho_disj.2 (.inr (.inl (ih₁ hB)))
+    · exact mem_subfmsCuho_disj.2 (.inr (.inr (ih₂ hB)))
+  | imp A₁ A₂ ih₁ ih₂ =>
+    intro hB
+    rcases mem_subfmsCuho_imp.1 hB with rfl | hB | hB
+    · exact hC
+    · exact mem_subfmsCuho_imp.2 (.inr (.inl (ih₁ hB)))
+    · exact mem_subfmsCuho_imp.2 (.inr (.inr (ih₂ hB)))
+
+/-- `B` is a subformula of a formula of `Γ`. -/
+def CtxSubCuho (Γ : List FmCuho) (B : FmCuho) : Prop :=
+  ∃ G ∈ Γ, B ∈ subfmsCuho G
+
+theorem ctxSubCuho_trans {Γ : List FmCuho} {B C : FmCuho} (h : CtxSubCuho Γ B)
+    (hC : C ∈ subfmsCuho B) : CtxSubCuho Γ C := by
+  obtain ⟨G, hG, hB⟩ := h
+  exact ⟨G, hG, subfmsCuho_trans hB hC⟩
+
+theorem ctxSubCuho_cons {Γ : List FmCuho} {A B : FmCuho} (h : CtxSubCuho (A :: Γ) B) :
+    B ∈ subfmsCuho A ∨ CtxSubCuho Γ B := by
+  obtain ⟨G, hG, hB⟩ := h
+  rcases List.mem_cons.1 hG with rfl | hG
+  · exact .inl hB
+  · exact .inr ⟨G, hG, hB⟩
+
+theorem ctxSubCuho_of_get {Γ : List FmCuho} {i : ℕ} {A : FmCuho} (h : Γ[i]? = some A) :
+    CtxSubCuho Γ A :=
+  ⟨A, List.mem_iff_getElem?.2 ⟨i, h⟩, mem_subfmsCuho_self A⟩
+
+/-- `SubtmCuho Γ M Δ P` says that `P` is a subterm of `M`, and that `Δ` is the context in which
+`P` occurs when `M` is in the context `Γ`. The context of a branch of a case needs the type of
+the term on which it branches. -/
+inductive SubtmCuho : List FmCuho → PtCuho → List FmCuho → PtCuho → Prop
+  | refl {Γ M} : SubtmCuho Γ M Γ M
+  | lam {Γ Δ A M P} : SubtmCuho (A :: Γ) M Δ P → SubtmCuho Γ (.lam A M) Δ P
+  | appL {Γ Δ M N P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.app M N) Δ P
+  | appR {Γ Δ M N P} : SubtmCuho Γ N Δ P → SubtmCuho Γ (.app M N) Δ P
+  | pairL {Γ Δ M N P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.pair M N) Δ P
+  | pairR {Γ Δ M N P} : SubtmCuho Γ N Δ P → SubtmCuho Γ (.pair M N) Δ P
+  | fst {Γ Δ M P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.fst M) Δ P
+  | snd {Γ Δ M P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.snd M) Δ P
+  | inl {Γ Δ B M P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.inl B M) Δ P
+  | inr {Γ Δ A M P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.inr A M) Δ P
+  | caseM {Γ Δ C M N₁ N₂ P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.caseOf C M N₁ N₂) Δ P
+  | case1 {Γ Δ A B C M N₁ N₂ P} : HasTypeCuho Γ M (.disj A B) → SubtmCuho (A :: Γ) N₁ Δ P →
+      SubtmCuho Γ (.caseOf C M N₁ N₂) Δ P
+  | case2 {Γ Δ A B C M N₁ N₂ P} : HasTypeCuho Γ M (.disj A B) → SubtmCuho (B :: Γ) N₂ Δ P →
+      SubtmCuho Γ (.caseOf C M N₁ N₂) Δ P
+  | abort {Γ Δ A M P} : SubtmCuho Γ M Δ P → SubtmCuho Γ (.abort A M) Δ P
+
+theorem subformulaCuho_aux {Γ : List FmCuho} {N : PtCuho} {A : FmCuho} (h : HasTypeCuho Γ N A) :
+    NormalCuho N →
+      (∀ Δ P B, SubtmCuho Γ N Δ P → HasTypeCuho Δ P B → B ∈ subfmsCuho A ∨ CtxSubCuho Γ B) ∧
+      (ShapeCuho false N →
+        ∀ Δ P B, SubtmCuho Γ N Δ P → HasTypeCuho Δ P B → CtxSubCuho Γ B) := by
+  induction h with
+  | @var Γ i A hi =>
+    intro _
+    have key : ∀ Δ P B, SubtmCuho Γ (.var i) Δ P → HasTypeCuho Δ P B → CtxSubCuho Γ B := by
+      intro Δ P B hs hP
+      cases hs
+      rw [uniqueTypeCuho hP (.var hi)]
+      exact ctxSubCuho_of_get hi
+    exact ⟨fun Δ P B hs hP => .inr (key Δ P B hs hP), fun _ => key⟩
+  | @lam Γ A' B' M hM ih =>
+    intro hn
+    have i1 := (ih fun _ s => hn _ (.lam _ s)).1
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.lam hM)]
+      exact .inl (mem_subfmsCuho_self _)
+    | lam hs =>
+      rcases i1 _ _ _ hs hP with h1 | h1
+      · exact .inl (mem_subfmsCuho_imp.2 (.inr (.inr h1)))
+      · rcases ctxSubCuho_cons h1 with h2 | h2
+        · exact .inl (mem_subfmsCuho_imp.2 (.inr (.inl h2)))
+        · exact .inr h2
+  | @app Γ A' B' M N hM hN ihM ihN =>
+    intro hn
+    have nM : NormalCuho M := fun _ s => hn _ (.appL _ s)
+    have nN : NormalCuho N := fun _ s => hn _ (.appR _ s)
+    have cM := (ihM nM).2 (spineOfAppCuho hM hn (cuhoNormalShape hM nM))
+    have cT := cM _ _ _ .refl hM
+    have key : ∀ Δ P B, SubtmCuho Γ (.app M N) Δ P → HasTypeCuho Δ P B → CtxSubCuho Γ B := by
+      intro Δ P B hs hP
+      cases hs with
+      | refl =>
+        rw [uniqueTypeCuho hP (.app hM hN)]
+        exact ctxSubCuho_trans cT (mem_subfmsCuho_imp.2 (.inr (.inr (mem_subfmsCuho_self _))))
+      | appL hs => exact cM _ _ _ hs hP
+      | appR hs =>
+        rcases (ihN nN).1 _ _ _ hs hP with h1 | h1
+        · exact ctxSubCuho_trans cT (mem_subfmsCuho_imp.2 (.inr (.inl h1)))
+        · exact h1
+    exact ⟨fun Δ P B hs hP => .inr (key Δ P B hs hP), fun _ => key⟩
+  | @pair Γ A' B' M N hM hN ihM ihN =>
+    intro hn
+    have i1 := (ihM fun _ s => hn _ (.pairL _ s)).1
+    have i2 := (ihN fun _ s => hn _ (.pairR _ s)).1
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.pair hM hN)]
+      exact .inl (mem_subfmsCuho_self _)
+    | pairL hs =>
+      rcases i1 _ _ _ hs hP with h1 | h1
+      · exact .inl (mem_subfmsCuho_conj.2 (.inr (.inl h1)))
+      · exact .inr h1
+    | pairR hs =>
+      rcases i2 _ _ _ hs hP with h1 | h1
+      · exact .inl (mem_subfmsCuho_conj.2 (.inr (.inr h1)))
+      · exact .inr h1
+  | @fst Γ A' B' M hM ih =>
+    intro hn
+    have nM : NormalCuho M := fun _ s => hn _ (.fst s)
+    have cM := (ih nM).2 (spineOfFstCuho hM hn (cuhoNormalShape hM nM))
+    have cT := cM _ _ _ .refl hM
+    have key : ∀ Δ P B, SubtmCuho Γ (.fst M) Δ P → HasTypeCuho Δ P B → CtxSubCuho Γ B := by
+      intro Δ P B hs hP
+      cases hs with
+      | refl =>
+        rw [uniqueTypeCuho hP (.fst hM)]
+        exact ctxSubCuho_trans cT (mem_subfmsCuho_conj.2 (.inr (.inl (mem_subfmsCuho_self _))))
+      | fst hs => exact cM _ _ _ hs hP
+    exact ⟨fun Δ P B hs hP => .inr (key Δ P B hs hP), fun _ => key⟩
+  | @snd Γ A' B' M hM ih =>
+    intro hn
+    have nM : NormalCuho M := fun _ s => hn _ (.snd s)
+    have cM := (ih nM).2 (spineOfSndCuho hM hn (cuhoNormalShape hM nM))
+    have cT := cM _ _ _ .refl hM
+    have key : ∀ Δ P B, SubtmCuho Γ (.snd M) Δ P → HasTypeCuho Δ P B → CtxSubCuho Γ B := by
+      intro Δ P B hs hP
+      cases hs with
+      | refl =>
+        rw [uniqueTypeCuho hP (.snd hM)]
+        exact ctxSubCuho_trans cT (mem_subfmsCuho_conj.2 (.inr (.inr (mem_subfmsCuho_self _))))
+      | snd hs => exact cM _ _ _ hs hP
+    exact ⟨fun Δ P B hs hP => .inr (key Δ P B hs hP), fun _ => key⟩
+  | @inl Γ A' B' M hM ih =>
+    intro hn
+    have i1 := (ih fun _ s => hn _ (.inl _ s)).1
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.inl hM)]
+      exact .inl (mem_subfmsCuho_self _)
+    | inl hs =>
+      rcases i1 _ _ _ hs hP with h1 | h1
+      · exact .inl (mem_subfmsCuho_disj.2 (.inr (.inl h1)))
+      · exact .inr h1
+  | @inr Γ A' B' M hM ih =>
+    intro hn
+    have i1 := (ih fun _ s => hn _ (.inr _ s)).1
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.inr hM)]
+      exact .inl (mem_subfmsCuho_self _)
+    | inr hs =>
+      rcases i1 _ _ _ hs hP with h1 | h1
+      · exact .inl (mem_subfmsCuho_disj.2 (.inr (.inr h1)))
+      · exact .inr h1
+  | @caseOf Γ A' B' C M N₁ N₂ hM h₁ h₂ ihM ih₁ ih₂ =>
+    intro hn
+    have nM : NormalCuho M := fun _ s => hn _ (.caseM _ _ _ s)
+    have i1 := (ih₁ fun _ s => hn _ (.case1 _ _ _ s)).1
+    have i2 := (ih₂ fun _ s => hn _ (.case2 _ _ _ s)).1
+    have cM := (ihM nM).2 (spineOfCaseCuho hM hn (cuhoNormalShape hM nM))
+    have cT := cM _ _ _ .refl hM
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.caseOf hM h₁ h₂)]
+      exact .inl (mem_subfmsCuho_self _)
+    | caseM hs => exact .inr (cM _ _ _ hs hP)
+    | case1 hty hs =>
+      obtain ⟨rfl, rfl⟩ := FmCuho.disj.inj (uniqueTypeCuho hty hM)
+      rcases i1 _ _ _ hs hP with h1 | h1
+      · exact .inl h1
+      · rcases ctxSubCuho_cons h1 with h2 | h2
+        · exact .inr (ctxSubCuho_trans cT (mem_subfmsCuho_disj.2 (.inr (.inl h2))))
+        · exact .inr h2
+    | case2 hty hs =>
+      obtain ⟨rfl, rfl⟩ := FmCuho.disj.inj (uniqueTypeCuho hty hM)
+      rcases i2 _ _ _ hs hP with h1 | h1
+      · exact .inl h1
+      · rcases ctxSubCuho_cons h1 with h2 | h2
+        · exact .inr (ctxSubCuho_trans cT (mem_subfmsCuho_disj.2 (.inr (.inr h2))))
+        · exact .inr h2
+  | @abort Γ A' M hM ih =>
+    intro hn
+    have nM : NormalCuho M := fun _ s => hn _ (.abort _ s)
+    have cM := (ih nM).2 (spineOfAbortCuho hM hn (cuhoNormalShape hM nM))
+    refine ⟨fun Δ P B hs hP => ?_, fun hsp => by cases hsp⟩
+    cases hs with
+    | refl =>
+      rw [uniqueTypeCuho hP (.abort hM)]
+      exact .inl (mem_subfmsCuho_self _)
+    | abort hs => exact .inr (cM _ _ _ hs hP)
+
+/-- The formulas of a derivation: the conclusions of all its parts, the open and the discharged
+assumptions at the leaves included. -/
+def fmsDerivCuho : {Γ : List FmCuho} → {A : FmCuho} → DerivCuho Γ A → List FmCuho
+  | _, _, @DerivCuho.hyp _ A _ _ => [A]
+  | _, _, @DerivCuho.impI _ A B d => .imp A B :: fmsDerivCuho d
+  | _, _, @DerivCuho.impE _ _ B d e => B :: (fmsDerivCuho d ++ fmsDerivCuho e)
+  | _, _, @DerivCuho.andI _ A B d e => .conj A B :: (fmsDerivCuho d ++ fmsDerivCuho e)
+  | _, _, @DerivCuho.andE1 _ A _ d => A :: fmsDerivCuho d
+  | _, _, @DerivCuho.andE2 _ _ B d => B :: fmsDerivCuho d
+  | _, _, @DerivCuho.orI1 _ A B d => .disj A B :: fmsDerivCuho d
+  | _, _, @DerivCuho.orI2 _ A B d => .disj A B :: fmsDerivCuho d
+  | _, _, @DerivCuho.orE _ _ _ C d e f =>
+    C :: (fmsDerivCuho d ++ fmsDerivCuho e ++ fmsDerivCuho f)
+  | _, _, @DerivCuho.botE _ A d => A :: fmsDerivCuho d
+
+theorem subtmCuho_of_mem_fms {Γ : List FmCuho} {A : FmCuho} (d : DerivCuho Γ A) :
+    ∀ B ∈ fmsDerivCuho d, ∃ Δ P, SubtmCuho Γ (termOfDerivCuho d) Δ P ∧ HasTypeCuho Δ P B := by
+  induction d with
+  | hyp i h =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_singleton] at hB
+    subst hB
+    exact ⟨_, _, .refl, termOfDerivCuho_hasType (.hyp i h)⟩
+  | impI d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.impI d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .lam hs, hP⟩
+  | impE d e ihd ihe =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons, List.mem_append] at hB
+    rcases hB with rfl | hB | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.impE d e)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihd B hB
+      exact ⟨Δ, P, .appL hs, hP⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihe B hB
+      exact ⟨Δ, P, .appR hs, hP⟩
+  | andI d e ihd ihe =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons, List.mem_append] at hB
+    rcases hB with rfl | hB | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.andI d e)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihd B hB
+      exact ⟨Δ, P, .pairL hs, hP⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihe B hB
+      exact ⟨Δ, P, .pairR hs, hP⟩
+  | andE1 d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.andE1 d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .fst hs, hP⟩
+  | andE2 d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.andE2 d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .snd hs, hP⟩
+  | orI1 d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.orI1 d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .inl hs, hP⟩
+  | orI2 d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.orI2 d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .inr hs, hP⟩
+  | orE d e f ihd ihe ihf =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons, List.mem_append] at hB
+    rcases hB with rfl | (hB | hB) | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.orE d e f)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihd B hB
+      exact ⟨Δ, P, .caseM hs, hP⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihe B hB
+      exact ⟨Δ, P, .case1 (termOfDerivCuho_hasType d) hs, hP⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ihf B hB
+      exact ⟨Δ, P, .case2 (termOfDerivCuho_hasType d) hs, hP⟩
+  | botE d ih =>
+    intro B hB
+    simp only [fmsDerivCuho, List.mem_cons] at hB
+    rcases hB with rfl | hB
+    · exact ⟨_, _, .refl, termOfDerivCuho_hasType (.botE d)⟩
+    · obtain ⟨Δ, P, hs, hP⟩ := ih B hB
+      exact ⟨Δ, P, .abort hs, hP⟩
+
+/-- **Theorem (Subformula property).** Let `Γ ⊢ N : A` with `N` normal. Then the type of each
+subterm of `N`, in the context in which it occurs, is a subformula of `A` or of a formula of
+`Γ`. In particular each formula in a normal derivation of `A` is a subformula of `A` or of an
+open assumption.
+
+In Lean: `Sub(A)` is `subfmsCuho A`, and `SubtmCuho Γ N Δ P` says that `P` is a subterm of `N`
+that occurs in the context `Δ`. A derivation is `DerivCuho Γ A`, whose open assumptions are
+labelled by the formulas of `Γ`; it is normal if its proof term is normal, and its formulas
+are `fmsDerivCuho`. -/
+@[book "thm:cuho-subformula"]
+theorem cuhoSubformula :
+    (∀ {Γ : List FmCuho} {N : PtCuho} {A : FmCuho}, HasTypeCuho Γ N A → NormalCuho N →
+      ∀ Δ P B, SubtmCuho Γ N Δ P → HasTypeCuho Δ P B →
+        B ∈ subfmsCuho A ∨ ∃ G ∈ Γ, B ∈ subfmsCuho G) ∧
+    (∀ {Γ : List FmCuho} {A : FmCuho} (d : DerivCuho Γ A), NormalCuho (termOfDerivCuho d) →
+      ∀ B ∈ fmsDerivCuho d, B ∈ subfmsCuho A ∨ ∃ G ∈ Γ, B ∈ subfmsCuho G) := by
+  refine ⟨fun h hn => (subformulaCuho_aux h hn).1, fun d hn B hB => ?_⟩
+  obtain ⟨Δ, P, hs, hP⟩ := subtmCuho_of_mem_fms d B hB
+  exact (subformulaCuho_aux (termOfDerivCuho_hasType d) hn).1 Δ P B hs hP
+
+/-! ### The search for an inhabitant -/
+
+/-- An elimination in a path of a type: an argument of the type `D`, `fst` or `snd`. -/
+inductive ElimCuho : Type
+  | arg : FmCuho → ElimCuho
+  | fst : ElimCuho
+  | snd : ElimCuho
+
+/-- The paths of eliminations in a type, each with the formula at its end. -/
+def pathsCuho : FmCuho → List (List ElimCuho × FmCuho)
+  | .imp B C => ([], .imp B C) :: (pathsCuho C).map fun p => (.arg B :: p.1, p.2)
+  | .conj B C => ([], .conj B C) :: (((pathsCuho B).map fun p => (.fst :: p.1, p.2)) ++
+      (pathsCuho C).map fun p => (.snd :: p.1, p.2))
+  | T => [([], T)]
+
+/-- The types of the arguments of a path. -/
+def argsCuho : List ElimCuho → List FmCuho
+  | [] => []
+  | .arg D :: p => D :: argsCuho p
+  | _ :: p => argsCuho p
+
+/-- The spine of a head `S` along a path, with the terms `Ns` as its arguments. -/
+def mkSpineCuho : PtCuho → List ElimCuho → List PtCuho → PtCuho
+  | S, [], _ => S
+  | S, .arg _ :: p, N :: Ns => mkSpineCuho (.app S N) p Ns
+  | S, .arg _ :: p, [] => mkSpineCuho (.app S (.var 0)) p []
+  | S, .fst :: p, Ns => mkSpineCuho (.fst S) p Ns
+  | S, .snd :: p, Ns => mkSpineCuho (.snd S) p Ns
+
+/-- The pairs of a variable of `Γ`, the latest first, and a path in its type that ends at `A`,
+or at `⊥` when `A ≠ ⊥`; the flag says that the path ends at `⊥ ≠ A`. -/
+def candCuho (Γ : List FmCuho) (A : FmCuho) : List (ℕ × List ElimCuho × Bool) :=
+  (List.range Γ.length).flatMap fun i =>
+    match Γ[i]? with
+    | none => []
+    | some T => (pathsCuho T).filterMap fun p =>
+        if p.2 = A then some (i, p.1, false)
+        else if p.2 = .bot ∧ A ≠ .bot then some (i, p.1, true) else none
+
+/-- A search tree: each node has a goal `Γ ⊢ A`, a flag for success, and the searches it
+starts. -/
+inductive TreeCuho : Type
+  | node : List FmCuho → FmCuho → Bool → List TreeCuho → TreeCuho
+
+/-- The search of a goal `Γ ⊢ A` with the list of the goals above it, for at most `n` levels. -/
+def searchCuho : ℕ → List (List FmCuho × FmCuho) → List FmCuho → FmCuho →
+    Option PtCuho × TreeCuho
+  | 0, _, Γ, A => (none, .node Γ A false [])
+  | n + 1, above, Γ, A =>
+    if (Γ, A) ∈ above then (none, .node Γ A false []) else
+    match A with
+    | .imp B C =>
+      let r := searchCuho n ((Γ, A) :: above) (B :: Γ) C
+      (r.1.map (PtCuho.lam B), .node Γ A r.1.isSome [r.2])
+    | .conj B C =>
+      let r₁ := searchCuho n ((Γ, A) :: above) Γ B
+      let r₂ := searchCuho n ((Γ, A) :: above) Γ C
+      let t : Option PtCuho := match r₁.1, r₂.1 with
+        | some N₁, some N₂ => some (.pair N₁ N₂)
+        | _, _ => none
+      (t, .node Γ A t.isSome [r₁.2, r₂.2])
+    | .disj _ _ => (none, .node Γ A false [])
+    | _ =>
+      let tries := (candCuho Γ A).map fun c =>
+        let rs := (argsCuho c.2.1).map fun D => searchCuho n ((Γ, A) :: above) Γ D
+        let t := (rs.mapM fun (r : Option PtCuho × TreeCuho) => r.1).map fun Ns =>
+          if c.2.2 then PtCuho.abort A (mkSpineCuho (.var c.1) c.2.1 Ns)
+          else mkSpineCuho (.var c.1) c.2.1 Ns
+        (t, rs.map fun (r : Option PtCuho × TreeCuho) => r.2)
+      let t := tries.findSome? fun x => x.1
+      (t, .node Γ A t.isSome (tries.flatMap fun x => x.2))
+
+/-- **Algorithm (Search for an inhabitant).** Input: a formula `A` without `∨`. Output: a closed
+normal term of `A`, or the answer that there is none, and the search tree. 1. Search the goal
+`⊢ A` with the empty list of goals above it. To search a goal `Γ ⊢ A`: 2. If the goal is in
+the list of the goals above it, fail. 3. If `A = B → C`, search `Γ, B ⊢ C` with a new variable
+`x` for `B`; if it gives `N`, return `λx:B.N`. 4. If `A = B ∧ C`, search `Γ ⊢ B` and `Γ ⊢ C`; if
+they give `N₁` and `N₂`, return `⟨N₁, N₂⟩`. 5. If `A` is a variable or `⊥`, take each variable
+`x` of `Γ`, the latest first, and each path in its type that ends at `A`, or at `⊥` when
+`A ≠ ⊥`. For each such pair, search the goals `Γ ⊢ D` of the arguments of the path. If all of
+them give terms, return the spine, with an abort around it if the path ends at `⊥ ≠ A`. 6. If
+no case gives a term, fail. In steps 3 to 5, the goal `Γ ⊢ A` is added to the list of the goals
+above for the searches it starts.
+
+In Lean: the search goes down at most `fuel` levels, and a search that reaches the limit fails.
+The output `none` is the answer that there is no term. -/
+@[book "alg:cuho-inhabit"]
+def cuhoInhabitAlg (fuel : ℕ) (A : FmCuho) : Option PtCuho × TreeCuho :=
+  searchCuho fuel [] [] A
+
+/-! ### Completeness for finite Kripke models -/
+
+/-- `w ⊢ᵢ B` for a finite set `w` of formulas. -/
+def DerivesCuho (w : Finset FmCuho) (B : FmCuho) : Prop :=
+  NdCuho false w.toList B
+
+theorem derivesCuho_hyp {w : Finset FmCuho} {B : FmCuho} (h : B ∈ w) : DerivesCuho w B :=
+  .hyp (Finset.mem_toList.2 h)
+
+theorem derivesCuho_mono {w v : Finset FmCuho} {B : FmCuho} (hwv : w ⊆ v)
+    (h : DerivesCuho w B) : DerivesCuho v B :=
+  NdCuho.mono h fun _ hx => Finset.mem_toList.2 (hwv (Finset.mem_toList.1 hx))
+
+theorem ndCuho_of_derivesCuho_insert {w : Finset FmCuho} {B C : FmCuho}
+    (h : DerivesCuho (insert B w) C) : NdCuho false (B :: w.toList) C := by
+  refine NdCuho.mono h fun x hx => ?_
+  rcases Finset.mem_insert.1 (Finset.mem_toList.1 hx) with rfl | hx
+  · exact List.mem_cons.2 (.inl rfl)
+  · exact List.mem_cons.2 (.inr (Finset.mem_toList.2 hx))
+
+theorem derivesCuho_cut {w : Finset FmCuho} {B C : FmCuho} (h₁ : DerivesCuho w B)
+    (h₂ : DerivesCuho (insert B w) C) : DerivesCuho w C :=
+  NdCuho.impE (NdCuho.impI (ndCuho_of_derivesCuho_insert h₂)) h₁
+
+/-- A prime theory of `S`: a set `w ⊆ S` that is closed (if `B ∈ S` and `w ⊢ᵢ B`, then
+`B ∈ w`), consistent (`w ⊬ᵢ ⊥`), and prime (if `B ∨ C ∈ w`, then `B ∈ w` or `C ∈ w`). -/
+structure PrimeThCuho (S w : Finset FmCuho) : Prop where
+  subset : w ⊆ S
+  closed : ∀ B ∈ S, DerivesCuho w B → B ∈ w
+  consistent : ¬ DerivesCuho w .bot
+  prime : ∀ B C, FmCuho.disj B C ∈ w → B ∈ w ∨ C ∈ w
+
+open Classical in
+/-- Add the formulas of a list one by one to `v`, each one if `C` stays underivable. -/
+noncomputable def extendCuho (C : FmCuho) : List FmCuho → Finset FmCuho → Finset FmCuho
+  | [], v => v
+  | B :: l, v => extendCuho C l (if DerivesCuho (insert B v) C then v else insert B v)
+
+theorem subset_extendCuho (C : FmCuho) :
+    ∀ (l : List FmCuho) (v : Finset FmCuho), v ⊆ extendCuho C l v
+  | [], _ => fun _ hx => hx
+  | B :: l, v => by
+    simp only [extendCuho]
+    split_ifs
+    · exact subset_extendCuho C l v
+    · exact (Finset.subset_insert B v).trans (subset_extendCuho C l _)
+
+theorem extendCuho_subset (C : FmCuho) :
+    ∀ (l : List FmCuho) (v : Finset FmCuho) (x : FmCuho), x ∈ extendCuho C l v → x ∈ v ∨ x ∈ l
+  | [], _, _, hx => .inl hx
+  | B :: l, v, x, hx => by
+    simp only [extendCuho] at hx
+    split_ifs at hx
+    · rcases extendCuho_subset C l v x hx with h | h
+      · exact .inl h
+      · exact .inr (List.mem_cons.2 (.inr h))
+    · rcases extendCuho_subset C l _ x hx with h | h
+      · rcases Finset.mem_insert.1 h with rfl | h
+        · exact .inr (List.mem_cons.2 (.inl rfl))
+        · exact .inl h
+      · exact .inr (List.mem_cons.2 (.inr h))
+
+theorem not_derivesCuho_extend (C : FmCuho) :
+    ∀ (l : List FmCuho) (v : Finset FmCuho), ¬ DerivesCuho v C →
+      ¬ DerivesCuho (extendCuho C l v) C
+  | [], _, h => h
+  | B :: l, v, h => by
+    simp only [extendCuho]
+    split_ifs with hd
+    · exact not_derivesCuho_extend C l v h
+    · exact not_derivesCuho_extend C l _ hd
+
+theorem extendCuho_max (C : FmCuho) :
+    ∀ (l : List FmCuho) (v : Finset FmCuho) (B : FmCuho), B ∈ l →
+      B ∉ extendCuho C l v → DerivesCuho (insert B (extendCuho C l v)) C
+  | [], _, _, hB, _ => by simp at hB
+  | B' :: l, v, B, hB, hn => by
+    simp only [extendCuho] at hn ⊢
+    rcases List.mem_cons.1 hB with h | hB
+    · subst B'
+      by_cases hd : DerivesCuho (insert B v) C
+      · simp only [hd, ↓reduceIte] at hn ⊢
+        exact derivesCuho_mono (Finset.insert_subset_insert _ (subset_extendCuho C l v)) hd
+      · simp only [hd, ↓reduceIte] at hn
+        exact absurd (subset_extendCuho C l _ (Finset.mem_insert_self B v)) hn
+    · exact extendCuho_max C l _ B hB hn
+
+/-- **Lemma (Prime extension).** Let `Δ ⊆ S` and `C ∈ S` with `Δ ⊬ᵢ C`. Then there is a prime
+theory `w ⊇ Δ` of `S` with `w ⊬ᵢ C`.
+
+In Lean: `S` is `Sub(A)`, as in the book, and `Δ ⊢ᵢ C` for a finite set `Δ` is
+`DerivesCuho Δ C`. -/
+@[book "lem:cuho-prime"]
+theorem cuhoPrime (A : FmCuho) {Δ : Finset FmCuho} {C : FmCuho} (hΔ : Δ ⊆ subfmsCuho A)
+    (_hC : C ∈ subfmsCuho A) (h : ¬ DerivesCuho Δ C) :
+    ∃ w, PrimeThCuho (subfmsCuho A) w ∧ Δ ⊆ w ∧ ¬ DerivesCuho w C := by
+  let w := extendCuho C (subfmsCuho A).toList Δ
+  have hwC : ¬ DerivesCuho w C := not_derivesCuho_extend C _ Δ h
+  have hmax : ∀ B ∈ subfmsCuho A, B ∉ w → DerivesCuho (insert B w) C := fun B hB hn =>
+    extendCuho_max C _ Δ B (Finset.mem_toList.2 hB) hn
+  have hsub : w ⊆ subfmsCuho A := fun x hx => by
+    rcases extendCuho_subset C _ Δ x hx with h | h
+    · exact hΔ h
+    · exact Finset.mem_toList.1 h
+  refine ⟨w, ⟨hsub, fun B hB hd => ?_, fun hd => hwC (.botE hd), fun B B' hBB => ?_⟩,
+    subset_extendCuho C _ Δ, hwC⟩
+  · by_contra hn
+    exact hwC (derivesCuho_cut hd (hmax B hB hn))
+  · have hS := hsub hBB
+    have hB : B ∈ subfmsCuho A :=
+      subfmsCuho_trans hS (mem_subfmsCuho_disj.2 (.inr (.inl (mem_subfmsCuho_self B))))
+    have hB' : B' ∈ subfmsCuho A :=
+      subfmsCuho_trans hS (mem_subfmsCuho_disj.2 (.inr (.inr (mem_subfmsCuho_self B'))))
+    by_contra hn
+    rcases not_or.1 hn with ⟨h1, h2⟩
+    exact hwC (.orE (derivesCuho_hyp hBB) (ndCuho_of_derivesCuho_insert (hmax B hB h1))
+      (ndCuho_of_derivesCuho_insert (hmax B' hB' h2)))
+
+theorem exists_leaf_subfmsCuho : ∀ A : FmCuho, ∃ C ∈ subfmsCuho A, ¬ NdCuho false [] C
+  | .atom n => ⟨.atom n, mem_subfmsCuho_self _, fun h => by
+      have h1 := kripkeSoundCuho h (kripkeTwoCuho (n + 1)) false (by simp)
+      simp [forcesCuho, kripkeTwoCuho] at h1⟩
+  | .bot => ⟨.bot, mem_subfmsCuho_self _, consistencyCuho.2⟩
+  | .conj A _ => by
+    obtain ⟨C, hC, h⟩ := exists_leaf_subfmsCuho A
+    exact ⟨C, mem_subfmsCuho_conj.2 (.inr (.inl hC)), h⟩
+  | .disj A _ => by
+    obtain ⟨C, hC, h⟩ := exists_leaf_subfmsCuho A
+    exact ⟨C, mem_subfmsCuho_disj.2 (.inr (.inl hC)), h⟩
+  | .imp A _ => by
+    obtain ⟨C, hC, h⟩ := exists_leaf_subfmsCuho A
+    exact ⟨C, mem_subfmsCuho_imp.2 (.inr (.inl hC)), h⟩
+
+/-- The worlds of the canonical model of `A`: the prime theories of `Sub(A)`, ordered by
+inclusion. -/
+abbrev CanonWCuho (A : FmCuho) : Type :=
+  {w : Finset FmCuho // PrimeThCuho (subfmsCuho A) w}
+
+theorem canonWCuho_le {A : FmCuho} {w v : CanonWCuho A} : w ≤ v ↔ w.1 ⊆ v.1 :=
+  Subtype.coe_le_coe.symm
+
+/-- The canonical model of `A`: the prime theories of `Sub(A)` as its worlds, inclusion as its
+order, and the variables of `w` as `V(w)`. -/
+def canonicalCuho (A : FmCuho) : KripkeCuho (CanonWCuho A) where
+  nonempty := by
+    obtain ⟨C, hC, h⟩ := exists_leaf_subfmsCuho A
+    obtain ⟨w, hw, -, -⟩ := cuhoPrime A (Finset.empty_subset _) hC
+      (by simpa [DerivesCuho] using h)
+    exact ⟨⟨w, hw⟩⟩
+  V w := {n | FmCuho.atom n ∈ w.1}
+  mono := fun hwv _ hn => canonWCuho_le.1 hwv hn
+
+/-- **Lemma (Truth lemma).** In the canonical model of `A`, for each prime theory `w` and each
+`B ∈ S`: `w ⊩ B` if and only if `B ∈ w`.
+
+In Lean: `S` is `Sub(A)`. -/
+@[book "lem:cuho-truth"]
+theorem cuhoTruth (A : FmCuho) :
+    ∀ (B : FmCuho) (w : CanonWCuho A), B ∈ subfmsCuho A →
+      (forcesCuho (canonicalCuho A) w B ↔ B ∈ w.1) := by
+  intro B
+  induction B with
+  | atom n => exact fun _ _ => Iff.rfl
+  | bot =>
+    intro w _
+    constructor
+    · intro h
+      simp only [forcesCuho] at h
+    · intro h
+      exact absurd (derivesCuho_hyp h) w.2.consistent
+  | conj B C ihB ihC =>
+    intro w hBC
+    have hB := subfmsCuho_trans hBC (mem_subfmsCuho_conj.2 (.inr (.inl (mem_subfmsCuho_self B))))
+    have hC := subfmsCuho_trans hBC (mem_subfmsCuho_conj.2 (.inr (.inr (mem_subfmsCuho_self C))))
+    simp only [forcesCuho]
+    rw [ihB w hB, ihC w hC]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact w.2.closed _ hBC (.andI (derivesCuho_hyp h1) (derivesCuho_hyp h2))
+    · intro h
+      exact ⟨w.2.closed _ hB (.andE1 (derivesCuho_hyp h)),
+        w.2.closed _ hC (.andE2 (derivesCuho_hyp h))⟩
+  | disj B C ihB ihC =>
+    intro w hBC
+    have hB := subfmsCuho_trans hBC (mem_subfmsCuho_disj.2 (.inr (.inl (mem_subfmsCuho_self B))))
+    have hC := subfmsCuho_trans hBC (mem_subfmsCuho_disj.2 (.inr (.inr (mem_subfmsCuho_self C))))
+    simp only [forcesCuho]
+    rw [ihB w hB, ihC w hC]
+    constructor
+    · rintro (h | h)
+      · exact w.2.closed _ hBC (.orI1 (derivesCuho_hyp h))
+      · exact w.2.closed _ hBC (.orI2 (derivesCuho_hyp h))
+    · exact w.2.prime B C
+  | imp B C ihB ihC =>
+    intro w hBC
+    have hB := subfmsCuho_trans hBC (mem_subfmsCuho_imp.2 (.inr (.inl (mem_subfmsCuho_self B))))
+    have hC := subfmsCuho_trans hBC (mem_subfmsCuho_imp.2 (.inr (.inr (mem_subfmsCuho_self C))))
+    simp only [forcesCuho]
+    constructor
+    · intro h
+      by_contra hn
+      have h1 : ¬ DerivesCuho w.1 (.imp B C) := fun hd => hn (w.2.closed _ hBC hd)
+      have h2 : ¬ DerivesCuho (insert B w.1) C := fun hd =>
+        h1 (.impI (ndCuho_of_derivesCuho_insert hd))
+      obtain ⟨v, hv, hsub, hvC⟩ :=
+        cuhoPrime A (Finset.insert_subset_iff.2 ⟨hB, w.2.subset⟩) hC h2
+      have hwv : w ≤ ⟨v, hv⟩ :=
+        canonWCuho_le.2 fun x hx => hsub (Finset.mem_insert_of_mem hx)
+      have hvB := (ihB ⟨v, hv⟩ hB).2 (hsub (Finset.mem_insert_self B _))
+      exact hvC (derivesCuho_hyp ((ihC ⟨v, hv⟩ hC).1 (h ⟨v, hv⟩ hwv hvB)))
+    · intro hm v hwv hvB
+      have hB' := (ihB v hB).1 hvB
+      have hm' : FmCuho.imp B C ∈ v.1 := canonWCuho_le.1 hwv hm
+      exact (ihC v hC).2 (v.2.closed C hC (.impE (derivesCuho_hyp hm') (derivesCuho_hyp hB')))
+
+/-- **Theorem (Completeness for finite Kripke models).** If `⊬ᵢ A`, then some finite Kripke
+model has a world that does not force `A`. The model can be taken to have at most `2^s` worlds,
+where `s` is the number of formulas in `Sub(A)`.
+
+In Lean: the number of worlds is `Nat.card W`. -/
+@[book "thm:cuho-kripke-complete"]
+theorem cuhoKripkeComplete {A : FmCuho} (h : ¬ NdCuho false [] A) :
+    ∃ (W : Type) (_ : PartialOrder W) (K : KripkeCuho W) (w : W),
+      Finite W ∧ Nat.card W ≤ 2 ^ (subfmsCuho A).card ∧ ¬ forcesCuho K w A := by
+  obtain ⟨w, hw, -, hwA⟩ := cuhoPrime A (Finset.empty_subset _) (mem_subfmsCuho_self A)
+    (by simpa [DerivesCuho] using h)
+  let f : CanonWCuho A → (subfmsCuho A).powerset := fun v =>
+    ⟨v.1, Finset.mem_powerset.2 v.2.subset⟩
+  have hf : Function.Injective f := fun a b hab =>
+    Subtype.ext (show (f a).1 = (f b).1 from congrArg Subtype.val hab)
+  refine ⟨CanonWCuho A, inferInstance, canonicalCuho A, ⟨w, hw⟩, Finite.of_injective f hf, ?_,
+    fun hf => hwA (derivesCuho_hyp ((cuhoTruth A A ⟨w, hw⟩ (mem_subfmsCuho_self A)).1 hf))⟩
+  calc Nat.card (CanonWCuho A) ≤ Nat.card (subfmsCuho A).powerset :=
+        Nat.card_le_card_of_injective f hf
+    _ = 2 ^ (subfmsCuho A).card := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_powerset]
+
+/-! ### The disjunction property -/
+
+/-- The worlds of two Kripke models with a new root below both. -/
+inductive GlueCuho (W₁ W₂ : Type) : Type
+  | root : GlueCuho W₁ W₂
+  | l : W₁ → GlueCuho W₁ W₂
+  | r : W₂ → GlueCuho W₁ W₂
+
+namespace GlueCuho
+
+variable {W₁ W₂ : Type} [PartialOrder W₁] [PartialOrder W₂]
+
+/-- The order of the glued worlds: the root is below each world, and the two models keep their
+orders. -/
+def Le : GlueCuho W₁ W₂ → GlueCuho W₁ W₂ → Prop
+  | root, _ => True
+  | l x, l y => x ≤ y
+  | r x, r y => x ≤ y
+  | _, _ => False
+
+theorem le_refl' : ∀ a : GlueCuho W₁ W₂, Le a a
+  | root => trivial
+  | l x => le_refl x
+  | r x => le_refl x
+
+theorem le_trans' : ∀ a b c : GlueCuho W₁ W₂, Le a b → Le b c → Le a c
+  | root, _, _, _, _ => trivial
+  | l _, l _, l _, h₁, h₂ => le_trans (α := W₁) h₁ h₂
+  | r _, r _, r _, h₁, h₂ => le_trans (α := W₂) h₁ h₂
+  | l _, root, _, h₁, _ => False.elim h₁
+  | l _, r _, _, h₁, _ => False.elim h₁
+  | l _, l _, root, _, h₂ => False.elim h₂
+  | l _, l _, r _, _, h₂ => False.elim h₂
+  | r _, root, _, h₁, _ => False.elim h₁
+  | r _, l _, _, h₁, _ => False.elim h₁
+  | r _, r _, root, _, h₂ => False.elim h₂
+  | r _, r _, l _, _, h₂ => False.elim h₂
+
+theorem le_antisymm' : ∀ a b : GlueCuho W₁ W₂, Le a b → Le b a → a = b
+  | root, root, _, _ => rfl
+  | root, l _, _, h => False.elim h
+  | root, r _, _, h => False.elim h
+  | l _, l _, h₁, h₂ => congrArg l (le_antisymm (α := W₁) h₁ h₂)
+  | r _, r _, h₁, h₂ => congrArg r (le_antisymm (α := W₂) h₁ h₂)
+  | l _, root, h, _ => False.elim h
+  | l _, r _, h, _ => False.elim h
+  | r _, root, h, _ => False.elim h
+  | r _, l _, h, _ => False.elim h
+
+instance : PartialOrder (GlueCuho W₁ W₂) where
+  le := Le
+  le_refl := le_refl'
+  le_trans := le_trans'
+  le_antisymm := le_antisymm'
+
+theorem root_le (a : GlueCuho W₁ W₂) : (root : GlueCuho W₁ W₂) ≤ a := by
+  cases a <;> trivial
+
+theorem l_le_l {x y : W₁} : (l x : GlueCuho W₁ W₂) ≤ l y ↔ x ≤ y := Iff.rfl
+
+theorem r_le_r {x y : W₂} : (r x : GlueCuho W₁ W₂) ≤ r y ↔ x ≤ y := Iff.rfl
+
+theorem not_l_le_root {x : W₁} : ¬ (l x : GlueCuho W₁ W₂) ≤ root := id
+
+theorem not_l_le_r {x : W₁} {y : W₂} : ¬ (l x : GlueCuho W₁ W₂) ≤ r y := id
+
+theorem not_r_le_root {y : W₂} : ¬ (r y : GlueCuho W₁ W₂) ≤ root := id
+
+theorem not_r_le_l {x : W₁} {y : W₂} : ¬ (r y : GlueCuho W₁ W₂) ≤ l x := id
+
+end GlueCuho
+
+/-- The variables of the glued worlds: none at the root, and those of the two models. -/
+def glueVCuho {W₁ W₂ : Type} [PartialOrder W₁] [PartialOrder W₂] (K₁ : KripkeCuho W₁)
+    (K₂ : KripkeCuho W₂) : GlueCuho W₁ W₂ → Set ℕ
+  | .root => ∅
+  | .l x => K₁.V x
+  | .r y => K₂.V y
+
+/-- The Kripke model with a new root below two Kripke models. -/
+def glueCuho {W₁ W₂ : Type} [PartialOrder W₁] [PartialOrder W₂] (K₁ : KripkeCuho W₁)
+    (K₂ : KripkeCuho W₂) : KripkeCuho (GlueCuho W₁ W₂) where
+  nonempty := ⟨.root⟩
+  V := glueVCuho K₁ K₂
+  mono := by
+    intro a b hab
+    cases a with
+    | root => exact Set.empty_subset _
+    | l x =>
+      cases b with
+      | root => exact absurd hab GlueCuho.not_l_le_root
+      | l y => exact K₁.mono (GlueCuho.l_le_l.1 hab)
+      | r y => exact absurd hab GlueCuho.not_l_le_r
+    | r x =>
+      cases b with
+      | root => exact absurd hab GlueCuho.not_r_le_root
+      | l y => exact absurd hab GlueCuho.not_r_le_l
+      | r y => exact K₂.mono (GlueCuho.r_le_r.1 hab)
+
+theorem forcesCuho_glue_l {W₁ W₂ : Type} [PartialOrder W₁] [PartialOrder W₂]
+    (K₁ : KripkeCuho W₁) (K₂ : KripkeCuho W₂) (A : FmCuho) :
+    ∀ x : W₁, forcesCuho (glueCuho K₁ K₂) (.l x) A ↔ forcesCuho K₁ x A := by
+  induction A with
+  | atom n => exact fun _ => Iff.rfl
+  | bot => exact fun _ => Iff.rfl
+  | conj A B ihA ihB => intro x; simp only [forcesCuho, ihA, ihB]
+  | disj A B ihA ihB => intro x; simp only [forcesCuho, ihA, ihB]
+  | imp A B ihA ihB =>
+    intro x
+    simp only [forcesCuho]
+    constructor
+    · intro h y hxy hy
+      exact (ihB y).1 (h (.l y) (GlueCuho.l_le_l.2 hxy) ((ihA y).2 hy))
+    · intro h v hxv hv
+      cases v with
+      | root => exact absurd hxv GlueCuho.not_l_le_root
+      | l y => exact (ihB y).2 (h y (GlueCuho.l_le_l.1 hxv) ((ihA y).1 hv))
+      | r y => exact absurd hxv GlueCuho.not_l_le_r
+
+theorem forcesCuho_glue_r {W₁ W₂ : Type} [PartialOrder W₁] [PartialOrder W₂]
+    (K₁ : KripkeCuho W₁) (K₂ : KripkeCuho W₂) (A : FmCuho) :
+    ∀ y : W₂, forcesCuho (glueCuho K₁ K₂) (.r y) A ↔ forcesCuho K₂ y A := by
+  induction A with
+  | atom n => exact fun _ => Iff.rfl
+  | bot => exact fun _ => Iff.rfl
+  | conj A B ihA ihB => intro y; simp only [forcesCuho, ihA, ihB]
+  | disj A B ihA ihB => intro y; simp only [forcesCuho, ihA, ihB]
+  | imp A B ihA ihB =>
+    intro y
+    simp only [forcesCuho]
+    constructor
+    · intro h z hyz hz
+      exact (ihB z).1 (h (.r z) (GlueCuho.r_le_r.2 hyz) ((ihA z).2 hz))
+    · intro h v hyv hv
+      cases v with
+      | root => exact absurd hyv GlueCuho.not_r_le_root
+      | l z => exact absurd hyv GlueCuho.not_r_le_l
+      | r z => exact (ihB z).2 (h z (GlueCuho.r_le_r.1 hyv) ((ihA z).1 hv))
+
+/-- **Proposition (Disjunction property).** If `⊢ᵢ A ∨ B`, then `⊢ᵢ A` or `⊢ᵢ B`.
+
+In Lean: the proof is by Kripke models, with a new root below a model for `A` and a model for
+`B` from `thm:cuho-kripke-complete`. -/
+@[book "prop:cuho-disjunction"]
+theorem cuhoDisjunction {A B : FmCuho} (h : NdCuho false [] (.disj A B)) :
+    NdCuho false [] A ∨ NdCuho false [] B := by
+  by_contra hn
+  rcases not_or.1 hn with ⟨hA, hB⟩
+  obtain ⟨W₁, inst₁, K₁, w₁, -, -, h₁⟩ := cuhoKripkeComplete hA
+  obtain ⟨W₂, inst₂, K₂, w₂, -, -, h₂⟩ := cuhoKripkeComplete hB
+  have hr := kripkeSoundCuho h (glueCuho K₁ K₂) .root (by simp)
+  simp only [forcesCuho] at hr
+  rcases hr with hr | hr
+  · exact h₁ ((forcesCuho_glue_l K₁ K₂ A w₁).1
+      (persistenceCuho _ A (GlueCuho.root_le (.l w₁)) hr))
+  · exact h₂ ((forcesCuho_glue_r K₁ K₂ B w₂).1
+      (persistenceCuho _ B (GlueCuho.root_le (.r w₂)) hr))
 
 end Math3.F7
