@@ -23,18 +23,19 @@ This module states and proves the results of Chapter 14 of the volume N2.
 * Parametrized surfaces `SurfParam`, the normal vector `surfNormal`, regular surface patches
   `SurfRegular` and the tangent plane `surfTangentPlane`.
 * The surface area `surfArea`, the area `4πa^2` of the sphere and the area of a graph.
+* The area of the Schwarz lantern `surfLanternArea`, as the sum of the areas of its triangles.
 * The surface integral `surfIntegral` of a function, orientations `SurfOrientation` and the flux
   integral `surfFlux`.
 * The normal under a change of parameters, and the invariance of the area and of the flux.
+* The Möbius band `surfMobius` has no orientation.
 
 The space `ℝ^3` is `Fin 3 → ℝ` with the cross product `u ⨯₃ v` and the dot product `u ⬝ᵥ v` of
 Mathlib. Its norm in Mathlib is the max norm, so the length of a vector is
 `surfLen x = √(x ⬝ᵥ x)`. The parameter plane is `ℝ × ℝ`, and the partial derivatives `r_u` and
 `r_v` are `fderiv ℝ r p (1, 0)` and `fderiv ℝ r p (0, 1)`.
 
-Not stated here: the area of the Schwarz lantern (`prop:schwarz-lantern`), the Möbius band
-(`prop:mobius-not-orientable`), and the fact that the Jacobian determinant of a change of
-parameters has the same sign on a path connected set, in `thm:flux-reparametrization`.
+Not stated here: the fact that the Jacobian determinant of a change of parameters has the same
+sign on a path connected set, in `thm:flux-reparametrization`.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -455,7 +456,7 @@ theorem surfMobius_normal (u : ℝ) : surfNormal surfMobius (u, 0) = surfMobiusN
       tail_cons]
     ring
   · simp only [Fin.reduceFinMk, Fin.isValue, cons_val_zero, cons_val_one, cons_val_two,
-      head_cons, tail_cons, cons_val]
+      head_cons, tail_cons]
     linear_combination (-2 * cos (u / 2)) * sin_sq_add_cos_sq u
 
 theorem surfMobiusN_dot (u : ℝ) : surfMobiusN u ⬝ᵥ surfMobiusN u = 4 := by
