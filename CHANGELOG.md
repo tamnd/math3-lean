@@ -63,6 +63,21 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G12 Chapter 7 in `Math3.G12`: matrix coefficients, the right regular representation on functions, the convolution on a group, faithful representations and unitary representations, with 5 ties.
 - G12 Chapter 8 in `Math3.G12`: topological generators, tori and maximal tori, the Weyl group, the rank and regular elements, with 5 ties.
 - G12 exercises of Chapters 5 to 8 in `Math3.Exercises.G12` and `Math3.Solutions.G12`: the measure `dx/x` (`exr:lhaa-lean`), the product of two characters of `SU(2)` (`exr:sutw-lean`), the mean of `f(ρ(g)v)` over a finite group (`exr:pewe-lean`) and conjugate elements of an abelian Sylow subgroup (`exr:mtor-lean`), each with a solution.
+- The library `A10` (A10 Homological Algebra), with its root `Math3.A10`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A10 Chapter 1 in `Math3.A10`: complexes and their cohomology, the abelian category of complexes, exactness by covers, the five lemma and the snake lemma, homotopies and the homotopy category, quasi-isomorphisms, shifts, the Hom complex and the total complex, with 16 ties.
+- A10 Chapter 2 in `Math3.A10`: the long exact sequence of cohomology and its naturality, the cone of a morphism, cones and quasi-isomorphisms, the rotation of the cone triangle and the long exact sequence of Hom, with 6 ties.
+- A10 Chapter 3 in `Math3.A10`: projective and injective objects, enough of them, resolutions, adjoints that keep projectives, the lifting lemma and the comparison theorem, Grothendieck categories and their injectives, and projective dimension, with 10 ties.
+- A10 Chapter 4 in `Math3.A10`: right and left derived functors and their independence of the resolution, Mittag-Leffler towers, sheaf cohomology, flasque sheaves and the Mayer-Vietoris square, with 8 ties.
+- A10 Chapter 5 in `Math3.A10`: Tor and flat modules, Ext and projective dimension, the class of an extension and its morphisms, with 6 ties.
+- A10 Chapter 6 in `Math3.A10`: group cohomology and group homology, the bar resolution, the first homology group, cyclic groups, the Schur-Zassenhaus theorem, Shapiro's lemma and Hilbert's Theorem 90, with 8 ties.
+- A10 Chapter 7 in `Math3.A10`: the universal enveloping algebra and abelian extensions of Lie algebras, with 2 ties.
+- A10 Chapter 8 in `Math3.A10`: spectral sequences, with 1 tie.
+- A10 Chapter 9 in `Math3.A10`: filtered complexes of modules, with 1 tie.
+- A10 Chapter 10 in `Math3.A10`: the inflation-restriction sequence on the first cohomology group, with 1 tie.
+- A10 Chapter 11 in `Math3.A10`: triangulated categories, composites in distinguished triangles, the long exact sequences, the five lemma and split monos, the homotopy category as a triangulated category, homological functors, adjoints, localizations and calculi of fractions, thick subcategories and the Verdier quotient, with 13 ties.
+- A10 Chapter 12 in `Math3.A10`: the derived category, roofs, homotopic morphisms, its triangulated structure, morphisms out of K-projective and into K-injective complexes, the embedding of the abelian category, Ext, complexes of injectives and t-structures, with 10 ties.
+- A10 Chapter 13 in `Math3.A10`: total derived functors by their universal property and the right derived functor on the bounded below derived category, with 2 ties.
+- A10 exercises in `Math3.Exercises.A10` and `Math3.Solutions.A10`: the 13 Lean exercises of Chapters 1 to 13 (`exr:chcx-lean-homotopy`, `exr:lexh-lean-cone`, `exr:resl-lean`, `exr:drvf-lean-zero`, `exr:exto-lean`, `exr:grco-lean-hilbert`, `exr:lieh-lean`, `exr:spsq-lean-row`, `exr:dbcx-lean`, `exr:grss-lean-restriction`, `exr:tria-lean`, `exr:dcat-lean-localization`, `exr:tdrf-lean`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 

@@ -65,6 +65,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `N13` | `Math3.N13`, `Math3/N13/` | `Math3.N13` | N13 Harmonic Analysis |
 | `G13` | `Math3.G13`, `Math3/G13/` | `Math3.G13` | G13 Schemes |
 | `G12` | `Math3.G12`, `Math3/G12/` | `Math3.G12` | G12 Lie Groups |
+| `A10` | `Math3.A10`, `Math3/A10/` | `Math3.A10` | A10 Homological Algebra |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
