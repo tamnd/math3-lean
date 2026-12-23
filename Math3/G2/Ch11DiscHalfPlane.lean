@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
 import Mathlib.Geometry.Euclidean.Inversion.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
@@ -17,7 +18,8 @@ import Math3.Core
 
 The statements of Chapter 11 of G2 Classical Geometry. The plane is `ℂ`, and
 `ℂ ∪ {∞}` is `OnePoint ℂ`. The inversion in a circle is Mathlib's `EuclideanGeometry.inversion`.
-A vector of `ℝ³` is a map `Fin 3 → ℝ`, as in Chapter 10.
+A vector of `ℝ³` is a map `Fin 3 → ℝ`, as in Chapter 10. The distance in the half-plane is the
+distance of Mathlib's `UpperHalfPlane`.
 
 Not stated: inversion maps circles to circles (`thm:pdh-inversion-circles`), inversion keeps
 angles (`thm:pdh-inversion-angles`), orthogonal circles and the power of a point
@@ -26,10 +28,9 @@ inversive group and the Möbius maps (`def:pdh-inversive-group`, `thm:pdh-invers
 three points fix a Möbius map (`prop:pdh-three-points`), the distance in the disc
 (`prop:pdh-distance-disc`), reflections are inversions (`thm:pdh-disc-isometric`), the
 isometries of the disc and of the half-plane (`thm:pdh-disc-isometries`,
-`thm:pdh-half-plane-isometries`), the Cayley map (`prop:pdh-cayley-map`), the distance in the
-half-plane (`thm:pdh-distance-half-plane`), the distance and the cross ratio
-(`prop:pdh-distance-cross-ratio`), segments are shortest (`thm:pdh-geodesics-shortest`), area
-and defect (`thm:pdh-area-defect`), hyperbolic circles (`thm:pdh-circles`), circumference and
+`thm:pdh-half-plane-isometries`), the Cayley map (`prop:pdh-cayley-map`), the distance and the
+cross ratio (`prop:pdh-distance-cross-ratio`), segments are shortest
+(`thm:pdh-geodesics-shortest`), area and defect (`thm:pdh-area-defect`), hyperbolic circles (`thm:pdh-circles`), circumference and
 area of a circle (`prop:pdh-circumference`), horocycles and equidistant curves
 (`def:pdh-horocycle`, `def:pdh-equidistant`), the area of ideal triangles
 (`prop:pdh-ideal-area`), and regular tilings (`def:pdh-regular-tiling`, `thm:pdh-tilings`). They
@@ -126,5 +127,12 @@ structure IdealTriangle where
   /-- The vertices. -/
   v : Fin 3 → OnePoint ℝ
   injective : Function.Injective v
+
+/-- The distance in the half-plane: `cosh d(z, w) = 1 + |z - w|² / (2 Im z Im w)`. This is
+Mathlib's `UpperHalfPlane.cosh_dist`. -/
+@[book "thm:pdh-distance-half-plane"]
+theorem cosh_dist_halfPlane (z w : UpperHalfPlane) :
+    Real.cosh (dist z w) = 1 + dist (z : ℂ) w ^ 2 / (2 * z.im * w.im) :=
+  UpperHalfPlane.cosh_dist z w
 
 end Math3.G2

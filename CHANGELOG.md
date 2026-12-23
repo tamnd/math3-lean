@@ -94,6 +94,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N2 Chapter 14 in `Math3.N2`: the area of the Schwarz lantern `L(m, n)` as the sum of the areas of its `2mn` triangles (`prop:schwarz-lantern`), and the Möbius band as a surface with no orientation (`prop:mobius-not-orientable`).
 - G2 Chapters 5 to 8 in `Math3.G2`: 24 ties of affine geometry, with the barycentric coordinates, the join dimension, the ratio kept by affine maps, the centroid, Varignon, Caratheodory, Radon and Helly; 8 definitions of conics and quadrics; 14 ties of spherical geometry, with the triangle inequality and the law of cosines; and 10 ties of the projective plane, with the counts of a finite projective plane and the principle of duality.
 - G2 Chapters 9 to 12 in `Math3.G2`: 12 ties of projective maps, with the projective linear group, the cross ratio and its invariance, harmonic sets, perspectivities and polars; 19 ties of the hyperboloid model, with the Lorentz form, the timelike complement, the distance, the Lorentz group, the kinds of isometries and the kinds of parallels; 9 ties of the disc and half plane models, with inversion, generalized circles and the Cayley map; and 8 ties of the Erlangen program, with Klein geometries, invariants and homogeneous spaces.
+- G2 Chapter 11 in `Math3.G2`: the distance in the half-plane, tied to Mathlib's `UpperHalfPlane.cosh_dist`.
 
 ## v0.2.26 (2026-12-23)
 
