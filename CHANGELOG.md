@@ -19,6 +19,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - T5 Chapter 11 in `Math3.T5`: isotropic forms, the Hilbert symbol and the Hasse invariant, with 3 ties.
 - T5 Chapter 12 in `Math3.T5`: the numbers `8b + 7` that are not sums of three squares, with 1 tie.
 - T5 exercises in `Math3.Exercises.T5` and `Math3.Solutions.T5`: the 12 Lean exercises of Chapters 1 to 12 (`exr:labs-lean`, `exr:lcmp-lean`, `exr:lhen-lean-simple-root`, `exr:lcdv-lean-dvr`, `exr:lext-lean-spectral`, `exr:lunr-lean-cube-roots`, `exr:lrmg-lean-inertia`, `exr:ldif-lean-gaussian`, `exr:lwit-lean`, `exr:lpos-lean`, `exr:lqfm-lean-three-squares`, `exr:lhmk-lean`), each with a solution.
+- G2 Chapter 11 in `Math3.G2`: the distance in the half-plane, tied to Mathlib's `UpperHalfPlane.cosh_dist`.
 
 ## v0.2.27 (2026-12-23)
 
@@ -94,7 +95,6 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N2 Chapter 14 in `Math3.N2`: the area of the Schwarz lantern `L(m, n)` as the sum of the areas of its `2mn` triangles (`prop:schwarz-lantern`), and the Möbius band as a surface with no orientation (`prop:mobius-not-orientable`).
 - G2 Chapters 5 to 8 in `Math3.G2`: 24 ties of affine geometry, with the barycentric coordinates, the join dimension, the ratio kept by affine maps, the centroid, Varignon, Caratheodory, Radon and Helly; 8 definitions of conics and quadrics; 14 ties of spherical geometry, with the triangle inequality and the law of cosines; and 10 ties of the projective plane, with the counts of a finite projective plane and the principle of duality.
 - G2 Chapters 9 to 12 in `Math3.G2`: 12 ties of projective maps, with the projective linear group, the cross ratio and its invariance, harmonic sets, perspectivities and polars; 19 ties of the hyperboloid model, with the Lorentz form, the timelike complement, the distance, the Lorentz group, the kinds of isometries and the kinds of parallels; 9 ties of the disc and half plane models, with inversion, generalized circles and the Cayley map; and 8 ties of the Erlangen program, with Klein geometries, invariants and homogeneous spaces.
-- G2 Chapter 11 in `Math3.G2`: the distance in the half-plane, tied to Mathlib's `UpperHalfPlane.cosh_dist`.
 
 ## v0.2.26 (2026-12-23)
 
