@@ -51,6 +51,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G13 Chapter 11 in `Math3.G13`: flat and faithfully flat morphisms, the affine test and the permanence of flatness, the openness of flat morphisms locally of finite type over a locally Noetherian base, and smooth as flat with smooth fibres, with 7 ties.
 - G13 Chapter 12 in `Math3.G13`: the functor of points, Zariski sheaves and the representability of a sheaf with a cover by representable open subfunctors, the Grassmannian functor, the tangent space of a functor, group schemes, the roots of unity and fine moduli spaces, with 9 ties.
 - G13 exercises in `Math3.Exercises.G13` and `Math3.Solutions.G13`: the 12 Lean exercises of Chapters 1 to 12 (`exr:lrs-lean-field`, `exr:aff-lean`, `exr:schm-lean`, `exr:fpr-lean`, `exr:mph-lean`, `exr:vlc-lean`, `exr:prj-lean`, `exr:qcoh-lean`, `exr:lbd-lean`, `exr:smo-lean`, `exr:flm-lean`, `exr:fop-lean`), each with a solution.
+- The library `G12` (G12 Lie Groups), with its root `Math3.G12`, its entry in `volumes.json` and its place in the scripts and in the README.
+- G12 Chapter 1 in `Math3.G12`: the compact symplectic group, the identity component and the components of a topological group, complex Lie groups and real forms, with 5 ties.
+- G12 Chapter 2 in `Math3.G12`: discrete subgroups of a Euclidean space and locally isomorphic Lie groups, with 2 ties.
+- G12 Chapters 3 and 4 in `Math3.G12`: the modules on closed subgroups and the Lie correspondence, which list the statements that they do not state yet, with no tie.
+- G12 exercises in `Math3.Exercises.G12` and `Math3.Solutions.G12`: the 4 Lean exercises of Chapters 1 to 4 (`exr:gliea-lean`, `exr:gexp-lean`, `exr:gsub-lean`, `exr:lcor-lean-kernel`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 
