@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.CharP.Invertible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
@@ -205,11 +206,11 @@ largest dimension of a subspace on which `Q` is negative definite, and `n_0 = di
 three numbers do not depend on the orthogonal basis.
 
 In Lean: `Q` is Mathlib's `QuadraticForm ℝ E`, and the basis is orthogonal for the symmetric
-bilinear form `QuadraticMap.associated Q` of `Q`, which needs `Invertible (2 : ℝ)`. The radical
+bilinear form `QuadraticMap.associated Q` of `Q`; it uses the instance `invertibleTwo`. The radical
 `rad B` is Mathlib's `Q.radical`. The proof uses Mathlib's form of the law,
 `QuadraticForm.sigPos_of_equiv_weightedSumSquares`. -/
 @[book "thm:form-sylvester"]
-theorem form_sylvester [FiniteDimensional ℝ E] [Invertible (2 : ℝ)] (Q : QuadraticForm ℝ E)
+theorem form_sylvester [FiniteDimensional ℝ E] (Q : QuadraticForm ℝ E)
     (v : Basis (Fin (finrank ℝ E)) ℝ E)
     (hv : (QuadraticMap.associated (R := ℝ) Q).IsOrthoᵢ v) :
     IsGreatest {r | ∃ U : Submodule ℝ E, finrank ℝ U = r ∧ (Q.restrict U).PosDef}
