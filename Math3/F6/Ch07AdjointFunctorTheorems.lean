@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Category.Grp.Adjunctions
 import Mathlib.Algebra.Category.Grp.Limits
 import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
@@ -14,7 +15,10 @@ import Mathlib.CategoryTheory.Limits.SmallComplete
 import Mathlib.CategoryTheory.Limits.Yoneda
 import Mathlib.CategoryTheory.Subobject.Comma
 import Mathlib.CategoryTheory.Subobject.WellPowered
+import Mathlib.GroupTheory.FreeGroup.Basic
+import Mathlib.SetTheory.Cardinal.Free
 import Mathlib.Topology.Category.CompHaus.Basic
+import Mathlib.Topology.Separation.Hausdorff
 import Math3.F6.Ch06Adjunctions
 
 /-!
@@ -25,10 +29,11 @@ The statements of Chapter 7 of F6 Category Theory. The comma category `(X ↓ G)
 coseparating set is Mathlib's `ObjectProperty.IsCoseparating`. The categories `C` and `D` have
 their morphisms in the same universe `v`, so that "small" means "indexed by a type in `Type v`".
 
-The theorem of Gaifman and Hales (`thm:aft-gaifman-hales`), the size bounds
-`prop:aft-size-bound` and `lem:aft-dense-bound`, and the absence of a coseparating set of groups
-(`prop:aft-grp-no-coseparator`) are not stated. The parts of the other statements that are not
-stated are named in the docstring of each declaration.
+These statements are not stated here: the theorem of Gaifman and Hales `thm:aft-gaifman-hales`,
+since Mathlib has no free complete Boolean algebras and no form of this theorem, and the absence of
+a coseparating set of groups `prop:aft-grp-no-coseparator`, since the proof needs simple groups of
+each large cardinality while Mathlib proves `alternatingGroup.isSimpleGroup` only for finite sets.
+The parts of the statements that are not stated are named in the docstring of each declaration.
 -/
 
 universe w v u u'
@@ -294,5 +299,175 @@ theorem preservesLimits_solutionSet_of_isCorepresentable (H : C ⥤ Type v)
     ⟨H.corepresentableBy.homEquiv.symm y, ?_⟩⟩
   change H.map _ (H.corepresentableBy.homEquiv (𝟙 _)) = y
   rw [← Functor.CorepresentableBy.homEquiv_eq, Equiv.apply_symm_apply]
+
+/-! ### Algorithms and size bounds -/
+
+/-- If each element of a list `L` that passes a test `p` has a property `Q`, each element with
+`Q` passes `p`, and at most one element has `Q`, then the search of `L` for `p` returns `a`
+exactly when `a` has `Q`. -/
+theorem find?_eq_some_iff_book {α : Type u} {L : List α} (hL : ∀ y, y ∈ L) {p : α → Bool}
+    {Q : α → Prop} (hp : ∀ a, p a = true ↔ Q a) (huniq : ∀ a b, Q a → Q b → a = b) (a : α) :
+    L.find? p = some a ↔ Q a := by
+  constructor
+  · intro h
+    have hs := List.find?_some h
+    exact (hp a).1 hs
+  · intro ha
+    cases h : L.find? p with
+    | none => exact absurd ((hp a).2 ha) (List.find?_eq_none.1 h a (hL a))
+    | some b =>
+      have hs := List.find?_some h
+      exact congrArg some (huniq b a ((hp b).1 hs) ha)
+
+/-- **Algorithm (initial object of a finite poset from a weakly initial set).** Test that each
+`x ∈ P` has some `w ∈ W` with `w ≤ x`, let `m` be the greatest lower bound of `W`, and test that
+`m ≤ x` for each `x ∈ P`.
+
+In Lean: for a list `L` of the elements of `P`, the search of `L` for an `m` that is the greatest
+lower bound of `W` and is below each element of `L`. The greatest lower bound is unique, so
+this one search gives the output of steps 3 and 4. -/
+@[book "alg:aft-initial"]
+def initialFromWeakBook {P : Type u} [PartialOrder P] [DecidableLE P] (L W : List P) :
+    Option P :=
+  if ∀ x ∈ L, ∃ w ∈ W, w ≤ x then
+    L.find? fun m => decide (((∀ w ∈ W, m ≤ w) ∧ ∀ l ∈ L, (∀ w ∈ W, l ≤ w) → l ≤ m) ∧
+      ∀ x ∈ L, m ≤ x)
+  else none
+
+/-- The output is `m` exactly when `W` is weakly initial and `m` is the least element of `P`. -/
+@[book "alg:aft-initial"]
+theorem initialFromWeakBook_spec {P : Type u} [PartialOrder P] [DecidableLE P] {L : List P}
+    (hL : ∀ y, y ∈ L) (W : List P) (m : P) :
+    initialFromWeakBook L W = some m ↔ (∀ x, ∃ w ∈ W, w ≤ x) ∧ IsLeast Set.univ m := by
+  unfold initialFromWeakBook
+  split_ifs with hw
+  · have hw' : ∀ x, ∃ w ∈ W, w ≤ x := fun x => hw x (hL x)
+    refine (find?_eq_some_iff_book hL (Q := fun m => IsLeast Set.univ m) (fun m => ?_)
+      (fun a b ha hb => ha.unique hb) m).trans ⟨fun h => ⟨hw', h⟩, fun h => h.2⟩
+    rw [decide_eq_true_iff]
+    refine ⟨fun h => ⟨trivial, fun x _ => h.2 x (hL x)⟩,
+      fun h => ⟨⟨fun w _ => h.2 trivial, fun l _ hl => ?_⟩, fun x _ => h.2 trivial⟩⟩
+    obtain ⟨w, hwW, hwm⟩ := hw' m
+    exact (hl w hwW).trans hwm
+  · constructor
+    · intro h
+      cases h
+    · intro h
+      exact absurd (fun x _ => h.1 x) hw
+
+/-- **Algorithm (left adjoint of a map between finite posets, by meets).** For each `x ∈ P`, let
+`m` be the greatest lower bound of `T_x = {y ∈ Q | x ≤ G y}`, test that `x ≤ G m`, and put
+`F x = m`.
+
+In Lean: for a list `L` of the elements of `Q`, the search of `L` for the greatest lower bound
+`m` of `T_x` with `x ≤ G m`, or `none` if there is none. -/
+@[book "alg:aft-poset"]
+def leftAdjointMeetBook {P : Type u} {Q : Type u'} [PartialOrder P] [PartialOrder Q]
+    [DecidableLE P] [DecidableLE Q] (L : List Q) (G : Q → P) (x : P) : Option Q :=
+  L.find? fun m => decide (((∀ y ∈ L, x ≤ G y → m ≤ y) ∧
+    ∀ l ∈ L, (∀ y ∈ L, x ≤ G y → l ≤ y) → l ≤ m) ∧ x ≤ G m)
+
+/-- The output at `x` is the least element of `T_x`, so it is the output of the search
+`lowerAdjointBook` of Chapter 6, and for monotone `G` there is a lower adjoint exactly when
+there is an output at each `x`. -/
+@[book "alg:aft-poset"]
+theorem leftAdjointMeetBook_spec {P : Type u} {Q : Type u'} [PartialOrder P] [PartialOrder Q]
+    [DecidableLE P] [DecidableLE Q] {L : List Q} (hL : ∀ y, y ∈ L) {G : Q → P}
+    (hG : Monotone G) :
+    (∀ x m, leftAdjointMeetBook L G x = some m ↔ IsLeast {y | x ≤ G y} m) ∧
+      (∀ x, leftAdjointMeetBook L G x = lowerAdjointBook L G x) ∧
+      ((∃ F : P → Q, GaloisConnection F G) ↔ ∀ x, (leftAdjointMeetBook L G x).isSome) := by
+  have h1 : ∀ x m, leftAdjointMeetBook L G x = some m ↔ IsLeast {y | x ≤ G y} m := by
+    intro x m
+    rw [leftAdjointMeetBook]
+    refine find?_eq_some_iff_book hL (Q := fun m => IsLeast {y | x ≤ G y} m) (fun m => ?_)
+      (fun a b ha hb => ha.unique hb) m
+    rw [decide_eq_true_iff]
+    exact ⟨fun h => ⟨h.2, fun y hy => h.1.1 y (hL y) hy⟩,
+      fun h => ⟨⟨fun y _ hy => h.2 hy, fun l _ hl => hl m (hL m) h.1⟩, h.1⟩⟩
+  have h2 : ∀ x, leftAdjointMeetBook L G x = lowerAdjointBook L G x := fun x =>
+    Option.ext fun m => (h1 x m).trans (lowerAdjointBook_eq_some_iff hL G x m).symm
+  refine ⟨h1, h2, ?_⟩
+  simp only [h2]
+  exact (lowerAdjointBook_spec hL hG).2.1
+
+/-- **Size of a generated subgroup.** For a subset `T` of a group `H`, the subgroup `⟨T⟩` has at
+most `max(|T|, ℵ₀)` elements. -/
+@[book "prop:aft-size-bound"]
+theorem closure_card_le_book {H : Type u} [Group H] (T : Set H) :
+    Cardinal.mk (Subgroup.closure T) ≤ max (Cardinal.mk T) Cardinal.aleph0 := by
+  rcases T.eq_empty_or_nonempty with rfl | hT
+  · rw [Subgroup.closure_empty]
+    exact Cardinal.mk_le_aleph0.trans (le_max_right _ _)
+  · have : Nonempty T := hT.to_subtype
+    rw [FreeGroup.closure_eq_range]
+    exact (Cardinal.mk_le_of_surjective (MonoidHom.rangeRestrict_surjective _)).trans
+      (Cardinal.mk_freeGroup T).le
+
+/-- **Algorithm (solution set of the maps from a finite set to a finite group).** For each map
+`f : {1, ..., k} → G`, compute `H = ⟨f(1), ..., f(k)⟩`, and keep a list of the subgroups found, each
+with the number of maps that give it.
+
+In Lean: the `Finset` of the subgroups `Subgroup.closure (Set.range f)`. -/
+@[book "alg:aft-solution-set"]
+noncomputable def solutionSetBook (G : Type u) [Group G] [Fintype G] (k : ℕ) :
+    Finset (Subgroup G) := by
+  classical
+  exact Finset.univ.image fun f : Fin k → G => Subgroup.closure (Set.range f)
+
+/-- The count of a subgroup `H` in `alg:aft-solution-set`: the number of maps
+`f : Fin k → G` with `⟨f(1), ..., f(k)⟩ = H`. -/
+@[book "alg:aft-solution-set"]
+noncomputable def solutionCountBook {G : Type u} [Group G] [Fintype G] (k : ℕ)
+    (H : Subgroup G) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun f : Fin k → G => Subgroup.closure (Set.range f) = H).card
+
+/-- The listed subgroups are the subgroups generated by `k` elements, each listed subgroup has a
+positive count, and the counts add up to the number `|G|^k` of maps.
+
+Partial: the computation of each closure as the closure of `{e}` under left multiplication,
+and the odometer order of the maps, are left out. -/
+@[book "alg:aft-solution-set"]
+theorem solutionSetBook_spec {G : Type u} [Group G] [Fintype G] (k : ℕ) :
+    (∀ H, H ∈ solutionSetBook G k ↔ ∃ f : Fin k → G, Subgroup.closure (Set.range f) = H) ∧
+      (∀ H, H ∈ solutionSetBook G k ↔ 0 < solutionCountBook k H) ∧
+      ∑ H ∈ solutionSetBook G k, solutionCountBook k H = Fintype.card G ^ k := by
+  classical
+  have hmem : ∀ H, H ∈ solutionSetBook G k ↔
+      ∃ f : Fin k → G, Subgroup.closure (Set.range f) = H := fun H => by
+    simp [solutionSetBook]
+  refine ⟨hmem, fun H => ?_, ?_⟩
+  · rw [hmem, solutionCountBook, Finset.card_pos]
+    simp [Finset.Nonempty]
+  · have h := Finset.card_eq_sum_card_image (fun f : Fin k → G => Subgroup.closure (Set.range f))
+      Finset.univ
+    rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin] at h
+    rw [h]
+    rfl
+
+/-- **Size of a Hausdorff space.** A Hausdorff space `Y` with a dense subset `D` has at most
+`2^(2^|D|)` points. -/
+@[book "lem:aft-dense-bound"]
+theorem hausdorff_card_le_book {Y : Type u} [TopologicalSpace Y] [T2Space Y] {D : Set Y}
+    (hD : Dense D) : Cardinal.mk Y ≤ (2 : Cardinal) ^ (2 : Cardinal) ^ Cardinal.mk D := by
+  let φ : Y → Set (Set D) := fun y =>
+    {S | ∃ U : Set Y, IsOpen U ∧ y ∈ U ∧ S = Subtype.val ⁻¹' U}
+  have hφ : Function.Injective φ := by
+    intro y z h
+    by_contra hyz
+    obtain ⟨U, V, hU, hV, hyU, hzV, hUV⟩ := t2_separation hyz
+    have hz : Subtype.val ⁻¹' U ∈ φ z := by
+      rw [← h]
+      exact ⟨U, hU, hyU, rfl⟩
+    obtain ⟨U', hU', hzU', hS⟩ := hz
+    obtain ⟨d, ⟨hdU', hdV⟩, hdD⟩ := hD.inter_open_nonempty (U' ∩ V) (hU'.inter hV) ⟨z, hzU', hzV⟩
+    have hdU : (⟨d, hdD⟩ : D) ∈ Subtype.val ⁻¹' U := by
+      rw [hS]
+      exact hdU'
+    exact Set.disjoint_left.1 hUV (show d ∈ U from hdU) hdV
+  calc Cardinal.mk Y ≤ Cardinal.mk (Set (Set D)) := Cardinal.mk_le_of_injective hφ
+    _ = (2 : Cardinal) ^ (2 : Cardinal) ^ Cardinal.mk D := by
+      rw [Cardinal.mk_set, Cardinal.mk_set]
 
 end Math3.F6
