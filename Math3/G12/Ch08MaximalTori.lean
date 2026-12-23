@@ -55,7 +55,7 @@ group of `T` is the quotient `W = N(T)/T`.
 In Lean: the quotient of the normalizer of `T` by `T`, defined for each subgroup `T`. -/
 @[book "def:mtor-weyl-group"]
 abbrev WeylGroup (T : Subgroup G) : Type _ :=
-  T.normalizer ⧸ T.subgroupOf T.normalizer
+  Subgroup.normalizer (T : Set G) ⧸ T.subgroupOf (Subgroup.normalizer (T : Set G))
 
 /-- **Definition (rank).** Let `G` be a compact connected Lie group. The rank of `G` is the
 dimension of its maximal tori.
