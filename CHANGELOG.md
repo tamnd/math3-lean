@@ -12,6 +12,9 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C4 Chapter 3 in `Math3.C4`: existence of minimizers, local and global minima, the variational inequality, and the sufficiency of the KKT conditions.
 - C4 Chapter 4 in `Math3.C4`: the Lagrange dual, weak duality, the minimax inequality, saddle points, von Neumann's minimax theorem through Sion's theorem, and the sensitivity bound (1 partial tie).
 - The Lean exercises of C4 Chapters 1 to 4 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
+- C8 Chapter 9 in `Math3.C8`: the four types of generating functions, the Hamilton-Jacobi equation, the principal function and the characteristic function, Jacobi's theorem, the time on an orbit, separation of variables, integrals from a turning point, elliptic coordinates with the two fixed centers, and the fronts of the action, with 15 ties.
+- C8 Chapter 10 in `Math3.C8`: integrals in involution, regular components, discrete subgroups of a space, the theorem of Liouville and Arnold, quasi-periodic motion with Weyl's theorem on means, resonant tori, the action integrals, the pendulum, the Kepler problem in action variables, and generating functions of the angles, with 24 ties.
+- C8 Chapter 11 in `Math3.C8`: the averaging principle and its error bound, Lindstedt series for the Duffing oscillator, Kapitza's pendulum, Dirichlet's theorem and Diophantine vectors with the measure of the rest, the homological equation, the area on a section, the kicked rotor, adiabatic invariants, and the resonance as a pendulum, with 15 ties.
 
 ## v0.2.29 (2026-12-24)
 
