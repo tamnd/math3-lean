@@ -14,6 +14,9 @@ import Math3.A6.Ch08TensorAlgebras
 import Math3.A6.Ch09LengthKrullSchmidt
 import Math3.A6.Ch10SemisimpleModules
 import Math3.A6.Ch11ArtinWedderburn
+import Math3.A6.Ch12JacobsonRadical
+import Math3.A6.Ch13CentralSimpleAlgebras
+import Math3.A6.Ch14MoritaEquivalence
 
 /-!
 # A6 Modules
