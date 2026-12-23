@@ -36,7 +36,7 @@ coefficient of `V`.
 In Lean: for a continuous representation on a complex inner product space; the invariance of the
 scalar product is not part of the definition.
 
-Partial: the spaces `𝓜(V)` and `𝓡(G)` of the sums of matrix coefficients are not defined. -/
+Partial: The spaces `𝓜(V)` and `𝓡(G)` of the sums of matrix coefficients are not defined. -/
 @[book "def:pewe-matrix-coefficient"]
 noncomputable def matrixCoefficient {G V : Type*} [Group G] [TopologicalSpace G]
     [NormedAddCommGroup V] [InnerProductSpace ℂ V] (ρ : ContinuousRepresentation ℂ G V)
@@ -51,7 +51,6 @@ In Lean: the right action `R_a` on all functions `G → ℂ`, as a homomorphism 
 linear maps.
 
 Partial: the action on `L²(G)` and the left regular representation are not stated. -/
-@[book "def:pewe-regular"]
 def rightRegular (G : Type*) [Group G] : G →* Module.End ℂ (G → ℂ) where
   toFun a :=
     { toFun := fun f g => f (g * a)
@@ -69,7 +68,7 @@ def rightRegular (G : Type*) [Group G] : G →* Module.End ℂ (G → ℂ) where
 
 In Lean: for functions `G → ℂ` and a measure `μ` on `G`, which is the Haar measure in the book.
 
-Partial: functions, not classes in `L²(G)`. -/
+Partial: The classes in `L²(G)` are left out. The definition is for functions on `G`. -/
 @[book "def:pewe-convolution"]
 noncomputable def groupConvolution {G : Type*} [Group G] [MeasurableSpace G] (μ : Measure G)
     (f h : G → ℂ) (g : G) : ℂ :=

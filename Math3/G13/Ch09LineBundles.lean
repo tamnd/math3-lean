@@ -46,9 +46,10 @@ For a Dedekind domain $A$ it is an isomorphism
 $\operatorname{Cl}(A) \cong \operatorname{Pic}(\operatorname{Spec} A)$.
 
 In Lean: Mathlib's `ClassGroup.equivPic`, an isomorphism from `ClassGroup A`, the invertible
-fractional ideals modulo the principal ones, onto `CommRing.Pic A`. Partial: Mathlib's
-`CommRing.Pic A` is the group of the invertible `A`-modules; the step to invertible sheaves on
-`Spec A` by `M ↦ M^~` is left out. -/
+fractional ideals modulo the principal ones, onto `CommRing.Pic A`.
+
+Partial: The step from invertible modules to invertible sheaves on `Spec A` by `M ↦ M^~` is left
+out. Mathlib's `CommRing.Pic A` is the group of the invertible `A`-modules. -/
 @[book "prop:lbd-dedekind"]
 theorem lbd_dedekind (A : Type u) [CommRing A] [IsDomain A] :
     Nonempty (ClassGroup A ≃* CommRing.Pic A) :=
@@ -60,9 +61,10 @@ the free abelian group $\operatorname{Div}(X)$ on the prime divisors: $n_Y \in \
 only finitely many $n_Y$ are not $0$. The divisor $D$ is *effective* if all $n_Y \geq 0$.
 
 In Lean: Mathlib's subgroup `AlgebraicCycle.weilDivisors X ℤ` of the cycles with integer
-coefficients that live on the points of codimension one, the generic points of the prime
-divisors. Partial: Mathlib asks for a locally finite support, which is the same on a
-quasi-compact scheme, and the effective divisors are left out. -/
+coefficients that live on the points of codimension one, the generic points of the prime divisors.
+
+Partial: The effective divisors are left out. Mathlib asks for a locally finite support, which is
+the same as a finite one on a quasi-compact scheme. -/
 @[book "def:lbd-weil"]
 noncomputable abbrev weilDivisorsBook (X : Scheme.{u}) : AddSubgroup (AlgebraicCycle X ℤ) :=
   AlgebraicCycle.weilDivisors X ℤ

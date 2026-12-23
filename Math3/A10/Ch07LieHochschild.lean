@@ -38,8 +38,9 @@ map with $f([x, y]) = f(x)f(y) - f(y)f(x)$. Then exactly one homomorphism of alg
 $U(\mathfrak{g}) \to A$ sends the class of $x$ to $f(x)$.
 
 In Lean: Mathlib's `UniversalEnvelopingAlgebra.lift`, with `lift_ι_apply` and `lift_unique`.
-Partial: the second part, that a $\mathfrak{g}$-module is the same as a left
-$U(\mathfrak{g})$-module, is not stated. -/
+
+Partial: The second part, that a $\mathfrak{g}$-module is the same as a left
+$U(\mathfrak{g})$-module, is left out. -/
 @[book "prop:lieh-enveloping"]
 theorem lieh_enveloping {R L A : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] [Ring A]
     [Algebra R A] (f : L →ₗ⁅R⁆ A) :
@@ -58,7 +59,6 @@ the extension `LieAlgebra.Extension.ofTwoCocycle` of a two-cocycle, and
 `d₁₂_oneCochainOfTwoSplitting`: two sections give cocycles that differ by a coboundary, so the
 class $[f]$ does not depend on the section. Partial: the bijection on classes and the rule on
 split extensions are not stated. -/
-@[book "thm:lieh-extensions"]
 theorem lieh_extensions {R L M : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] [LieRing M]
     [LieAlgebra R M] [IsLieAbelian M] (E : LieAlgebra.Extension R M L) {s₁ s₂ : L →ₗ[R] E.L}
     (hs₁ : LeftInverse E.proj s₁) (hs₂ : LeftInverse E.proj s₂) :

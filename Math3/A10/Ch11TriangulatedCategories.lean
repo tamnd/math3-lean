@@ -70,7 +70,10 @@ $\cdots \to \operatorname{Hom}(X[n+1], W) \to \operatorname{Hom}(Z[n], W) \to
 
 In Lean: Mathlib's `Pretriangulated.Triangle.coyoneda_exact₂` and
 `Pretriangulated.Triangle.yoneda_exact₂`, the exactness at $\operatorname{Hom}(W, Y)$ and at
-$\operatorname{Hom}(Y, W)$. Partial: the other places follow by rotation and are not stated. -/
+$\operatorname{Hom}(Y, W)$.
+
+Partial: The exactness at the other places, which follows by rotation of the triangle, is left
+out. -/
 @[book "prop:tria-long-exact"]
 theorem tria_long_exact {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (T : Triangle C)
@@ -84,8 +87,9 @@ $b$ are isomorphisms, so is $c$. The third object of a distinguished triangle on
 up to isomorphism. In a distinguished triangle $u$ is an isomorphism exactly when $Z = 0$.
 
 In Lean: Mathlib's `Pretriangulated.isIso₃_of_isIso₁₂` and
-`Pretriangulated.Triangle.isZero₃_iff_isIso₁`. Partial: the uniqueness of the third object is
-not stated as such. -/
+`Pretriangulated.Triangle.isZero₃_iff_isIso₁`.
+
+Partial: The uniqueness of the third object is left out. -/
 @[book "prop:tria-five"]
 theorem tria_five {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] {T T' : Triangle C}
@@ -100,7 +104,6 @@ $vs = 1$.
 In Lean: Mathlib's `Pretriangulated.Triangle.mor₃_eq_zero_iff_mono₁`. Partial: the two
 conditions on retractions and sections are left out; Mathlib's
 `exists_iso_binaryBiproduct_of_distTriang` gives the splitting when $w = 0$. -/
-@[book "prop:tria-mono-splits"]
 theorem tria_mono_splits {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (T : Triangle C)
     (hT : T ∈ distTriang C) : Mono T.mor₁ ↔ T.mor₃ = 0 :=
@@ -111,7 +114,9 @@ $\mathsf{K}(\mathcal{A})$ is a triangulated category. The same holds for
 $\mathsf{K}^+(\mathcal{A})$, $\mathsf{K}^-(\mathcal{A})$ and $\mathsf{K}^b(\mathcal{A})$.
 
 In Lean: Mathlib's instance `IsTriangulated (HomotopyCategory C (ComplexShape.up ℤ))`, with the
-triangles of mapping cones. Partial: the bounded homotopy categories are left out. -/
+triangles of mapping cones.
+
+Partial: The bounded homotopy categories are left out. -/
 @[book "thm:tria-homotopy-category"]
 theorem tria_homotopy_category (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasBinaryBiproducts C] : IsTriangulated (HomotopyCategory C (ComplexShape.up ℤ)) :=
@@ -124,8 +129,11 @@ $F\colon \mathcal{T} \to \mathcal{T}'$ with a natural isomorphism
 $\varphi_X\colon F(X[1]) \to F(X)[1]$, such that $(Fu, Fv, \varphi_X \circ Fw)$ is
 distinguished for each distinguished triangle $(u, v, w)$.
 
-In Lean: Mathlib's `Functor.IsHomological`. The triangulated functors are `Functor.CommShift`
-with `Functor.IsTriangulated`. Partial: only the homological functors are stated here. -/
+In Lean: Mathlib's `Functor.IsHomological`. The triangulated functors are `Functor.CommShift` with
+`Functor.IsTriangulated`.
+
+Partial: The triangulated functors are left out of the definition. In Mathlib they are
+`Functor.CommShift` with `Functor.IsTriangulated`. -/
 @[book "def:tria-homological"]
 abbrev IsHomologicalBook {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -137,8 +145,10 @@ functor with a right adjoint $G$. Then $G$ is a triangulated functor, with natur
 $\psi_T\colon G(T[1]) \to G(T)[1]$. The same holds for a left adjoint.
 
 In Lean: Mathlib's `Adjunction.isTriangulated_rightAdjoint` and
-`Adjunction.isTriangulated_leftAdjoint`. Partial: the shift isomorphisms of $G$ and their
-compatibility with the adjunction are assumed, as `Adjunction.CommShift`, and not built. -/
+`Adjunction.isTriangulated_leftAdjoint`.
+
+Partial: The construction of the shift isomorphisms of $G$ and their compatibility with the
+adjunction are left out. They are assumed as `Adjunction.CommShift`. -/
 @[book "thm:tria-adjoint"]
 theorem tria_adjoint {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -179,9 +189,10 @@ objects of $\mathcal{C}$. The functor $Q(f) = (1, f)$ is a localization of $\mat
 $S$, and $(s, f) = Q(f)Q(s)^{-1}$. $Q(f) = Q(g)$ exactly when $ft = gt$ for some $t \in S$. If
 $\mathcal{C}$ is additive, then so are $\mathcal{C}[S^{-1}]$ and $Q$.
 
-In Lean: Mathlib's `Localization.exists_rightFraction`, that each morphism of a localization is
-a roof, and `MorphismProperty.map_eq_iff_precomp`. Partial: the category of roofs is
-`Localization.Construction` in the left form, and the additive structure is left out. -/
+In Lean: Mathlib's `Localization.exists_rightFraction`, that each morphism of a localization is a
+roof, and `MorphismProperty.map_eq_iff_precomp`.
+
+Partial: The construction of the category of roofs and the additive structure are left out. -/
 @[book "thm:tria-fractions"]
 theorem tria_fractions {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W] [W.HasRightCalculusOfFractions]
@@ -198,9 +209,10 @@ isomorphisms and under the shifts $[1]$ and $[-1]$. If it contains the first two
 distinguished triangle, it also contains the third one. It is a thick subcategory if it also
 contains $X$ and $Y$ whenever it contains $X \oplus Y$.
 
-In Lean: Mathlib's `ObjectProperty.IsTriangulated`. Partial: Mathlib does not ask for the
-closure under isomorphisms, which is `ObjectProperty.IsClosedUnderIsomorphisms`, and thick
-subcategories are left out. -/
+In Lean: Mathlib's `ObjectProperty.IsTriangulated`.
+
+Partial: Thick subcategories are left out. Mathlib does not ask for the closure under
+isomorphisms, which is `ObjectProperty.IsClosedUnderIsomorphisms`. -/
 @[book "def:tria-thick"]
 abbrev IsTriangulatedSubcategoryBook {C : Type u} [Category.{v} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -216,7 +228,6 @@ $\mathcal{N}$.
 In Lean: Mathlib's `ObjectProperty.trW` for the class $S_{\mathcal{N}}$, with its instances of
 `HasLeftCalculusOfFractions` and `HasRightCalculusOfFractions`. Partial: only the first part is
 stated. -/
-@[book "thm:tria-verdier-quotient"]
 theorem tria_verdier_quotient {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
     (P : ObjectProperty C) [P.IsTriangulated] :

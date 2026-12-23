@@ -57,11 +57,11 @@ def IsMeroFunBook (f : X → ℂ) : Prop :=
 of a Riemann surface `X` is the set `ℳ(X)` of the meromorphic functions on `X` with the sum
 and the product of functions.
 
-In Lean: the subring of the germs of functions `X → ℂ` along the filter
-`Filter.codiscrete X` whose members are the germs of meromorphic functions. A germ along this
-filter is a function up to equality off a closed discrete set, which is how the values of a
-meromorphic function at its poles are ignored. This is partial: that the ring is a field is
-not proved here, and the definition does not need `X` to be compact. -/
+In Lean: the subring of the germs of functions `X → ℂ` along the filter `Filter.codiscrete X` whose
+members are the germs of meromorphic functions. A germ along this filter is a function up to
+equality off a closed discrete set, which is how the values of a meromorphic function at its poles
+are ignored. That the ring is a field is not proved here, and the definition does not need `X` to be
+compact. -/
 @[book "def:acrv-function-field"]
 def FunFieldBook : Subring (Germ (codiscrete X) ℂ) where
   carrier := {φ | ∃ f : X → ℂ, IsMeroFunBook X f ∧ (f : Germ (codiscrete X) ℂ) = φ}
@@ -110,9 +110,11 @@ noncomputable def hypClosureBook : MvPolynomial (Fin 3) ℂ :=
 `C: y²z³ = x⁵ - z⁵` of the curve `y² = x⁵ - 1` has one singular point, `q = (0 : 1 : 0)`.
 There is one point of `X` over it, and `δ_q = 4`.
 
-In Lean: a point `q` of `ℙ^2` is a zero of `F = y²z³ - x⁵ + z⁵` and of its three partial
-derivatives if and only if `q = (0 : 1 : 0)`. This is partial: the point of the surface over
-`q` and the number `δ_q = 4` are not stated, since they need the normalization. -/
+In Lean: a point `q` of `ℙ^2` is a zero of `F = y²z³ - x⁵ + z⁵` and of its three partial derivatives
+if and only if `q = (0 : 1 : 0)`.
+
+Partial: The point of the surface over `q` and the number `δ_q = 4` are left out, since they need
+the normalization. -/
 @[book "prop:acrv-hyperelliptic-closure"]
 theorem hyperelliptic_closure_book (q : Projectivization ℂ (Fin 3 → ℂ)) :
     (eval q.rep hypClosureBook = 0 ∧ ∀ i, eval q.rep (pderiv i hypClosureBook) = 0) ↔
@@ -185,9 +187,10 @@ def plainGenusBook (d : ℕ) (δs : List ℕ) : Except String ℤ :=
 
 /-- **Algorithm** (genus of a plane curve), its output.
 
-In Lean: `plainGenusBook d δs` returns `g` exactly when `d ≥ 1`,
-`g = (d - 1)(d - 2)/2 - ∑ δ_q` and `g ≥ 0`. This is partial: it states the arithmetic of the
-algorithm only; that `g` is the genus of the normalization is not stated here. -/
+In Lean: `plainGenusBook d δs` returns `g` exactly when `d ≥ 1`, `g = (d - 1)(d - 2)/2 - ∑ δ_q` and
+`g ≥ 0`. The statement is the arithmetic of the algorithm.
+
+Partial: That `g` is the genus of the normalization is left out. -/
 @[book "alg:acrv-genus"]
 theorem plainGenusBook_spec (d : ℕ) (δs : List ℕ) (g : ℤ) :
     plainGenusBook d δs = .ok g ↔

@@ -87,9 +87,10 @@ theorem csa_quaternion_maps_book {B : Type*} [Ring B] [Algebra k B] (a b : k) (u
 element `x` is a unit exactly when `N(x) ≠ 0`, and then `x^{-1} = N(x)^{-1} x̄`. 3. The algebra
 `(a, b)_k` is a division ring exactly when `N(x) = 0` only for `x = 0`.
 
-In Lean: partial. Part 1 on `ℍ[k,a,0,b]`, with `x̄ = star x` and `N(x) = x̄ x`, which is a
-scalar by `QuaternionAlgebra.star_mul_eq_coe`. Parts 2 and 3 are not stated. -/
-@[book "prop:csa-quaternion-norm"]
+In Lean: part 1 on `ℍ[k,a,0,b]`, with `x̄ = star x` and `N(x) = x̄ x`, which is a scalar by
+`QuaternionAlgebra.star_mul_eq_coe`.
+
+Partial: Parts 2 and 3 are left out. -/
 theorem csa_quaternion_norm_book {a b : k} (x y : ℍ[k,a,0,b]) :
     star (x * y) = star y * star x ∧ star (x * y) * (x * y) = star x * x * (star y * y) := by
   refine ⟨star_mul x y, ?_⟩
@@ -107,8 +108,10 @@ each `e_s e_t` is read from the table. 2. put `N(x) = x_0^2 - ax_1^2 - bx_2^2 + 
 check `x x̄ = N(x)` with step 1. 3. if `N(x) = 0`, stop: `x` is not a unit; else put
 `x^{-1} = N(x)^{-1} x̄`, check `xx^{-1} = x^{-1}x = 1`, and return.
 
-In Lean: partial. The product in coordinates on `ℍ[k,a,0,b]`, and `x̄ x = N(x)`, the scalar
-with coordinates `(N(x), 0, 0, 0)`. The inverse step is not stated. -/
+In Lean: the product in coordinates on `ℍ[k,a,0,b]`, and `x̄ x = N(x)`, the scalar with coordinates
+`(N(x), 0, 0, 0)`.
+
+Partial: The inverse step is left out. -/
 @[book "alg:csa-quaternion"]
 theorem csa_quaternion_book (a b x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃ : k) :
     (⟨x₀, x₁, x₂, x₃⟩ : ℍ[k,a,0,b]) * ⟨y₀, y₁, y₂, y₃⟩ =

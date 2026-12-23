@@ -41,10 +41,11 @@ $\theta_A = \bar\theta_A \circ \eta_A$ for all $A$. A total derived functor on t
 functor $\mathbf{L}F$ with $\varepsilon\colon \mathbf{L}F \circ Q \to F$, such that each
 $G \circ Q \to F$ factors through $\varepsilon$ in exactly one way.
 
-In Lean: the universal property as written, for a functor $L$ in place of $Q$, and Mathlib's
-class `Functor.IsRightDerivedFunctor`, which gives it by `tdrf_right` below when $L$ is a
-localization functor. Partial: the left version is Mathlib's `Functor.IsLeftDerivedFunctor` and
-is not restated. -/
+In Lean: the universal property as written, for a functor $L$ in place of $Q$, and Mathlib's class
+`Functor.IsRightDerivedFunctor`, which gives it by `tdrf_right` below when $L$ is a localization
+functor.
+
+Partial: The left version, Mathlib's `Functor.IsLeftDerivedFunctor`, is left out. -/
 @[book "def:tdrf-right"]
 def IsTotalRightDerivedBook {C : Type u₁} {D : Type u₂} {H : Type u₃} [Category.{v₁} C]
     [Category.{v₂} D] [Category.{v₃} H] (F : C ⥤ H) (L : C ⥤ D) (RF : D ⥤ H)
@@ -72,7 +73,6 @@ with its instances `IsRightDerivedFunctor` and `IsTriangulated`, and the isomorp
 bounded below complexes of injective objects. Partial: only the class of bounded below
 complexes of injective objects is treated, for an additive functor out of an abelian category
 with enough injective objects; the left version and the general adapted class are not stated. -/
-@[book "thm:tdrf-existence"]
 theorem tdrf_existence {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
     [Abelian C] [Abelian D] [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
     (F : C ⥤ D) [F.Additive] [EnoughInjectives C] :

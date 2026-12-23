@@ -53,11 +53,11 @@ noncomputable def walkPathBook (z : ℕ → ℝ) (n k : ℕ) : ℝ :=
 steps with the law `N(0, 1/n)`. The result has exactly the joint law of
 `(B_0, B_{1/n}, …, B_1)`.
 
-In Lean: the steps are `z_i / √n` with `z_i` uncorrelated of variance `1`. The covariance of
-the values at `j/n` and `k/n` is `min(j, k)/n`, and this is the covariance of a pre-Brownian
-motion `B` at the times `j/n` and `k/n`. This is partial: only the covariances are proved, and
-the equality of the joint laws is not stated. -/
-@[book "alg:bmc-random-walk"]
+In Lean: the steps are `z_i / √n` with `z_i` uncorrelated of variance `1`. The covariance of the
+values at `j/n` and `k/n` is `min(j, k)/n`, and this is the covariance of a pre-Brownian motion `B`
+at the times `j/n` and `k/n`.
+
+Partial: The equality of the joint laws is left out. Only the covariances are proved. -/
 theorem bmc_random_walk_book [IsProbabilityMeasure P] {z : ℕ → Ω → ℝ}
     (hz : ∀ i, MemLp (z i) 2 P) (hc : ∀ i l, cov[z i, z l; P] = if i = l then 1 else 0)
     (n j k : ℕ) :
@@ -164,11 +164,11 @@ noncomputable def levyGapBook (B : ℝ≥0 → Ω → ℝ) (s t : ℝ≥0) : Ω 
 `h`, the midpoint value is their mean plus an independent `N(0, h/4)` variable. After `n` levels
 the path is known at the times `k 2^{-n}`, with the exact joint law.
 
-In Lean: for a pre-Brownian motion `B` and `s ≤ t`, the gap `B_{(s+t)/2} - (B_s + B_t)/2` has
-the variance `(t - s)/4` and the covariance `0` with `B_s` and with `B_t`. This is partial:
-only these covariances are proved, and not the independence or the joint law after `n`
-levels. -/
-@[book "alg:bmc-levy"]
+In Lean: for a pre-Brownian motion `B` and `s ≤ t`, the gap `B_{(s+t)/2} - (B_s + B_t)/2` has the
+variance `(t - s)/4` and the covariance `0` with `B_s` and with `B_t`.
+
+Partial: The independence and the joint law after `n` levels are left out. Only these covariances
+are proved. -/
 theorem bmc_levy_book {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) {s t : ℝ≥0}
     (hst : s ≤ t) :
     cov[levyGapBook B s t, levyGapBook B s t; P] = ((t : ℝ) - s) / 4 ∧
@@ -288,10 +288,10 @@ imaginary parts of one discrete Fourier transform of length `2m`, since
 agree at all these times. So `n` terms at `m` times take of the order of `n + m log m`
 operations and not `nm`.
 
-In Lean: the sum `wienerFoldBook`, with the term `k` at the frequency `k mod 2m`, is the partial
-sum `wienerSumBook` at each time `j/m`. This is partial: the discrete Fourier transform and the
-count of the operations are not proved. -/
-@[book "alg:bmc-wiener"]
+In Lean: the sum `wienerFoldBook`, with the term `k` at the frequency `k mod 2m`, is the partial sum
+`wienerSumBook` at each time `j/m`.
+
+Partial: The discrete Fourier transform and the count of the operations are left out. -/
 theorem bmc_wiener_book (ξ : ℕ → ℝ) {m : ℕ} (hm : m ≠ 0) (n j : ℕ) :
     wienerFoldBook ξ n m j = wienerSumBook ξ n m j := by
   simp only [wienerFoldBook, wienerSumBook, sin_mod_book hm]

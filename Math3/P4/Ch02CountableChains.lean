@@ -184,8 +184,9 @@ and `q = 1 - p`. The walk on `ℤ` with `P(x, x + 1) = p` and `P(x, x - 1) = q` 
 `λ_1(x) = 1` and `λ_2(x) = (p/q)^x` are invariant measures, and neither is a multiple of the
 other.
 
-In Lean: partial. The two measures are invariant, and neither is a multiple of the other. The
-transience of the walk is not stated. -/
+In Lean: The two measures are invariant, and neither is a multiple of the other.
+
+Partial: The transience of the walk is left out. -/
 @[book "prop:cmc-transient-invariant"]
 theorem transient_invariant_book {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hp2 : p ≠ 1 / 2) :
     IsInvariantBook (walkBook p) (fun _ ↦ 1) ∧
@@ -300,9 +301,9 @@ and each `n ≥ 1`, `P_0(τ_0^+ > 2n) = binom(2n, n) 4^{-n}`, and
 `1/(2√n) ≤ binom(2n, n) 4^{-n} ≤ 1/√(2n + 1)`. In particular `m_0 = ∞`, and `0` is null
 recurrent.
 
-In Lean: partial. The two bounds on `binom(2n, n) 4^{-n}`, by induction on `n`. The law of the
-return time and the null recurrence of `0` are not stated. -/
-@[book "prop:cmc-srw-null"]
+In Lean: The two bounds on `binom(2n, n) 4^{-n}`, by induction on `n`.
+
+Partial: The law of the return time and the null recurrence of `0` are left out. -/
 theorem srw_null_book {n : ℕ} (hn : 1 ≤ n) :
     1 / (2 * √(n : ℝ)) ≤ (n.centralBinom : ℝ) / 4 ^ n ∧
       (n.centralBinom : ℝ) / 4 ^ n ≤ 1 / √(2 * n + 1) := by
@@ -362,10 +363,10 @@ theorem birthDeathWeightBook_balance {p q : ℕ → ℝ} (hq : ∀ k, 0 < q (k +
 The chain is positive recurrent if and only if `∑_k w_k < ∞`, and then
 `π(k) = w_k / ∑_j w_j`.
 
-In Lean: partial. Only the first part: under the conditions of the book, `q_0 = 0`, `p_k > 0`,
-`q_k > 0` for `k ≥ 1` and `p_k + q_k ≤ 1`, the weights are an invariant measure. The positive
-recurrence part is not stated. -/
-@[book "prop:cmc-birth-death"]
+In Lean: Only the first part: under the conditions of the book, `q_0 = 0`, `p_k > 0`, `q_k > 0` for
+`k ≥ 1` and `p_k + q_k ≤ 1`, the weights are an invariant measure.
+
+Partial: The part on positive recurrence is left out. -/
 theorem birth_death_book {p q : ℕ → ℝ} (hq0 : q 0 = 0) (hp : ∀ k, 0 < p k)
     (hq : ∀ k, 0 < q (k + 1)) (hpq : ∀ k, p k + q k ≤ 1) :
     IsInvariantBook (birthDeathBook p q) fun k ↦ ENNReal.ofReal (birthDeathWeightBook p q k) := by
@@ -421,10 +422,11 @@ theorem birth_death_book {p q : ℕ → ℝ} (hq0 : q 0 = 0) (hp : ∀ k, 0 < p 
 the weights beyond `K` is at most `T = w_K r / (1 - r)`, and the program returns `T / (W + T)`
 as a bound on the distance to the true law.
 
-In Lean: partial. `stationaryTruncatedBook` returns the law on `{0, …, K}` and the bound. It is
-a law (`sum_stationaryTruncatedBook`), and the tail of the weights is at most `T`
-(`tail_birthDeathWeightBook_le`). That `T / (W + T)` bounds the total variation distance is not
-stated. -/
+In Lean: `stationaryTruncatedBook` returns the law on `{0, …, K}` and the bound. It is a law
+(`sum_stationaryTruncatedBook`), and the tail of the weights is at most `T`
+(`tail_birthDeathWeightBook_le`).
+
+Partial: That `T / (W + T)` bounds the total variation distance is left out. -/
 @[book "alg:cmc-stationary-truncated"]
 noncomputable def stationaryTruncatedBook (p q : ℕ → ℝ) (K : ℕ) (r : ℝ) : (ℕ → ℝ) × ℝ :=
   let W := ∑ k ∈ range (K + 1), birthDeathWeightBook p q k

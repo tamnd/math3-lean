@@ -69,7 +69,6 @@ $R^iF \to R^iG$.
 In Lean: Mathlib's `Functor.isZero_rightDerived_obj_injective_succ` and
 `NatTrans.rightDerived`. Partial: parts (1) and (2) are left out; the isomorphism
 $R^0F \cong F$ is the Lean exercise of this chapter. -/
-@[book "prop:drvf-independent"]
 theorem drvf_independent [Abelian V] [HasInjectiveResolutions V] [Abelian W] (F G : V ⥤ W)
     [F.Additive] [G.Additive] :
     (∀ (A : V) [Injective A] (i : ℕ), IsZero ((F.rightDerived (i + 1)).obj A)) ∧
@@ -81,9 +80,12 @@ theorem drvf_independent [Abelian V] [HasInjectiveResolutions V] [Abelian W] (F 
 each $n$ there is an $m \geq n$ such that $M_k \to M_n$ and $M_m \to M_n$ have the same image
 for all $k \geq m$.
 
-In Lean: Mathlib's `Functor.IsMittagLeffler` for a functor from a cofiltered category to types,
-here for a tower indexed by `ℕᵒᵖ`. It asks for the inclusion of the images, which for a tower is
-the same condition. Partial: the tower is a tower of sets, not of modules. -/
+In Lean: Mathlib's `Functor.IsMittagLeffler` for a functor from a cofiltered category to types, here
+for a tower indexed by `ℕᵒᵖ`. It asks for the inclusion of the images, which for a tower is the same
+condition.
+
+Partial: The module structure of the tower is left out. The condition is stated for a tower of
+sets. -/
 @[book "def:drvf-mittag-leffler"]
 abbrev IsMittagLefflerBook (M : ℕᵒᵖ ⥤ Type u) : Prop :=
   M.IsMittagLeffler
@@ -116,8 +118,9 @@ $U$ the map $\mathcal{G}(U) \to \mathcal{H}(U)$ is onto. (2) If $\mathcal{G}$ is
 $\mathcal{H}$ is flasque.
 
 In Lean: Mathlib's `TopCat.Sheaf.IsFlasque.epi_of_shortExact` and
-`TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂`. Partial: part (3), that injective
-sheaves are flasque, is left out. -/
+`TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂`.
+
+Partial: Part (3), that injective sheaves are flasque, is left out. -/
 @[book "lem:drvf-flasque-sequence"]
 theorem drvf_flasque_sequence {X : TopCat.{u}}
     {S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{u} X)} (hS : S.ShortExact) [S.X₁.IsFlasque] :
@@ -132,8 +135,9 @@ $\cdots \to H^i(X, \mathcal{F}) \to H^i(U, \mathcal{F}) \oplus H^i(V, \mathcal{F
 H^i(U \cap V, \mathcal{F}) \xrightarrow{\delta} H^{i+1}(X, \mathcal{F}) \to \cdots$.
 
 In Lean: Mathlib's `GrothendieckTopology.MayerVietorisSquare.sequence_exact` for the square
-`Opens.mayerVietorisSquare U V`, with the space replaced by $U \cup V$. Partial:
-the formulas for the maps are left out. -/
+`Opens.mayerVietorisSquare U V`, with the space replaced by $U \cup V$.
+
+Partial: The formulas for the maps are left out. -/
 @[book "thm:drvf-mayer-vietoris"]
 theorem drvf_mayer_vietoris {X : Type u} [TopologicalSpace X]
     [HasExt.{w} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]

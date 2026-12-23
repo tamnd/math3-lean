@@ -63,7 +63,7 @@ dimension of its maximal tori.
 In Lean: the least `k` for which a maximal torus is isomorphic to `(S¹)ᵏ`; it is `0` if `G` has
 no maximal torus.
 
-Partial: that all maximal tori have this dimension is the conjugacy of maximal tori, which is not
+Partial: That all maximal tori have this dimension is the conjugacy of maximal tori, which is not
 stated here. -/
 @[book "def:mtor-rank"]
 noncomputable def rank (G : Type*) [Group G] [TopologicalSpace G] : ℕ :=

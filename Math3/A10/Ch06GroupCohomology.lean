@@ -66,11 +66,12 @@ noncomputable abbrev GroupHomologyBook {k G : Type u} [CommRing k] [Group G] (A 
 /-- **Bar resolution.** The complex $\cdots \to F_2 \to F_1 \to F_0 \to \mathbb{Z} \to 0$ is
 exact, and $F_n$ is a free $G$-module with the basis of all $[g_1 | \cdots | g_n]$.
 
-In Lean: Mathlib's `Rep.barResolution k G`, a projective resolution of the trivial
-representation $k$ whose terms are the free modules `Rep.free k G (Fin n → G)`: its augmentation
-is a quasi-isomorphism, which is the exactness, and its terms are projective. Partial: the
-terms are stated as projective, not as free with the basis above, and the formula for the
-differential is left out. -/
+In Lean: Mathlib's `Rep.barResolution k G`, a projective resolution of the trivial representation
+$k$ whose terms are the free modules `Rep.free k G (Fin n → G)`: its augmentation is a
+quasi-isomorphism, which is the exactness, and its terms are projective.
+
+Partial: That the terms are free with the basis above and the formula for the differential are
+left out. The terms are stated as projective. -/
 @[book "thm:grco-bar"]
 theorem grco_bar (k G : Type u) [CommRing k] [Group G] :
     QuasiIso (Rep.barResolution k G).π ∧
@@ -80,9 +81,10 @@ theorem grco_bar (k G : Type u) [CommRing k] [Group G] :
 /-- **The first homology group.** $H_1(G, \mathbb{Z}) \cong I_G/I_G^2 \cong G^{\mathrm{ab}}$,
 where $g - 1$ corresponds to the class of $g$.
 
-In Lean: Mathlib's `groupHomology.H1AddEquivOfIsTrivial`, which gives
-$H_1(G, A) \cong G^{\mathrm{ab}} \otimes_{\mathbb{Z}} A$ for a trivial representation $A$.
-Partial: the isomorphism with $I_G/I_G^2$ is left out. -/
+In Lean: Mathlib's `groupHomology.H1AddEquivOfIsTrivial`, which gives $H_1(G, A) \cong
+G^{\mathrm{ab}} \otimes_{\mathbb{Z}} A$ for a trivial representation $A$.
+
+Partial: The isomorphism with $I_G/I_G^2$ is left out. -/
 @[book "prop:grco-h1-homology"]
 theorem grco_h1_homology {k G : Type u} [CommRing k] [Group G] (A : Rep k G) [A.IsTrivial] :
     Nonempty (groupHomology.H1 A ≃+ (Additive (Group.Abelianization G)) ⊗[ℤ] A) :=
@@ -94,7 +96,8 @@ $A$ and $i \geq 1$, $H^{2i-1}(G, A) \cong {}_NA/(s-1)A$ and $H^{2i}(G, A) \cong 
 In Lean: Mathlib's `Rep.FiniteCyclicGroup.groupCohomologyIsoEven` and
 `Rep.FiniteCyclicGroup.groupCohomologyIsoOdd`, with the homology of the short complexes
 $A \xrightarrow{N} A \xrightarrow{s-1} A$ and $A \xrightarrow{s-1} A \xrightarrow{N} A$.
-Partial: the periodic resolution and the homology groups are left out. -/
+
+Partial: The periodic resolution and the homology groups are left out. -/
 @[book "thm:grco-cyclic"]
 theorem grco_cyclic {k G : Type u} [CommRing k] [CommGroup G] [Fintype G] (A : Rep k G) (g : G)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) (i : ℕ) [NeZero i] (he : Even i) (j : ℕ) (ho : Odd j) :
@@ -108,7 +111,8 @@ normal subgroup $A$ whose order and index are coprime. Then $A$ has a complement
 complements of $A$ are conjugate.
 
 In Lean: Mathlib's `Subgroup.exists_right_complement'_of_coprime`, for any normal subgroup.
-Partial: the conjugacy of the complements is left out. -/
+
+Partial: The conjugacy of the complements is left out. -/
 @[book "thm:grco-schur-zassenhaus"]
 theorem grco_schur_zassenhaus {E : Type u} [Group E] {A : Subgroup E} [A.Normal]
     (hA : Nat.Coprime (Nat.card A) A.index) : ∃ H : Subgroup E, Subgroup.IsComplement' A H :=
@@ -117,8 +121,9 @@ theorem grco_schur_zassenhaus {E : Type u} [Group E] {A : Subgroup E} [A.Normal]
 /-- **Shapiro's lemma.** Let $H$ be a subgroup of $G$, and let $B$ be an $H$-module. For all
 $n$, $H^n(G, \operatorname{Coind}_H^G B) \cong H^n(H, B)$.
 
-In Lean: Mathlib's `groupCohomology.coindIso`. Partial: the description by restriction and the
-statement for homology are left out. -/
+In Lean: Mathlib's `groupCohomology.coindIso`.
+
+Partial: The description by restriction and the statement for homology are left out. -/
 @[book "thm:grco-shapiro"]
 theorem grco_shapiro {k G : Type u} [CommRing k] [Group G] {H : Subgroup G} (B : Rep k H)
     (n : ℕ) : Nonempty (groupCohomology (Rep.coind H.subtype B) n ≅ groupCohomology B n) :=

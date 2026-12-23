@@ -95,8 +95,9 @@ algorithm are the product and the inverse in $\mathbb{Q}[x]/(f)$.
 
 In Lean: for `f` monic, the image of `mulModBook f u v` in `AdjoinRoot f` is the product of the
 images; for `f` monic and irreducible and `u ≠ 0` of degree less than `f`, the image of
-`invModBook f u` is the inverse of the image of `u`. Partial: the step that finds the minimal
-polynomial of an element is left out. -/
+`invModBook f u` is the inverse of the image of `u`.
+
+Partial: The step that finds the minimal polynomial of an element is left out. -/
 @[book "alg:nfld-arithmetic"]
 theorem arithmeticBook_spec {f : ℚ[X]} (hf : f.Monic) (hirr : Irreducible f) :
     (∀ u v : ℚ[X], AdjoinRoot.mk f ((arithmeticBook f).1 u v) =
@@ -158,9 +159,10 @@ $\alpha \in K$ is $\beta/m$ with $\beta \in \mathcal{O}_K$ and a positive intege
 element of $K$ that is integral over $\mathcal{O}_K$ is in $\mathcal{O}_K$. 4. Every nonzero
 ideal of $\mathcal{O}_K$ contains a positive integer.
 
-In Lean: the four parts, with `𝓞 K` for the ring of integers. Partial: the consequences that
-$K$ is the field of fractions and that $K = \mathbb{Q}(\theta)$ with $\theta \in \mathcal{O}_K$
-are left out. -/
+In Lean: the four parts, with `𝓞 K` for the ring of integers.
+
+Partial: The consequences that $K$ is the field of fractions and that $K = \mathbb{Q}(\theta)$
+with $\theta \in \mathcal{O}_K$ are left out. -/
 @[book "prop:nfld-fractions"]
 theorem integers_and_fractions :
     (∀ q : ℚ, IsIntegral ℤ (algebraMap ℚ K q) ↔ ∃ n : ℤ, (n : ℚ) = q) ∧
@@ -197,8 +199,9 @@ $\mathbb{C}$. For each $i$ there is exactly one embedding $\sigma_i$ of $K$ with
 $\sigma_i(\theta) = \theta_i$, and $\sigma_1, \dots, \sigma_n$ are all embeddings of $K$.
 
 In Lean: there are exactly `n` embeddings `K →+* ℂ`, and the values `σ θ` are the roots of the
-minimal polynomial of `θ` in `ℂ`. Partial: the distinctness of the roots and part 2 on the
-characteristic polynomial are left out. -/
+minimal polynomial of `θ` in `ℂ`.
+
+Partial: The distinctness of the roots and part 2 on the characteristic polynomial are left out. -/
 @[book "prop:nfld-embeddings"]
 theorem embeddings_card_and_roots (θ : K) :
     Fintype.card (K →+* ℂ) = finrank ℚ K ∧
@@ -303,7 +306,6 @@ integers of degree at most $n$ whose conjugates all have absolute value at most 
 In Lean: finitely many integers of `K` have all their conjugates of absolute value at most `B`.
 Partial: the integers lie in one fixed number field `K`, not among all algebraic integers of
 degree at most `n`. -/
-@[book "thm:nfld-bounded"]
 theorem finite_of_conjugates_le (B : ℝ) :
     {x : K | IsIntegral ℤ x ∧ ∀ σ : K →+* ℂ, ‖σ x‖ ≤ B}.Finite :=
   Embeddings.finite_of_norm_le K ℂ B
@@ -322,8 +324,9 @@ theorem kronecker {α : K} (h0 : α ≠ 0) (hα : IsIntegral ℤ α)
 $K$. 1. $\mu_K$ is a finite cyclic group under multiplication. Its order $w_K$ is even.
 
 In Lean: `μ_K` is the torsion subgroup of the units of `𝓞 K`, finite and cyclic, and its order
-`torsionOrder K` is even. Partial: part 2 on primitive roots and `φ(w_K) ∣ n`, and part 3 on
-real embeddings, are left out. -/
+`torsionOrder K` is even.
+
+Partial: Part 2 on primitive roots and `φ(w_K) ∣ n`, and part 3 on real embeddings, are left out. -/
 @[book "prop:nfld-roots-of-unity"]
 theorem roots_of_unity :
     Finite (Units.torsion K) ∧ IsCyclic (Units.torsion K) ∧ Even (Units.torsionOrder K) :=

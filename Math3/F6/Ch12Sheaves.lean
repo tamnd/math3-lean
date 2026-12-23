@@ -233,7 +233,7 @@ def opensPresheafCheckBook (O : Finset (Finset X)) (n : Finset X → ℕ)
 /-- The check of `alg:shv-presheaf` is true exactly when the stored maps satisfy the identity
 and composite laws of a presheaf on the listed open sets.
 
-Partial: the link to `TopCat.Presheaf` is left out. -/
+Partial: The link to `TopCat.Presheaf` is left out. -/
 @[book "alg:shv-presheaf"]
 theorem opensPresheafCheckBook_spec (O : Finset (Finset X)) (n : Finset X → ℕ)
     (res : ∀ U V : Finset X, Fin (n U) → Fin (n V)) :
@@ -267,7 +267,7 @@ def sheafCheckBook (O : Finset (Finset X)) (n : Finset X → ℕ)
 /-- The test of `alg:shv-check` is true exactly when, for each cover of each listed open set,
 the restriction map to the families is injective and each compatible family is in its image.
 
-Partial: the test of gluing by the count of the compatible families, and the link to
+Partial: The test of gluing by the count of the compatible families, and the link to
 `TopCat.Presheaf.IsSheaf`, are left out. -/
 @[book "alg:shv-check"]
 theorem sheafCheckBook_spec (O : Finset (Finset X)) (n : Finset X → ℕ)

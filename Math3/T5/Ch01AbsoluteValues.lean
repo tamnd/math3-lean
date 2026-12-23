@@ -76,9 +76,11 @@ def PlaceBook (K : Type*) [Field K] : Type _ :=
 characteristic $p > 0$ is nonarchimedean. (2) Let $K$ be an algebraic extension of a finite
 field. Then $K$ has only the trivial absolute value.
 
-In Lean: (1) for a normed field `K` of characteristic `p`, whose metric is then ultrametric,
-from `isUltrametricDist_iff_forall_norm_natCast_le_one`; (2) for a finite field. Partial: part
-(2) for infinite algebraic extensions and part (3) on archimedean fields are left out. -/
+In Lean: (1) for a normed field `K` of characteristic `p`, whose metric is then ultrametric, from
+`isUltrametricDist_iff_forall_norm_natCast_le_one`; (2) for a finite field.
+
+Partial: Part (2) for infinite algebraic extensions and part (3) on archimedean fields are left
+out. -/
 @[book "prop:labs-characteristic-p"]
 theorem labs_characteristic_p :
     (∀ (K : Type*) [NormedField K] (p : ℕ) [Fact p.Prime] [CharP K p], IsUltrametricDist K) ∧
@@ -108,9 +110,10 @@ open discs. (2) Two discs, open or closed, are disjoint, or one of them contains
 be disjoint discs. Then $\lvert a - b \rvert$ is the same number for all $a \in A$ and
 $b \in B$.
 
-In Lean: `K` is a normed field with an ultrametric distance, `D(a, r)` is `closedBall a r` and
-the open disc is `ball a r`, with `r > 0`. Partial: part (2) is stated for two closed or two
-open discs, and part (4) for two closed discs. -/
+In Lean: `K` is a normed field with an ultrametric distance, `D(a, r)` is `closedBall a r` and the
+open disc is `ball a r`, with `r > 0`.
+
+Partial: A closed disc with an open disc in part (2), and open discs in part (4), are left out. -/
 @[book "prop:labs-discs"]
 theorem labs_discs {K : Type*} [NormedField K] [IsUltrametricDist K] :
     (∀ (a b : K) (r : ℝ), b ∈ closedBall a r → closedBall b r = closedBall a r) ∧
@@ -196,8 +199,9 @@ abbrev ResidueFieldBook (K : Type*) [NormedField K] [IsUltrametricDist K] : Type
 group. Then either $\Gamma = a\mathbb{Z}$ for some $a \geq 0$, or $\Gamma$ is dense in
 $\mathbb{R}$.
 
-In Lean: from `AddSubgroup.dense_or_isCyclic`, with the generator taken to be `≥ 0`. Partial:
-the uniqueness of `a` is left out. -/
+In Lean: from `AddSubgroup.dense_or_isCyclic`, with the generator taken to be `≥ 0`.
+
+Partial: The uniqueness of `a` is left out. -/
 @[book "prop:labs-value-group"]
 theorem labs_value_group (Γ : AddSubgroup ℝ) :
     (∃ a : ℝ, 0 ≤ a ∧ Γ = AddSubgroup.zmultiples a) ∨ Dense (Γ : Set ℝ) := by
@@ -329,9 +333,11 @@ $a \in k^\times$. Then exactly one of the following holds: (1) $\lvert f \rvert$
 to $\lvert f \rvert_P$ for exactly one monic irreducible polynomial $P \in k[t]$; (2)
 $\lvert f \rvert$ is equivalent to $\lvert f \rvert_\infty$.
 
-In Lean: Mathlib's `RatFunc.valuation_isEquiv_infty_or_adic`, stated for a valuation `v` on
-`k(t)` that is trivial on `k`, with values in any ordered group. The monic irreducible `P` is a
-height one prime of `k[t]`. Partial: the residue fields are left out. -/
+In Lean: Mathlib's `RatFunc.valuation_isEquiv_infty_or_adic`, stated for a valuation `v` on `k(t)`
+that is trivial on `k`, with values in any ordered group. The monic irreducible `P` is a height one
+prime of `k[t]`.
+
+Partial: The residue fields are left out. -/
 @[book "thm:labs-rational-places"]
 theorem labs_rational_places {k Γ : Type*} [Field k] [LinearOrderedCommGroupWithZero Γ]
     [DecidableEq (RatFunc k)] (v : Valuation (RatFunc k) Γ) [v.IsNontrivial] [v.IsTrivialOn k] :
@@ -347,7 +353,6 @@ through the monic irreducible polynomials in $k[t]$.
 In Lean: for a polynomial `f ≠ 0`, where `ord_∞ f = -deg f`, the formula says that the degree
 of `f` is the sum of the degrees of its monic prime factors, counted with multiplicity
 (`normalizedFactors f`). Partial: the step to quotients `f = g / h` is left out. -/
-@[book "prop:labs-product-formula"]
 theorem labs_product_formula {k : Type*} [Field k] [DecidableEq k] {f : k[X]} (hf : f ≠ 0) :
     ((UniqueFactorizationMonoid.normalizedFactors f).map natDegree).sum = f.natDegree := by
   have hassoc := UniqueFactorizationMonoid.prod_normalizedFactors hf
@@ -361,8 +366,10 @@ $\lVert gh \rVert_r = \lVert g \rVert_r \lVert h \rVert_r$ and
 $\lVert g + h \rVert_r \leq \max(\lVert g \rVert_r, \lVert h \rVert_r)$ for all
 $g, h \in K[x]$. It extends the absolute value of $K$, and $\lVert x \rVert_r = r$.
 
-In Lean: `‖g‖_r` is Mathlib's `g.gaussNorm v r`, the largest `v (g i) * r ^ i`. Partial: the
-extension to `K(x)`, the bound in part (2) and the residue field in part (3) are left out. -/
+In Lean: `‖g‖_r` is Mathlib's `g.gaussNorm v r`, the largest `v (g i) * r ^ i`.
+
+Partial: The extension to `K(x)`, the bound in part (2) and the residue field in part (3) are
+left out. -/
 @[book "thm:labs-gauss-norm"]
 theorem labs_gauss_norm {K : Type*} [Field K] {v : AbsoluteValue K ℝ} (hna : IsNonarchimedean v)
     {r : ℝ} (hr : 0 < r) :

@@ -43,9 +43,11 @@ this holds at each $x \in X$. The morphism $f$ is a **flat morphism** if $\mathc
 flat over $S$. In this case we also call the fibres $X_s$, with $s \in S$, a **flat family**
 over $S$.
 
-In Lean: Mathlib's class `Flat f`; `Flat.iff_flat_stalkMap` says that it holds exactly when
-each map of stalks is flat. Partial: only the sheaf $\mathcal{O}_X$, not a sheaf of modules
-$\mathcal{F}$. -/
+In Lean: Mathlib's class `Flat f`; `Flat.iff_flat_stalkMap` says that it holds exactly when each map
+of stalks is flat.
+
+Partial: The flatness of a sheaf of modules ${F}$ is left out. The statement is for the sheaf
+${O}_X$. -/
 @[book "def:flm-flat"]
 abbrev FlatBook {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
   Flat f
@@ -59,7 +61,6 @@ $\mathcal{F}(U_i)$ is flat over $\mathcal{O}_S(V_i)$.
 
 In Lean: Mathlib's `HasRingHomProperty.iff_appLE` for `Flat`. Partial: only the sheaf
 $\mathcal{O}_X$, and only (1) and (2). -/
-@[book "prop:flm-affine"]
 theorem flm_affine {X S : Scheme.{u}} (f : X ⟶ S) :
     Flat f ↔ ∀ (V : S.affineOpens) (U : X.affineOpens) (e), (f.appLE V U e).hom.Flat :=
   HasRingHomProperty.iff_appLE (P := @Flat)
@@ -70,8 +71,10 @@ a morphism and $\mathcal{F}$ a quasi-coherent sheaf on $X$ that is flat over $S$
 morphism $T \to S$ the pullback of $\mathcal{F}$ to $X_T = X \times_S T$ is flat over $T$. In
 particular, if $X \to S$ is flat, then $X_T \to T$ is flat.
 
-In Lean: Mathlib's instances for `Flat`. Partial: flatness on the whole of $X$, not at a point,
-and only the sheaf $\mathcal{O}_X$. -/
+In Lean: Mathlib's instances for `Flat`.
+
+Partial: The version at one point and the version for a quasi-coherent sheaf ${F}$ are left out.
+The statement is for the sheaf ${O}_X$ on the whole of $X$. -/
 @[book "prop:flm-permanence"]
 theorem flm_permanence :
     (∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f], Flat f) ∧
@@ -107,9 +110,11 @@ $f : X \to S$ a morphism locally of finite type. Let $x \in X$ and $s = f(x)$. T
 smooth at $x$ if and only if $f$ is flat at $x$ and the fibre $X_s$ is smooth over the field
 $\kappa(s)$ at $x$. In this case the relative dimensions of $f$ and of $X_s$ at $x$ agree.
 
-In Lean: Mathlib's `Smooth.of_smooth_fiberToSpecResidueField`, the instance that smooth
-morphisms are flat, and the base change of smooth morphisms. Partial: on the whole of $X$, not
-at a point, and the relative dimensions are left out. -/
+In Lean: Mathlib's `Smooth.of_smooth_fiberToSpecResidueField`, the instance that smooth morphisms
+are flat, and the base change of smooth morphisms.
+
+Partial: The version at one point and the relative dimensions are left out. The statement is for
+the whole of $X$. -/
 @[book "thm:flm-smooth"]
 theorem flm_smooth {X S : Scheme.{u}} (f : X ⟶ S) [IsLocallyNoetherian S]
     [LocallyOfFiniteType f] :
@@ -133,7 +138,6 @@ $X_V \to V$ is smooth.
 
 In Lean: Mathlib's instances that smooth morphisms are flat and locally of finite
 presentation, with `Scheme.Hom.isOpenMap`. Partial: only (1), which holds over any base. -/
-@[book "cor:flm-smooth-locus"]
 theorem flm_smooth_locus {X S : Scheme.{u}} (f : X ⟶ S) [Smooth f] :
     Flat f ∧ IsOpenMap f :=
   ⟨inferInstance, f.isOpenMap⟩

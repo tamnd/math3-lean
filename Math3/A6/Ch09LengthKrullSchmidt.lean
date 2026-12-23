@@ -131,9 +131,10 @@ theorem compositionSeriesBook_factor_simple (s : CompositionSeries (Submodule R 
 composition series of `M` is equivalent to it. 2. Each strict chain `L_0 ⊃ ... ⊃ L_r` of
 submodules of `M` has `r ≤ n`, and we can add terms to it to get a composition series.
 
-In Lean: partial. Part 1, by `CompositionSeries.jordan_holder` and
-`JordanHolderLattice.Iso.linearEquiv`: the two series have the same length, and a bijection of
-the steps matches isomorphic factors. Part 2 is not stated. -/
+In Lean: part 1, by `CompositionSeries.jordan_holder` and `JordanHolderLattice.Iso.linearEquiv`: the
+two series have the same length, and a bijection of the steps matches isomorphic factors.
+
+Partial: Part 2 is left out. -/
 @[book "thm:flen-jordan-holder"]
 theorem jordan_holder_book (s₁ s₂ : CompositionSeriesBook R M) :
     s₁.1.length = s₂.1.length ∧ ∃ f : Fin s₁.1.length ≃ Fin s₂.1.length, ∀ i,
@@ -211,8 +212,10 @@ end Length
 2. `ℓ(D^n) = n`. So `D^m ≅ D^n` only when `m = n`, and a strict chain of subspaces of `D^n`
 has at most `n + 1` terms.
 
-In Lean: partial. Parts 1 and 2, and `D^m ≅ D^n` only when `m = n`, by `Module.length_eq_one`
-and `Module.length_eq_finrank`. The bound on chains is not stated. -/
+In Lean: parts 1 and 2, and `D^m ≅ D^n` only when `m = n`, by `Module.length_eq_one` and
+`Module.length_eq_finrank`.
+
+Partial: The bound on chains is left out. -/
 @[book "prop:flen-vector-space"]
 theorem vector_space_book (D : Type*) [DivisionRing D] :
     IsSimpleModule D D ∧ (∀ n : ℕ, Module.length D (Fin n → D) = n) ∧
@@ -232,8 +235,10 @@ variable {R : Type*} [Ring R] {M : Type*} [AddCommGroup M] [Module R M]
 There is an `n ≥ 0` with `M = ker f^n ⊕ f^n(M)`. Both summands are mapped into themselves by
 `f`. On `ker f^n`, `f` is nilpotent, and on `f^n(M)`, `f` is an automorphism.
 
-In Lean: partial. The splitting, by `LinearMap.eventually_isCompl_ker_pow_range_pow`, for a
-module that is Noetherian and Artinian. The two parts of `f` are not stated. -/
+In Lean: the splitting, by `LinearMap.eventually_isCompl_ker_pow_range_pow`, for a module that is
+Noetherian and Artinian.
+
+Partial: The statements on `f` on the two summands are left out. -/
 @[book "thm:flen-fitting"]
 theorem fitting_book [IsNoetherian R M] [IsArtinian R M] (f : Module.End R M) :
     ∃ n : ℕ, IsCompl (LinearMap.ker (f ^ n)) (LinearMap.range (f ^ n)) :=
@@ -246,7 +251,6 @@ splitting, and bases of `ker A^n` and `A^n(ℚ^d)`. 1. `P ← I`, `r_0 ← d`, `
 
 In Lean: partial. The output exists: there is an `n` with `ℚ^d = ker A^n ⊕ A^n(ℚ^d)`, as in
 `fitting_book`. The loop on ranks is not stated. -/
-@[book "alg:flen-fitting"]
 theorem fitting_algorithm_book {d : ℕ} (A : Matrix (Fin d) (Fin d) ℚ) :
     ∃ n : ℕ, IsCompl (LinearMap.ker (Matrix.toLin' A ^ n))
       (LinearMap.range (Matrix.toLin' A ^ n)) :=

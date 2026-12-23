@@ -218,11 +218,12 @@ tolerance count as `0`. The cost is about `n^3/6` multiplications. `Factor` retu
 triangular `L` with `L Lᵀ = K` for a symmetric positive semidefinite `K`. A pivot of size at
 most `tol` counts as `0` and gives a zero column.
 
-In Lean: the entries of `L` are `factorEntryBook K tol i j`, by the recursion of the loop, and
-the value is `none` when `Factor` returns its error. `factorBook_spec` shows that `L` is lower
-triangular with a nonnegative diagonal. This is partial: `L Lᵀ = K` is not proved. With the
-square root of `K` in place of `L`, the law of `m + √K z` is `N(m, K)` by
-`gaussian_sample_book` of Chapter 1. -/
+In Lean: the entries of `L` are `factorEntryBook K tol i j`, by the recursion of the loop, and the
+value is `none` when `Factor` returns its error. `factorBook_spec` shows that `L` is lower
+triangular with a nonnegative diagonal. With the square root of `K` in place of `L`, the law of
+`m + √K z` is `N(m, K)` by `gaussian_sample_book` of Chapter 1.
+
+Partial: The identity `L Lᵀ = K` is left out. -/
 @[book "alg:gpr-sample"]
 noncomputable def factorBook (K : ℕ → ℕ → ℝ) (tol : ℝ) (n : ℕ) :
     Option (Matrix (Fin n) (Fin n) ℝ) :=
@@ -276,7 +277,9 @@ then `E[(X_s - X_t)^2] → 0` as `s → t`, for each `t`. Conversely, if this ho
 then `K` is continuous on `T × T`.
 
 In Lean: `T` is any topological space, and `K(s, t)` is `cov[X s, X t; P]`. The first part is
-`variogram_book`. This is partial: the converse is not proved. -/
+`variogram_book`.
+
+Partial: The converse is left out. -/
 @[book "lem:gpr-mean-square"]
 theorem gpr_mean_square_book [TopologicalSpace T] {X : T → Ω → ℝ} (hX : ∀ t, MemLp (X t) 2 P)
     (hc : ∀ t, P[X t] = 0) :
@@ -332,8 +335,9 @@ def IsWeaklyStationaryBook (X : ℝ → Ω → ℝ) (P : Measure Ω) : Prop :=
 /-- **Proposition (strict and weak stationarity).** 1. A stationary process with
 `E[X_t^2] < ∞` is weakly stationary. 2. A weakly stationary Gaussian process is stationary.
 
-In Lean: part 1, with `r(u) = Cov(X_0, X_u)`. This is partial: part 2 is not proved. -/
-@[book "prop:gpr-stationary"]
+In Lean: part 1, with `r(u) = Cov(X_0, X_u)`.
+
+Partial: Part 2, on Gaussian processes, is left out. -/
 theorem gpr_stationary_book {X : ℝ → Ω → ℝ} (hS : IsStationaryBook X P)
     (hX : ∀ t, MemLp (X t) 2 P) : IsWeaklyStationaryBook X P := by
   refine ⟨hX, ⟨P[X 0], fun t ↦ ?_⟩, ⟨fun u ↦ cov[X 0, X u; P], fun s t ↦ ?_⟩⟩
@@ -394,8 +398,8 @@ surely its paths are continuous. 2. Let `X` be an Ornstein-Uhlenbeck process on 
 `W ∼ N(0, σ^2 (1 - e^{-2 λ h}))` independent of `F_s`, so `X` has the Markov property.
 
 In Lean: part 1 for a pre-Brownian motion `B`, which is the law part of a Brownian motion.
-This is partial: the continuity of the paths and part 2 are not proved. -/
-@[book "prop:gpr-ou-time-change"]
+
+Partial: The continuity of the paths and part 2 are left out. -/
 theorem gpr_ou_time_change_book {σ rate : ℝ} (hσ : 0 < σ) (hr : 0 < rate)
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) :
     IsOUBook σ rate
@@ -458,9 +462,9 @@ and `X_t = B_t - t B_1` for `0 ≤ t ≤ 1`. 1. `X` is a Brownian bridge, and it
 converges weakly to the law of `(X_{t_1}, …, X_{t_n})` as `ε → 0`.
 
 In Lean: part 1 for a pre-Brownian motion `B`: `X` is a centered Gaussian process with the
-covariance `min(s, t) - st`, and `X` is independent of `B_1`. This is partial: the continuity
-of the paths and parts 2 and 3 are not proved. -/
-@[book "prop:gpr-bridge"]
+covariance `min(s, t) - st`, and `X` is independent of `B_1`.
+
+Partial: The continuity of the paths and parts 2 and 3 are left out. -/
 theorem gpr_bridge_book {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) :
     IsGaussianProcess (bridgeOfBook B) P ∧ (∀ t, P[bridgeOfBook B t] = 0) ∧
       (∀ s t, cov[bridgeOfBook B s, bridgeOfBook B t; P] = min (s : ℝ) t - s * t) ∧
@@ -551,9 +555,9 @@ has the same finite-dimensional distributions as `X`. So has `(c^{-H} X_{ct})_{t
 increments `X_1 - X_0` and `X_{n+1} - X_n` is `((n+1)^{2H} - 2 n^{2H} + (n-1)^{2H}) / 2`,
 which is positive for `H > 1/2`, zero for `H = 1/2` and negative for `H < 1/2`.
 
-In Lean: part 3. The sign is proved for each real `n ≥ 1`. This is partial: parts 1 and 2 are
-not proved. -/
-@[book "prop:gpr-fbm"]
+In Lean: part 3. The sign is proved for each real `n ≥ 1`.
+
+Partial: Parts 1 and 2 are left out. -/
 theorem gpr_fbm_book :
     (∀ s t, fbmCovBook (1 / 2) s t = min (s : ℝ) t) ∧
     (∀ {H : ℝ} {X : ℝ≥0 → Ω → ℝ}, IsFBMBook H X P → ∀ n : ℕ, 1 ≤ n →
@@ -616,9 +620,10 @@ costs about `n^3/6` multiplications. Then each mean costs `n` and each variance 
 The code is for `m = 0`: with `c_i = k(s, t_i)`, the mean is `∑ c_i α_i`, where `A α = y`, and
 the variance is `k(s, s) - ∑ w_i^2`, where `w` is the forward solution of `L w = c`.
 
-In Lean: `posteriorBook k t n L α s` is the pair (mean, variance), and `forwardBook_spec`
-shows that `w` solves `L w = c`. This is partial: that the pair is the conditional mean and
-variance of `X_s` is not proved. -/
+In Lean: `posteriorBook k t n L α s` is the pair (mean, variance), and `forwardBook_spec` shows that
+`w` solves `L w = c`.
+
+Partial: That the pair is the conditional mean and variance of `X_s` is left out. -/
 @[book "alg:gpr-posterior"]
 noncomputable def posteriorBook (k : ℝ → ℝ → ℝ) (t : ℕ → ℝ) (n : ℕ) (L : ℕ → ℕ → ℝ)
     (α : ℕ → ℝ) (s : ℝ) : ℝ × ℝ :=

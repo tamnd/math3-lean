@@ -72,9 +72,9 @@ def IsRestrictedRoot (a : Submodule ℝ g) (α : Module.Dual ℝ a) : Prop :=
 
 In Lean: the largest dimension of an abelian subspace of `𝔭`, for the Cartan involution `θ`.
 
-Partial: that each maximal abelian subspace `𝔞` of `𝔭` has this dimension, and that it does
-not depend on `θ`, is the conjugacy of these subspaces and of the Cartan involutions, which is
-not stated here. -/
+Partial: That each maximal abelian subspace `𝔞` of `𝔭` has this dimension, and that it does not
+depend on `θ`, is the conjugacy of these subspaces and of the Cartan involutions, which is not
+stated here. -/
 @[book "def:ncss-real-rank"]
 noncomputable def realRank (θ : g ≃ₗ⁅ℝ⁆ g) : ℕ :=
   sSup {d : ℕ | ∃ a : Submodule ℝ g, a ≤ cartanP θ ∧ (∀ X ∈ a, ∀ Y ∈ a, ⁅X, Y⁆ = 0) ∧

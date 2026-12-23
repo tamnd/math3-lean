@@ -58,8 +58,9 @@ ideal of a $k$-algebra $A$. The map $G(A) \to \prod_i G(A_{a_i})$ is injective. 
 the set of the families with $\xi_i = \xi_j$ in $G(A_{a_ia_j})$ for all $i, j$.
 
 In Lean: Mathlib's `Presieve.IsSheaf` for the big Zariski topology `Scheme.zariskiTopology`.
-Partial: only functors on all schemes, that is $S = \operatorname{Spec} \mathbb{Z}$; the form
-on $k$-algebras is left out. -/
+
+Partial: The form on $k$-algebras is left out, and so are functors on $S$-schemes for a base
+other than $S = \operatorname{Spec} {Z}$. -/
 @[book "def:fop-sheaf"]
 abbrev IsZariskiSheafBook (F : Scheme.{u}ᵒᵖ ⥤ Type u) : Prop :=
   Presieve.IsSheaf Scheme.zariskiTopology F
@@ -70,8 +71,10 @@ $u : F \to G$ be a natural transformation of Zariski sheaves on $S$-schemes. If 
 bijective on $T$ for all affine schemes $T$, then it is bijective for all $T$.
 
 In Lean: Mathlib's instance that `Scheme.zariskiTopology` is subcanonical, with
-`GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable`. Partial: only the first
-sentence of (1), for $S = \operatorname{Spec} \mathbb{Z}$. -/
+`GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable`.
+
+Partial: Part (2) and the second sentence of (1) are left out. The statement is for
+$S = \operatorname{Spec} {Z}$. -/
 @[book "prop:fop-sheaf"]
 theorem fop_sheaf (X : Scheme.{u}) :
     Presieve.IsSheaf Scheme.zariskiTopology (yoneda.obj X) :=
@@ -82,10 +85,12 @@ $F_i$ ($i \in I$) be open subfunctors that cover $F$. If each $F_i$ is represent
 $S$-scheme $X_i$, then $F$ is represented by an $S$-scheme $X$. The $X_i$ are open subschemes
 of $X$ that cover $X$, and $X_i \cap X_j$ represents the subfunctor $F_i \cap F_j$.
 
-In Lean: Mathlib's `Scheme.LocalRepresentability.isRepresentable`. There the open subfunctors
-are maps `yoneda.obj (X i) ⟶ F` that are open immersions after each base change to a scheme,
-and the cover is the local surjectivity of their sum. Partial: only
-$S = \operatorname{Spec} \mathbb{Z}$, and the last sentence is left out. -/
+In Lean: Mathlib's `Scheme.LocalRepresentability.isRepresentable`. There the open subfunctors are
+maps `yoneda.obj (X i) ⟶ F` that are open immersions after each base change to a scheme, and the
+cover is the local surjectivity of their sum.
+
+Partial: The last sentence, on the cover of $X$ by the $X_i$, is left out. The statement is for
+$S = \operatorname{Spec} {Z}$. -/
 @[book "thm:fop-representable"]
 theorem fop_representable (F : Sheaf Scheme.zariskiTopology.{u} (Type u)) {ι : Type u}
     {X : ι → Scheme.{u}} (f : (i : ι) → yoneda.obj (X i) ⟶ F.1)
@@ -102,10 +107,11 @@ Let $\operatorname{Gr}(r, n)(T)$ be the set of these submodules. A morphism $g :
 sends $\mathcal{W}$ to $g^\ast\mathcal{W}$. The **Grassmannian scheme** $\operatorname{Gr}(r,
 n)$ is the scheme that represents this functor.
 
-In Lean: Mathlib's `Module.Grassmannian.functor` for `ℤ` and the module `Fin n → ℤ`. It sends
-a ring `A` to the submodules of `Aⁿ` whose quotient is finite, projective and of rank `n - r`
-at each prime, which are the submodules that are locally direct summands of rank `r`.
-Partial: only the values on affine schemes; Mathlib has no Grassmannian scheme. -/
+In Lean: Mathlib's `Module.Grassmannian.functor` for `ℤ` and the module `Fin n → ℤ`. It sends a ring
+`A` to the submodules of `Aⁿ` whose quotient is finite, projective and of rank `n - r` at each
+prime, which are the submodules that are locally direct summands of rank `r`.
+
+Partial: The values on schemes that are not affine and the Grassmannian scheme are left out. -/
 @[book "def:fop-grassmannian"]
 abbrev GrassmannianBook (r n : ℕ) : CommAlgCat.{u} ℤ ⥤ Type u :=
   Module.Grassmannian.functor (R := ℤ) (M := Fin n → ℤ) (n - r)
@@ -115,8 +121,10 @@ $x$ is the set $T_xF = \{ v \in F(k[\varepsilon]) : v \mapsto x \text{ under } \
 \mapsto 0 \}$.
 
 In Lean: a subtype of `F.obj` of the dual numbers `DualNumber k`, with the map
-`TrivSqZeroExt.fstHom` that sends $\varepsilon$ to $0$. Partial: for a functor on all rings,
-not on $k$-algebras. -/
+`TrivSqZeroExt.fstHom` that sends $\varepsilon$ to $0$.
+
+Partial: Functors that are given only on $k$-algebras are left out. The definition is for a
+functor on all rings. -/
 @[book "def:fop-tangent"]
 abbrev TangentBook {k : CommRingCat.{u}} (F : CommRingCat.{u} ⥤ Type v) (x : F.obj k) :
     Type v :=
@@ -142,7 +150,6 @@ $S = \operatorname{Spec} k$.
 
 In Lean: Mathlib's subgroup `rootsOfUnity n A` of the units of `A`. Partial: only the group
 $\mu_n(A)$ of points with values in a ring, not the scheme. -/
-@[book "def:fop-mu"]
 abbrev MuBook (n : ℕ) (A : Type u) [CommRing A] : Subgroup Aˣ :=
   rootsOfUnity n A
 

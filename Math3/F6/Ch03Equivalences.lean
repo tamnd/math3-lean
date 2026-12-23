@@ -409,7 +409,7 @@ def skeletonKeepBook {C : Type u} [Category.{v} C] (num : C → ℕ) : ObjectPro
 /-- For a finite category and an injective numbering, the kept objects form a skeleton in the
 sense of `IsSkeletonBook`, and the inclusion of the full subcategory is an equivalence.
 
-Partial: the new numbering of the kept morphisms is left out. -/
+Partial: The new numbering of the kept morphisms is left out. -/
 @[book "alg:eqv-skeleton"]
 theorem skeletonKeepBook_spec {C : Type u} [Category.{v} C] [Finite C] {num : C → ℕ}
     (hnum : Function.Injective num) :
@@ -441,7 +441,7 @@ def preimageBook {m n : ℕ} (f : Fin m → Fin n) (S : Finset (Fin n)) : Finset
 
 /-- The output is the inverse image `f ⁻¹' S`.
 
-Partial: the coding of subsets as bit masks from `0` to `2^n - 1` is left out. -/
+Partial: The coding of subsets as bit masks from `0` to `2^n - 1` is left out. -/
 @[book "alg:eqv-boolean"]
 theorem preimageBook_spec {m n : ℕ} (f : Fin m → Fin n) (S : Finset (Fin n)) :
     (preimageBook f S : Set (Fin m)) = f ⁻¹' S := by

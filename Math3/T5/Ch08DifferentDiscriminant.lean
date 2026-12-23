@@ -62,8 +62,7 @@ $r = \bigl\lfloor \frac{m + d(L/K)}e \bigr\rfloor$.
 In Lean: for Dedekind domains `A`, `B`, `C` in the place of the rings of integers of $K$,
 $L$, $M$. From Mathlib's `differentIdeal_eq_differentIdeal_mul_differentIdeal`.
 
-Partial: only the tower rule for the different in (2). -/
-@[book "prop:ldif-rules"]
+Partial: Parts (1) and (3) and the rule for the discriminants in (2) are left out. -/
 theorem ldif_rules (A B C : Type*) [CommRing A] [CommRing B] [CommRing C]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsDedekindDomain C]
     [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
@@ -82,8 +81,7 @@ In Lean: `B` is the integral closure of `A` in `L`, and `A` has the field of fra
 The minimal polynomial is taken over `A`, which has the same derivative. From Mathlib's
 `aeval_derivative_mem_differentIdeal`.
 
-Partial: only (1). -/
-@[book "prop:ldif-derivative"]
+Partial: Part (2) is left out. -/
 theorem ldif_derivative (A K L B : Type*) [CommRing A] [Field K] [CommRing B] [Field L]
     [Algebra A K] [Algebra B L] [Algebra A B] [Algebra K L] [Algebra A L]
     [IsScalarTower A K L] [IsScalarTower A B L] [IsDomain A] [IsFractionRing A K]
@@ -100,7 +98,7 @@ In Lean: for each nonzero prime `P` of a Dedekind domain `B` over `A`, the prime
 divide the different if and only if `B` is unramified over `A` at `P`. From Mathlib's
 `not_dvd_differentIdeal_iff`.
 
-Partial: only the first two statements, and the discriminant is left out. -/
+Partial: The statement on the discriminant is left out. -/
 @[book "thm:ldif-unramified"]
 theorem ldif_unramified (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsTorsionFree A B] [Module.Finite A B]
@@ -117,7 +115,6 @@ $\mathfrak{p}$ of `A`, then $P^{e - 1}$ divides the different. From Mathlib's
 `pow_sub_one_dvd_differentIdeal`.
 
 Partial: only the lower bound $d(L/K) \geq e - 1$, which holds in both cases. -/
-@[book "thm:ldif-exponent"]
 theorem ldif_exponent (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsTorsionFree A B] [Module.Finite A B]
     [Algebra.IsSeparable (FractionRing A) (FractionRing B)] {p : Ideal A} [p.IsMaximal]

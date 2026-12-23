@@ -38,7 +38,6 @@ In Lean: Mathlib's `groupCohomology.H1InfRes`, the short complex
 $H^1(G/N, A^N) \to H^1(G, A) \to H^1(N, A)$, with `H1InfRes_exact` and the instance that the
 inflation is a monomorphism. Partial: only the case $n = 1$ and its first three terms, and the
 image of the restriction in the invariants of $Q$ is not stated. -/
-@[book "cor:grss-inflation-restriction"]
 theorem grss_inflation_restriction {k G : Type u} [CommRing k] [Group G] (A : Rep k G)
     (S : Subgroup G) [S.Normal] :
     Mono (H1InfRes A S).f ∧ (H1InfRes A S).Exact :=

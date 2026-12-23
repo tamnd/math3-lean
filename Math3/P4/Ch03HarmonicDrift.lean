@@ -95,12 +95,11 @@ noncomputable def minimalSolutionBook (P : S → S → ℝ≥0∞) (A : Set S) (
 on `S \ A`. If `w : S → [0, ∞]` satisfies `w ≥ φ` on `A` and `w ≥ c + Pw` on `S \ A`, then
 `w ≥ u` on `S`.
 
-In Lean: partial. Here `u` is `minimalSolutionBook`, the least fixed point of `costOpBook` in
-the complete lattice `S → [0, ∞]`. It solves the system, and it lies below each
-supersolution `w`. That it is the mean cost `E_x[∑_{k < τ_A} c(X_k) + φ(X_{τ_A})]` is not
-stated. The functions `c` and `φ` are given on all of `S`, and only their values off `A` and on
-`A` count. -/
-@[book "thm:drift-minimal-solution"]
+In Lean: Here `u` is `minimalSolutionBook`, the least fixed point of `costOpBook` in the complete
+lattice `S → [0, ∞]`. It solves the system, and it lies below each supersolution `w`. The functions
+`c` and `φ` are given on all of `S`, and only their values off `A` and on `A` count.
+
+Partial: That `u` is the mean cost `E_x[∑_{k < τ_A} c(X_k) + φ(X_{τ_A})]` is left out. -/
 theorem minimal_solution_book (P : S → S → ℝ≥0∞) (A : Set S) (c φ : S → ℝ≥0∞) :
     (∀ x ∈ A, minimalSolutionBook P A c φ x = φ x) ∧
       (∀ x ∉ A, minimalSolutionBook P A c φ x =
@@ -127,11 +126,13 @@ theorem minimal_solution_book (P : S → S → ℝ≥0∞) (A : Set S) (c φ : S
 `ε > 0`, and suppose that `PV(x) ≤ V(x) - ε` for `x ∉ F` and `PV(x) < ∞` for `x ∈ F`. Then
 `E_x[τ_F] ≤ V(x) / ε` for each `x ∈ S`. If `P` is irreducible, then it is positive recurrent.
 
-In Lean: partial. The mean time `E_x[τ_F]` is the minimal solution with `A = F`, `φ = 0` and
+In Lean: In the book the mean time `E_x[τ_F]` is the minimal solution with `A = F`, `φ = 0` and
 `c = 1` (`thm:drift-minimal-solution`), and the bound is proved for this minimal solution: the
 function `V / ε` is a supersolution. The bound needs only the condition off `F`, written
-`PV(x) + ε ≤ V(x)`. The identity with `E_x[τ_F]` and the positive recurrence are not stated. -/
-@[book "thm:drift-foster"]
+`PV(x) + ε ≤ V(x)`.
+
+Partial: The identity of the minimal solution with `E_x[τ_F]` and the positive recurrence are left
+out. -/
 theorem foster_book (P : S → S → ℝ≥0∞) (F : Set S) (V : S → ℝ≥0∞) {ε : ℝ≥0∞} (hε : ε ≠ 0)
     (hε' : ε ≠ ⊤) (hV : ∀ x ∉ F, ∑' y, P x y * V y + ε ≤ V x) (x : S) :
     minimalSolutionBook P F 1 0 x ≤ V x / ε := by
@@ -192,9 +193,10 @@ theorem hitCoeffBook_fst_mem {up : ℕ → ℝ} (hup : ∀ x, 1 ≤ x → 0 < up
 by elimination. The probability to hit `0` from `x` lies between `h[x]` and
 `h[x] + (1 - h[x]) ψ(N)`.
 
-In Lean: partial. `hitCoeffBook` and `hitZeroBook` are the two loops of the program, and the
-result solves the system: `h[0] = 1`, `h[N] = 0`, and the equation at each `x` with
-`1 ≤ x < N`. The bounds on the probability to hit `0` are not stated. -/
+In Lean: `hitCoeffBook` and `hitZeroBook` are the two loops of the program, and the result solves
+the system: `h[0] = 1`, `h[N] = 0`, and the equation at each `x` with `1 ≤ x < N`.
+
+Partial: The bounds on the probability to hit `0` are left out. -/
 @[book "alg:drift-hitting"]
 theorem hit_zero_book {up : ℕ → ℝ} (hup : ∀ x, 1 ≤ x → 0 < up x ∧ up x < 1) {N : ℕ}
     (hN : 1 ≤ N) :

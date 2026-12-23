@@ -98,9 +98,10 @@ presentation. If $Y$ is Noetherian and $f$ is of finite type, then $X$ is Noethe
 
 In Lean: Mathlib's instances for `LocallyOfFiniteType` and `LocallyOfFinitePresentation`, with
 `locallyOfFiniteType_of_comp` and `LocallyOfFinitePresentation.iff_locallyOfFiniteType`.
-Partial: only "locally of finite type" and "locally of finite presentation" in (1), the
-locality on the target is left out, and in (4) only that $f$ is locally of finite
-presentation. -/
+
+Partial: The locality on the target is left out, and in (1) the versions with "of finite type"
+and "of finite presentation". In (4) the statements that $X$ is locally Noetherian or Noetherian
+are left out. -/
 @[book "prop:mph-finite-type-permanence"]
 theorem mph_finite_type_permanence :
     (MorphismProperty.IsMultiplicative @LocallyOfFiniteType.{u} ∧
@@ -128,9 +129,12 @@ theorem mph_finite_type_permanence :
 morphism of finite type. If $C \subseteq X$ is constructible, then $f(C)$ is constructible in
 $Y$. In particular $f(X)$ is constructible.
 
-In Lean: Mathlib's `Scheme.Hom.isConstructible_image`. Partial: Mathlib asks for a quasi-compact
-morphism locally of finite presentation to a quasi-compact and quasi-separated scheme. Over a
-Noetherian scheme a morphism of finite type has these properties, and this step is left out. -/
+In Lean: Mathlib's `Scheme.Hom.isConstructible_image`.
+
+Partial: The step from a morphism of finite type to a Noetherian scheme is left out. Mathlib asks
+for a quasi-compact morphism locally of finite presentation to a quasi-compact and
+quasi-separated scheme, and a morphism of finite type to a Noetherian scheme has these
+properties. -/
 @[book "thm:mph-chevalley"]
 theorem mph_chevalley {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFinitePresentation f]
     [QuasiCompact f] [CompactSpace Y] [QuasiSeparatedSpace Y] {C : Set X}
@@ -153,8 +157,9 @@ change. Quasi-finite morphisms are kept under composition. (3) A morphism is fin
 when it is integral and of finite type.
 
 In Lean: Mathlib's instances for `IsFinite` and `IsIntegralHom`, and
-`IsFinite.iff_isIntegralHom_and_locallyOfFiniteType`. Partial: part (1) and the quasi-finite
-morphisms are left out. -/
+`IsFinite.iff_isIntegralHom_and_locallyOfFiniteType`.
+
+Partial: Part (1) and the quasi-finite morphisms are left out. -/
 @[book "prop:mph-finite-local"]
 theorem mph_finite_local :
     (MorphismProperty.IsMultiplicative @IsFinite ∧
@@ -170,7 +175,8 @@ closed in $Y$ for each closed subset $Z$ of $X$. (2) If $f$ is finite, then $f$ 
 with a bound on the number of points of the fibres.
 
 In Lean: an integral morphism is universally closed in Mathlib, so `f.isClosedMap` applies.
-Partial: part (2) is left out. -/
+
+Partial: Part (2) is left out. -/
 @[book "prop:mph-finite-closed"]
 theorem mph_finite_closed {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f] :
     IsClosedMap f.base :=
@@ -181,8 +187,9 @@ for which there is a chain $Z_0 \subsetneq \dots \subsetneq Z_n$ of irreducible 
 We put $\dim\varnothing = -\infty$. The **codimension of a closed subset** is defined with
 chains that start at $Z$.
 
-In Lean: Mathlib's `topologicalKrullDim` of the space, with values in `WithBot ℕ∞`. Partial: the
-codimension is left out. -/
+In Lean: Mathlib's `topologicalKrullDim` of the space, with values in `WithBot ℕ∞`.
+
+Partial: The codimension is left out. -/
 @[book "def:mph-dimension"]
 noncomputable abbrev DimensionBook (X : Scheme.{u}) : WithBot ℕ∞ :=
   topologicalKrullDim X

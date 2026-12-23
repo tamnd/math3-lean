@@ -173,11 +173,11 @@ theorem gaussian_consistent_book (m : T → ℝ) (K : T → T → ℝ)
 Cholesky factor `L` with `L Lᵀ = K`, and returns `m + L z` for a vector `z` of independent
 standard normal values.
 
-In Lean: partial. With the square root `√K` of Mathlib's `CFC.sqrt` in place of the Cholesky
-factor, the law of `m + √K z` for `z` with the law `stdGaussian` is `N(m, K)`; this is how
-Mathlib defines `multivariateGaussian`. The Cholesky factor and its correctness are not
-proved here. -/
-@[book "alg:kext-gaussian-sample"]
+In Lean: With the square root `√K` of Mathlib's `CFC.sqrt` in place of the Cholesky factor, the law
+of `m + √K z` for `z` with the law `stdGaussian` is `N(m, K)`; this is how Mathlib defines
+`multivariateGaussian`.
+
+Partial: The Cholesky factor and its correctness are left out. -/
 theorem gaussian_sample_book {ι : Type*} [Fintype ι] [DecidableEq ι]
     (m : EuclideanSpace ℝ ι) (K : Matrix ι ι ℝ) :
     (stdGaussian (EuclideanSpace ℝ ι)).map
@@ -205,10 +205,11 @@ def permuteBook {n : ℕ} (p : (Fin n → S) → ℚ) (σ : Equiv.Perm (Fin n)) 
 deletes a coordinate, `Permute` the image under a change of the order of the coordinates, and a
 table of laws is consistent when these images are the laws of the table.
 
-In Lean: partial. Laws on `S^n` with a finite `S` are rational functions on `Fin n → S`;
-`dropBook` and `permuteBook` are the two maps, and `consistentBook p q i` checks one drop
-exactly. Its spec is `consistentBook_iff`, and `sum_dropBook` shows that a drop keeps the total
-mass. The loop over a whole table is not stated. -/
+In Lean: Laws on `S^n` with a finite `S` are rational functions on `Fin n → S`; `dropBook` and
+`permuteBook` are the two maps, and `consistentBook p q i` checks one drop exactly. Its spec is
+`consistentBook_iff`, and `sum_dropBook` shows that a drop keeps the total mass.
+
+Partial: The loop over a whole table is left out. -/
 @[book "alg:kext-consistency"]
 def consistentBook {n : ℕ} (p : (Fin (n + 1) → S) → ℚ) (q : (Fin n → S) → ℚ)
     (i : Fin (n + 1)) : Bool :=
@@ -286,9 +287,10 @@ def canonicalBook : T → (T → S) → S :=
 family of laws on the spaces `S^J`. Then there is a process with the index set `T`, the state
 space `S` and the finite-dimensional distributions `μ_J`.
 
-In Lean: partial. The canonical process under `projectiveLimit` has the finite-dimensional laws
-`μ_J`. The three examples of the book (independent laws, Gaussian processes, Markov chains) are
-not stated; Mathlib has them as `Measure.infinitePi`, `gaussian_consistent_book` above, and
+In Lean: The canonical process under `projectiveLimit` has the finite-dimensional laws `μ_J`.
+
+Partial: The three examples of the book (independent laws, Gaussian processes, Markov chains) are
+left out. Mathlib has them as `Measure.infinitePi`, `gaussian_consistent_book` above, and
 `Kernel.traj`. -/
 @[book "cor:kext-existence"]
 theorem existence_book (P : ∀ J : Finset T, Measure (J → S)) [∀ J, IsProbabilityMeasure (P J)]
@@ -300,8 +302,9 @@ theorem existence_book (P : ∀ J : Finset T, Measure (J → S)) [∀ J, IsProba
 the finite-dimensional distributions `(μ_J)`, and let `μ` be the probability of the extension
 theorem. Then `μ_Y = μ`, and `E Φ(Y) = ∫ Φ dμ` for each measurable `Φ : S^T → [0, ∞]`.
 
-In Lean: partial. The two parts for `Φ ≥ 0`; the case of a bounded measurable `Φ` is not
-stated. -/
+In Lean: The two parts are stated for `Φ ≥ 0`.
+
+Partial: The case of a bounded measurable `Φ` is left out. -/
 @[book "prop:kext-unique"]
 theorem law_unique_book {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (μ : ∀ J : Finset T, Measure (J → S)) [∀ J, IsProbabilityMeasure (μ J)]
@@ -375,9 +378,10 @@ theorem countable_coordinates_book {A : Set (T → E)} (hA : MeasurableSet A) :
 /-- **Proposition (continuous paths are not measurable).** Let `T = [0, 1]` and `S = ℝ`. The
 set `C[0, 1]` of continuous paths is not in `𝓑(ℝ)^{⊗[0, 1]}`.
 
-In Lean: partial. Part 1, from `countable_coordinates_book`: a countable `T_0` misses a point
-`t` of the uncountable `[0, 1]`, and the path `1_{t}` agrees with `0` on `T_0` but is not
-continuous. Part 2, the processes `B` and `B'`, is not stated. -/
+In Lean: Part 1, from `countable_coordinates_book`: a countable `T_0` misses a point `t` of the
+uncountable `[0, 1]`, and the path `1_{t}` agrees with `0` on `T_0` but is not continuous.
+
+Partial: Part 2, on the processes `B` and `B'`, is left out. -/
 @[book "prop:kext-continuous-not-measurable"]
 theorem continuous_not_measurable_book :
     ¬ MeasurableSet {ω : unitInterval → ℝ | Continuous ω} := by
@@ -422,12 +426,12 @@ variable {X : ℕ → Type*} [∀ n, MeasurableSpace (X n)]
 `(X_0, …, X_n)` are the iterated integrals of `μ, P_0, …, P_{n-1}`. 2. Under `ℙ`, the law of
 `X_0` is `μ` and `ℙ(X_{n+1} ∈ B | 𝓕_n) = P_n(X_0, …, X_n, B)` almost surely.
 
-In Lean: partial. Mathlib's `Kernel.trajMeasure μ₀ κ`, for spaces `X n` that may differ, is a
-probability; its law on the first `b + 1` coordinates is `partialTraj κ 0 b` applied to `μ₀`,
-which is the iterated integral of part 1; and the conditional law of `X_{a+1}` given
-`(X_0, …, X_a)` is `κ a` (`condDistrib_trajMeasure`), which is part 2 in the form of a
-conditional distribution. The uniqueness in part 1, the law of `X_0` and part 3 are not
-stated. -/
+In Lean: Mathlib's `Kernel.trajMeasure μ₀ κ`, for spaces `X n` that may differ, is a probability;
+its law on the first `b + 1` coordinates is `partialTraj κ 0 b` applied to `μ₀`, which is the
+iterated integral of part 1; and the conditional law of `X_{a+1}` given `(X_0, …, X_a)` is `κ a`
+(`condDistrib_trajMeasure`), which is part 2 in the form of a conditional distribution.
+
+Partial: The uniqueness in part 1, the law of `X_0` and part 3 are left out. -/
 @[book "thm:kext-ionescu-tulcea"]
 theorem ionescu_tulcea_book (μ₀ : Measure (X 0)) [IsProbabilityMeasure μ₀]
     (κ : (n : ℕ) → Kernel (Π i : Finset.Iic n, X i) (X (n + 1))) [∀ n, IsMarkovKernel (κ n)]

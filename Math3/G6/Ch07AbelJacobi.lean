@@ -57,10 +57,10 @@ def symPowSetoidBook (X : Type*) (d : ℕ) : Setoid (Fin d → X) where
 space `Sym^d X = X^d / S_d` with the quotient topology. Its points are the effective divisors
 of degree `d` on `X`.
 
-In Lean: the quotient of `Fin d → X` by the relation `symPowSetoidBook`, so that its
-topology is the quotient topology of the product topology. This is partial: the identification
-of the points with the effective divisors of degree `d` is not made here, and `X` is any type,
-with the quotient topology when `X` is a topological space. -/
+In Lean: the quotient of `Fin d → X` by the relation `symPowSetoidBook`, so that its topology is the
+quotient topology of the product topology. The identification of the points with the effective
+divisors of degree `d` is not made here, and `X` is any type, with the quotient topology when `X` is
+a topological space. -/
 @[book "def:ajac-symmetric-power"]
 abbrev SymPowBook (X : Type*) (d : ℕ) : Type _ := Quotient (symPowSetoidBook X d)
 
@@ -133,11 +133,11 @@ theorem summable_thetaBoundBook (S : ℝ) {T : ℝ} (hT : 0 < T) :
 uniformly on each compact subset of `ℂ^g`. So `θ(z, Z)` is a holomorphic function of
 `z ∈ ℂ^g`.
 
-In Lean: for `g = 1`, with `Z` the `1 × 1` matrix `τ` and `0 < Im τ`, which is the positive
-definite case: the norms of the terms are summable at each `z`, the partial sums over finite
-sets of indices converge uniformly on each compact set `K ⊆ ℂ`, and `z ↦ θ(z, τ)` is
-differentiable on `ℂ`. This is partial: the case `g ≥ 2` is not proved. -/
-@[book "prop:ajac-theta-converges"]
+In Lean: for `g = 1`, with `Z` the `1 × 1` matrix `τ` and `0 < Im τ`, which is the positive definite
+case: the norms of the terms are summable at each `z`, the partial sums over finite sets of indices
+converge uniformly on each compact set `K ⊆ ℂ`, and `z ↦ θ(z, τ)` is differentiable on `ℂ`.
+
+Partial: The case `g ≥ 2` is left out. -/
 theorem theta_converges_book {τ : ℂ} (hτ : 0 < τ.im) :
     (∀ z : ℂ, Summable fun n : Fin 1 → ℤ => ‖thetaTermBook (oneMatBook τ) (fun _ => z) n‖) ∧
     (∀ K : Set ℂ, IsCompact K → TendstoUniformlyOn
@@ -160,9 +160,10 @@ theorem theta_converges_book {τ : ℂ} (hτ : 0 < τ.im) :
 `θ(z + Zm, Z) = exp(-πi mᵀZm - 2πi mᵀz) θ(z, Z)`. The function `θ(·, Z)` is not identically
 `0`.
 
-In Lean: the three identities, for every `g` and every symmetric `Z`. The positivity of
-`Im Z` is dropped: the identities hold for the sum `∑'` whether or not the series converges.
-This is partial: that `θ(·, Z)` is not identically `0` is not proved. -/
+In Lean: the three identities, for every `g` and every symmetric `Z`. The positivity of `Im Z` is
+dropped: the identities hold for the sum `∑'` whether or not the series converges.
+
+Partial: That `θ(·, Z)` is not identically `0` is left out. -/
 @[book "prop:ajac-theta-periodicity"]
 theorem theta_periodicity_book {g : ℕ} {Z : Matrix (Fin g) (Fin g) ℂ} (hZ : Z.IsSymm)
     (m : Fin g → ℤ) (z : Fin g → ℂ) :

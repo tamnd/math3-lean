@@ -119,13 +119,14 @@ the length `h`, the path reaches `a` on the way with the probability `e^{-2(a - 
 The program `Exit` follows the path in steps of the length `h` until it leaves `(-b, a)`, and
 uses this probability in the test `Crosses`.
 
-In Lean: `crossProbBook x y a h` is the probability `e^{-2(a - x)(a - y)/h}`. It is in `(0, 1]`
-for `x, y ≤ a` and `h > 0`, and it is `1` for `x = a`. The values at the ends of the steps are
-`w`, and the results of `Crosses` are `cu` and `cd`. If the loop stops within `n` steps, then
-`exitBook` is the first step `k` at which the test of the top or of the bottom holds, and the
-side is the top exactly if the test of the top holds at `k`. If the loop does not stop within
-`n` steps, then `exitBook` is `0`. This is partial: the bridge formula for the crossing
-probability is not proved, and the loop is cut after `n` steps. -/
+In Lean: `crossProbBook x y a h` is the probability `e^{-2(a - x)(a - y)/h}`. It is in `(0, 1]` for
+`x, y ≤ a` and `h > 0`, and it is `1` for `x = a`. The values at the ends of the steps are `w`, and
+the results of `Crosses` are `cu` and `cd`. If the loop stops within `n` steps, then `exitBook` is
+the first step `k` at which the test of the top or of the bottom holds, and the side is the top
+exactly if the test of the top holds at `k`. If the loop does not stop within `n` steps, then
+`exitBook` is `0`. The loop is cut after `n` steps.
+
+Partial: The bridge formula for the crossing probability is left out. -/
 @[book "alg:ctm-exit"]
 theorem ctm_exit_book (a b h : ℝ) (hh : 0 < h) (w : ℕ → ℝ) (cu cd : ℕ → Bool) (n : ℕ) :
     (∀ x y, x ≤ a → y ≤ a → 0 < crossProbBook x y a h ∧ crossProbBook x y a h ≤ 1) ∧
@@ -307,10 +308,11 @@ theorem tendsto_dyadicUpBook (x : ℝ≥0) :
 time for `(F_t)`, and `τ < τ_n ≤ τ + 2^{-n}` if `τ < ∞`. The times `τ_n` decrease to `τ`, and
 `⋂_n F_{τ_n} = F_{τ+}`.
 
-In Lean: `τ` is a stopping time for `F.rightCont`, and `τ_n` is `dyadicBook n τ`. It is a
-stopping time for `F`, it is `∞` on `{τ = ∞}`, and on `{τ = x}` it is `dyadicUpBook n x` with
-`x < τ_n ≤ x + 2^{-n}`. The values `dyadicUpBook n x` decrease in `n` and tend to `x`. This is
-partial: the equality `⋂_n F_{τ_n} = F_{τ+}` is not stated. -/
+In Lean: `τ` is a stopping time for `F.rightCont`, and `τ_n` is `dyadicBook n τ`. It is a stopping
+time for `F`, it is `∞` on `{τ = ∞}`, and on `{τ = x}` it is `dyadicUpBook n x` with
+`x < τ_n ≤ x + 2^{-n}`. The values `dyadicUpBook n x` decrease in `n` and tend to `x`.
+
+Partial: The equality `⋂_n F_{τ_n} = F_{τ+}` is left out. -/
 @[book "lem:ctm-dyadic"]
 theorem ctm_dyadic_book {F : Filtration ℝ≥0 m} {τ : Ω → WithTop ℝ≥0}
     (hτ : IsStoppingTime F.rightCont τ) :
@@ -496,10 +498,10 @@ Brownian path has a zero.
 
 In Lean: `w k` is the value at `k/n` and `c k` is the result of `Crosses` with the values
 `-|w (k-1)|` and `-|w k|` and the level `0`. Its probability is `e^{-2|x||y|/h}`. The value
-`lastZeroBook w c n` is `0` exactly if no step `1 ≤ k ≤ n` passes the test. If it is not `0`,
-then it is a step `k ≤ n` that passes the test, and no later step `≤ n` passes it. This is
-partial: the claim that the result has the exact law of the step with the last zero is not
-proved. -/
+`lastZeroBook w c n` is `0` exactly if no step `1 ≤ k ≤ n` passes the test. If it is not `0`, then
+it is a step `k ≤ n` that passes the test, and no later step `≤ n` passes it.
+
+Partial: That the result has the exact law of the step with the last zero is left out. -/
 @[book "alg:ctm-last-zero"]
 theorem ctm_last_zero_book (w : ℕ → ℝ) (c : ℕ → Bool) (n : ℕ) :
     (∀ x y h : ℝ, crossProbBook (-|x|) (-|y|) 0 h = Real.exp (-(2 * |x| * |y| / h))) ∧

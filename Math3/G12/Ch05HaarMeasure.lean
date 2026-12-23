@@ -62,7 +62,7 @@ nonempty open sets. It has a finite total mass exactly if `G` is compact.
 In Lean: for a locally compact group. The factor is Mathlib's `haarScalarFactor ν μ`, and the
 uniqueness is `isMulLeftInvariant_eq_smul_of_regular`.
 
-Partial: part 1, the Haar measure `|ω|` of a left-invariant form `ω`, is not stated. -/
+Partial: Part 1, the Haar measure `|ω|` of a left-invariant form `ω`, is not stated. -/
 @[book "thm:lhaa-haar"]
 theorem lhaa_haar [IsTopologicalGroup G] [LocallyCompactSpace G] [BorelSpace G] :
     (∀ μ ν : Measure G, IsLeftHaar μ → IsLeftHaar ν → ∃ c : ℝ≥0, 0 < c ∧ ν = c • μ) ∧
@@ -125,7 +125,7 @@ if `G` is compact.
 In Lean: for a compact group. The total mass `μ(G)` is finite and positive, and
 `μ(G g) = Δ_G(g) μ(G)`.
 
-Partial: the semisimple, the connected nilpotent and the discrete groups are not stated. -/
+Partial: The semisimple, the connected nilpotent and the discrete groups are not stated. -/
 @[book "prop:lhaa-unimodular"]
 theorem lhaa_unimodular [CompactSpace G] : IsUnimodular G := by
   intro g

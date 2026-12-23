@@ -42,8 +42,10 @@ inclusions. A homomorphism `f : M → M'` gives the map `f^n`, which applies `f`
 and an `S`-linear `g : N → N'` maps `E_{11}N` into `E_{11}N'`. The isomorphisms of 1 and 2
 commute with these maps.
 
-In Lean: partial. The equivalence of categories `ModuleCat.matrixEquivalence`, which sends `M`
-to `M^n` and `N` to `E_{ii}N`. The explicit maps and part 3 are not stated. -/
+In Lean: the equivalence of categories `ModuleCat.matrixEquivalence`, which sends `M` to `M^n` and
+`N` to `E_{ii}N`.
+
+Partial: The explicit maps and part 3 are left out. -/
 @[book "thm:mrt-matrix"]
 theorem mrt_matrix_book (R : Type*) [Ring R] {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) :
     Nonempty (ModuleCat.{w} R ≌ ModuleCat.{w} (Matrix ι ι R)) :=
@@ -71,10 +73,11 @@ semisimple, Noetherian or Artinian exactly when `FM` is, and `M` and `FM` have t
 length. 4. `M` is finitely generated, projective or injective exactly when `FM` is.
 5. `F(M_1 ⊕ M_2) ≅ FM_1 ⊕ FM_2`, and `M` is indecomposable exactly when `FM` is.
 
-In Lean: partial. Part 1: the injective and onto maps of `ModuleCat` are the monos and epis,
-by `ModuleCat.mono_iff_injective` and `ModuleCat.epi_iff_surjective`, and an equivalence keeps
-and reflects them. Parts 2 to 5 are not stated. -/
-@[book "thm:mrt-keeps"]
+In Lean: part 1: the injective and onto maps of `ModuleCat` are the monos and epis, by
+`ModuleCat.mono_iff_injective` and `ModuleCat.epi_iff_surjective`, and an equivalence keeps and
+reflects them.
+
+Partial: Parts 2 to 5 are left out. -/
 theorem mrt_keeps_book {R S : Type*} [Ring R] [Ring S] (F : ModuleCat.{w} R ≌ ModuleCat.{w} S)
     {M M' : ModuleCat.{w} R} (f : M ⟶ M') :
     (Function.Injective f ↔ Function.Injective (F.functor.map f)) ∧
@@ -110,10 +113,10 @@ variable {R} in
 map `f ↦ f(e)` is an isomorphism of groups `Hom_R(Re, M) → eM`. 2. `End_R(Re) ≅ (eRe)^op`; the
 element `ebe` acts by `x ↦ xebe`. 3. `Re` is a generator exactly when `e` is full.
 
-In Lean: partial. Part 1: `Re` is the left ideal `Submodule.span R {e}`. The map `f ↦ f(e)` is
-additive, it is injective, its values lie in `eM`, and each `em` is a value. Parts 2 and 3 are
-not stated. -/
-@[book "prop:mrt-full-idempotent"]
+In Lean: part 1: `Re` is the left ideal `Submodule.span R {e}`. The map `f ↦ f(e)` is additive, it
+is injective, its values lie in `eM`, and each `em` is a value.
+
+Partial: Parts 2 and 3 are left out. -/
 theorem mrt_full_idempotent_book {e : R} (he : IsIdempotentElem e) (M : Type*)
     [AddCommGroup M] [Module R M] :
     let E : Submodule.span R {e} := ⟨e, Submodule.mem_span_singleton_self e⟩

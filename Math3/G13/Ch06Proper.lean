@@ -46,8 +46,9 @@ $\Delta_X^{-1}(U \times_S V) = U \cap V$. (2) $\Delta_X$ is a closed immersion i
 subscheme of $X \times_S X$, so it is an immersion. (3) $\Delta_X$ is a closed immersion exactly
 when its image is closed.
 
-In Lean: Mathlib's instance `IsImmersion (pullback.diagonal f)`. Partial: parts (1) and (3) are
-left out. -/
+In Lean: Mathlib's instance `IsImmersion (pullback.diagonal f)`.
+
+Partial: Parts (1) and (3) are left out. -/
 @[book "prop:vlc-diagonal"]
 theorem vlc_diagonal {X S : Scheme.{u}} (f : X ⟶ S) : IsImmersion (pullback.diagonal f) :=
   inferInstance
@@ -67,8 +68,9 @@ finite morphisms are separated. (2) Immersions are separated. (3) The morphism
 $\mathbb{P}^n_S \to S$ is separated.
 
 In Lean: Mathlib's instances for `IsAffineHom` and for monomorphisms; an immersion is a
-monomorphism. Partial: part (3) is left out, since Mathlib has no projective space over a
-scheme. -/
+monomorphism.
+
+Partial: Part (3) is left out, since Mathlib has no projective space over a scheme. -/
 @[book "prop:vlc-examples"]
 theorem vlc_examples {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (IsAffineHom f → IsSeparated f) ∧ (IsImmersion f → IsSeparated f) :=
@@ -78,8 +80,9 @@ theorem vlc_examples {X Y : Scheme.{u}} (f : X ⟶ Y) :
 are kept under base change and under composition. (2) If $g \circ f$ is separated, then $f$ is
 separated.
 
-In Lean: Mathlib's instances for `IsSeparated` and `IsSeparated.of_comp`. Partial: the locality
-on the target is left out. -/
+In Lean: Mathlib's instances for `IsSeparated` and `IsSeparated.of_comp`.
+
+Partial: The locality on the target is left out. -/
 @[book "prop:vlc-separated-rules"]
 theorem vlc_separated_rules :
     (MorphismProperty.IsMultiplicative @IsSeparated ∧
@@ -130,7 +133,9 @@ def IsProperBook {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
 closed immersions are proper. (2) For $n \ge 1$ and a nonempty $S$ the morphism
 $\mathbb{A}^n_S \to S$ is not proper.
 
-In Lean: Mathlib's instances. Partial: part (2) is left out. -/
+In Lean: Mathlib's instances.
+
+Partial: Part (2) is left out. -/
 @[book "prop:vlc-finite-proper"]
 theorem vlc_finite_proper {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (IsFinite f → IsProper f) ∧ (IsClosedImmersion f → IsProper f) :=
@@ -141,8 +146,9 @@ and composites of proper morphisms are proper. (2) Let $X$ be proper over $S$ an
 over $S$. Then each $S$-morphism $u : X \to Y$ is proper.
 
 In Lean: Mathlib's instances for `IsProper`, and its property
-`MorphismProperty.HasOfPostcompProperty @IsProper @IsSeparated`. Partial: the locality on the
-target is left out. -/
+`MorphismProperty.HasOfPostcompProperty @IsProper @IsSeparated`.
+
+Partial: The locality on the target is left out. -/
 @[book "prop:vlc-proper-rules"]
 theorem vlc_proper_rules :
     (MorphismProperty.IsMultiplicative @IsProper ∧

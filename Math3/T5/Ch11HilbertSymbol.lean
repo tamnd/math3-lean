@@ -40,7 +40,7 @@ equivalent to an orthogonal sum $H^m = H \perp \dots \perp H$ of $m \geq 0$ copi
 In Lean: for a quadratic form `Q` on a vector space `V` over a field `K`. The form is
 isotropic if and only if it is not `QuadraticMap.Anisotropic`, see `isIsotropicBook_iff`.
 
-Partial: only the isotropic forms of (1). -/
+Partial: The universal forms of (2) and the hyperbolic forms of (3) are left out. -/
 @[book "def:lqfm-isotropic"]
 def IsIsotropicBook {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) : Prop :=

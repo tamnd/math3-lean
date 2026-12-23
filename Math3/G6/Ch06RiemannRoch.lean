@@ -153,13 +153,14 @@ noncomputable def h1Book (D : X →₀ ℤ) : ℕ :=
 `⟨r, ω⟩ = ∑_{p ∈ X} Res_p(r_p ω)`. The residue pairing of `H^1(D)` and `Ω(D)` is the bilinear
 map that sends the class of `r` and `ω ∈ Ω(D)` to `⟨r, ω⟩`.
 
-In Lean: partial. This is the sum `⟨r, ω⟩` for a family `r` of germs and a differential `η`.
-At `p` the germ `r_p` is given by a chosen function of the coordinate of the chart at `p`, and
-`Res_p(r_p η)` is `resDiffBook` of the differential `x ↦ r_p(z(x)) η(x)` at `p` (Chapter 3).
-The sum is Mathlib's `finsum`, which is `0` if infinitely many terms are nonzero. The facts that
-the sum does not depend on the chosen functions, and that the value only depends on the class of
-`r` in `H^1(D)` when `ω ∈ Ω(D)` (this needs the residue theorem), are not proved here, so the
-pairing is not given as a bilinear map on `H^1(D) × Ω(D)`. -/
+In Lean: This is the sum `⟨r, ω⟩` for a family `r` of germs and a differential `η`. At `p` the germ
+`r_p` is given by a chosen function of the coordinate of the chart at `p`, and `Res_p(r_p η)` is
+`resDiffBook` of the differential `x ↦ r_p(z(x)) η(x)` at `p` (Chapter 3). The sum is Mathlib's
+`finsum`, which is `0` if infinitely many terms are nonzero.
+
+Partial: The pairing is not given as a bilinear map on `H^1(D) × Ω(D)`. That the sum does not depend
+on the chosen functions, and that it only depends on the class of `r` in `H^1(D)` when `ω ∈ Ω(D)`,
+is left out. The second fact needs the residue theorem. -/
 @[book "def:rroc-residue-pairing"]
 noncomputable def resPairBook (r : (p : X) → GermAtBook p)
     (η : (x : X) → TangentSpace 𝓘(ℂ) x →L[ℂ] ℂ) : ℂ :=
@@ -178,9 +179,8 @@ def IsGapBook (p : X) (n : ℕ) : Prop :=
 /-- **Definition (weight).** Let `n_1 < n_2 < ... < n_g` be the gaps at `p`. The weight of `p` is
 `w(p) = ∑_{i=1}^{g} (n_i - i) = ∑_{i=1}^{g} n_i - g(g + 1)/2`.
 
-In Lean: partial. Here `g` is the number of gaps at `p`. The definition is faithful when the set
-of gaps is finite, which the gap theorem gives (`g` is then the genus); that theorem is not
-proved here. -/
+In Lean: Here `g` is the number of gaps at `p`. The definition is faithful when the set of gaps is
+finite, which the gap theorem gives (`g` is then the genus); that theorem is not proved here. -/
 @[book "def:rroc-weight"]
 noncomputable def weightBook (p : X) : ℤ :=
   (∑ᶠ n ∈ {n | IsGapBook p n}, (n : ℤ)) -
@@ -269,10 +269,12 @@ gaps at `p` and the weight of `p`.
 2. Stop after `min_i s_i` consecutive numbers are reached.
 3. Let `g` be the number of gaps. The weight is their sum minus `g(g + 1)/2`.
 
-In Lean: partial. The sieve also stops after `(∑ s_i)^2 + 1` steps, a bound that is not reached
-for valid input. `reachBook_iff` gives that step 1 marks as reached exactly the numbers of the
-semigroup, and `mem_gapsBook` gives that each output number is a gap: it is at least `1` and is
-not in the semigroup. That the output lists all the gaps (the stop rule) is not proved here. -/
+In Lean: The sieve also stops after `(∑ s_i)^2 + 1` steps, a bound that is not reached for valid
+input. `reachBook_iff` gives that step 1 marks as reached exactly the numbers of the semigroup, and
+`mem_gapsBook` gives that each output number is a gap: it is at least `1` and is not in the
+semigroup.
+
+Partial: That the output lists all the gaps (the stop rule) is left out. -/
 @[book "alg:rroc-semigroup"]
 def semigroupBook (s : List ℕ) : List ℕ × ℤ :=
   let gaps := gapsBook s
@@ -321,8 +323,10 @@ for `n = 0, 1, ..., N` the numbers `l(D)`, `l(K - D)` and `deg D + 1 - g` for `D
    `m < 0` let `l(m) = 0`.
 3. For each `n` output `l(n)`, `l(2g - 2 - n)` and `n + 1 - g`.
 
-In Lean: partial. The output is the arithmetic table of steps 1 to 3. That its entries are
-`l(D)` and `l(K - D)` on `y^2 = h(x)` needs the Riemann-Roch theorem and is not proved here. -/
+In Lean: The output is the arithmetic table of steps 1 to 3.
+
+Partial: That the entries are `l(D)` and `l(K - D)` on `y^2 = h(x)` is left out. It needs the
+Riemann-Roch theorem. -/
 @[book "alg:rroc-table"]
 def tableBook (g N : ℕ) : List (ℤ × ℤ × ℤ) :=
   (List.range (N + 1)).map fun n =>

@@ -84,8 +84,8 @@ theorem dyadicCube_disjoint_or_subset {n : ℕ} (i : ℤ) (d : ℕ) (k l : Fin n
 2. Each cube of $\mathcal{D}_k$ lies in exactly one cube of $\mathcal{D}_{k-1}$, its parent.
 3. Two dyadic cubes are disjoint, or one of them lies in the other.
 
-Partial: part 1, the parent of part 2 (not the children), and part 3. Part 4 on maximal cubes is
-not stated. -/
+Partial: Part 4, on maximal cubes, and the children of a cube in part 2 are left out. The
+uniqueness of the parent follows from part 1. -/
 @[book "prop:hmx-dyadic-cubes"]
 theorem dyadicCube_props (n : ℕ) :
     (∀ j : ℤ, (Pairwise fun k l => Disjoint (dyadicCube n j k) (dyadicCube n j l)) ∧
@@ -162,8 +162,8 @@ the balls of all subfamilies together cover $A$.
 In Lean: Mathlib's form, for any finite-dimensional real normed space, with a family of balls of
 bounded radii, and with the open balls that cover the centers.
 
-Partial: the number of families is Mathlib's `multiplicity E ≤ 5ⁿ` and not `50ⁿ`, and the families
-are not shown to be countable. -/
+Partial: The number of families is Mathlib's `multiplicity E ≤ 5ⁿ` and not `50ⁿ`, and the
+families are not shown to be countable. -/
 @[book "thm:hmx-besicovitch"]
 theorem hmx_besicovitch {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {β : Type*} (q : Besicovitch.BallPackage β E) :
@@ -182,7 +182,7 @@ In Lean: Mathlib's `Besicovitch.ae_tendsto_rnDeriv`, with closed balls, for loca
 measures on a finite-dimensional real normed space. The density `f` is the Radon-Nikodym
 derivative `ν.rnDeriv μ`.
 
-Partial: part 2 only. -/
+Partial: Only part 2 is stated, and the other parts are left out. -/
 @[book "cor:hmx-differentiation"]
 theorem hmx_differentiation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (ν μ : Measure E)
@@ -197,7 +197,7 @@ theorem hmx_differentiation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 $\mathbb{R}^{n+1}_+$ is $P_t(x) = c_n \frac{t}{(t^2 + |x|^2)^{(n+1)/2}}$ with
 $c_n = \Gamma\big(\frac{n+1}{2}\big) / \pi^{(n+1)/2}$.
 
-Partial: the kernel only. The Poisson extension $u(x, t) = P_t * f(x)$ is not defined here. -/
+Partial: The Poisson extension $u(x, t) = P_t * f(x)$ is left out. -/
 @[book "def:hmx-poisson"]
 noncomputable def poissonKernel (n : ℕ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.Gamma (((n : ℝ) + 1) / 2) / Real.pi ^ (((n : ℝ) + 1) / 2) * t /
@@ -207,7 +207,6 @@ noncomputable def poissonKernel (n : ℕ) (t : ℝ) (x : EuclideanSpace ℝ (Fin
 
 Partial: only the positivity in part 1. The integral, the Fourier transform, the harmonic
 extension and the bound by the maximal function are not stated. -/
-@[book "prop:hmx-poisson"]
 theorem poissonKernel_pos (n : ℕ) {t : ℝ} (ht : 0 < t) (x : EuclideanSpace ℝ (Fin n)) :
     0 < poissonKernel n t x := by
   refine div_pos (mul_pos (div_pos ?_ (by positivity)) ht) (by positivity)

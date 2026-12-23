@@ -73,7 +73,6 @@ simple left `M_n(D)`-module. 2. Each simple left `M_n(D)`-module is isomorphic t
 In Lean: partial. Two simple modules over `M_n(D)` are isomorphic, since `M_n(D)` is a simple
 Artinian ring; `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule`. That the column module
 is simple is not stated. -/
-@[book "prop:ssm-matrix-simple"]
 theorem matrix_simple_book (D : Type*) [DivisionRing D] {ι : Type*} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] (S T : Type*) [AddCommGroup S] [Module (Matrix ι ι D) S] [AddCommGroup T]
     [Module (Matrix ι ι D) T] [IsSimpleModule (Matrix ι ι D) S]
@@ -150,7 +149,6 @@ of `M`. Then there is a subset `J ⊆ I` with `M = N ⊕ ⨁_{j ∈ J} S_j`.
 In Lean: partial. For a set `F` of simple submodules with sum `M`, there is an independent set
 `J` of simple submodules whose sum is a complement of `N`, by
 `exists_sSupIndep_isCompl_sSup_atoms`. That `J ⊆ F` is not stated. -/
-@[book "lem:ssm-complement"]
 theorem complement_book (F : Set (Submodule R M)) (hF : ∀ S ∈ F, IsSimpleModule R S)
     (htop : sSup F = ⊤) (N : Submodule R M) :
     ∃ J : Set (Submodule R M), sSupIndep J ∧ IsCompl N (sSup J) ∧
@@ -209,8 +207,9 @@ abbrev IsotypicComponentBook (S : Type*) [AddCommGroup S] [Module R S] : Submodu
 simple. Then `M_S = ⨁_{i : S_i ≅ S} S_i`, and `M = ⨁_S M_S`, with one `S` from each
 isomorphism class.
 
-In Lean: partial. The splitting `M = ⨁_S M_S`: the set of isotypic components is independent,
-with sum `M`. The formula for `M_S` is not stated. -/
+In Lean: the splitting `M = ⨁_S M_S`: the set of isotypic components is independent, with sum `M`.
+
+Partial: The formula for `M_S` is left out. -/
 @[book "prop:ssm-isotypic"]
 theorem isotypic_book [IsSemisimpleModule R M] :
     sSupIndep (isotypicComponents R M) ∧ sSup (isotypicComponents R M) = ⊤ :=
@@ -263,8 +262,9 @@ squarefree part `r`, and whether `V_A` is semisimple. 1. `m ←` the last invari
 `A`, which is `m_A`. 2. `g ← gcd(m, m')`, made monic, by Euclid's algorithm. 3. `r ← m / g`.
 4. Return `m`, `r`, and whether `g = 1`.
 
-In Lean: partial. The test: `V_A` is semisimple exactly when `m_A` is squarefree, as in
-`operator_book`. The computation of `g` and `r` is not stated. -/
+In Lean: the test: `V_A` is semisimple exactly when `m_A` is squarefree, as in `operator_book`.
+
+Partial: The computation of `g` and `r` is left out. -/
 @[book "alg:ssm-test"]
 theorem semisimple_test_book {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :
     Module.End.IsSemisimple (Matrix.toLin' A) ↔ Squarefree (minpoly ℚ (Matrix.toLin' A)) :=
@@ -276,10 +276,10 @@ itself exactly when `char k` does not divide `n`. 2. If `char k ∤ n`, then eac
 `ℚ[C_n] ≅ ∏_{d ∣ n} ℚ[x]/(Φ_d)`. The factors are fields of dimension `φ(d)`, and they are
 simple `ℚ[C_n]`-modules, no two of them isomorphic.
 
-In Lean: partial. When `n ≠ 0` in `k`, Maschke's theorem gives that `k[C_n]` is a semisimple
-ring and that each `k[C_n]`-module is semisimple. Here `C_n` is `Multiplicative (ZMod n)`.
-The converse in part 1 and part 3 are not stated. -/
-@[book "thm:ssm-cyclic-group"]
+In Lean: when `n ≠ 0` in `k`, Maschke's theorem gives that `k[C_n]` is a semisimple ring and that
+each `k[C_n]`-module is semisimple. Here `C_n` is `Multiplicative (ZMod n)`.
+
+Partial: The converse in part 1 and part 3 are left out. -/
 theorem cyclic_group_book (k : Type*) [Field k] (n : ℕ) [NeZero n] (h : (n : k) ≠ 0) :
     IsSemisimpleRing (MonoidAlgebra k (Multiplicative (ZMod n))) ∧
       ∀ (W : Type*) [AddCommGroup W] [Module (MonoidAlgebra k (Multiplicative (ZMod n))) W],
@@ -307,9 +307,10 @@ universe u
 /-- **Theorem.** For a ring `R` the following are equivalent. 1. `R` is semisimple. 2. Each
 left `R`-module is semisimple. 3. Each left `R`-module is projective.
 
-In Lean: partial. 1 and 2 are equivalent, by the instance `IsSemisimpleRing.isSemisimpleModule`,
-and 1 implies 3, by `Module.projective_of_isSemisimpleRing`. That 3 implies 1 is not
-stated. -/
+In Lean: 1 and 2 are equivalent, by the instance `IsSemisimpleRing.isSemisimpleModule`, and 1
+implies 3, by `Module.projective_of_isSemisimpleRing`.
+
+Partial: That 3 implies 1 is left out. -/
 @[book "thm:ssm-ring-modules"]
 theorem ring_modules_book (R : Type u) [Ring R] :
     (IsSemisimpleRing R ↔ ∀ (M : Type u) [AddCommGroup M] [Module R M], IsSemisimpleModule R M) ∧
@@ -324,7 +325,6 @@ only finitely many simple modules up to isomorphism.
 In Lean: partial. Each simple module is isomorphic to a simple left ideal, by
 `IsSemisimpleRing.exists_linearEquiv_ideal_of_isSimpleModule`. The finite sum and the finite
 count are not stated. -/
-@[book "cor:ssm-ring-finite"]
 theorem ring_finite_book {R : Type*} [Ring R] [IsSemisimpleRing R] {M : Type*} [AddCommGroup M]
     [Module R M] [IsSimpleModule R M] :
     ∃ I : Ideal R, IsSimpleModule R I ∧ Nonempty (M ≃ₗ[R] I) := by

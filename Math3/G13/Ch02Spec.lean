@@ -57,7 +57,9 @@ abbrev ResidueFieldBook {A : Type*} [CommRing A] (x : PrimeSpectrum A) : Type _ 
 $D(f) \subseteq D(g)$; (2) $f^n = bg$ for some $n \ge 1$ and $b \in A$; (3) the image of $g$ in
 $A_f$ is a unit.
 
-In Lean: `PrimeSpectrum.basicOpen`. Partial: condition (3) is left out. -/
+In Lean: `PrimeSpectrum.basicOpen`.
+
+Partial: Condition (3) is left out. -/
 @[book "lem:aff-basic-inclusion"]
 theorem aff_basic_inclusion {A : Type*} [CommRing A] (f g : A) :
     PrimeSpectrum.basicOpen f ≤ PrimeSpectrum.basicOpen g ↔ ∃ n ≥ 1, ∃ b : A, f ^ n = b * g := by
@@ -77,7 +79,6 @@ The stalk $\mathcal{O}_{X,x}$ at the point of the prime $\mathfrak{p}$ is $A_{\m
 In Lean: the sheaf is Mathlib's `Spec.structureSheaf`, and `Scheme.ΓSpecIso` gives the global
 sections. The stalk is a localization at the prime in the sense of `IsLocalization.AtPrime`.
 Partial: the sections over each $D(f)$ and the uniqueness are left out. -/
-@[book "thm:aff-structure-sheaf"]
 theorem aff_structure_sheaf (R : CommRingCat.{u}) :
     Nonempty (Γ(Spec R, ⊤) ≅ R) ∧
       ∀ x : PrimeSpectrum R,
@@ -109,8 +110,9 @@ theorem aff_basic_affine {R : CommRingCat.{u}} (f : R) :
 $\operatorname{Hom}(X, \operatorname{Spec} A) \to \operatorname{Hom}(A, \Gamma(X, \mathcal{O}_X))$,
 $f \mapsto f^\flat_{\operatorname{Spec} A}$, is a bijection.
 
-In Lean: the bijection of Mathlib's adjunction `ΓSpec.locallyRingedSpaceAdjunction`. Partial:
-the formula for the points of the morphism is left out. -/
+In Lean: the bijection of Mathlib's adjunction `ΓSpec.locallyRingedSpaceAdjunction`.
+
+Partial: The formula for the points of the morphism is left out. -/
 @[book "thm:aff-adjunction"]
 theorem aff_adjunction (X : LocallyRingedSpace.{u}) (R : CommRingCat.{u}) :
     Nonempty ((X ⟶ Spec.toLocallyRingedSpace.obj (op R)) ≃
@@ -122,8 +124,9 @@ $\operatorname{Spec} B \to \operatorname{Spec} A$ are in bijection with the ring
 $A \to B$. (2) $\operatorname{Spec}$ is a dual equivalence between the category of commutative
 rings and the category of affine schemes, with the inverse $X \mapsto \Gamma(X, \mathcal{O}_X)$.
 
-In Lean: Mathlib's `Spec.homEquiv` and `AffineScheme.equivCommRingCat`. Partial: the formulas
-for the morphism on points, on basic open sets and on stalks are left out. -/
+In Lean: Mathlib's `Spec.homEquiv` and `AffineScheme.equivCommRingCat`.
+
+Partial: The formulas for the morphism on points, on basic open sets and on stalks are left out. -/
 @[book "cor:aff-duality"]
 theorem aff_duality :
     (∀ R S : CommRingCat.{u}, Nonempty ((Spec S ⟶ Spec R) ≃ (R ⟶ S))) ∧
@@ -137,7 +140,9 @@ isomorphism. Moreover, $\operatorname{Spec}\mathbb{Z}$ receives exactly one morp
 locally ringed space, and $\operatorname{Spec} 0$ has exactly one morphism to each one.
 
 In Lean: `X.toSpecΓ` for a scheme `X`, the class `IsAffine` and Mathlib's `specZIsTerminal`.
-Partial: only schemes are treated, and $\operatorname{Spec} 0$ is left out. -/
+
+Partial: Locally ringed spaces that are not schemes are left out, and so is the statement on
+$\operatorname{Spec} 0$. -/
 @[book "cor:aff-canonical-map"]
 theorem aff_canonical_map (X : Scheme) :
     (IsAffine X ↔ IsIso X.toSpecΓ) ∧ Nonempty (IsTerminal (Spec (.of ℤ))) :=
@@ -148,9 +153,10 @@ $Z = \operatorname{Spec} A/I$, and let $i : Z \to X$ be the morphism of $A \to A
 homeomorphism from $Z$ onto the closed set $V(I)$. (2) to (4): the sheaf map, the universal
 property and the order of the ideals.
 
-In Lean: the map of spectra is `PrimeSpectrum.comap` of the quotient map. Partial: parts (2) to
-(4) are left out. -/
-@[book "prop:aff-closed"]
+In Lean: the map of spectra is `PrimeSpectrum.comap` of the quotient map.
+
+Partial: Parts (2) to (4), the sheaf map, the universal property and the order of the ideals, are
+left out. -/
 theorem aff_closed {A : Type*} [CommRing A] (I : Ideal A) :
     Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = PrimeSpectrum.zeroLocus I ∧
       Topology.IsClosedEmbedding (PrimeSpectrum.comap (Ideal.Quotient.mk I)) := by
@@ -164,7 +170,8 @@ ideal of $A$. Then $\operatorname{Spec} A$ is an **infinitesimal thickening** of
 $\operatorname{Spec} A/I$, of first order if $I^2 = 0$.
 
 In Lean: Mathlib's `DualNumber R`, the pairs $a + b\varepsilon$ with $\varepsilon^2 = 0$.
-Partial: the thickenings are left out. -/
+
+Partial: The thickenings are left out. -/
 @[book "def:aff-thickening"]
 abbrev DualNumberBook (R : Type*) [CommRing R] : Type _ :=
   DualNumber R
@@ -175,9 +182,10 @@ $\mathfrak{p}$. The map $\operatorname{Spec}(B \otimes_A \kappa(y)) \to \operato
 a homeomorphism onto $f^{-1}(y)$. If $\mathfrak{p}$ is maximal, then
 $B \otimes_A \kappa(y) = B/\mathfrak{p}B$.
 
-In Lean: Mathlib's `PrimeSpectrum.preimageHomeomorphFiber`, with the fibre ring
-`p.asIdeal.Fiber B` $= \kappa(y) \otimes_A B$. Partial: the case of a maximal ideal is left
-out. -/
+In Lean: Mathlib's `PrimeSpectrum.preimageHomeomorphFiber`, with the fibre ring `p.asIdeal.Fiber B`
+$= \kappa(y) \otimes_A B$.
+
+Partial: The case of a maximal ideal is left out. -/
 @[book "prop:aff-fibre"]
 theorem aff_fibre (A B : Type*) [CommRing A] [CommRing B] [Algebra A B] (y : PrimeSpectrum A) :
     Nonempty (PrimeSpectrum.comap (algebraMap A B) ⁻¹' {y} ≃ₜ

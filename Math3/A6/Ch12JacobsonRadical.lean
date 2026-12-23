@@ -63,10 +63,10 @@ theorem jacobsonRadicalBook_eq : JacobsonRadicalBook R = Ring.jacobson R :=
 `J(R) = ⋂_S Ann(S)` is a two-sided ideal, and it is also the intersection of the maximal right
 ideals of `R`.
 
-In Lean: partial. Conditions 1 and 3 are equivalent, by `Ideal.mem_jacobson_iff` for the ideal
-`⊥` and `Ideal.jacobson_bot`, and `J(R)` is a two-sided ideal, by a Mathlib instance. The other
-conditions and the right ideals are not stated. -/
-@[book "thm:jrad-characterizations"]
+In Lean: conditions 1 and 3 are equivalent, by `Ideal.mem_jacobson_iff` for the ideal `⊥` and
+`Ideal.jacobson_bot`, and `J(R)` is a two-sided ideal, by a Mathlib instance.
+
+Partial: Conditions 2, 4 and 5 and the maximal right ideals are left out. -/
 theorem jrad_characterizations_book :
     (∀ x : R, x ∈ Ring.jacobson R ↔ ∀ r : R, ∃ z : R, z * (1 - r * x) = 1) ∧
       (Ring.jacobson R).IsTwoSided := by
@@ -88,7 +88,6 @@ theorem jrad_characterizations_book :
 2. An element `u ∈ R` is a unit exactly when its image `ū` in `R/J(R)` is a unit.
 
 In Lean: partial. Part 1, by `IsNilpotent.isUnit_one_sub`. Part 2 is not stated. -/
-@[book "prop:jrad-unit-criterion"]
 theorem jrad_unit_criterion_book {x : R} (hx : IsNilpotent x) : IsUnit (1 - x) :=
   hx.isUnit_one_sub
 
@@ -189,7 +188,6 @@ images form a basis of `M/𝔪M`. So every minimal generating set has `d` elemen
 In Lean: partial. For a commutative local ring, a set generates `M` exactly when its image
 spans `M/𝔪M`, by `IsLocalRing.map_mkQ_eq_top`. The minimal sets, the bases and the count `d`
 are not stated. -/
-@[book "prop:jrad-minimal-generators"]
 theorem jrad_minimal_generators_book {R M : Type*} [CommRing R] [IsLocalRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] (s : Set M) :
     Submodule.span R ((IsLocalRing.maximalIdeal R • (⊤ : Submodule R M)).mkQ '' s) = ⊤ ↔
@@ -200,9 +198,10 @@ theorem jrad_minimal_generators_book {R M : Type*} [CommRing R] [IsLocalRing R]
 /-- **Proposition.** Let `R` be a local ring. Each finitely generated projective left
 `R`-module `P` is free.
 
-In Lean: partial. For a commutative local ring: `P` is flat, by `Module.Flat.of_projective`,
-and `Module.free_of_flat_of_isLocalRing` applies. Local rings that are not commutative are not
-covered. -/
+In Lean: for a commutative local ring: `P` is flat, by `Module.Flat.of_projective`, and
+`Module.free_of_flat_of_isLocalRing` applies.
+
+Partial: Local rings that are not commutative are left out. -/
 @[book "prop:jrad-local-free"]
 theorem jrad_local_free_book {R P : Type*} [CommRing R] [IsLocalRing R] [AddCommGroup P]
     [Module R P] [Module.Finite R P] [Module.Projective R P] : Module.Free R P :=
@@ -246,9 +245,10 @@ theorem jrad_semisimple_quotient_book [IsArtinianRing R] :
 exactly when `A` is finite, and also Noetherian exactly when `A` is finite. For finite `A`,
 `M` has length `|A|`.
 
-In Lean: partial. For a semisimple module `M`, by `IsSemisimpleModule.finite_tfae`: `M` is
-Artinian exactly when it is Noetherian, exactly when `M` is the independent sum of a finite set
-of simple submodules. The length `|A|` is not stated. -/
+In Lean: for a semisimple module `M`, by `IsSemisimpleModule.finite_tfae`: `M` is Artinian exactly
+when it is Noetherian, exactly when `M` is the independent sum of a finite set of simple submodules.
+
+Partial: The length `|A|` is left out. -/
 @[book "lem:jrad-semisimple-chains"]
 theorem jrad_semisimple_chains_book {M : Type*} [AddCommGroup M] [Module R M]
     [IsSemisimpleModule R M] :
@@ -275,9 +275,10 @@ theorem jrad_hopkins_levitzki_book [IsArtinianRing R] (M : Type*) [AddCommGroup 
 Define `a_0 = a` and `a_{i+1} = 3a_i^2 - 2a_i^3`. If `n^m = 0` and `2^k ≥ m`, then `e = a_k` is
 an idempotent with `e - a ∈ N`.
 
-In Lean: partial. An idempotent `e` with `e - a ∈ N` exists, by
-`exists_isIdempotentElem_eq_of_ker_isNilpotent` for the map `R → R/N`. The iteration and its
-bound are not stated. -/
+In Lean: an idempotent `e` with `e - a ∈ N` exists, by
+`exists_isIdempotentElem_eq_of_ker_isNilpotent` for the map `R → R/N`.
+
+Partial: The iteration and its bound are left out. -/
 @[book "thm:jrad-lifting-idempotents"]
 theorem jrad_lifting_idempotents_book (N : Ideal R) [N.IsTwoSided] (hN : IsNilIdealBook N)
     (a : R) (ha : a ^ 2 - a ∈ N) : ∃ e : R, IsIdempotentElem e ∧ e - a ∈ N := by
@@ -318,8 +319,9 @@ ring `R`, a principal indecomposable module is a left module `Re` with `e` a pri
 idempotent.
 
 In Lean: the first form, with `IsIdempotentElem`. The principal indecomposable module is
-`IsPrincipalIndecomposableBook`, a left ideal `Re = Submodule.span R {e}`, for any ring. That
-the two forms agree is not stated. -/
+`IsPrincipalIndecomposableBook`, a left ideal `Re = Submodule.span R {e}`, for any ring.
+
+Partial: That the two forms agree is left out. -/
 @[book "def:jrad-principal-indecomposable"]
 def IsPrimitiveIdempotentBook (e : R) : Prop :=
   IsIdempotentElem e ∧ e ≠ 0 ∧ ∀ a b : R, IsIdempotentElem a → IsIdempotentElem b →

@@ -83,9 +83,10 @@ and the points `X_i`, and let `f : S → ℝ` be measurable. 1. If `f ≥ 0` or
 almost surely. (Parts 2 to 4 give the variance, the characteristic function and the Laplace
 functional of `∑_i f(X_i)` for a Poisson point process.)
 
-In Lean: partial. Only part 1 for `f ≥ 0` is proved, with `f` in `[0, ∞]` and the sum
-`∑_i f(X_i)` written as the integral `∫⁻ x, f x ∂N ω`. The integrable case and parts 2 to 4 are
-not stated. -/
+In Lean: Only part 1 for `f ≥ 0` is proved, with `f` in `[0, ∞]` and the sum `∑_i f(X_i)` written as
+the integral `∫⁻ x, f x ∂N ω`.
+
+Partial: The integrable case and parts 2 to 4 are left out. -/
 @[book "thm:ppp-campbell"]
 theorem campbell_book {μ : Measure Ω} {N : Ω → Measure E} (hN : Measurable N) {f : E → ℝ≥0∞}
     (hf : Measurable f) : ∫⁻ ω, ∫⁻ x, f x ∂N ω ∂μ = ∫⁻ x, f x ∂intensityBook μ N :=
@@ -129,10 +130,10 @@ def IsPoissonBook (μ : Measure Ω) (N : Ω → Measure E) (Λ : Measure E) : Pr
 /-- **Lemma (sum of Poisson variables).** Let `Z_1, Z_2, …` be independent with
 `Z_j ∼ Poisson(m_j)`, `m_j ∈ [0, ∞]`. Then `∑_j Z_j ∼ Poisson(∑_j m_j)`.
 
-In Lean: partial. The case of two independent variables with finite means `r₁` and `r₂` is
-proved, from `IndepFun.hasLaw_add_poissonMeasure` of Mathlib. Countable sums and infinite means
-are not stated. -/
-@[book "lem:ppp-poisson-sum"]
+In Lean: The case of two independent variables with finite means `r₁` and `r₂` is proved, from
+`IndepFun.hasLaw_add_poissonMeasure` of Mathlib.
+
+Partial: Countable sums and infinite means are left out. -/
 theorem poisson_sum_book {μ : Measure Ω} {X Y : Ω → ℕ} {r₁ r₂ : ℝ≥0} (hXY : IndepFun X Y μ)
     (hX : HasLaw X (poissonMeasure r₁) μ) (hY : HasLaw Y (poissonMeasure r₂) μ) :
     HasLaw (X + Y) (poissonMeasure (r₁ + r₂)) μ :=
@@ -145,10 +146,10 @@ the intensity `Λ`, and let `B_1, B_2, …` be disjoint Borel sets. The restrict
 intensities `Λ_1, Λ_2, …`, and let `Λ = ∑_j Λ_j` be σ-finite. Then `∑_j N_j` is a Poisson
 point process with the intensity `Λ`.
 
-In Lean: partial. For one measurable set `B`, the restriction `N(· ∩ B)` is a Poisson point
-process with the intensity `Λ(· ∩ B)`, in the sense of `IsPoissonBook`. The independence of the
-restrictions to disjoint sets and part 2 are not stated. -/
-@[book "prop:ppp-restriction"]
+In Lean: For one measurable set `B`, the restriction `N(· ∩ B)` is a Poisson point process with the
+intensity `Λ(· ∩ B)`, in the sense of `IsPoissonBook`.
+
+Partial: The independence of the restrictions to disjoint sets and part 2 are left out. -/
 theorem restriction_book {μ : Measure Ω} {N : Ω → Measure E} {Λ : Measure E}
     (h : IsPoissonBook μ N Λ) {B : Set E} (hB : MeasurableSet B) :
     IsPoissonBook μ (fun ω ↦ (N ω).restrict B) (Λ.restrict B) := by
@@ -171,9 +172,11 @@ measure `Λ' = Λ ∘ f⁻¹` is σ-finite. Then the points `f(X_i)` form a Pois
 `S'` with the intensity `Λ'`. If `Λ'({y}) = 0` for each `y ∈ S'`, then almost surely the points
 `f(X_i)` are distinct.
 
-In Lean: partial. The process of the points `f(X_i)` is the image measure `(N ω).map f`, and
-it is a Poisson point process with the intensity `Λ.map f`, in the sense of `IsPoissonBook`.
-The σ-finiteness is not needed for this. The claim on distinct points is not stated. -/
+In Lean: The process of the points `f(X_i)` is the image measure `(N ω).map f`, and it is a Poisson
+point process with the intensity `Λ.map f`, in the sense of `IsPoissonBook`. The σ-finiteness is not
+needed for this.
+
+Partial: The claim on distinct points is left out. -/
 @[book "thm:ppp-mapping"]
 theorem mapping_book {μ : Measure Ω} {N : Ω → Measure E} {Λ : Measure E}
     (h : IsPoissonBook μ N Λ) {f : E → F} (hf : Measurable f) :
@@ -199,10 +202,9 @@ variable {E : Type*}
 /-- **Algorithm (thinning by coins).** `Thin` splits a list of points by independent coins:
 the point `x` goes to `kept` with the probability `p(x)`, and to `rest` otherwise.
 
-In Lean: partial. The coins are a given list of numbers `u`, read as uniform on `[0, 1)`, and
-the point `x` with the coin `u` goes to the first list if `u < p(x)` and to the second list
-otherwise. The random numbers are not drawn. Both lists together hold one point for each coin
-(`length_thinBook`). -/
+In Lean: The coins are a given list of numbers `u`, read as uniform on `[0, 1)`, and the point `x`
+with the coin `u` goes to the first list if `u < p(x)` and to the second list otherwise. The random
+numbers are not drawn. Both lists together hold one point for each coin (`length_thinBook`). -/
 @[book "alg:ppp-thin"]
 noncomputable def thinBook (p : E → ℝ) : List E → List ℝ → List E × List E
   | x :: xs, u :: us =>
@@ -227,10 +229,10 @@ of `n ln(r) - r s + n` over `r`. `FitTwoLevel` maximizes the likelihood of a two
 `[a, b]` for sorted points `x` inside `(a, b)`. It tries each `x[i]` as the change time, with
 `x[i]` counted after the change or before it.
 
-In Lean: partial. `levelBook` is the function `level`, and the claim of its comment is proved:
-for `s > 0` and each rate `r > 0`, `n ln(r) - r s + n ≤ levelBook n s`. The loop of
-`FitTwoLevel` over the change times is not given. -/
-@[book "alg:ppp-changepoint"]
+In Lean: `levelBook` is the function `level`, and the claim of its comment is proved: for `s > 0`
+and each rate `r > 0`, `n ln(r) - r s + n ≤ levelBook n s`.
+
+Partial: The loop of `FitTwoLevel` over the change times is left out. -/
 theorem level_book (n : ℕ) {s r : ℝ} (hs : 0 < s) (hr : 0 < r) :
     n * Real.log r - r * s + n ≤ levelBook n s := by
   have hrs := mul_pos hr hs
@@ -257,9 +259,10 @@ variable {Ω : Type*} {m : MeasurableSpace Ω}
 `(N_t)`. The process `X_t = ∑_{i=1}^{N_t} ξ_i`, `t ≥ 0`, is a compound Poisson process with the
 rate `λ` and the jump law `ρ`.
 
-In Lean: partial. The process is `X_t(ω) = ∑_{i < N_t(ω)} ξ_i(ω)`, with the jumps indexed from
-`0` and the time in `ℝ≥0`. The conditions on the laws of `N` and of the `ξ_i` are not part of
-the definition. -/
+In Lean: The process is `X_t(ω) = ∑_{i < N_t(ω)} ξ_i(ω)`, with the jumps indexed from `0` and the
+time in `ℝ≥0`.
+
+Partial: The conditions on the laws of `N` and of the `ξ_i` are left out of the definition. -/
 @[book "def:ppp-compound"]
 def compoundBook (N : ℝ≥0 → Ω → ℕ) (ξ : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range (N t ω), ξ i ω

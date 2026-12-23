@@ -41,9 +41,11 @@ namespace Math3.T5
 $e(L/K) = 1$ and the residue extension $\ell/k$ is separable. An algebraic extension of $K$ is
 unramified if each finite extension of $K$ in it is unramified.
 
-In Lean: for the local rings `A` and `B` in the place of $\mathcal{O}_K$ and $\mathcal{O}_L$.
-For discrete valuation rings, $e(L/K) = 1$ says that the maximal ideal of `A` generates the
-maximal ideal of `B`. Partial: the algebraic extensions of infinite degree are left out. -/
+In Lean: for the local rings `A` and `B` in the place of $\mathcal{O}_K$ and $\mathcal{O}_L$. For
+discrete valuation rings, $e(L/K) = 1$ says that the maximal ideal of `A` generates the maximal
+ideal of `B`.
+
+Partial: The algebraic extensions of infinite degree are left out. -/
 @[book "def:lunr-unramified"]
 def IsUnramifiedBook (A B : Type*) [CommRing A] [CommRing B] [Algebra A B] [IsLocalRing A]
     [IsLocalRing B] [IsLocalHom (algebraMap A B)] : Prop :=
@@ -70,7 +72,6 @@ In Lean: for rings `A`, `B` and `C` in the place of the rings of integers, with 
 if `C/A` is unramified then so is `C/B`. From `Algebra.FormallyUnramified.comp` and
 `Algebra.FormallyUnramified.of_restrictScalars`. Partial: that `B/A` is unramified if `C/A`
 is, and parts 2 and 3, are left out. -/
-@[book "prop:lunr-composite"]
 theorem lunr_composite (A B C : Type*) [CommRing A] [CommRing B] [CommRing C] [Algebra A B]
     [Algebra B C] [Algebra A C] [IsScalarTower A B C] :
     (Algebra.FormallyUnramified A B → Algebra.FormallyUnramified B C →
@@ -82,9 +83,10 @@ theorem lunr_composite (A B C : Type*) [CommRing A] [CommRing B] [CommRing C] [A
 /-- **Totally ramified extension.** A finite extension $L/K$ of complete fields with a discrete
 valuation is a **totally ramified extension** if $f(L/K) = 1$. Then $e(L/K) = [L : K]$.
 
-In Lean: for the local rings `A` and `B` in the place of $\mathcal{O}_K$ and $\mathcal{O}_L$,
-the residue extension has degree `1`. Partial: the consequence $e(L/K) = [L : K]$ is left
-out. -/
+In Lean: for the local rings `A` and `B` in the place of $\mathcal{O}_K$ and $\mathcal{O}_L$, the
+residue extension has degree `1`.
+
+Partial: The consequence $e(L/K) = [L : K]$ is left out. -/
 @[book "def:lunr-totally-ramified"]
 def IsTotallyRamifiedBook (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsLocalRing A] [IsLocalRing B] [IsLocalHom (algebraMap A B)] : Prop :=
@@ -113,7 +115,6 @@ an Eisenstein polynomial of degree $n$.
 In Lean: an Eisenstein polynomial of positive degree is irreducible over the domain `A`, from
 Mathlib's `Polynomial.IsEisensteinAt.irreducible`. Partial: the extension `K(Π)`, its ring of
 integers and part 2 are left out. -/
-@[book "thm:lunr-eisenstein"]
 theorem lunr_eisenstein {A : Type*} [CommRing A] [IsDomain A] {𝓟 : Ideal A} (hP : 𝓟.IsPrime)
     {g : A[X]} (hg : IsEisensteinBook g 𝓟) (hd : 0 < g.natDegree) : Irreducible g :=
   hg.2.irreducible hP hg.1.isPrimitive hd
@@ -143,7 +144,6 @@ $\operatorname{Gal}(L/\mathbb{Q}_p) \to (\mathbb{Z}/p^n)^\times$.
 In Lean: the step of the proof of part 1, that the polynomial $\Phi_{p^n}(x + 1)$ is
 Eisenstein at `p` over `ℤ`, from Mathlib's `cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt`.
 Partial: the field `L` and the three parts are left out. -/
-@[book "thm:lunr-cyclotomic"]
 theorem lunr_cyclotomic (p : ℕ) [Fact p.Prime] (n : ℕ) :
     ((cyclotomic (p ^ (n + 1)) ℤ).comp (X + 1)).IsEisensteinAt (Ideal.span {(p : ℤ)}) :=
   cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt p n

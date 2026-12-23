@@ -61,9 +61,11 @@ $\operatorname{Proj} S_\bullet$ is a scheme. The set $D_+(f)$ is an affine open 
 ring $S_{(f)}$. The homomorphisms $S_0 \to S_{(f)}$ give a morphism $\operatorname{Proj}
 S_\bullet \to \operatorname{Spec} S_0$.
 
-In Lean: Mathlib's scheme `Proj 𝒜`, the isomorphism `Proj.basicOpenIsoSpec` of `D₊(f)` with
-the spectrum of `HomogeneousLocalization.Away 𝒜 f`, the lemma `Proj.isAffineOpen_basicOpen` and
-the morphism `Proj.toSpecZero`. Partial: part (2) is left out. -/
+In Lean: Mathlib's scheme `Proj 𝒜`, the isomorphism `Proj.basicOpenIsoSpec` of `D₊(f)` with the
+spectrum of `HomogeneousLocalization.Away 𝒜 f`, the lemma `Proj.isAffineOpen_basicOpen` and the
+morphism `Proj.toSpecZero`.
+
+Partial: Part (2) is left out. -/
 @[book "thm:prj-proj"]
 theorem prj_proj {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     Nonempty ((Proj.basicOpen 𝒜 f).toScheme ≅
@@ -79,7 +81,9 @@ $\operatorname{Proj} S_\bullet$ is quasi-compact if and only if there are finite
 homogeneous $f_1, \dots, f_r$ of positive degree such that each homogeneous $g \in S_+$ has a
 power in $(f_1, \dots, f_r)$.
 
-In Lean: Mathlib's instance `Proj.isSeparated`. Partial: part (2) is left out. -/
+In Lean: Mathlib's instance `Proj.isSeparated`.
+
+Partial: Part (2) is left out. -/
 @[book "prop:prj-separated"]
 theorem prj_separated : IsSeparated (Proj.toSpecZero 𝒜) :=
   inferInstance
@@ -100,7 +104,6 @@ $\mathbb{P}^n_S \to S$ is proper.
 In Lean: Mathlib's instance that `Proj.toSpecZero 𝒜` is proper when `A` is an algebra of finite
 type over `𝒜 0`. Partial: only over an affine base, for `Proj` of a graded algebra of finite
 type, which contains `ℙⁿ` over a ring; Mathlib has no `ℙⁿ` over a scheme. -/
-@[book "thm:prj-space-proper"]
 theorem prj_space_proper [Algebra.FiniteType (𝒜 0) A] : IsProper (Proj.toSpecZero 𝒜) :=
   inferInstance
 
@@ -124,7 +127,6 @@ immersion with the image $V_+(\ker\varphi)$.
 In Lean: Mathlib's `Proj.map` for a graded homomorphism with `ℬ₊ ≤ 𝒜₊.map φ`, and
 `Proj.map_preimage_basicOpen`. Partial: only $d = 1$ with $U = \operatorname{Proj} T_\bullet$;
 the uniqueness and part (2) are left out. -/
-@[book "prop:prj-maps"]
 theorem prj_maps (φ : 𝒜 →+*ᵍ ℬ)
     (hφ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map φ) :
     ∃ ψ : Proj ℬ ⟶ Proj 𝒜, ∀ s : A, ψ ⁻¹ᵁ Proj.basicOpen 𝒜 s = Proj.basicOpen ℬ (φ s) :=

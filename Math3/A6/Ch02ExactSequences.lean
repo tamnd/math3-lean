@@ -162,9 +162,11 @@ maps `a, b, c`. There is a homomorphism `δ : ker c → coker a` such that
 exact. If `f` is one to one, so is `ker a → ker b`. If `g'` is onto, so is
 `coker b → coker c`.
 
-In Lean: a partial tie, over a commutative ring as in Mathlib's `SnakeLemma`. The map
-`δ = snakeDeltaBook` makes the sequence exact at `ker c` and at `coker a`, the two places where
-`δ` enters. The exactness at the other places and the two last claims are not stated. -/
+In Lean: over a commutative ring as in Mathlib's `SnakeLemma`. The map `δ = snakeDeltaBook` makes
+the sequence exact at `ker c` and at `coker a`, the two places where `δ` enters.
+
+Partial: Rings that are not commutative, the exactness at the other places and the two last
+claims are left out. -/
 @[book "thm:exsq-snake"]
 theorem snake_book (a : A →ₗ[R] A') (b : B →ₗ[R] B') (c : C →ₗ[R] C')
     (f : A →ₗ[R] B) (g : B →ₗ[R] C) (f' : A' →ₗ[R] B') (g' : B' →ₗ[R] C')
@@ -198,9 +200,10 @@ least element of each coset of the image. 3. For each `z ∈ ker c`, search `B` 
 `g(y) = z`, and search `A'` for `x` with `f'(x) = b(y)`. Let `δ(z)` be the least element of
 `x + im a`. 4. Check exactness at each of the six terms.
 
-In Lean: a partial tie. Step 3 is the formula for `δ`: if `g y = z` and `f' x = b y`, then
-`δ z` is the class of `x` in `coker a` (Mathlib's `SnakeLemma.δ'_eq`). The search steps and the
-checks are not stated. -/
+In Lean: step 3 is the formula for `δ`: if `g y = z` and `f' x = b y`, then `δ z` is the class of
+`x` in `coker a` (Mathlib's `SnakeLemma.δ'_eq`).
+
+Partial: The search steps and the checks are left out. -/
 @[book "alg:exsq-snake"]
 theorem snakeDeltaBook_eq (a : A →ₗ[R] A') (b : B →ₗ[R] B') (c : C →ₗ[R] C')
     (f : A →ₗ[R] B) (g : B →ₗ[R] C) (f' : A' →ₗ[R] B') (g' : B' →ₗ[R] C')
@@ -287,7 +290,6 @@ sequence of finite modules. Then `|A_1| |A_2|⁻¹ |A_3| ⋯ |A_k|^{(-1)^{k+1}} 
 
 In Lean: a partial tie. The short exact case `k = 3`, in the form `|A_2| = |A_1| |A_3|`. The
 sequences of other lengths are not stated. -/
-@[book "lem:exsq-alternating-product"]
 theorem alternating_product_book {P : Type*} [AddCommGroup P] [Module R P] (f : M →ₗ[R] N)
     (g : N →ₗ[R] P) (h : Exact f g) (hf : Injective f) (hg : Surjective g) :
     Nat.card N = Nat.card M * Nat.card P := by

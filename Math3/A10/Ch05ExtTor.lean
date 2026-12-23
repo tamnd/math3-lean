@@ -46,7 +46,9 @@ $\operatorname{Tor}_i^R(M, N) = L_i(M \otimes_R -)(N) = H_i(M \otimes_R Q)$, whe
 is a projective resolution.
 
 In Lean: Mathlib's `CategoryTheory.Tor` for a monoidal abelian category, here the category of
-modules over a commutative ring $R$. Partial: the ring is commutative. -/
+modules over a commutative ring $R$.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "def:exto-tor"]
 noncomputable abbrev TorBook (R : Type u) [CommRing R] (i : ℕ) :
     ModuleCat.{u} R ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} R :=
@@ -59,7 +61,6 @@ finitely generated right ideal $I$.
 In Lean: Mathlib's `Module.Flat.iff_rTensor_injective`, with the map
 $I \otimes_R N \to R \otimes_R N$. Partial: the ring is commutative, and the conditions (2) and
 (3) with Tor are left out. -/
-@[book "thm:exto-flat"]
 theorem exto_flat (R : Type u) [CommRing R] (N : Type v) [AddCommGroup N] [Module R N] :
     Module.Flat R N ↔
       ∀ ⦃I : Ideal R⦄, I.FG → Function.Injective (LinearMap.rTensor N I.subtype) :=
@@ -82,7 +83,6 @@ $X$. Then $\operatorname{Ext}^i(M, X) = 0$ for all $i > n$.
 In Lean: Mathlib's `hasProjectiveDimensionLT_iff`, in any abelian category. Mathlib defines
 $\operatorname{pd} M \leq n$ by the vanishing of $\operatorname{Ext}^i(M, -)$ for all $i > n$.
 Partial: the test by the single degree $n + 1$ and part (2) are left out. -/
-@[book "prop:exto-dimension"]
 theorem exto_dimension [Abelian V] [HasExt.{w} V] (M : V) (n : ℕ) :
     HasProjectiveDimensionLE M n ↔
       ∀ (i : ℕ) (_ : n + 1 ≤ i) ⦃X : V⦄ (e : Abelian.Ext M X i), e = 0 :=
@@ -103,8 +103,9 @@ by $B$ to an extension $\xi'$ of $A'$ by $B'$. Then $b_\ast c(\xi) = a^\ast c(\x
 $\operatorname{Ext}^1(A, B')$.
 
 In Lean: Mathlib's `ShortComplex.ShortExact.extClass_naturality`, where `Ext.comp` writes the
-composites from left to right. Partial: the extensions $b_\ast\xi$ and $a^\ast\xi$ are left
-out. -/
+composites from left to right.
+
+Partial: The extensions $b_\ast\xi$ and $a^\ast\xi$ are left out. -/
 @[book "prop:exto-morphism"]
 theorem exto_morphism [Abelian V] [HasExt.{w} V] {S₁ S₂ : ShortComplex V}
     (h₁ : S₁.ShortExact) (h₂ : S₂.ShortExact) (f : S₁ ⟶ S₂) :

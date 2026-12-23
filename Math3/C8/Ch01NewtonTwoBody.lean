@@ -913,8 +913,9 @@ theorem hasDerivAt_arcsin_mul_sin {k φ : ℝ} (h : |k * Real.sin φ| < 1) :
 
 /-- **Proposition (the period of the pendulum).** The swing of `q'' = -sin q` with the amplitude
 `0 < A < π` has the period `T(A) = 4 K(sin(A/2))`. In Lean the swing is a solution with the energy
-`-cos A` that starts between `-A` and `A`. The decimal values of `T(0.1)`, `T(1)` and `T(π/2)` are
-not stated. -/
+`-cos A` that starts between `-A` and `A`.
+
+Partial: The decimal values of `T(0.1)`, `T(1)` and `T(π/2)` are left out. -/
 @[book "prop:nwtn-pendulum-period"]
 theorem pendulum_period {A : ℝ} (hA : 0 < A) (hA' : A < Real.pi) {q p : ℝ → ℝ}
     (hq : ∀ t, HasDerivAt q (p t) t) (hp : ∀ t, HasDerivAt p (-Real.sin (q t)) t)
@@ -1753,8 +1754,9 @@ conic with a focus at the center and the eccentricity `e`: a circle if `e = 0`, 
 `E < 0`, a parabola if `E = 0` and one branch of a hyperbola if `E > 0`. For `E < 0` the semi-major
 axis is `a = -k/(2E)`, and `p = a(1 - e²)`. In Lean every point of the motion is on the curve, with
 any polar angle `θ` of the motion, and the conics are given by their equations in the coordinates
-`X = r cos(θ - θ₀)` and `Y = r sin(θ - θ₀)`. It is not stated that the motion covers the whole
-curve. -/
+`X = r cos(θ - θ₀)` and `Y = r sin(θ - θ₀)`.
+
+Partial: That the motion covers the whole curve is left out. -/
 @[book "thm:nwtn-kepler-orbit"]
 theorem kepler_orbit {m k M E p e : ℝ} (hm : 0 < m) (hk : 0 < k) (hM : 0 < M)
     (hp : p = M ^ 2 / (m * k)) (he : e = √(1 + 2 * E * M ^ 2 / (m * k ^ 2))) {I : Set ℝ}

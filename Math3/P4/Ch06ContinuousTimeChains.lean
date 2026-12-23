@@ -74,10 +74,12 @@ open scoped Classical in
 Q-matrix `Q` is the process `X_t = Y_n` for `J_n ≤ t < J_{n+1}`, and `X_t = ∂` for `t ≥ ζ`.
 Its transition matrices are `P_t(x, y) = P_x(X_t = y)` for `x, y ∈ S` and `t ≥ 0`.
 
-In Lean: partial. The path of the minimal chain from a path `Y` of the jump chain and the
-holding times, with the point `∂` as `none` in `Option S` and the time `t` in `ℝ≥0∞`. The two
-cases are `minimalChainBook_eq_some` and `minimalChainBook_eq_none_iff`. The law of the jump
-chain and of the holding times, and so the transition matrices, are not given. -/
+In Lean: The path of the minimal chain from a path `Y` of the jump chain and the holding times, with
+the point `∂` as `none` in `Option S` and the time `t` in `ℝ≥0∞`. The two cases are
+`minimalChainBook_eq_some` and `minimalChainBook_eq_none_iff`.
+
+Partial: The law of the jump chain and of the holding times, and so the transition matrices, are
+left out. -/
 @[book "def:ctq-minimal-chain"]
 noncomputable def minimalChainBook (Y : ℕ → S) (hold : ℕ → ℝ≥0∞) (t : ℝ≥0∞) : Option S :=
   if h : ∃ n, t < jumpTimeBook hold (n + 1) then some (Y (Nat.find h)) else none
@@ -123,11 +125,12 @@ noncomputable def gillespieOutBook (q horizon t e : ℝ) : ℝ :=
 `x`. It calls `visit` with each state, the time of entry and the time of the next jump. It stops
 at the horizon, in a state of rate `0`, or when `visit` returns false.
 
-In Lean: partial. `gillespieBook rates horizon e u k i x t` is the list of the visits
-`(state, time of entry, time of the next jump)` from the state `x` at the time `t`, for at most
-`k` steps. The step `i` uses the number `e i` (an exponential draw of mean `1`) and the number
-`u i` (a uniform draw in `[0, 1)`). The list has at most `k` visits
-(`length_gillespieBook_le`). The callback `visit` and the law of the output are not given. -/
+In Lean: `gillespieBook rates horizon e u k i x t` is the list of the visits
+`(state, time of entry, time of the next jump)` from the state `x` at the time `t`, for at most `k`
+steps. The step `i` uses the number `e i` (an exponential draw of mean `1`) and the number `u i` (a
+uniform draw in `[0, 1)`). The list has at most `k` visits (`length_gillespieBook_le`).
+
+Partial: The callback `visit` and the law of the output are left out. -/
 @[book "alg:ctq-gillespie"]
 noncomputable def gillespieBook (rates : S → List (S × ℝ)) (horizon : ℝ) (e u : ℕ → ℝ) :
     ℕ → ℕ → S → ℝ → List (S × ℝ × ℝ)
@@ -161,11 +164,12 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- **Proposition (uniformization).** Let `0 < θ < ∞` and `q(x) ≤ θ` for all `x`. Then
 `K = I + Q / θ` is a stochastic matrix, and `P_t = ∑_{n=0}^∞ e^{-θt} (θt)^n / n! K^n`.
 
-In Lean: partial. The set `S` is finite, `Q` is a rate matrix (entries `≥ 0` off the diagonal
-and rows of sum `0`) with `q(x) = -Q(x, x) ≤ θ`, and `P_t` is taken as the matrix exponential
-`exp(tQ)`. The matrix `K` has entries `≥ 0` and rows of sum `1`, and
-`exp(tQ) = e^{-tθ} ∑_n ((tθ)^n / n!) K^n`. That `exp(tQ)` is the transition matrix of the
-minimal chain is not stated. -/
+In Lean: The set `S` is finite, `Q` is a rate matrix (entries `≥ 0` off the diagonal and rows of sum
+`0`) with `q(x) = -Q(x, x) ≤ θ`, and `P_t` is taken as the matrix exponential `exp(tQ)`. The matrix
+`K` has entries `≥ 0` and rows of sum `1`, and `exp(tQ) = e^{-tθ} ∑_n ((tθ)^n / n!) K^n`.
+
+Partial: Infinite sets `S` are left out. That `exp(tQ)` is the transition matrix of the minimal
+chain is left out too. -/
 @[book "prop:ctq-uniformization"]
 theorem uniformization_book (Q : Matrix S S ℝ) {θ : ℝ} (hθ : 0 < θ)
     (hQ0 : ∀ x y, x ≠ y → 0 ≤ Q x y) (hQ1 : ∀ x, ∑ y, Q x y = 0) (hq : ∀ x, -Q x x ≤ θ)
@@ -219,11 +223,11 @@ where `1 / π(0) = ∑_{k=0}^{c-1} a^k / k! + a^c / (c! (1 - ρ))`. If `ρ ≥ 1
 positive recurrent. 2. Let `c = ∞`. For each `a > 0` the chain is positive recurrent, and its
 stationary law is `Poisson(a)`.
 
-In Lean: partial. For `c ≥ 1` servers, the arrival rate `λ` and the service rate `μ > 0`, the
-weights `mmcWeightBook (λ / μ) c` satisfy the detailed balance equations
-`λ π(k) = μ min(k + 1, c) π(k + 1)` of the birth and death chain, which give `πQ = 0`.
-The absence of explosion, the norming, recurrence and the case `c = ∞` are not stated. -/
-@[book "prop:ctq-mmc"]
+In Lean: For `c ≥ 1` servers, the arrival rate `λ` and the service rate `μ > 0`, the weights
+`mmcWeightBook (λ / μ) c` satisfy the detailed balance equations `λ π(k) = μ min(k + 1, c) π(k + 1)`
+of the birth and death chain, which give `πQ = 0`.
+
+Partial: The absence of explosion, the norming, the recurrence and the case `c = ∞` are left out. -/
 theorem mmc_detailed_balance_book {lam μ : ℝ} (hμ : 0 < μ) {c : ℕ} (hc : 0 < c) (k : ℕ) :
     lam * mmcWeightBook (lam / μ) c k =
       μ * ((min (k + 1) c : ℕ) : ℝ) * mmcWeightBook (lam / μ) c (k + 1) := by
@@ -309,10 +313,10 @@ when the number in the system has the law `π`, then the waiting time `W` of thi
 `B_0 = 1` and `B_k = a B_{k-1} / (k + a B_{k-1})` for `k ≥ 1`. Then
 `C(c, a) = B_c / (1 - ρ (1 - B_c))`.
 
-In Lean: partial. Only part 3 is proved: for `a > 0` and `a / c < 1`, the value
-`erlangCBook c a = B_c / (1 - ρ (1 - B_c))` is equal to the closed formula
-`erlangCClosedBook c a`. Parts 1 and 2 are not stated. -/
-@[book "prop:ctq-erlang-c"]
+In Lean: Only part 3 is proved: for `a > 0` and `a / c < 1`, the value
+`erlangCBook c a = B_c / (1 - ρ (1 - B_c))` is equal to the closed formula `erlangCClosedBook c a`.
+
+Partial: Parts 1 and 2 are left out. -/
 theorem erlangCBook_eq_book {c : ℕ} {a : ℝ} (ha : 0 < a) (hρ : a / c < 1) :
     erlangCBook c a = erlangCClosedBook c a := by
   unfold erlangCBook erlangCClosedBook
@@ -368,11 +372,11 @@ noncomputable def timeReversalBook [TopologicalSpace S] [Nonempty S] (X : ℝ �
 with the Q-matrix `Q̂` and the initial law `π` on `[0, T]`. In particular, if detailed balance
 `π(x) q(x, y) = π(y) q(y, x)` holds for all `x ≠ y`, then `X̂` has the same law as `X`.
 
-In Lean: partial. On a finite set, for a rate matrix `Q` and a law `π > 0` with `πQ = 0`: the
-entries of `Q̂` off the diagonal are `≥ 0`, `q̂(x, x) = q(x, x)`, the rows of `Q̂` have sum `0`,
-`π Q̂ = 0`, and `Q̂ = Q` under detailed balance. Irreducibility, the absence of explosion and
-the law of the process `X̂` are not stated. -/
-@[book "prop:ctq-reversal"]
+In Lean: On a finite set, for a rate matrix `Q` and a law `π > 0` with `πQ = 0`: the entries of `Q̂`
+off the diagonal are `≥ 0`, `q̂(x, x) = q(x, x)`, the rows of `Q̂` have sum `0`, `π Q̂ = 0`, and
+`Q̂ = Q` under detailed balance.
+
+Partial: Irreducibility, the absence of explosion and the law of the process `X̂` are left out. -/
 theorem reversedRateBook_spec [Fintype S] {Q : S → S → ℝ} {π : S → ℝ} (hπ : ∀ x, 0 < π x)
     (hQ0 : ∀ x y, x ≠ y → 0 ≤ Q x y) (hQ1 : ∀ x, ∑ y, Q x y = 0)
     (hst : ∀ y, ∑ x, π x * Q x y = 0) :
@@ -409,11 +413,13 @@ probability `r_{ij}`, and leaves the network with the probability `r_{i0} = 1 - 
 All arrivals, services and routes are independent. The network is open if a customer can leave
 from each station, perhaps after several moves.
 
-In Lean: partial. The data `c_i ≥ 1`, `μ_i > 0`, `α_i ≥ 0` and the routing matrix `r` with
-entries `≥ 0`, zero diagonal and rows of sum at most `1`. The probability to leave is
+In Lean: The data `c_i ≥ 1`, `μ_i > 0`, `α_i ≥ 0` and the routing matrix `r` with entries `≥ 0`,
+zero diagonal and rows of sum at most `1`. The probability to leave is
 `JacksonNetworkBook.leaveBook`, and the network is open in the sense of
-`JacksonNetworkBook.IsOpenBook`. The Poisson arrivals and the independence of arrivals,
-services and routes are a part of the law of the network, and they are not given. -/
+`JacksonNetworkBook.IsOpenBook`.
+
+Partial: The Poisson arrivals and the independence of arrivals, services and routes are left out.
+They are a part of the law of the network. -/
 @[book "def:ctq-jackson"]
 structure JacksonNetworkBook (N : ℕ) where
   /-- The number `c_i` of servers. -/

@@ -82,7 +82,6 @@ pairs `(A, B)` and `(A', B')` are isomorphic exactly when there is an invertible
 In Lean: a partial tie. For a `k[x, y]`-module `V` (as `MvPolynomial (Fin 2) k`, compatible with
 the `k` structure), the actions `X` and `Y` of the two variables are `k`-linear maps with
 `XY = YX`. Only this direction of part 1 is stated. -/
-@[book "prop:lmod-commuting-pairs"]
 theorem commuting_pairs_book [Module (MvPolynomial (Fin 2) k) V]
     [IsScalarTower k (MvPolynomial (Fin 2) k) V] :
     Algebra.lsmul k k V (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) *
@@ -131,7 +130,6 @@ In Lean: a partial tie. A representation `ρ` gives the `k[G]`-module `ρ.asModu
 space (Mathlib's `Representation.asModule`), with `g • v = ρ g v` and
 `r • v = (asAlgebraHom ρ r) v`. Only the direction from the representation to the module is
 stated. -/
-@[book "prop:lmod-group-action"]
 theorem group_action_book {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
     (ρ : Representation k G V) :
     (∀ (g : G) (v : V),
@@ -315,7 +313,6 @@ adds nothing.
 In Lean: a partial tie. The step of the algorithm is `spanStepBook N m`, the least submodule
 that holds `N` and `m`: it lies in `P` exactly when `N ≤ P` and `m ∈ P`. The loop over the list
 is not stated. -/
-@[book "alg:lmod-submodules"]
 theorem spanStepBook_le_iff (N P : Submodule R M) (m : M) :
     spanStepBook N m ≤ P ↔ N ≤ P ∧ m ∈ P := by
   simp [spanStepBook, Submodule.span_singleton_le_iff_mem]
@@ -345,7 +342,6 @@ one basis vector of the null space for each free unknown, written as an `n × n`
 
 In Lean: a partial tie. The matrices `X` with `X A_i = A_i X` for all `i` form the kernel of
 the linear map `commutantMapBook A`. The row reduction is not stated. -/
-@[book "alg:lmod-commutant"]
 theorem mem_ker_commutantMapBook {k n ι : Type*} [Field k] [Fintype n] [DecidableEq n]
     (A : ι → Matrix n n k) (X : Matrix n n k) :
     X ∈ LinearMap.ker (commutantMapBook A) ↔ ∀ i, X * A i = A i * X := by
@@ -451,7 +447,6 @@ are `r` copies of `P_1`, `dim V_1 - r` copies of `S_1` and `dim V_2 - r` copies 
 In Lean: a partial tie. With `r` the rank of `A`, the kernel of `A` (the part `S_1`) has
 dimension `dim V_1 - r` and the cokernel (the part `S_2`) has dimension `dim V_2 - r`. The
 direct sum splitting is not stated. -/
-@[book "prop:lmod-two-vertex"]
 theorem two_vertex_book (A : V₁ →ₗ[k] V₂) :
     finrank k (LinearMap.ker A) = finrank k V₁ - finrank k (LinearMap.range A) ∧
       finrank k (V₂ ⧸ LinearMap.range A) = finrank k V₂ - finrank k (LinearMap.range A) := by
@@ -549,9 +544,11 @@ def noIbnEquivBook (e : V ≃ₗ[k] V × V) :
 space `V` of countable dimension. Then `R ≅ R^2` as left `R`-modules, and `R^m ≅ R^n` for all
 `m, n ≥ 1`.
 
-In Lean: a partial tie. For a space `V` with a linear equivalence `V ≃ V × V`, the ring
-`R = End_k(V)` is isomorphic to `R × R` as a left `R`-module (`noIbnEquivBook`). The step from
-countable dimension to `V ≃ V × V` and the case of all `m, n` are not stated. -/
+In Lean: for a space `V` with a linear equivalence `V ≃ V × V`, the ring `R = End_k(V)` is
+isomorphic to `R × R` as a left `R`-module (`noIbnEquivBook`).
+
+Partial: The step from countable dimension to `V ≃ V × V` and the case of all `m, n` are left
+out. -/
 @[book "prop:lmod-no-ibn"]
 theorem no_ibn_book (e : V ≃ₗ[k] V × V) :
     Nonempty (Module.End k V ≃ₗ[Module.End k V] Module.End k V × Module.End k V) :=

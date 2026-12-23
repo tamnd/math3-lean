@@ -173,10 +173,11 @@ variable {E Ω Ω' : Type*} [SeminormedAddCommGroup E] [SecondCountableTopology 
 elements of a separable metric space `(M, d)` on one probability space for each `n`. If
 `X_n ⇒ X` and `d(X_n, Y_n) → 0` in probability, then `Y_n ⇒ X`.
 
-In Lean: this is `tendstoInDistribution_of_tendstoInMeasure_sub` of Mathlib. This is partial:
-the space is a seminormed group with a countable base and its Borel sets, such as `C[0, 1]`,
-and not any separable metric space; the distance is `‖Y_n - X_n‖`, and `Y_n` is almost
-everywhere measurable. -/
+In Lean: this is `tendstoInDistribution_of_tendstoInMeasure_sub` of Mathlib. The space is a
+seminormed group with a countable base and its Borel sets, such as `C[0, 1]`. The distance is
+`‖Y_n - X_n‖`, and `Y_n` is almost everywhere measurable.
+
+Partial: Separable metric spaces that are not such a group are left out. -/
 @[book "lem:dnsk-close"]
 theorem dnsk_close_book {X Y : ℕ → Ω → E} {Z : Ω' → E}
     (hXZ : TendstoInDistribution X atTop Z (fun _ ↦ μ) μ')
@@ -355,11 +356,12 @@ levels `u = x_i < 0 < v = x_j` with the probability `p_i p_j (x_j - x_i)/c`, whe
 `c = ∑_i p_i max(x_i, 0)`, and returns `0, 0` with the probability of the value `0`. The program
 `Embed` follows the path until it leaves `(u, v)`, with the test of `alg:ctm-exit`.
 
-In Lean: for a law with the values `x_0, …, x_{m-1}`, the probabilities `p_i` with the sum `1`
-and the mean `0`, and `c > 0`, the weights of the pairs sum to `1 - p(0)`, so the program
-`Pair` uses a probability law. This is partial: only this identity of the weights is proved,
-and the embedding and the loop of `Embed` are not stated. -/
-@[book "alg:dnsk-embed"]
+In Lean: for a law with the values `x_0, …, x_{m-1}`, the probabilities `p_i` with the sum `1` and
+the mean `0`, and `c > 0`, the weights of the pairs sum to `1 - p(0)`, so the program `Pair` uses a
+probability law.
+
+Partial: The embedding and the loop of `Embed` are left out. Only this identity of the weights is
+proved. -/
 theorem dnsk_embed_book (m : ℕ) (x p : ℕ → ℝ) (hp : ∑ i ∈ range m, p i = 1)
     (hmean : ∑ i ∈ range m, p i * x i = 0) (hc : 0 < embedConstBook m x p) :
     ∑ i ∈ range m, ∑ j ∈ range m, (if x i < 0 ∧ 0 < x j then

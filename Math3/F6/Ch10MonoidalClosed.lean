@@ -292,7 +292,7 @@ def pentagonCheckBook (u v w x : ℕ) : Bool :=
 
 /-- The test is `true` for all dimensions.
 
-Partial: the permutation matrices themselves and the link to the associator of `ModuleCat` are
+Partial: The permutation matrices themselves and the link to the associator of `ModuleCat` are
 left out. -/
 @[book "alg:mcc-pentagon"]
 theorem pentagonCheckBook_spec (u v w x : ℕ) : pentagonCheckBook u v w x = true := by
@@ -320,7 +320,6 @@ is Mathlib's `TensorProduct.gradedComm`.
 
 Partial: the hexagon identities, and that `σ` is not the swap when the characteristic is not
 `2`, are left out. -/
-@[book "prop:mcc-graded-symmetric"]
 theorem gradedComm_sign_rule_book :
     (∀ (i j : ZMod 2) (a : 𝒜 i) (b : ℬ j),
       TensorProduct.gradedComm R 𝒜 ℬ (TensorProduct.tmul R (lof R _ 𝒜 i a) (lof R _ ℬ j b)) =

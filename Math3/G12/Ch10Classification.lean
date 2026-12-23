@@ -61,7 +61,7 @@ In Lean: Mathlib's `RootDatum ι X Xv` is a root pairing over `ℤ`: the perfect
 and the coroots indexed by `ι`, the value `2` and the reflections. We add that `ι`, `X` and `Xv`
 are finite, and that the datum is reduced (`RootPairing.IsReduced`); then `X` and `Xv` are free.
 
-Partial: the root datum `(X^*(T), Φ, X_*(T), Φ^∨)` of a compact group is not defined here. -/
+Partial: The root datum `(X^*(T), Φ, X_*(T), Φ^∨)` of a compact group is not defined here. -/
 @[book "def:ccls-root-datum"]
 def IsRootDatum (P : RootDatum ι X Xv) : Prop :=
   Finite ι ∧ Module.Finite ℤ X ∧ Module.Finite ℤ Xv ∧ P.IsReduced
@@ -133,9 +133,8 @@ theorem ext {x y : Octonion} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) : x = y :
 In Lean: the norm identity is an identity of polynomials in the eight coordinates of `x` and the
 eight of `y`, and `ring` checks it.
 
-Partial: parts 2 and 3, on the scalar product and on orthogonal imaginary octonions, are not
+Partial: Parts 2 and 3, on the scalar product and on orthogonal imaginary octonions, are not
 stated here. -/
-@[book "lem:ccls-octonion-rules"]
 theorem ccls_octonion_rules (x y : Octonion) :
     normSq (x * y) = normSq x * normSq y ∧ conj (x * y) = conj y * conj x := by
   constructor

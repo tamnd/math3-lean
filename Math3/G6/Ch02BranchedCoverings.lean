@@ -94,9 +94,9 @@ noncomputable def degAtBook (F : X → Y) (q : Y) : ℕ∞ :=
 /-- **Definition (degree).** The number `d_q` of the theorem on the degree is the degree of a
 holomorphic map `f`, written `deg f`.
 
-In Lean: partial. The theorem that `d_q` does not depend on `q` is not proved here, so the
-definition says when `d` is the degree: `d_q = d` for each point `q`. The sum `d_q` is
-`degAtBook`; it is a finite sum when the fibre is finite. -/
+In Lean: The theorem that `d_q` does not depend on `q` is not proved here, so the definition says
+when `d` is the degree: `d_q = d` for each point `q`. The sum `d_q` is `degAtBook`; it is a finite
+sum when the fibre is finite. -/
 @[book "def:brc-degree"]
 def IsDegreeBook (F : X → Y) (d : ℕ) : Prop :=
   ∀ q : Y, degAtBook F q = d
@@ -119,10 +119,10 @@ structure BranchedCoveringBook (X Y : Type*) [TopologicalSpace X] [ChartedSpace 
 /-- **Definition (monodromy).** The monodromy representation of `f` is the homomorphism
 `ρ : π₁(Y \ B, y₀) → S_n`, `x^{ρ[γ]} = x · [γ]`. Its image is the monodromy group of `f`.
 
-In Lean: partial. The fact that `f` is a covering map off the branch locus `B` is a hypothesis.
-The permutation `ρ[γ]` of the fibre over `y₀` sends `x` to the end of the lift of `γ` that starts
-at `x`, as in the book; products follow Mathlib's conventions for the fundamental group, which
-may differ from the book's by an inverse. The monodromy group is `monodromyGroupBook`. -/
+In Lean: The fact that `f` is a covering map off the branch locus `B` is a hypothesis. The
+permutation `ρ[γ]` of the fibre over `y₀` sends `x` to the end of the lift of `γ` that starts at
+`x`, as in the book; products follow Mathlib's conventions for the fundamental group, which may
+differ from the book's by an inverse. The monodromy group is `monodromyGroupBook`. -/
 @[book "def:brc-monodromy"]
 noncomputable def monodromyBook {F : X → Y} {B : Set Y}
     (hcov : IsCoveringMap (Bᶜ.restrictPreimage F)) (y₀ : ↥Bᶜ) :
@@ -148,9 +148,8 @@ local monodromies `σ_b ∈ S_n` for `b ∈ B` of a branched covering, so that `
 3. If `R` is odd, stop: the data are not those of a branched covering. Otherwise output
    `g = 1 + n (h - 1) + R/2`.
 
-In Lean: partial. The local monodromies are a list of permutations of `Fin n`; the output is
-`none` when `R` is odd. The connectedness of `X` and the other conditions on the input are not
-checked. -/
+In Lean: The local monodromies are a list of permutations of `Fin n`; the output is `none` when `R`
+is odd. The connectedness of `X` and the other conditions on the input are not checked. -/
 @[book "alg:brc-genus"]
 def genusFromMonodromyBook (n : ℕ) (h : ℤ) (σs : List (Equiv.Perm (Fin n))) : Option ℤ :=
   let R := (σs.map fun σ => n - cyclesBook σ).sum
@@ -203,12 +202,13 @@ automorphisms of `K` of orders `7` and `3`, with `β α β⁻¹ = α⁴`, and th
 order `21`. The map `α` fixes three points of `K` and `K / ⟨α⟩` has genus `0`. The map `β` fixes
 two points and `K / ⟨β⟩` has genus `1`.
 
-In Lean: partial. Here `ζ` is a primitive seventh root of unity. The statement gives that `K` is
-smooth, that the linear maps `α` and `β` of `ℂ³` leave the Klein polynomial unchanged (so they
-map `K` onto itself), that `α^7 = id` with `α ≠ id` (so `α` has order `7`, as `7` is prime),
-that `β^3 = id` with `β ≠ id`, and that `β ∘ α ∘ β⁻¹ = α^4` with `β⁻¹ = β^2`. The maps are given
-on `ℂ³`, not on `ℙ²`. The genus `3`, the order `21` of the group, the fixed points and the genera
-of the quotients are not stated here. -/
+In Lean: Here `ζ` is a primitive seventh root of unity. The statement gives that `K` is smooth, that
+the linear maps `α` and `β` of `ℂ³` leave the Klein polynomial unchanged (so they map `K` onto
+itself), that `α^7 = id` with `α ≠ id` (so `α` has order `7`, as `7` is prime), that `β^3 = id` with
+`β ≠ id`, and that `β ∘ α ∘ β⁻¹ = α^4` with `β⁻¹ = β^2`. The maps are given on `ℂ³`, not on `ℙ²`.
+
+Partial: The genus `3`, the order `21` of the group, the fixed points and the genera of the
+quotients are left out. -/
 @[book "prop:brc-klein-automorphisms"]
 theorem brc_klein_automorphisms_book {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 7) :
     IsSmoothProjectiveBook kleinBook 4 ∧

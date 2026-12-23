@@ -57,9 +57,11 @@ def IsPrimeOfBook (P : Ideal (𝓞 K)) : Prop :=
 $p$, and $\mathfrak{p} \cap \mathbb{Z} = p\mathbb{Z}$. 2. $\mathfrak{p}$ is maximal, and
 $\mathcal{O}_K/\mathfrak{p}$ is a finite field with $p^f$ elements, where $1 \leq f \leq n$.
 
-In Lean: `P` is maximal, `𝓞 K ⧸ P` is finite, and there is a prime number `p` in `P` such that
-no other prime number is in `P`, and the norm of `P` is `p ^ f` with `f ≥ 1`. Partial: the
-bound `f ≤ n`, the form `𝔭 ∩ ℤ = pℤ`, and part 3 on the primes over `p` are left out. -/
+In Lean: `P` is maximal, `𝓞 K ⧸ P` is finite, and there is a prime number `p` in `P` such that no
+other prime number is in `P`, and the norm of `P` is `p ^ f` with `f ≥ 1`.
+
+Partial: The bound `f ≤ n`, the form `𝔭 ∩ ℤ = pℤ`, and part 3 on the primes over `p` are left
+out. -/
 @[book "prop:idfn-primes"]
 theorem prime_facts (P : Ideal (𝓞 K)) (hP0 : P ≠ ⊥) [hP : P.IsPrime] :
     P.IsMaximal ∧ Finite (𝓞 K ⧸ P) ∧
@@ -87,8 +89,11 @@ $\mathfrak{a} = \mathfrak{b}\mathfrak{c}$ for an ideal $\mathfrak{c}$ of $\mathc
 $v_{\mathfrak{p}}(\mathfrak{a}) \geq v_{\mathfrak{p}}(\mathfrak{b})$ for all primes
 $\mathfrak{p}$ of $K$.
 
-In Lean: for nonzero integral ideals, with `v_𝔭` the number of times `𝔭` occurs among the
-prime factors. Partial: fractional ideals, and the form for elements `α ∈ 𝔟`, are left out. -/
+In Lean: for nonzero integral ideals, with `v_𝔭` the number of times `𝔭` occurs among the prime
+factors.
+
+Partial: Fractional ideals are left out, and so is the form for elements `α ∈ 𝔟`. The statement
+is for nonzero integral ideals. -/
 @[book "prop:idfn-divides"]
 theorem le_iff_dvd_iff_count {a b : Ideal (𝓞 K)} (ha : a ≠ ⊥) (hb : b ≠ ⊥) :
     (a ≤ b ↔ ∃ c : Ideal (𝓞 K), a = b * c) ∧
@@ -132,9 +137,10 @@ $\alpha_1, \dots, \alpha_n$ be a basis of the ideal $\mathfrak{a} \neq 0$ as an 
 and let $\alpha_i = \sum_j a_{ij}\omega_j$. Then
 $\operatorname{N}\mathfrak{a} = \lvert \det(a_{ij}) \rvert$.
 
-In Lean: `b.det` of the basis of `a` is the determinant of the coordinates. Partial: the
-adapted bases `d₁η₁, …, dₙηₙ` with `d₁ ∣ ⋯ ∣ dₙ`, the quotient as a sum of cyclic groups, and
-`N 𝔞 = d₁ ⋯ dₙ` are left out. -/
+In Lean: `b.det` of the basis of `a` is the determinant of the coordinates.
+
+Partial: The adapted bases `d₁η₁, …, dₙηₙ` with `d₁ ∣ ⋯ ∣ dₙ`, the quotient as a sum of cyclic
+groups, and `N 𝔞 = d₁ ⋯ dₙ` are left out. -/
 @[book "prop:idfn-norm-determinant"]
 theorem norm_eq_det {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ (𝓞 K))
     (a : Ideal (𝓞 K)) (ba : Basis ι ℤ a) :
@@ -250,8 +256,10 @@ def IsHalfFactorialBook (R : Type*) [CommRing R] [IsDomain R] : Prop :=
 $\mathcal{O}_K$. Then $\mathfrak{a}\mathcal{O}_L \cap K = \mathfrak{a}$. So different ideals of
 $\mathcal{O}_K$ generate different ideals of $\mathcal{O}_L$.
 
-In Lean: for every ideal `a` of `𝓞 K`, the ideal of `𝓞 K` under `a 𝓞 L` is `a`, and the map
-of ideals is injective. Partial: fractional ideals are left out; integral ideals are treated. -/
+In Lean: for every ideal `a` of `𝓞 K`, the ideal of `𝓞 K` under `a 𝓞 L` is `a`, and the map of
+ideals is injective.
+
+Partial: Fractional ideals are left out. The statement is for integral ideals. -/
 @[book "lem:idfn-extension"]
 theorem comap_map_extension (L : Type*) [Field L] [NumberField L] [Algebra K L]
     (a : Ideal (𝓞 K)) :

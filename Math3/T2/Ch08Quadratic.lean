@@ -52,8 +52,9 @@ field. So it is an integer $d \neq 1$ of one of two kinds: $d \equiv 1 \pmod 4$ 
 or $d = 4m$ with $m$ squarefree and $m \equiv 2, 3 \pmod 4$.
 
 In Lean: `d ≠ 1` and Mathlib's `Int.IsFundamentalDiscr d`, which allows `d = 1`. The theorem
-`isFundamentalDiscrBook_iff` gives the two kinds. Partial: that these are the discriminants of
-the quadratic fields is not shown here. -/
+`isFundamentalDiscrBook_iff` gives the two kinds.
+
+Partial: That these are the discriminants of the quadratic fields is left out. -/
 @[book "def:qfld-fundamental"]
 abbrev IsFundamentalDiscrBook (d : ℤ) : Prop :=
   d ≠ 1 ∧ Int.IsFundamentalDiscr d
@@ -83,9 +84,10 @@ also called the Kronecker symbol of $d$.
 
 In Lean: `n = 2^e m` with `m` odd is sent to `kroneckerTwoBook d ^ e` times the Jacobi symbol
 `J(d | m)`. The theorem `kroneckerBook_spec` shows `χ_d(1) = 1`, the multiplicativity, the value
-`J(d | p)` at an odd prime `p` and the value `kroneckerTwoBook d` at `2`. Partial: the values at
-the primes are given by the Jacobi symbol and by the table at `2`, and their link with the
-splitting of `p` in `K` is not shown here. -/
+`J(d | p)` at an odd prime `p` and the value `kroneckerTwoBook d` at `2`.
+
+Partial: The link of the values at the primes with the splitting of `p` in `K` is left out. The
+values come from the Jacobi symbol and from the table at `2`. -/
 @[book "def:qfld-character"]
 noncomputable def kroneckerBook (d : ℤ) (n : ℕ) : ℤ :=
   kroneckerTwoBook d ^ n.factorization 2 * jacobiSym d (n / 2 ^ n.factorization 2)
@@ -126,7 +128,6 @@ of `ℤ[√d]`. The least unit `ε > 1` is the fundamental solution `a₁`, the 
 `x > 1`, and every solution is `±a₁^k` with exactly one `k`. Partial: the units of norm `-1`,
 the ring `𝓞 K` when it is larger than `ℤ[√m]`, and the description of `ε` by the least `y` are
 left out. -/
-@[book "prop:qfld-units"]
 theorem pell_units {d : ℤ} (h₀ : 0 < d) (hd : ¬IsSquare d) :
     ∃ a₁ : Pell.Solution₁ d, Pell.IsFundamental a₁ ∧
       ∀ a : Pell.Solution₁ d, ∃! k : ℤ, a = a₁ ^ k ∨ a = -a₁ ^ k := by

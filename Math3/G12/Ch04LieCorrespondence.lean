@@ -34,7 +34,6 @@ on `ℝⁿ`.
 
 Partial: that this group is the universal covering group of `SO(n)` for `n ≥ 3` is not stated
 here. -/
-@[book "def:lcor-spin"]
 abbrev Spin (n : ℕ) :
     Submonoid (CliffordAlgebra (QuadraticMap.weightedSumSquares ℝ fun _ : Fin n => (1 : ℝ))) :=
   spinGroup (QuadraticMap.weightedSumSquares ℝ fun _ : Fin n => (1 : ℝ))

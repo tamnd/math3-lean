@@ -68,12 +68,14 @@ abbrev CyclotomicIntegersBook {K : Type*} [Field K] (ζ : K) : Subalgebra ℤ K 
 and $(p) = (\lambda)^m$ in the ring of integers of $\mathbb{Q}(\zeta_q)$. So $p$ is totally
 ramified, and $(\lambda)$ is the only prime over $p$. Its residue field is $\mathbb{F}_p$.
 
-In Lean: `q = p^(k+1)` and Mathlib's `ζ - 1`, which is `-λ` and generates the same ideal. The
-parts are: the absolute norm of the ideal `(λ)` is `p`; for odd `p` the norm of `ζ - 1` from
-`K` to `ℚ` is `p` (it equals the norm of `λ`, since the degree is even); `(p)` is `(λ)^m` with
-`m = [K : ℚ] = φ(q)`; every prime over `p` is `(λ)`; and the residue degree of `(λ)` is `1`, so
-the residue field is `𝔽_p`. Partial: for `p = 2` the norm of the element `λ` is given only as
-the norm of the ideal `(λ)`, that is up to sign. -/
+In Lean: `q = p^(k+1)` and Mathlib's `ζ - 1`, which is `-λ` and generates the same ideal. The parts
+are: the absolute norm of the ideal `(λ)` is `p`; for odd `p` the norm of `ζ - 1` from `K` to `ℚ` is
+`p` (it equals the norm of `λ`, since the degree is even); `(p)` is `(λ)^m` with
+`m = [K : ℚ] = φ(q)`; every prime over `p` is `(λ)`; and the residue degree of `(λ)` is `1`, so the
+residue field is `𝔽_p`.
+
+Partial: For `p = 2` the sign of the norm of `λ` is left out. The norm is given only through the
+ideal `(λ)`. -/
 @[book "lem:cyfd-lambda"]
 theorem prime_over_p_cyclotomic {p k : ℕ} [Fact p.Prime] {K : Type*} [Field K] [NumberField K]
     [IsCyclotomicExtension {p ^ (k + 1)} ℚ K] {ζ : K} (hζ : IsPrimitiveRoot ζ (p ^ (k + 1))) :
@@ -111,9 +113,10 @@ $\mathbb{Q}(\zeta_n)$ is $\mathbb{Z}[\zeta_n]$, and the numbers
 $1, \zeta_n, \dots, \zeta_n^{\varphi(n)-1}$ are an integral basis. Only primes that divide $n$
 can divide the discriminant.
 
-In Lean: `ℤ[ζ]` is the integral closure of `ℤ` in `K`, and `𝓞 K` has a power basis over `ℤ`
-with generator `ζ` and dimension `φ(n)`. Partial: the statement on the primes that divide the
-discriminant is left out. -/
+In Lean: `ℤ[ζ]` is the integral closure of `ℤ` in `K`, and `𝓞 K` has a power basis over `ℤ` with
+generator `ζ` and dimension `φ(n)`.
+
+Partial: The statement on the primes that divide the discriminant is left out. -/
 @[book "thm:cyfd-integers"]
 theorem integers_cyclotomic {n : ℕ} [NeZero n] {K : Type*} [Field K] [NumberField K]
     [IsCyclotomicExtension {n} ℚ K] {ζ : K} (hζ : IsPrimitiveRoot ζ n) :
@@ -139,8 +142,10 @@ theorem discr_cyclotomic {n : ℕ} [NeZero n] {K : Type*} [Field K] [NumberField
 /-- **Ramified primes.** Let $n \not\equiv 2 \pmod 4$. A prime $p$ is ramified in
 $\mathbb{Q}(\zeta_n)$ exactly when $p$ divides $n$.
 
-In Lean: for every prime `P` of `𝓞 K` over `p`, the ramification index of `P` is `1` exactly
-when `p ∤ n`. Partial: ramification is stated through the index of each prime over `p`. -/
+In Lean: for every prime `P` of `𝓞 K` over `p`, the ramification index of `P` is `1` exactly when
+`p ∤ n`.
+
+Ramification is stated through the index of each prime over `p`. -/
 @[book "cor:cyfd-ramified"]
 theorem ramified_iff_dvd {n p : ℕ} [NeZero n] [Fact p.Prime] {K : Type*} [Field K]
     [NumberField K] [IsCyclotomicExtension {n} ℚ K] (hn4 : n % 4 ≠ 2) (P : Ideal (𝓞 K))
@@ -173,8 +178,10 @@ $g = \varphi(m)/f$. Then in $\mathbb{Q}(\zeta_n)$
 $$ (p) = (\mathfrak{P}_1 \cdots \mathfrak{P}_g)^e \quad \text{with} \quad e = \varphi(p^a) , $$
 and all $\mathfrak{P}_i$ are different with residue degree $f$.
 
-In Lean: every prime `P` over `p` has ramification index `φ(p^a)` and residue degree the order
-of `p` in `ZMod m`. Partial: the number `g = φ(m)/f` of primes over `p` is left out. -/
+In Lean: every prime `P` over `p` has ramification index `φ(p^a)` and residue degree the order of
+`p` in `ZMod m`.
+
+Partial: The number `g = φ(m)/f` of primes over `p` is left out. -/
 @[book "prop:cyfd-splitting"]
 theorem splitting_cyclotomic {n m p a : ℕ} [NeZero n] [Fact p.Prime] {K : Type*} [Field K]
     [NumberField K] [IsCyclotomicExtension {n} ℚ K] (hn : n = p ^ a * m) (hm : ¬ p ∣ m)
@@ -253,7 +260,6 @@ are regular primes.
 
 In Lean: `𝓞 K` is a principal ideal ring and `p` is regular. Partial: the norm inequality and
 the Euclidean property are left out. -/
-@[book "prop:cyfd-euclidean"]
 theorem pid_three_five {p : ℕ} (hp : p = 3 ∨ p = 5) {K : Type*} [Field K] [NumberField K]
     [IsCyclotomicExtension {p} ℚ K] :
     IsPrincipalIdealRing (𝓞 K) ∧ RegularPrimeBook p K := by
@@ -322,7 +328,6 @@ there are no integers $x, y, z$ with $x^3 + y^3 = z^3$ and $xyz \neq 0$.
 
 In Lean: the statement for integers, from Mathlib's `fermatLastTheoremThree`. Partial: the
 version over `ℤ[ω]` with a unit `u` is left out. -/
-@[book "thm:cyfd-three"]
 theorem fermat_three :
     ∀ x y z : ℤ, x ≠ 0 → y ≠ 0 → z ≠ 0 → x ^ 3 + y ^ 3 ≠ z ^ 3 :=
   fermatLastTheoremFor_iff_int.mp fermatLastTheoremThree
@@ -332,8 +337,9 @@ which $p$ divides the numerator of $B_k$. The prime $p$ is regular exactly when 
 empty.
 
 In Lean: the finite set of the even `k` with `0 < k ≤ p - 3` and `p` dividing the numerator of
-Mathlib's `bernoulli k`; `irregularIndicesBook_spec` describes it. Partial: the link with
-regularity (Kummer's criterion) is left out. -/
+Mathlib's `bernoulli k`; `irregularIndicesBook_spec` describes it.
+
+Partial: The link with regularity (Kummer's criterion) is left out. -/
 @[book "alg:cyfd-irregular"]
 def irregularIndicesBook (p : ℕ) : Finset ℕ :=
   (Finset.range (p - 2)).filter fun k => 0 < k ∧ Even k ∧ (p : ℤ) ∣ (bernoulli k).num
@@ -372,10 +378,11 @@ $\mathbb{F}_p^\times$.
 $\lvert J(\chi, \psi) \rvert = \sqrt p$.
 
 In Lean: a finite field `F` with characters to a field `F'` in which `#F ≠ 0`, and a primitive
-additive character `e` for the Gauss sums. Part (d) needs only `χψ ≠ 1`, so the hypothesis that
-`ψ` is nontrivial is dropped. Partial: in (a) Mathlib's trivial character vanishes at `0`, so
-the values are `#F - 2` and `-1` in place of the book's `p` and `0`; the absolute values `√p`
-in (c) and (d) are left out. -/
+additive character `e` for the Gauss sums. Part (d) needs only `χψ ≠ 1`, so the hypothesis that `ψ`
+is nontrivial is dropped.
+
+Partial: The absolute values `√p` in (c) and (d) are left out. In (a) Mathlib's trivial character
+vanishes at `0`, so the values are `#F - 2` and `-1` in place of the book's `p` and `0`. -/
 @[book "prop:cyfd-jacobi"]
 theorem jacobi_values {F F' : Type*} [Field F] [Fintype F] [Field F']
     (h : (Fintype.card F : F') ≠ 0) {χ ψ : MulChar F F'} (hχ : χ ≠ 1) {e : AddChar F F'}

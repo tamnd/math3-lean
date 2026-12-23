@@ -94,8 +94,9 @@ is a unit of $\mathcal{O}_X(X_f)$. (3) $X_{fg} = X_f \cap X_g$. (4) For a morphi
 $\varphi : Y \to X$ of locally ringed spaces, $\varphi^{-1}(X_f) = Y_{\varphi^\flat(f)}$.
 
 In Lean: Mathlib's open set `X.basicOpen f` of a section `f` over an open set `U`, for a ringed
-space `X`. It is defined by part (1). Partial: the converse in part (2) and part (4) are left
-out. -/
+space `X`. It is defined by part (1).
+
+Partial: The converse in part (2) and part (4) are left out. -/
 @[book "prop:lrs-invertible"]
 theorem lrs_invertible (X : AlgebraicGeometry.RingedSpace.{u}) {U : Opens X}
     (f g : X.presheaf.obj (op U)) :

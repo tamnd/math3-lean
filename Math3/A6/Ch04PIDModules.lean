@@ -70,7 +70,6 @@ t_{r+1}, ..., t_n)` and `t_{r+1}, ..., t_n ∈ R` arbitrary, so they form
 
 In Lean: partial, the reduction step only. For invertible `P` and `Q` the system `A x = b` has
 a solution exactly when `(P A Q) y = P b` has one, and then `x = Q y` solves `A x = b`. -/
-@[book "thm:pidm-integer-systems"]
 theorem integer_systems_book {R : Type*} [CommRing R] {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) R) (b : Fin m → R) (P : Matrix (Fin m) (Fin m) R)
     (Q : Matrix (Fin n) (Fin n) R) (hP : IsUnit P.det) (hQ : IsUnit Q.det) :
@@ -167,7 +166,6 @@ In Lean: partial, part 1 only, for any field and any `k[x]`-module `M`, with `S_
 of `M` killed by `f`. For the sequences, with `x` acting by the shift, this `S_f` is
 `SolSpaceBook k f`. The part of `S_f` killed by `(x - λ_i)^{m_i}` is `S_{(x - λ_i)^{m_i}}`, and
 `S_f` is the internal direct sum of these parts. -/
-@[book "thm:pidm-recurrence"]
 theorem recurrence_book {k : Type*} [Field k] {M : Type*} [AddCommGroup M] [Module k[X] M]
     {ι : Type*} [DecidableEq ι] (s : Finset ι) (lam : ι → k) (hlam : Set.InjOn lam s)
     (m : ι → ℕ) :
@@ -187,7 +185,6 @@ cyclic modules.
 
 In Lean: partial, the first claim of part 1 only. For `a, b ∈ 𝔪` the relation
 `b a - a b = 0` shows that `a, b` are not linearly independent. -/
-@[book "prop:pidm-xy-not-free"]
 theorem xy_dependent_book {k : Type*} [Field k]
     (a b : (Ideal.span {MvPolynomial.X 0, MvPolynomial.X 1} :
       Ideal (MvPolynomial (Fin 2) k))) :
