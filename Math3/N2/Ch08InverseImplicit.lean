@@ -356,7 +356,7 @@ theorem implicit_function_prod {U : Set (E₁ × E₂)} (hU : IsOpen U) {F : E�
       hU ContinuousLinearEquiv.isOpen
   have haO : a ∈ O := ⟨ha, hB⟩
   set ψ := (hcd a ha).implicitFunction hk0 hB with hψ
-  obtain ⟨W, hWp, hW, haW⟩ := eventually_nhds_iff.mp
+  obtain ⟨W, hWp, hW, haW⟩ := _root_.eventually_nhds_iff.mp
     ((hO.eventually_mem haO).and ((hcd a ha).eventually_apply_eq_iff_implicitFunction hk0 hB))
   have key : ∀ u, (u, ψ u) ∈ W → ContDiffAt ℝ k ψ u ∧
       HasFDerivAt ψ (-(invBlockB F (u, ψ u)).inverse ∘L invBlockA F (u, ψ u)) u := by
