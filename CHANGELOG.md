@@ -57,6 +57,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G12 Chapter 2 in `Math3.G12`: discrete subgroups of a Euclidean space and locally isomorphic Lie groups, with 2 ties.
 - G12 Chapters 3 and 4 in `Math3.G12`: the modules on closed subgroups and the Lie correspondence, which list the statements that they do not state yet, with no tie.
 - G12 exercises in `Math3.Exercises.G12` and `Math3.Solutions.G12`: the 4 Lean exercises of Chapters 1 to 4 (`exr:gliea-lean`, `exr:gexp-lean`, `exr:gsub-lean`, `exr:lcor-lean-kernel`), each with a solution.
+- G12 Chapter 5 in `Math3.G12`: left and right Haar measures, their uniqueness up to a positive factor and the finite total mass of compact groups, the modular function and its rule, compact groups are unimodular, and compact Lie algebras, with 5 ties.
+- G12 Chapter 6 in `Math3.G12`: continuous representations and their characters, Schur's lemma, harmonic polynomials and the type of a self-dual representation, with 5 ties.
+- G12 Chapter 7 in `Math3.G12`: matrix coefficients, the right regular representation on functions, the convolution on a group, faithful representations and unitary representations, with 5 ties.
+- G12 Chapter 8 in `Math3.G12`: topological generators, tori and maximal tori, the Weyl group, the rank and regular elements, with 5 ties.
+- G12 exercises of Chapters 5 to 8 in `Math3.Exercises.G12` and `Math3.Solutions.G12`: the measure `dx/x` (`exr:lhaa-lean`), the product of two characters of `SU(2)` (`exr:sutw-lean`), the mean of `f(ρ(g)v)` over a finite group (`exr:pewe-lean`) and conjugate elements of an abelian Sylow subgroup (`exr:mtor-lean`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 
