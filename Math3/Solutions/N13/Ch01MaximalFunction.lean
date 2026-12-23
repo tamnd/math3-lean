@@ -5,7 +5,6 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Tactic.Positivity
 import Math3.Exercises.N13.Ch01MaximalFunction
 
 /-!
@@ -23,8 +22,9 @@ open Math3.Exercises.N13
 `x 2^i` is `k`. -/
 theorem mem_dyadicIco_iff (x : ℝ) (i k : ℤ) :
     x ∈ Set.Ico ((k : ℝ) * 2 ^ (-i)) ((k + 1) * 2 ^ (-i)) ↔ ⌊x * 2 ^ i⌋ = k := by
+  have h : (0 : ℝ) < 2 ^ i := zpow_pos two_pos i
   rw [Int.floor_eq_iff, Set.mem_Ico, zpow_neg, ← div_eq_mul_inv, ← div_eq_mul_inv,
-    div_le_iff₀ (by positivity), lt_div_iff₀ (by positivity)]
+    div_le_iff₀ h, lt_div_iff₀ h]
 
 /-- The floor at a coarser level is the integer quotient of the floor at a finer level. -/
 theorem floor_coarse (x : ℝ) (i : ℤ) (d : ℕ) : ⌊x * 2 ^ i⌋ = ⌊x * 2 ^ (i + d)⌋ / 2 ^ d := by
