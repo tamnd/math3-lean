@@ -529,7 +529,7 @@ In Lean: the field `F` is algebraically closed, so that each `χ_T` splits, and 
 Jordan form have sizes at least `1`. Parts 1 to 3, on the diagonal entries, the number of blocks
 and the largest block, are not stated here. -/
 @[book "thm:jor-existence"]
-theorem jor_existence [IsAlgClosed F] [FiniteDimensional F V] (T : Module.End F V) :
+theorem exists_jordan_form [IsAlgClosed F] [FiniteDimensional F V] (T : Module.End F V) :
     ∃ bs : List (ℕ × F), (∀ p ∈ bs, 1 ≤ p.1) ∧ JorForm T bs := by
   classical
   have hint := DirectSum.isInternal_ne_bot_iff.2
@@ -566,7 +566,7 @@ theorem jor_complex (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :
       ∃ (S : Matrix (Fin n) (Σ i : Fin bs.length, Fin (bs.get i).1) ℂ)
         (S' : Matrix (Σ i : Fin bs.length, Fin (bs.get i).1) (Fin n) ℂ),
         S * S' = 1 ∧ S' * S = 1 ∧ A = S * jorMatrix bs * S' := by
-  obtain ⟨bs, hbs, b, hb⟩ := jor_existence (Matrix.toLin' A)
+  obtain ⟨bs, hbs, b, hb⟩ := exists_jordan_form (Matrix.toLin' A)
   refine ⟨bs, hbs, (Pi.basisFun ℂ (Fin n)).toMatrix b, b.toMatrix (Pi.basisFun ℂ (Fin n)),
     Basis.toMatrix_mul_toMatrix_flip _ _, Basis.toMatrix_mul_toMatrix_flip _ _, ?_⟩
   rw [← hb, basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix,
