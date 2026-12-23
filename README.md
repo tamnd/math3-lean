@@ -56,6 +56,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `G6` | `Math3.G6`, `Math3/G6/` | `Math3.G6` | G6 Riemann Surfaces |
 | `G7` | `Math3.G7`, `Math3/G7/` | `Math3.G7` | G7 Algebraic Varieties |
 | `T2` | `Math3.T2`, `Math3/T2/` | `Math3.T2` | T2 Algebraic Number Theory |
+| `P4` | `Math3.P4`, `Math3/P4/` | `Math3.P4` | P4 Stochastic Processes |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
