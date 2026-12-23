@@ -56,6 +56,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - F5 Chapter 13 in `Math3.F5`: Diophantine and exponential Diophantine sets, their closure, the Pell sequences and their solutions, the congruences, the step-down lemma and the Diophantine graph of the exponential, with 8 ties.
 - F5 Chapter 14 in `Math3.F5`: time bounds, time classes and NP, with 3 ties.
 - F5 exercises in `Math3.Exercises.F5` and `Math3.Solutions.F5`: the 14 Lean exercises of Chapters 1 to 14 (`exr:rgm-lean`, `exr:turm-lean`, `exr:prec-lean`, `exr:murec-lean`, `exr:lcalc-lean`, `exr:halt-lean`, `exr:rice-lean`, `exr:cenum-lean`, `exr:ginc-lean-beta`, `exr:ahier-lean`, `exr:tdeg-lean`, `exr:kolm-lean`, `exr:mrdp-lean`, `exr:pnp-lean`), each with a solution.
+- N2 Chapters 10 and 12 in `Math3.N2`: the integrability of a bounded function that is continuous inside a Jordan measurable set (`prop:mult-continuous-region`), the potential of a central field (`prop:li-central`), conservative fields of class `C^1` as closed fields (`prop:li-conservative-closed`), polygonal paths in an open path-connected set (`lem:li-polygonal`), and the angle field as a closed field that is not conservative (`prop:angle-form-not-exact`).
 
 ## v0.2.26 (2026-12-23)
 
