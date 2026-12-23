@@ -29,6 +29,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C6 Chapter 8 in `Math3.C6`: images as matrices, separable masks and their rank, the gradient, blur as a circular convolution, total variation, the Radon transform and the eigenvectors of the cosine transform, with 8 ties.
 - C6 Chapter 9 in `Math3.C6`: the error of a best `k`-term approximation, dictionaries and sparsest representations, the spark, the coherence, the bound for null vectors, uniqueness from the spark and the bound of the spark by the coherence, and basis pursuit, with 7 ties.
 - C6 Chapter 10 in `Math3.C6`: the null space property, the equivalence with exact recovery by basis pursuit and the restricted isometry constant, with 3 ties.
+- C5 Chapters 7 and 10 in `Math3.C5`: the cost of an uncovered cluster after one step of k-means++, nets of the unit sphere by the volume argument and the bound of the norm of a symmetric operator by its values on a net, with 3 ties.
 
 ## v0.2.26 (2026-12-23)
 
