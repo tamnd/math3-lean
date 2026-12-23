@@ -7,6 +7,10 @@ import Math3.G12.Ch01LieGroups
 import Math3.G12.Ch02ExponentialMap
 import Math3.G12.Ch03ClosedSubgroups
 import Math3.G12.Ch04LieCorrespondence
+import Math3.G12.Ch05HaarMeasure
+import Math3.G12.Ch06RepresentationsSU2
+import Math3.G12.Ch07PeterWeyl
+import Math3.G12.Ch08MaximalTori
 
 /-!
 # G12 Lie Groups
