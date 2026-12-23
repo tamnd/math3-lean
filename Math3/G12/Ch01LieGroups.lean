@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Algebra.Lie.Basic
 import Mathlib.Algebra.Quaternion
 import Mathlib.Algebra.Star.Unitary
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose

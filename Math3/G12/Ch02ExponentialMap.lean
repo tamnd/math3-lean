@@ -57,7 +57,8 @@ theorem gexp_discrete {n : ℕ} (Γ : AddSubgroup (EuclideanSpace ℝ (Fin n)))
     rw [← LinearMap.coe_restrictScalars ℤ f, ← Submodule.map_coe (f.restrictScalars ℤ),
       Submodule.map_comap_eq_self hrange]
   have : DiscreteTopology L₀ := by
-    refine DiscreteTopology.preimage_of_continuous_injective (L : Set _) ?_
+    refine DiscreteTopology.preimage_of_continuous_injective
+      (L : Set (EuclideanSpace ℝ (Fin n))) ?_
       (Submodule.injective_subtype _)
     exact LinearMap.continuous_of_finiteDimensional f
   have : IsZLattice ℝ L₀ := ⟨by
