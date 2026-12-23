@@ -6,6 +6,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+## v0.2.27 (2026-12-23)
+
+### Added
+
 - P2 Chapter 1, more ties in `Math3.P2`: a median minimizes the sum of the absolute deviations, the law of an order statistic, the mean and variance of the empirical distribution function, and the theorem of Glivenko and Cantelli.
 - P2 Chapter 2: the independence of uncorrelated blocks of a normal vector and of orthogonal projections, the moment generating function and the sums of chi-squared laws, the laws of the mean and the variance of a normal sample, the square of a `t` variable, the delta method, the studentized mean and the limit of the `t` law.
 - P2 Chapter 3: the mean squared errors of the estimators of a normal variance, the consistency of the method of moments, and the theorem of Lehmann and Scheffé.
