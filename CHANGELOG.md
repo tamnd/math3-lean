@@ -31,6 +31,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C6 Chapter 10 in `Math3.C6`: the null space property, the equivalence with exact recovery by basis pursuit and the restricted isometry constant, with 3 ties.
 - C5 Chapters 7 and 10 in `Math3.C5`: the cost of an uncovered cluster after one step of k-means++, nets of the unit sphere by the volume argument and the bound of the norm of a symmetric operator by its values on a net, with 3 ties.
 - C6 exercises in `Math3.Exercises.C6` and `Math3.Solutions.C6`: the ten Lean exercises of Chapters 1 to 10 (`exr:ltis-lean-energy`, `exr:smpl-lean`, `exr:fftp-lean`, `exr:fltr-lean`, `exr:ztrf-lean`, `exr:tfrq-lean`, `exr:wvlt-lean`, `exr:imgp-lean`, `exr:sprs-lean`, `exr:cpsr-lean`), with their solutions.
+- A2 Chapter 6 in `Math3.A2`: chain bases of nilpotent operators, the existence of the Jordan form over an algebraically closed field, Jordan matrices of complex matrices, the ranks `r_m(λ)`, the count of the blocks by these ranks and the uniqueness of the Jordan form up to the order of its blocks, with 4 ties.
 
 ## v0.2.26 (2026-12-23)
 
