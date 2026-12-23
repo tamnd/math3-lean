@@ -342,7 +342,7 @@ theorem li_central {g h : ℝ → ℝ} (hg : ContinuousOn g (Ioi 0))
     convert h1 using 1
     ext w
     simp only [InnerProductSpace.toDual_apply_apply, real_inner_smul_left,
-      ContinuousLinearMap.smul_apply, innerSL_apply_apply, smul_eq_mul,
+      smul_apply, innerSL_apply_apply, smul_eq_mul,
       Real.sqrt_sq (norm_nonneg _), nsmul_eq_mul, Nat.cast_ofNat]
     field_simp
   have hgrad : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
@@ -386,7 +386,8 @@ theorem li_conservative_closed {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOp
   have h2 : ContDiffOn ℝ (1 + 1) f U :=
     (contDiffOn_succ_iff_fderiv_of_isOpen hU).2 ⟨hf.differentiableOn one_ne_zero,
       by simp, hD1⟩
-  have hsym := ((h2 x hx).contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt (by simp)
+  have hsym := ((h2 x hx).contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt
+    (by simpa using one_add_one_eq_two.symm.le)
   have hDx : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) x :=
     ((hD1.differentiableOn one_ne_zero x hx).differentiableAt (hU.mem_nhds hx)).hasFDerivAt
   have key : ∀ k l : Fin n, fderiv ℝ (fun y => F y k) x (EuclideanSpace.single l 1) =
@@ -497,8 +498,12 @@ theorem angle_form_not_exact :
   · have hne : x ^ 2 + y ^ 2 ≠ 0 := liAngle_den_ne hxy
     have hsq : ∀ s : ℝ, HasDerivAt (fun s : ℝ => s ^ 2) (2 * s) s := fun s => by
       simpa using hasDerivAt_pow 2 s
-    have hP := ((hasDerivAt_id' y).neg).div ((hsq y).const_add (x ^ 2)) hne
-    have hQ := (hasDerivAt_id' x).div ((hsq x).add_const (y ^ 2)) hne
+    have hP : HasDerivAt (fun s => -s / (x ^ 2 + s ^ 2))
+        ((-1 * (x ^ 2 + y ^ 2) - -y * (2 * y)) / (x ^ 2 + y ^ 2) ^ 2) y :=
+      (hasDerivAt_neg y).div ((hsq y).const_add (x ^ 2)) hne
+    have hQ : HasDerivAt (fun s => s / (s ^ 2 + y ^ 2))
+        ((1 * (x ^ 2 + y ^ 2) - x * (2 * x)) / (x ^ 2 + y ^ 2) ^ 2) x :=
+      (hasDerivAt_id' x).div ((hsq x).add_const (y ^ 2)) hne
     have e1 : (fun s => (liAngleField (x, s)).1) = fun s => -s / (x ^ 2 + s ^ 2) := rfl
     have e2 : (fun s => (liAngleField (s, y)).2) = fun s => s / (s ^ 2 + y ^ 2) := rfl
     rw [e1, e2, hP.deriv, hQ.deriv]
