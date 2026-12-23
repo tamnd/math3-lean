@@ -148,7 +148,7 @@ theorem isAffSubspace_iff {S : Set P} (hne : S.Nonempty) :
           change c • v +ᵥ p0 ∈ S
           simpa [Fin.sum_univ_two] using h }
     refine ⟨p0, W, Set.ext fun x => ⟨fun hx => ⟨x -ᵥ p0, ?_, (vsub_vadd x p0).symm⟩, ?_⟩⟩
-    · change x -ᵥ p0 +ᵥ p0 ∈ S
+    · change (x -ᵥ p0) +ᵥ p0 ∈ S
       rwa [vsub_vadd]
     · rintro ⟨v, hv, rfl⟩
       exact hv
