@@ -3,8 +3,10 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Finmap
+import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Data.Nat.Fib.Basic
 import Math3.Core
 
@@ -18,10 +20,10 @@ This module states and proves results of Chapter 4 of the volume D12.
 * AVL trees and the Fibonacci bound on their nodes.
 * Red-black trees and the bound `2 log₂(n + 1)` on their height.
 * Universal families of hash functions and the expected length of a chain.
+* The universal family `((ax + b) mod p) mod m`.
 
 Not stated here: the costs of a binary min-heap, the union of binomial heaps, the depth of a
-random search tree, the universal family `((ax + b) mod p) mod m`, and the expected number of
-probes with open addressing.
+random search tree, and the expected number of probes with open addressing.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -437,5 +439,97 @@ theorem dst_chaining {ι U : Type*} [Fintype ι] [Nonempty ι] {m : ℕ}
       exact h1
     rw [← hsplit, hck, Nat.cast_add, div_le_iff₀ hN, add_mul, one_mul, div_mul_eq_mul_div]
     linarith
+
+/-- For `v < p`, at most `(p - 1)/m` numbers `k < p` other than `v` have `k ≡ v (mod m)`. -/
+theorem dst_count_mod (p m v : ℕ) (hm : 0 < m) (hv : v < p) :
+    #((range p).filter fun k => v ≠ k ∧ v % m = k % m) * m ≤ p - 1 := by
+  have hS : (range p).filter (fun k => v ≠ k ∧ v % m = k % m) =
+      ((range p).filter fun k => k ≡ v [MOD m]).erase v := by
+    ext k
+    rw [mem_filter, mem_erase, mem_filter, mem_range]
+    unfold Nat.ModEq
+    constructor
+    · rintro ⟨hk, hne, he⟩
+      exact ⟨Ne.symm hne, hk, he.symm⟩
+    · rintro ⟨hne, hk, he⟩
+      exact ⟨hk, Ne.symm hne, he.symm⟩
+  have hmem : v ∈ (range p).filter fun k => k ≡ v [MOD m] := by
+    rw [mem_filter, mem_range]
+    exact ⟨hv, Nat.ModEq.refl v⟩
+  rw [hS, card_erase_of_mem hmem, ← Nat.count_eq_card_filter_range, Nat.count_modEq_card _ hm]
+  have h1 := Nat.div_add_mod p m
+  split_ifs with h
+  · rw [Nat.add_sub_cancel, mul_comm]
+    generalize m * (p / m) = t at h1 ⊢
+    generalize p % m = r at h1 h ⊢
+    omega
+  · rw [Nat.add_zero, Nat.sub_mul, one_mul, mul_comm]
+    generalize m * (p / m) = t at h1 ⊢
+    omega
+
+/-- Let `p` be a prime, `U = {0, …, p - 1}`, and `2 ≤ m < p`. For `a ∈ {1, …, p - 1}` and
+`b ∈ {0, …, p - 1}`, let `h_{a,b}(x) = ((ax + b) mod p) mod m`. The family of the `p(p - 1)`
+functions `h_{a,b}` is universal.
+
+In Lean: `U` is `ZMod p`, the family is indexed by the pairs `(a, b)` of `ZMod p` with
+`a ≠ 0`, and `(ax + b) mod p` is the value of `ax + b` in `ZMod p`. The proof does not need
+the bound `m < p`. -/
+@[book "thm:dst-universal"]
+theorem dst_universal (p m : ℕ) [Fact p.Prime] (hm : 2 ≤ m) :
+    DstIsUniversal m (fun (i : {a : ZMod p // a ≠ 0} × ZMod p) (x : ZMod p) =>
+      (⟨(i.1.1 * x + i.2).val % m, Nat.mod_lt _ (by omega)⟩ : Fin m)) := by
+  classical
+  intro x y hxy
+  have hm0 : 0 < m := by omega
+  have hxy' : x - y ≠ 0 := sub_ne_zero.2 hxy
+  -- the pairs `(r, s)` with `r ≠ s` and `r ≡ s (mod m)`
+  let P : Finset (ZMod p × ZMod p) :=
+    univ.filter fun rs => rs.1 ≠ rs.2 ∧ rs.1.val % m = rs.2.val % m
+  have h1 : #(univ.filter fun i : {a : ZMod p // a ≠ 0} × ZMod p =>
+      (⟨(i.1.1 * x + i.2).val % m, Nat.mod_lt _ hm0⟩ : Fin m) =
+        ⟨(i.1.1 * y + i.2).val % m, Nat.mod_lt _ hm0⟩) ≤ #P := by
+    refine card_le_card_of_injOn (fun i => (i.1.1 * x + i.2, i.1.1 * y + i.2)) ?_ ?_
+    · intro i hi
+      simp only [mem_coe, mem_filter, mem_univ, true_and, Fin.mk.injEq] at hi
+      simp only [P, mem_coe, mem_filter, mem_univ, true_and]
+      refine ⟨fun e => ?_, hi⟩
+      have h0 : i.1.1 * (x - y) = 0 := by linear_combination e
+      rcases mul_eq_zero.1 h0 with h | h
+      · exact i.1.2 h
+      · exact hxy' h
+    · intro i _ j _ e
+      simp only [Prod.mk.injEq] at e
+      obtain ⟨e1, e2⟩ := e
+      have ha : i.1.1 = j.1.1 := by
+        have h0 : (i.1.1 - j.1.1) * (x - y) = 0 := by linear_combination e1 - e2
+        rcases mul_eq_zero.1 h0 with h | h
+        · exact sub_eq_zero.1 h
+        · exact absurd h hxy'
+      have hb : i.2 = j.2 := by
+        rw [ha] at e1
+        exact add_left_cancel e1
+      exact Prod.ext (Subtype.ext ha) hb
+  have h2 : ∀ r : ZMod p, #(univ.filter fun s : ZMod p => r ≠ s ∧ r.val % m = s.val % m) * m ≤
+      p - 1 := by
+    intro r
+    refine le_trans (Nat.mul_le_mul_right m ?_) (dst_count_mod p m r.val hm0 (ZMod.val_lt r))
+    refine card_le_card_of_injOn ZMod.val ?_ ?_
+    · intro s hs
+      simp only [mem_coe, mem_filter, mem_univ, true_and] at hs
+      simp only [mem_coe, mem_filter, mem_range]
+      exact ⟨ZMod.val_lt s, fun e => hs.1 (ZMod.val_injective p e), hs.2⟩
+    · intro s _ t _ e
+      exact ZMod.val_injective p e
+  have hP : #P = ∑ r : ZMod p, #(univ.filter fun s : ZMod p => r ≠ s ∧ r.val % m = s.val % m) := by
+    simp only [P, card_filter]
+    exact Fintype.sum_prod_type _
+  have hcard : Fintype.card ({a : ZMod p // a ≠ 0} × ZMod p) = p * (p - 1) := by
+    rw [Fintype.card_prod, Fintype.card_subtype, filter_ne', card_erase_of_mem (mem_univ _),
+      card_univ, ZMod.card, mul_comm]
+  refine le_trans (Nat.mul_le_mul_right m h1) ?_
+  rw [hP, sum_mul, hcard]
+  calc ∑ r : ZMod p, #(univ.filter fun s : ZMod p => r ≠ s ∧ r.val % m = s.val % m) * m
+      ≤ ∑ _r : ZMod p, (p - 1) := sum_le_sum fun r _ => h2 r
+    _ = p * (p - 1) := by rw [sum_const, card_univ, ZMod.card, smul_eq_mul]
 
 end Math3.D12

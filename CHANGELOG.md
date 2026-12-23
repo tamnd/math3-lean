@@ -6,6 +6,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D12 Chapters 4, 8 and 12 in `Math3.D12`: more ties, on the universal family `((ax + b) mod p) mod m`, edit distance as the least cost of an alignment with its recurrence, and the "or" gadget of the reduction to colourings, with 4 ties.
 - The library `T2` (T2 Algebraic Number Theory), with its root `Math3.T2`, its entry in `volumes.json` and its place in the scripts and in the README.
 - T2 Chapter 1 in `Math3.T2`: number fields and their rings of integers, minimal polynomials, the signature, integral and power bases, the rank of an ideal, the house of an algebraic integer, Kronecker's theorem, the finiteness of integers of bounded house, embeddings and roots of unity.
 - T2 Chapter 2 in `Math3.T2`: the discriminant of a basis and of a field, its square property and its sign, orders and their index, the index formula, the change of basis, the discriminant of a power basis, Eisenstein polynomials, squarefree discriminants and composite fields.
