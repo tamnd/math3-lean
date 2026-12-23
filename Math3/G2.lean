@@ -8,6 +8,8 @@ import Math3.G2.Ch02PlaneIsometries
 import Math3.G2.Ch03SpaceIsometries
 import Math3.G2.Ch04WallpaperGroups
 import Math3.G2.Ch05AffineGeometry
+import Math3.G2.Ch06ConicsQuadrics
+import Math3.G2.Ch07SphericalGeometry
 
 /-!
 # G2 Classical Geometry
