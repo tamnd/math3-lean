@@ -357,7 +357,7 @@ theorem implicit_function_prod {U : Set (E₁ × E₂)} (hU : IsOpen U) {F : E�
   have haO : a ∈ O := ⟨ha, hB⟩
   set ψ := (hcd a ha).implicitFunction hk0 hB with hψ
   obtain ⟨W, hWp, hW, haW⟩ := eventually_nhds_iff.mp
-    ((hO.mem_nhds haO).and ((hcd a ha).eventually_apply_eq_iff_implicitFunction hk0 hB))
+    ((hO.eventually_mem haO).and ((hcd a ha).eventually_apply_eq_iff_implicitFunction hk0 hB))
   have key : ∀ u, (u, ψ u) ∈ W → ContDiffAt ℝ k ψ u ∧
       HasFDerivAt ψ (-(invBlockB F (u, ψ u)).inverse ∘L invBlockA F (u, ψ u)) u := by
     intro u hu
@@ -492,7 +492,7 @@ theorem implicit_function_two_variables {U : Set (ℝ × ℝ)} (hU : IsOpen U) {
       intro t
       rw [← ContinuousLinearEquiv.coe_coe, he]
       have ht : ((0 : ℝ), t) = t • ((0 : ℝ), (1 : ℝ)) := by simp
-      simp only [invBlockB, ContinuousLinearMap.coe_comp', Function.comp_apply,
+      simp only [invBlockB, ContinuousLinearMap.coe_comp, Function.comp_apply,
         ContinuousLinearMap.inr_apply]
       rw [ht, map_smul, smul_eq_mul]
     have hFy' : fderiv ℝ F (x, φ x) (0, 1) ≠ 0 := by
@@ -503,7 +503,7 @@ theorem implicit_function_two_variables {U : Set (ℝ × ℝ)} (hU : IsOpen U) {
     have hval : (-(invBlockB F (x, φ x)).inverse ∘L invBlockA F (x, φ x)) 1 =
         -(fderiv ℝ F (x, φ x) (1, 0) / fderiv ℝ F (x, φ x) (0, 1)) := by
       rw [← he, ContinuousLinearMap.inverse_equiv]
-      simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.coe_comp',
+      simp only [neg_apply, ContinuousLinearMap.coe_comp,
         Function.comp_apply, ContinuousLinearEquiv.coe_coe, neg_inj]
       rw [ContinuousLinearEquiv.symm_apply_eq, hBe, div_mul_cancel₀ _ hFy']
       simp [invBlockA]
@@ -566,7 +566,8 @@ theorem mem_invTangentSpace_of_ker {U : Set (EuclideanSpace ℝ (Fin n))} (hU : 
     rw [hc0]
     exact hφ0
   · have h1 : HasDerivAt (fun t : ℝ => t • w) ((1 : ℝ) • w) 0 := (hasDerivAt_id 0).smul_const w
-    have h2 := (hs.to_implicitFunction hrange).hasFDerivAt.comp_hasDerivAt_of_eq h1 (by simp)
+    have h2 := (hs.to_implicitFunction hrange).hasFDerivAt.comp_hasDerivAt_of_eq 0 h1
+      (by simp)
     have h3 : HasDerivAt (fun t => Function.uncurry φ (c t))
         ((fderiv ℝ F a).ker.subtypeL ((1 : ℝ) • w)) 0 := h2
     rwa [one_smul, Submodule.subtypeL_apply] at h3
