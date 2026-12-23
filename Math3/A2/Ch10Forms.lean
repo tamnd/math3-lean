@@ -7,6 +7,8 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
+import Mathlib.LinearAlgebra.QuadraticForm.Signature
 import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 import Math3.Core
 
@@ -19,13 +21,13 @@ This module states and proves the results of Chapter 10 of the volume A2.
   matrices, the radical and nondegenerate forms.
 * Orthogonal bases for a symmetric form when `1 + 1 ≠ 0`.
 * Quadratic forms over a field, with their link to Mathlib's `QuadraticForm`, and polarization.
-* The signature of a real symmetric form.
+* The signature of a real symmetric form, and Sylvester's law of inertia for a real quadratic
+  form.
 * Alternating forms and symplectic bases.
 * Hermitian forms.
 
-The matrix form of the theorem on orthogonal bases, Sylvester's law of inertia, the real
-classification up to congruence, the existence of symplectic bases and Sylvester's law for
-Hermitian forms are not stated here.
+The matrix form of the theorem on orthogonal bases, the real classification up to congruence,
+the existence of symplectic bases and Sylvester's law for Hermitian forms are not stated here.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -189,12 +191,55 @@ the negative and the zero numbers `d_k`. The pair `(n_+, n_-)` is the signature 
 
 In Lean: `FormSignature B p q` says that some orthogonal basis has `p` positive and `q` negative
 numbers `d_k = B(v_k, v_k)`. Sylvester's law of inertia, which says that `p` and `q` do not
-depend on the basis, is not stated here. -/
+depend on the basis, is `form_sylvester`, for Mathlib's quadratic forms. -/
 @[book "def:form-signature"]
 def FormSignature [FiniteDimensional ℝ E] (B : FormBilinear ℝ E) (p q : ℕ) : Prop :=
   ∃ v : Basis (Fin (finrank ℝ E)) ℝ E, (∀ i j, i ≠ j → B (v i) (v j) = 0) ∧
     p = (Finset.univ.filter fun i => 0 < B (v i) (v i)).card ∧
     q = (Finset.univ.filter fun i => B (v i) (v i) < 0).card
+
+/-- Sylvester's law of inertia. Let `Q` be a quadratic form on a real space `V` of dimension `n`,
+and let `v_1, ..., v_n` be an orthogonal basis with `Q(v_k) = d_k`. Then `n_+` is the largest
+dimension of a subspace `U` with `Q(u) > 0` for every `u ≠ 0` in `U`. In the same way `n_-` is the
+largest dimension of a subspace on which `Q` is negative definite, and `n_0 = dim rad B`. So the
+three numbers do not depend on the orthogonal basis.
+
+In Lean: `Q` is Mathlib's `QuadraticForm ℝ E`, and the basis is orthogonal for the symmetric
+bilinear form `QuadraticMap.associated Q` of `Q`. The radical `rad B` is Mathlib's `Q.radical`.
+The proof uses Mathlib's form of the law, `QuadraticForm.sigPos_of_equiv_weightedSumSquares`. -/
+@[book "thm:form-sylvester"]
+theorem form_sylvester [FiniteDimensional ℝ E] (Q : QuadraticForm ℝ E)
+    (v : Basis (Fin (finrank ℝ E)) ℝ E)
+    (hv : (QuadraticMap.associated (R := ℝ) Q).IsOrthoᵢ v) :
+    IsGreatest {r | ∃ U : Submodule ℝ E, finrank ℝ U = r ∧ (Q.restrict U).PosDef}
+        {k | 0 < Q (v k)}.ncard ∧
+      IsGreatest {r | ∃ U : Submodule ℝ E, finrank ℝ U = r ∧ ((-Q).restrict U).PosDef}
+        {k | Q (v k) < 0}.ncard ∧
+      {k | Q (v k) = 0}.ncard = finrank ℝ Q.radical := by
+  have : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
+  have hQ : QuadraticMap.Equivalent Q (QuadraticMap.weightedSumSquares ℝ fun k => Q (v k)) :=
+    ⟨Q.isometryEquivWeightedSumSquares v hv⟩
+  have hp := Q.sigPos_of_equiv_weightedSumSquares hQ
+  have hn := Q.sigNeg_of_equiv_weightedSumSquares hQ
+  refine ⟨hp ▸ Q.sigPos_isGreatest, hn ▸ Q.sigNeg_isGreatest, ?_⟩
+  have hs := Q.sigPos_add_sigNeg_add_radical
+  have hc : {k | 0 < Q (v k)}.ncard + {k | Q (v k) < 0}.ncard + {k | Q (v k) = 0}.ncard =
+      finrank ℝ E := by
+    calc {k | 0 < Q (v k)}.ncard + {k | Q (v k) < 0}.ncard + {k | Q (v k) = 0}.ncard
+    _ = {k | 0 < Q (v k)}.ncard + {k | Q (v k) ≤ 0}.ncard := by
+      rw [add_assoc, add_left_cancel_iff, ← Set.ncard_union_eq]
+      · congr 1
+        ext
+        grind
+      · grind [disjoint_iff_ne]
+    _ = (Set.univ : Set (Fin (finrank ℝ E))).ncard := by
+      rw [← Set.ncard_union_eq]
+      · congr 1
+        ext
+        grind [le_iff_lt_or_eq]
+      · grind [disjoint_iff_ne]
+    _ = finrank ℝ E := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+  omega
 
 /-! ### Alternating forms -/
 

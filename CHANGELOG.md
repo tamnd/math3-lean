@@ -37,6 +37,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C8 Chapter 2 in `Math3.C8`: configuration spaces and holonomic constraints, ideal constraints and d'Alembert's principle, Lagrange's equations, the constraint force, the energy function, gauge terms, charges in a field, rotating frames, the hoop, and the equations on a manifold without coordinates, with 19 ties.
 - C8 Chapter 3 in `Math3.C8`: functionals and variations, the fundamental lemma, the first variation and the Euler-Lagrange equation, Beltrami's identity, Snell's law, the isoperimetric rule, the action, minima over short times, the reduced action and the Jacobi metric, with 13 ties.
 - C8 Chapter 4 in `Math3.C8`: equilibria of natural systems, the theorem of Lagrange and Dirichlet, instability at a maximum, the linearized system, normal modes and frequencies, zero modes, the chain of masses, the min-max values, stiffer systems and interlacing, forced oscillations, the trace criterion for a periodic coefficient, parametric resonance and Kapitza's pendulum near its upper rest, with 17 ties.
+- A2 Chapters 10 and 11 in `Math3.A2`: Sylvester's law of inertia for a real quadratic form (`thm:form-sylvester`), from Mathlib's signature, and the Kronecker product as the matrix of `S ⊗ T` (`thm:tp-kronecker-matrix`).
 
 ## v0.2.26 (2026-12-23)
 
