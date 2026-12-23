@@ -45,6 +45,7 @@
     { "code": "T5", "title": "Local Fields", "level": "graduate", "year": 5, "requires": ["T2", "G1"] },
     { "code": "A6", "title": "Modules", "level": "undergraduate", "year": 3, "requires": ["A2", "A4"] },
     { "code": "N13", "title": "Harmonic Analysis", "level": "graduate", "year": 5, "requires": ["N8"] },
+    { "code": "G13", "title": "Schemes", "level": "graduate", "year": 5, "requires": ["G7", "F6"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

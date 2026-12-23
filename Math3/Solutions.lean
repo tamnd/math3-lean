@@ -255,6 +255,18 @@ import Math3.Solutions.N13.Ch09Weights
 import Math3.Solutions.N13.Ch10Oscillatory
 import Math3.Solutions.N13.Ch11Restriction
 import Math3.Solutions.N13.Ch12Kakeya
+import Math3.Solutions.G13.Ch01Sheaves
+import Math3.Solutions.G13.Ch02Spec
+import Math3.Solutions.G13.Ch03Schemes
+import Math3.Solutions.G13.Ch04FibreProducts
+import Math3.Solutions.G13.Ch05Morphisms
+import Math3.Solutions.G13.Ch06Proper
+import Math3.Solutions.G13.Ch07Proj
+import Math3.Solutions.G13.Ch08QuasiCoherent
+import Math3.Solutions.G13.Ch09LineBundles
+import Math3.Solutions.G13.Ch10Smooth
+import Math3.Solutions.G13.Ch11Flat
+import Math3.Solutions.G13.Ch12FunctorOfPoints
 
 /-!
 # Solutions
