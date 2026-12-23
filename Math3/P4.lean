@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Math3.P4.Ch01KolmogorovExtension
+import Math3.P4.Ch02CountableChains
+import Math3.P4.Ch03HarmonicDrift
+import Math3.P4.Ch04Mixing
+import Math3.P4.Ch05PoissonProcesses
+
+/-!
+# P4 Stochastic Processes
+
+The root of the library `P4`. It imports each module of the volume and nothing else.
+-/
