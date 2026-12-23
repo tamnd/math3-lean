@@ -25,12 +25,12 @@ function `IncidenceAlgebra.zeta` and the Möbius function `IncidenceAlgebra.mu`.
 
 These statements are not stated here: the intervals of the partition lattice
 `prop:mob-partition-intervals`, the claim on chains of `prop:mob-zeta-powers`, the general case of
-`thm:mob-incidence-inverse`, the cover case of `prop:mob-recursion`, the converse directions of
-`thm:mob-inversion-below` and `thm:mob-inversion-above`, the divisor lattice `thm:mob-divisor`, the
-subspace lattice `thm:mob-subspace`, the Möbius function of the partition lattice
-`thm:mob-partition-lattice`, the connected graphs `prop:mob-connected-graphs`, Hall's theorem
-`thm:mob-hall`, the primitive roots `lem:mob-primitive`, the count of Lyndon words
-`thm:mob-lyndon-count`, and the irreducible polynomials `cor:mob-irreducible-count`.
+`thm:mob-incidence-inverse`, the converse directions of `thm:mob-inversion-below` and
+`thm:mob-inversion-above`, the divisor lattice `thm:mob-divisor`, the subspace lattice
+`thm:mob-subspace`, the Möbius function of the partition lattice `thm:mob-partition-lattice`, the
+connected graphs `prop:mob-connected-graphs`, Hall's theorem `thm:mob-hall`, the primitive roots
+`lem:mob-primitive`, the count of Lyndon words `thm:mob-lyndon-count`, and the irreducible
+polynomials `cor:mob-irreducible-count`.
 -/
 
 namespace Math3.D2
@@ -148,16 +148,17 @@ theorem incidence_inverse_book (P : Type*) [PartialOrder P] [LocallyFiniteOrder 
 
 /-- Let `P` be a locally finite poset. Then `μ(s, s) = 1` for each `s`, and for `s < t`,
 `μ(s, t) = -∑_{s ≤ u < t} μ(s, u) = -∑_{s < u ≤ t} μ(u, t)`. In particular `μ(s, t) = -1` when `t`
-covers `s`.
-
-In Lean: the recursion. The case of a cover is not stated. -/
+covers `s`. -/
 @[book "prop:mob-recursion"]
 theorem recursion_book {P : Type*} [PartialOrder P] [LocallyFiniteOrder P] [DecidableEq P]
     (s t : P) (hst : s < t) :
     muBook P s s = 1 ∧ muBook P s t = -∑ u ∈ Ico s t, muBook P s u ∧
-      muBook P s t = -∑ u ∈ Ioc s t, muBook P u t :=
-  ⟨IncidenceAlgebra.mu_self s, IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hst.ne,
-    IncidenceAlgebra.mu_eq_neg_sum_Ioc_of_ne hst.ne⟩
+      muBook P s t = -∑ u ∈ Ioc s t, muBook P u t ∧ (s ⋖ t → muBook P s t = -1) := by
+  refine ⟨IncidenceAlgebra.mu_self s, IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hst.ne,
+    IncidenceAlgebra.mu_eq_neg_sum_Ioc_of_ne hst.ne, fun h => ?_⟩
+  have hI : Ico s t = {s} := Finset.coe_injective (by simpa using h.Ico_eq)
+  rw [muBook, IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hst.ne, hI, sum_singleton,
+    IncidenceAlgebra.mu_self]
 
 /-! ### Möbius inversion -/
 

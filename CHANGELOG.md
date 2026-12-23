@@ -9,6 +9,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G12 Chapter 10 in `Math3.G12`: simple compact Lie groups, through the Lie algebra of a Lie group in Mathlib, with 1 tie.
 - G12 Chapter 12 in `Math3.G12`: Dirichlet's theorem with the factor `1/√3`, from Hurwitz's theorem in Mathlib, with 1 tie.
 
+### Changed
+
+- 20 ties in A2, A9, D1, D2, D3, F6, G1, G3 and G7 now prove the whole statement of the book, where they left out a part before: similarity and the minimal polynomial over a larger field, the uniqueness of the tensor product and of its isomorphisms, the inverse of `S ⊗ T`, an alternating map after a multiple of one argument is added to another, the four constructions of modules over a Lie algebra, the exponent `2n - 1` for the adjoint of a nilpotent operator, the simple ideals of a semisimple Lie algebra, the unique cycle of a tree with one more edge, the signed sum with positive fixed points, the sign and the number of cycles, the Möbius function of a cover, the two degree sums of a directed graph, monomorphisms of rings, connected spaces and maps to `{0, 1}`, finitely many components, open sets of a locally path-connected space, the curvatures of a graph at a critical point, harmonic coordinates of a minimal surface, and the number of points of `ℙⁿ`, `ℙ¹` and `ℙ²`.
+
 ## v0.2.28 (2026-12-24)
 
 ### Added

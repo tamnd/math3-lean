@@ -114,11 +114,13 @@ noncomputable def gcvCurvaturesAlg (x : ℝ × ℝ → Fin 3 → ℝ) (u v h : �
 /-- Curvatures of a graph: let `h` be a smooth function on an open set of `ℝ^2`, and let
 `x(u, v) = (u, v, h(u, v))` with the chart normal `N = (-h_u, -h_v, 1)/w`, where
 `w = √(1 + h_u^2 + h_v^2)`. Then `K = (h_uu h_vv - h_uv^2)/w^4` and
-`H = ((1 + h_v^2) h_uu - 2 h_u h_v h_uv + (1 + h_u^2) h_vv)/(2w^3)`.
+`H = ((1 + h_v^2) h_uu - 2 h_u h_v h_uv + (1 + h_u^2) h_vv)/(2w^3)`. At a critical point of `h`,
+`K` is the determinant of the Hessian matrix of `h`, and `H` is half its trace.
 
 In Lean: at one point, with `h_u = p`, `h_v = q`, `h_uu = r`, `h_uv = s`, `h_vv = t`, so that
 `x_u = (1, 0, p)`, `x_v = (0, 1, q)`, `x_uu = (0, 0, r)`, `x_uv = (0, 0, s)` and
-`x_vv = (0, 0, t)`. The remark on critical points is not stated. -/
+`x_vv = (0, 0, t)`. A critical point has `p = q = 0`, and the Hessian matrix is
+`!![r, s; s, t]`. -/
 @[book "prop:gcv-graph"]
 theorem gcv_graph (p q r s t : ℝ) :
     let w := √(1 + p ^ 2 + q ^ 2)
@@ -133,7 +135,10 @@ theorem gcv_graph (p q r s t : ℝ) :
     let g := N ⬝ᵥ ![0, 0, t]
     (e * g - f ^ 2) / (E * G - F ^ 2) = (r * t - s ^ 2) / w ^ 4 ∧
       (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) =
-        ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) := by
+        ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) ∧
+      (p = 0 → q = 0 →
+        (e * g - f ^ 2) / (E * G - F ^ 2) = (!![r, s; s, t]).det ∧
+          (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) = (!![r, s; s, t]).trace / 2) := by
   intro w N xu xv E F G e f g
   have hpos : 0 < 1 + p ^ 2 + q ^ 2 := by positivity
   have hw : 0 < w := Real.sqrt_pos.2 hpos
@@ -166,10 +171,17 @@ theorem gcv_graph (p q r s t : ℝ) :
     simp only [G, xv, dotProduct, Fin.sum_univ_three]
     simp
     ring
-  rw [hD, he, hf, hg, hE, hF, hG]
-  refine ⟨?_, ?_⟩
-  · field_simp
-  · field_simp
+  have h1 : (e * g - f ^ 2) / (E * G - F ^ 2) = (r * t - s ^ 2) / w ^ 4 := by
+    rw [hD, he, hf, hg]
+    field_simp
+  have h2 : (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) =
+      ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) := by
+    rw [hD, he, hf, hg, hE, hF, hG]
+    field_simp
+  refine ⟨h1, h2, fun hp hq => ?_⟩
+  have hw1 : w = 1 := by simp [w, hp, hq]
+  rw [h1, h2, hw1, hp, hq, det_fin_two_of, trace_fin_two_of]
+  constructor <;> ring
 
 /-! ### Total curvature and the normal derivatives -/
 

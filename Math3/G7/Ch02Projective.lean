@@ -198,13 +198,23 @@ In Lean: the conditions `n ≥ 1` and `m ≥ n + 1` are not part of the definiti
 def PvarGeneralPosition {m : ℕ} (p : Fin m → PvarSpace k n) : Prop :=
   ∀ s : Fin (n + 1) ↪ Fin m, Projectivization.Independent (p ∘ s)
 
-/-- Over a finite field with `q` elements, `ℙⁿ` has `1 + q + ⋯ + qⁿ` points.
+/-- Over a finite field with `q` elements, `ℙⁿ` has `1 + q + ⋯ + qⁿ = (qⁿ⁺¹ - 1)/(q - 1)` points.
+In particular a line has `q + 1` points and the plane has `q² + q + 1`.
 
-In Lean: the sum only; the quotient `(qⁿ⁺¹ - 1)/(q - 1)` and the cases of the line and the plane
-are not stated. -/
+In Lean: `q` is `Nat.card k`, the quotient is the one of natural numbers, and the line and the plane
+are `ℙ¹` and `ℙ²`. -/
 @[book "prop:pvar-count-space"]
 theorem pvar_count_space [Finite k] :
-    Nat.card (PvarSpace k n) = ∑ i ∈ Finset.range (n + 1), Nat.card k ^ i :=
-  Projectivization.card_of_finrank (k := k) (h := Module.finrank_fin_fun (R := k))
+    Nat.card (PvarSpace k n) = ∑ i ∈ Finset.range (n + 1), Nat.card k ^ i ∧
+      Nat.card (PvarSpace k n) = (Nat.card k ^ (n + 1) - 1) / (Nat.card k - 1) ∧
+      Nat.card (PvarSpace k 1) = Nat.card k + 1 ∧
+      Nat.card (PvarSpace k 2) = Nat.card k ^ 2 + Nat.card k + 1 := by
+  have h (m : ℕ) : Nat.card (PvarSpace k m) = ∑ i ∈ Finset.range (m + 1), Nat.card k ^ i :=
+    Projectivization.card_of_finrank (k := k) (h := Module.finrank_fin_fun (R := k))
+  refine ⟨h n, (h n).trans (Nat.geomSum_eq Finite.one_lt_card _), ?_, ?_⟩
+  · rw [h, Finset.sum_range_succ, Finset.sum_range_one]
+    ring
+  · rw [h, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
+    ring
 
 end Math3.G7

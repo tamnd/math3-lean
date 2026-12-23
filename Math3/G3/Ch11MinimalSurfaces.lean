@@ -146,7 +146,7 @@ theorem msf_minimal_equation (p q r s t : ℝ) :
   intro w N xu xv E F G e f g
   have hH : (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) =
       ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) :=
-    (gcv_graph p q r s t).2
+    (gcv_graph p q r s t).2.1
   have hw : w ≠ 0 := (Real.sqrt_pos.2 (by positivity)).ne'
   refine ⟨hH, ?_⟩
   rw [hH, div_eq_zero_iff]
@@ -248,8 +248,9 @@ isothermal coordinates, `E = G = λ^2` and `F = 0`. Then `x_uu + x_vv = 2λ^2 H 
 minimal if and only if its three coordinate functions are harmonic.
 
 In Lean: at one point, with the chart normal `N = x_u × x_v / λ^2`. The hypotheses on the second
-derivatives are the derivatives of `E = G` and `F = 0` in `u` and in `v`. The step to harmonic
-coordinate functions is not stated. -/
+derivatives are the derivatives of `E = G` and `F = 0` in `u` and in `v`. The surface is minimal at
+the point when `H = 0`, and the coordinate function `x_i` is harmonic at the point when
+`(x_i)_uu + (x_i)_vv = 0`. -/
 @[book "thm:msf-harmonic"]
 theorem msf_harmonic {xu xv xuu xuv xvv : Fin 3 → ℝ} {l : ℝ} (hl : l ≠ 0)
     (hE : xu ⬝ᵥ xu = l ^ 2) (hG : xv ⬝ᵥ xv = l ^ 2) (hF : xu ⬝ᵥ xv = 0)
@@ -260,7 +261,7 @@ theorem msf_harmonic {xu xv xuu xuv xvv : Fin 3 → ℝ} {l : ℝ} (hl : l ≠ 0
     let F := xu ⬝ᵥ xv
     let G := xv ⬝ᵥ xv
     let H := ((N ⬝ᵥ xuu) * G - 2 * (N ⬝ᵥ xuv) * F + (N ⬝ᵥ xvv) * E) / (2 * (E * G - F ^ 2))
-    xuu + xvv = (2 * l ^ 2 * H) • N := by
+    xuu + xvv = (2 * l ^ 2 * H) • N ∧ (H = 0 ↔ ∀ i, xuu i + xvv i = 0) := by
   intro N E F G H
   have h1 : (xuu + xvv) ⬝ᵥ xu = 0 := by
     rw [add_dotProduct, dotProduct_comm xuu, dotProduct_comm xvv]
@@ -285,9 +286,20 @@ theorem msf_harmonic {xu xv xuu xuv xvv : Fin 3 → ℝ} {l : ℝ} (hl : l ≠ 0
       dotProduct_comm xuu, dotProduct_comm xvv]
     field_simp
     ring
-  change xuu + xvv = (2 * l ^ 2 * H) • ((l ^ 2)⁻¹ • (xu ⨯₃ xv))
-  rw [smul_smul, hH, div_eq_inv_mul, ← smul_smul, ← h4, hnn, smul_smul, inv_mul_cancel₀ hl2,
-    one_smul]
+  have hmain : xuu + xvv = (2 * l ^ 2 * H) • N := by
+    change xuu + xvv = (2 * l ^ 2 * H) • ((l ^ 2)⁻¹ • (xu ⨯₃ xv))
+    rw [smul_smul, hH, div_eq_inv_mul, ← smul_smul, ← h4, hnn, smul_smul, inv_mul_cancel₀ hl2,
+      one_smul]
+  refine ⟨hmain, fun h0 i => ?_, fun h0 => ?_⟩
+  · have hi := congrFun hmain i
+    rwa [h0, mul_zero, zero_smul] at hi
+  · have hN : N ≠ 0 := by
+      intro hN
+      have hc : xu ⨯₃ xv = 0 := (smul_eq_zero.1 hN).resolve_left (inv_ne_zero (pow_ne_zero 2 hl))
+      rw [hc, zero_dotProduct] at hnn
+      exact hl2 hnn.symm
+    have hz : (2 * l ^ 2 * H) • N = 0 := hmain.symm.trans (funext h0)
+    exact (mul_eq_zero.1 ((smul_eq_zero.1 hz).resolve_right hN)).resolve_left (by positivity)
 
 /-! ### The Weierstrass-Enneper formulas -/
 

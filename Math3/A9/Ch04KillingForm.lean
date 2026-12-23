@@ -143,17 +143,56 @@ theorem kill_split [FiniteDimensional k L] [IsKilling k L] (I : LieIdeal k L) :
     IsCompl I (LieIdeal.killingCompl k L I) :=
   I.isCompl_killingCompl
 
-/-- **Theorem (the simple ideals of a semisimple algebra).** Over a field of characteristic `0`, a
-semisimple Lie algebra of finite dimension is the direct sum of its simple ideals.
+/-- **Theorem (the simple ideals of a semisimple algebra).** Let `L` be a semisimple Lie algebra
+over a field of characteristic `0`. Then there are ideals `L_1, ..., L_m` of `L`, each of them a
+simple Lie algebra, with `L = L_1 ⊕ ... ⊕ L_m`. Every simple ideal of `L` is one of the `L_i`. For
+`i ≠ j`, `⁅L_i, L_j⁆ = 0` and `κ(L_i, L_j) = 0`.
 
-In Lean: Mathlib's class `LieAlgebra.IsSemisimple`: the atoms of the lattice of ideals, which are
-the simple ideals, are independent, their supremum is `L`, and none of them is abelian. The
-vanishing of `⁅L_i, L_j⁆` and of `κ(L_i, L_j)` for `i ≠ j` is not stated. -/
+In Lean: the ideals `L_i` are all the ideals of `L` that are simple Lie algebras. They form a
+finite set, they are independent, and their supremum is `L`, so `L` is their direct sum. -/
 @[book "thm:kill-simple-ideals"]
 theorem kill_simple_ideals [CharZero k] [FiniteDimensional k L] (h : NsolSemisimple k L) :
-    IsSemisimple k L := by
+    {I : LieIdeal k L | IsSimple k I}.Finite ∧ sSupIndep {I : LieIdeal k L | IsSimple k I} ∧
+      sSup {I : LieIdeal k L | IsSimple k I} = ⊤ ∧
+      ∀ I J : LieIdeal k L, IsSimple k I → IsSimple k J → I ≠ J →
+        ⁅I, J⁆ = ⊥ ∧ ∀ x ∈ I, ∀ y ∈ J, killingForm k L x y = 0 := by
   have := h.2
-  infer_instance
+  have hS : {I : LieIdeal k L | IsSimple k I} = {I : LieIdeal k L | IsAtom I} := by
+    ext I
+    refine ⟨fun hI => ?_, IsSemisimple.isSimple_of_isAtom I⟩
+    have hI : IsSimple k I := hI
+    have hI0 : I ≠ ⊥ := by
+      rintro rfl
+      exact hI.non_abelian inferInstance
+    obtain ⟨J, hJ, hJI⟩ := (eq_bot_or_exists_atom_le I).resolve_left hI0
+    suffices hle : I ≤ J by
+      rw [Set.mem_ofPred_eq, le_antisymm hle hJI]
+      exact hJ
+    rcases hI.eq_bot_or_eq_top (J.comap I.incl) with h0 | h1
+    · refine absurd ((LieSubmodule.eq_bot_iff J).mpr fun x hx => ?_) hJ.1
+      have hm : (⟨x, hJI hx⟩ : I) ∈ J.comap I.incl := LieIdeal.mem_comap.mpr hx
+      rw [h0, LieSubmodule.mem_bot] at hm
+      exact congrArg Subtype.val hm
+    · intro x hx
+      have hm : (⟨x, hx⟩ : I) ∈ J.comap I.incl := by
+        rw [h1]
+        exact LieSubmodule.mem_top _
+      exact LieIdeal.mem_comap.mp hm
+  have hind : sSupIndep {I : LieIdeal k L | IsSimple k I} := by
+    rw [hS]
+    exact IsSemisimple.sSupIndep_isAtom
+  refine ⟨WellFoundedGT.finite_of_sSupIndep hind, hind, ?_, fun I J hI hJ hne => ?_⟩
+  · rw [hS]
+    exact IsSemisimple.sSup_atoms_eq_top
+  have hdis : I ⊓ J = ⊥ := (hind.pairwiseDisjoint hI hJ hne).eq_bot
+  refine ⟨eq_bot_iff.mpr (LieSubmodule.lie_le_inf I J |>.trans hdis.le), fun x hx y hy => ?_⟩
+  have h0 : ad k L x ∘ₗ ad k L y = 0 := by
+    ext z
+    have hz : ⁅x, ⁅y, z⁆⁆ ∈ I ⊓ J :=
+      ⟨lie_mem_left k L I x _ hx, lie_mem_right k L J x _ (lie_mem_left k L J y z hy)⟩
+    rw [hdis, LieSubmodule.mem_bot] at hz
+    exact hz
+  rw [killingForm_apply_apply, h0, map_zero]
 
 /-- **Theorem (derivations of a semisimple algebra are inner).** When the Killing form is
 nondegenerate, every derivation of `L` is `ad x` for exactly one `x`.

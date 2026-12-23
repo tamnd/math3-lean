@@ -13,14 +13,13 @@ vertex `u` reaches `v` along a directed walk of length at least 1 when
 `Relation.TransGen D.Adj u v`, and along a directed walk of any length when
 `Relation.ReflTransGen D.Adj u v`.
 
-These statements are not stated here: the second part of `prop:dig-degree-sum`, the direction of
-`thm:dig-topological-order` from acyclic to a topological order, `prop:dig-tarjan`, Robbins's
-theorem `thm:dig-robbins`, `prop:dig-transitive`, Rédei's theorem `thm:dig-redei`, Camion's theorem
-`thm:dig-camion`, Moon's theorem `thm:dig-moon`, Landau's theorem `thm:dig-landau-scores`, the
-Gallai-Roy theorem `thm:dig-gallai-roy`, `cor:dig-redei-again`, `prop:dig-acyclic-recursion`,
-Euler's theorem `thm:dig-euler-directed`, `thm:dig-de-bruijn`, `prop:dig-acyclic-kernel`,
-Richardson's theorem `thm:dig-richardson` and the theorem of Chvátal and Lovász
-`thm:dig-semi-kernel`.
+These statements are not stated here: the direction of `thm:dig-topological-order` from acyclic to
+a topological order, `prop:dig-tarjan`, Robbins's theorem `thm:dig-robbins`, `prop:dig-transitive`,
+Rédei's theorem `thm:dig-redei`, Camion's theorem `thm:dig-camion`, Moon's theorem `thm:dig-moon`,
+Landau's theorem `thm:dig-landau-scores`, the Gallai-Roy theorem `thm:dig-gallai-roy`,
+`cor:dig-redei-again`, `prop:dig-acyclic-recursion`, Euler's theorem `thm:dig-euler-directed`,
+`thm:dig-de-bruijn`, `prop:dig-acyclic-kernel`, Richardson's theorem `thm:dig-richardson` and the
+theorem of Chvátal and Lovász `thm:dig-semi-kernel`.
 -/
 
 namespace Math3.D3
@@ -31,15 +30,37 @@ variable {V : Type*}
 
 /-! ### Degrees -/
 
-/-- The sum of the out-degrees is equal to the sum of the in-degrees; both are the number of
-arcs.
+/-- Let `D` be a directed graph with `m` arcs. Then the sum of the out-degrees and the sum of the
+in-degrees are both `m`. Moreover, for every set `X` of vertices, the sum of `deg⁺(v) - deg⁻(v)`
+over `v ∈ X` is `a⁺(X) - a⁻(X)`, the number of the arcs that leave `X` minus the number of the arcs
+that enter `X`.
 
-In Lean: only the first equality is proved. -/
+In Lean: the arcs are the pairs `p` with `D.Adj p.1 p.2`, and the second formula is an equation of
+integers. -/
 @[book "prop:dig-degree-sum"]
-theorem sum_outDegree_eq_sum_inDegree [Fintype V] (D : Digraph V) [DecidableRel D.Adj] :
-    ∑ v, outDegreeBook D v = ∑ v, inDegreeBook D v := by
-  simp only [outDegreeBook, inDegreeBook, card_filter]
-  exact sum_comm
+theorem sum_outDegree_eq_sum_inDegree [Fintype V] [DecidableEq V] (D : Digraph V)
+    [DecidableRel D.Adj] :
+    ∑ v, outDegreeBook D v = #{p : V × V | D.Adj p.1 p.2} ∧
+      ∑ v, inDegreeBook D v = #{p : V × V | D.Adj p.1 p.2} ∧
+      ∀ X : Finset V, ∑ v ∈ X, ((outDegreeBook D v : ℤ) - inDegreeBook D v) =
+        #{p : V × V | p.1 ∈ X ∧ p.2 ∉ X ∧ D.Adj p.1 p.2} -
+          #{p : V × V | p.1 ∉ X ∧ p.2 ∈ X ∧ D.Adj p.1 p.2} := by
+  refine ⟨?_, ?_, fun X => ?_⟩
+  · simp only [outDegreeBook, card_filter, Fintype.sum_prod_type]
+  · simp only [inDegreeBook, card_filter, Fintype.sum_prod_type_right]
+  · have h1 : ({p : V × V | p.1 ∈ X ∧ p.2 ∉ X ∧ D.Adj p.1 p.2} : Finset (V × V)) =
+        {p ∈ X ×ˢ Xᶜ | D.Adj p.1 p.2} := by
+      ext p
+      simp [and_assoc]
+    have h2 : ({p : V × V | p.1 ∉ X ∧ p.2 ∈ X ∧ D.Adj p.1 p.2} : Finset (V × V)) =
+        {p ∈ Xᶜ ×ˢ X | D.Adj p.1 p.2} := by
+      ext p
+      simp [and_assoc]
+    rw [h1, h2]
+    simp only [outDegreeBook, inDegreeBook, card_filter, sum_product, ← sum_add_sum_compl X,
+      Nat.cast_add, sum_sub_distrib, sum_add_distrib, Nat.cast_sum]
+    rw [sum_comm (s := X) (t := X), sum_comm (s := Xᶜ) (t := X)]
+    ring
 
 /-! ### Acyclic graphs and topological orders -/
 

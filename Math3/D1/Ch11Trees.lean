@@ -34,6 +34,7 @@ attribute `@[book "<label>"]` with the label of the book.
 namespace Math3.D1
 
 open Finset SimpleGraph Function
+open scoped List
 
 variable {V : Type*}
 
@@ -251,16 +252,15 @@ Then `T + e` has exactly one cycle, formed by `e` and the path from `u` to `v` i
 edge `f` on this cycle, `T + e - f` is a spanning tree of `G`.
 
 In Lean: `T + e` is `T ⊔ edge u v` and `T + e - f` is `(T ⊔ edge u v).deleteEdges {f}`, and `p`
-is the path from `u` to `v` in `T`. The first part gives the cycle made of `e` and `p`. In
-place of "exactly one cycle" the second part says that each cycle of `T + e` contains `e`. The
-third part is stated for the edges `f` of `p`; the remaining edge of the cycle is `e` itself,
-and `T + e - e = T`. -/
+is the path from `u` to `v` in `T`. The first part gives the cycle made of `e` and `p`. The second
+part says that each cycle of `T + e` has these same edges, so it is this cycle, up to the start and
+the direction of the closed walk. -/
 @[book "prop:tree-exchange"]
 theorem tree_exchange [Finite V] {G T : SimpleGraph V} (hT : TreeIsSpanningTree G T) {u v : V}
     (huv : G.Adj u v) (hnot : ¬T.Adj u v) (p : T.Walk u v) (hp : p.IsPath) :
     (∃ c : (T ⊔ edge u v).Walk u u, c.IsCycle ∧ c.edges = s(u, v) :: p.reverse.edges) ∧
-    (∀ (x : V) (c : (T ⊔ edge u v).Walk x x), c.IsCycle → s(u, v) ∈ c.edges) ∧
-    ∀ f ∈ p.edges, TreeIsSpanningTree G ((T ⊔ edge u v).deleteEdges {f}) := by
+    (∀ (x : V) (c : (T ⊔ edge u v).Walk x x), c.IsCycle → c.edges ~ s(u, v) :: p.edges) ∧
+    ∀ f ∈ s(u, v) :: p.edges, TreeIsSpanningTree G ((T ⊔ edge u v).deleteEdges {f}) := by
   have huv' : u ≠ v := G.ne_of_adj huv
   have hadj : (T ⊔ edge u v).Adj u v := by
     rw [sup_adj, edge_adj]
@@ -273,31 +273,37 @@ theorem tree_exchange [Finite V] {G T : SimpleGraph V} (hT : TreeIsSpanningTree 
   have hc : c.IsCycle := by
     rw [Walk.cons_isCycle_iff, Walk.edges_mapLe_eq_edges, Walk.isPath_mapLe]
     exact ⟨hp.reverse, fun h => hnotin (p.reverse.edges_subset_edgeSet h)⟩
-  refine ⟨⟨c, hc, hce⟩, fun x c' hc' => ?_, fun f hf => ?_⟩
-  · by_contra h
-    have hsub : ∀ e ∈ c'.edges, e ∈ T.edgeSet := by
-      intro e he
-      have h1 := c'.edges_subset_edgeSet he
-      rw [edgeSet_sup, Set.mem_union] at h1
-      rcases h1 with h1 | h1
-      · exact h1
-      · rw [edgeSet_edge_of_ne huv', Set.mem_singleton_iff] at h1
-        rw [h1] at he
-        exact absurd he h
-    exact hT.2.isAcyclic _ ((Walk.isCycle_transfer _).mpr hc' : (c'.transfer T hsub).IsCycle)
-  · refine ⟨(deleteEdges_le _).trans (sup_le hT.1 (tree_edge_le huv)), ?_⟩
+  have hdel : ∀ (x : V) (c' : (T ⊔ edge u v).Walk x x), c'.IsCycle → ∀ f ∈ c'.edges,
+      TreeIsSpanningTree G ((T ⊔ edge u v).deleteEdges {f}) := by
+    intro x c' hc' f hf
+    refine ⟨(deleteEdges_le _).trans (sup_le hT.1 (tree_edge_le huv)), ?_⟩
     have hconn : (T ⊔ edge u v).Connected := hT.2.connected.mono hle
-    have hfc : f ∈ c.edges := by
-      rw [hce, Walk.edges_reverse]
-      exact List.mem_cons_of_mem _ (List.mem_reverse.mpr hf)
-    have hnb : ¬(T ⊔ edge u v).IsBridge f := fun hb => hb.notMem_edges_of_isCycle hc hfc
+    have hnb : ¬(T ⊔ edge u v).IsBridge f := fun hb => hb.notMem_edges_of_isCycle hc' hf
     rw [isTree_iff_connected_and_card]
     refine ⟨hconn.preconnected.connected_deleteEdges_of_not_isBridge hnb, ?_⟩
-    have hfT : f ∈ T.edgeSet := p.edges_subset_edgeSet hf
-    rw [Nat.card_coe_set_eq, tree_edgeSet_exchange huv',
-      Set.ncard_sdiff_singleton_of_mem (Set.mem_insert_of_mem _ hfT),
+    have hfT : f ∈ insert s(u, v) T.edgeSet := by
+      have h1 := c'.edges_subset_edgeSet hf
+      rwa [edgeSet_sup, edgeSet_edge_of_ne huv', Set.union_singleton] at h1
+    rw [Nat.card_coe_set_eq, tree_edgeSet_exchange huv', Set.ncard_sdiff_singleton_of_mem hfT,
       Set.ncard_insert_of_notMem hnotin, ← hT.2.ncard_edgeSet_add_one]
     omega
+  have hsub : ∀ (x y : V) (c₁ : (T ⊔ edge u v).Walk x x) (c₂ : (T ⊔ edge u v).Walk y y),
+      c₁.IsCycle → c₂.IsCycle → c₁.edges ⊆ c₂.edges := by
+    intro x y c₁ c₂ h₁ h₂ f hf
+    by_contra hf₂
+    have hsub : ∀ e ∈ c₂.edges, e ∈ ((T ⊔ edge u v).deleteEdges {f}).edgeSet := by
+      intro e he
+      rw [edgeSet_deleteEdges]
+      refine ⟨c₂.edges_subset_edgeSet he, fun h => hf₂ ?_⟩
+      rwa [← Set.mem_singleton_iff.mp h]
+    exact (hdel x c₁ h₁ f hf).2.isAcyclic _ (h₂.transfer hsub)
+  have hperm : c.edges ~ s(u, v) :: p.edges := by
+    rw [hce, Walk.edges_reverse]
+    exact (List.reverse_perm _).cons _
+  refine ⟨⟨c, hc, hce⟩, fun x c' hc' => ?_, fun f hf => hdel u c hc f (hperm.mem_iff.mpr hf)⟩
+  refine List.Perm.trans ?_ hperm
+  rw [List.perm_ext_iff_of_nodup hc'.edges_nodup hc.edges_nodup]
+  exact fun f => ⟨fun hf => hsub x u c' c hc' hc hf, fun hf => hsub u x c c' hc hc' hf⟩
 
 /-! ### Minimum spanning trees -/
 
@@ -353,7 +359,7 @@ theorem tree_cut_property {R : Type*} [AddCommMonoid R] [PartialOrder R]
   obtain ⟨-, -, hex⟩ := tree_exchange hTs huv hTuv p hp
   have hnot : s(u, v) ∉ T.edgeSet := fun h => hTuv h
   have hw := tree_weight_exchange w huv' hnot hfT
-  refine ⟨_, ⟨hex _ hfp, fun T'' hT'' => le_trans ?_ (hTmin T'' hT'')⟩, ?_⟩
+  refine ⟨_, ⟨hex _ (List.mem_cons_of_mem _ hfp), fun T'' hT'' => le_trans ?_ (hTmin T'' hT'')⟩, ?_⟩
   · refine le_of_add_le_add_right (a := w s(d.fst, d.snd)) ?_
     rw [hw]
     exact add_le_add_right hwe _
