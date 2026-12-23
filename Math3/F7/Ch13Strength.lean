@@ -8,6 +8,7 @@ import Mathlib.SetTheory.Cardinal.Aleph
 import Mathlib.SetTheory.Cardinal.Regular
 import Mathlib.SetTheory.ZFC.Basic
 import Math3.F7.Ch02SimpleTypes
+import Math3.F7.Ch09CIC
 
 /-!
 # F7 Chapter 13: The Strength of Type Theory
@@ -33,6 +34,10 @@ terms and `X` is a finite type.
 The proposition `prop:tstr-lean-zfc` is stated by the facts of Mathlib behind it: the universe
 `Cardinal.univ.{u, u + 1}` is inaccessible, and it is the cardinal of the type `Cardinal.{u}`.
 The consistency of ZFC itself is not stated.
+
+The algorithm `alg:tstr-canonical` is `canonTstr` on the terms of `Ch09CIC`, with a bound on the
+number of steps. The theorem `canonTstr_sound` proves that each output it gives is correct.
+Canonicity, that the bound is always enough for closed terms of type `ℕ`, is not stated.
 
 These statements are not stated here: `prop:tstr-second-incompleteness`, `thm:tstr-canonicity`,
 `prop:tstr-choice-breaks-canonicity`, `prop:tstr-axioms-sound`, `thm:tstr-werner`,
@@ -469,5 +474,161 @@ the type `Cardinal.{u}`. The model `ZFSet.{u}` of ZFC lives in `Type (u + 1)`. T
 theorem leanZfcTstr : Cardinal.IsInaccessible Cardinal.univ.{u, u + 1} ∧
     Cardinal.mk Cardinal.{u} = Cardinal.univ.{u, u + 1} :=
   ⟨Cardinal.IsInaccessible.univ, Cardinal.mk_cardinal⟩
+
+
+/-! ### The numeral of a closed term -/
+
+/-- The term `Nat.succ (⋯ (Nat.succ t))`, with `i` times `Nat.succ`, in the terms of Chapter 9. -/
+def succsTstr : ℕ → TmCic → TmCic
+  | 0, t => t
+  | i + 1, t => .app .succ (succsTstr i t)
+
+/-- The numeral `k`: `Nat.succ` applied `k` times to `Nat.zero`. -/
+def numeralTstr (k : ℕ) : TmCic :=
+  succsTstr k .zero
+
+/-- The test of steps 3 and 4: `some none` for `Nat.zero`, `some (some a)` for `Nat.succ a`, and
+`none` for every other term. -/
+def natHeadTstr : TmCic → Option (Option TmCic)
+  | .var _ => none
+  | .const _ => none
+  | .lam _ _ => none
+  | .app f a => if f = .succ then some (some a) else none
+  | .zero => some none
+  | .succ => none
+  | .natRec _ => none
+
+theorem natHeadTstr_some {t : TmCic} {o : Option TmCic} (h : natHeadTstr t = some o) :
+    (o = none ∧ t = .zero) ∨ ∃ a, o = some a ∧ t = .app .succ a := by
+  cases t with
+  | app f b =>
+    simp only [natHeadTstr] at h
+    by_cases hf : f = .succ
+    · rw [ite_eq_left hf, Option.some.injEq] at h
+      exact Or.inr ⟨b, h.symm, by rw [hf]⟩
+    · rw [ite_eq_right hf] at h
+      cases h
+  | zero =>
+    simp only [natHeadTstr, Option.some.injEq] at h
+    exact Or.inl ⟨h.symm, rfl⟩
+  | var _ | const _ | lam _ _ | succ | natRec _ => simp [natHeadTstr] at h
+
+theorem natHeadTstr_none {t : TmCic} (h : natHeadTstr t = none) :
+    t ≠ .zero ∧ ∀ a, t ≠ .app .succ a := by
+  refine ⟨?_, fun a => ?_⟩
+  · rintro rfl
+    simp [natHeadTstr] at h
+  · rintro rfl
+    simp [natHeadTstr] at h
+
+/-- The constant that blocks a term whose head is a recursor: the head of the weak head normal
+form of its major premise. -/
+def blockTstr (E : EnvCic) (n : ℕ) (t : TmCic) : Option TmCic :=
+  match spineCic t with
+  | (.natRec _, _ :: _ :: m :: _) => (whnfCic E true n m).map fun r => (spineCic r.1).1
+  | _ => none
+
+/-- The answers of `alg:tstr-canonical`: a numeral, or the number of `Nat.succ` found with the
+term that does not reduce and the constant that blocks it, or the end of the bound on the steps
+with the number of `Nat.succ` found. -/
+inductive CanonTstr : Type
+  | numeral (k : ℕ)
+  | stuck (k : ℕ) (t : TmCic) (block : Option TmCic)
+  | outOfSteps (k : ℕ)
+
+/-- The loop of `alg:tstr-canonical`, with `f` rounds left and `k` times `Nat.succ` found. -/
+def canonLoopTstr (E : EnvCic) (n : ℕ) : ℕ → ℕ → TmCic → CanonTstr
+  | 0, k, _ => .outOfSteps k
+  | f + 1, k, t =>
+    match whnfCic E true n t with
+    | none => .outOfSteps k
+    | some (t', _) =>
+      match natHeadTstr t' with
+      | some none => .numeral k
+      | some (some a) => canonLoopTstr E n f (k + 1) a
+      | none => .stuck k t' (blockTstr E n t')
+
+/-- **Algorithm (The numeral of a closed term).** Input: an environment and a closed term
+`t : Nat`. Output: a numeral `k` with `t ≡ k`, or the number of `Nat.succ` found and the term
+that does not reduce. 1. Set `k := 0`. 2. Put `t` in weak head normal form with `alg:cic-whnf`.
+3. If the result is `Nat.zero`, output `k`. 4. If it is `Nat.succ a`, set `k := k + 1` and
+`t := a`, and go to step 2. 5. Otherwise output `k` and the result. If its head is a recursor,
+the constant that blocks it is the head of its major premise.
+
+In Lean: `canonTstr E n t` on the terms `TmCic` of Chapter 9, with `whnfCic E true n` for
+step 2 and at most `n` rounds; when the bound runs out the answer is `outOfSteps`. The blocking
+constant is `blockTstr`, the head of the weak head normal form of the major premise.
+`canonTstr_sound` states that the answers are right. -/
+@[book "alg:tstr-canonical"]
+def canonTstr (E : EnvCic) (n : ℕ) (t : TmCic) : CanonTstr :=
+  canonLoopTstr E n n 0 t
+
+theorem canonLoopTstr_sound (E : EnvCic) (n : ℕ) : ∀ (f k : ℕ) (t : TmCic),
+    (∀ j, canonLoopTstr E n f k t = .numeral j →
+      ∃ i, j = k + i ∧ Relation.ReflTransGen (StepCic E) t (numeralTstr i)) ∧
+    (∀ j t' b, canonLoopTstr E n f k t = .stuck j t' b →
+      ∃ i, j = k + i ∧ Relation.ReflTransGen (StepCic E) t (succsTstr i t') ∧
+        ¬ HeadRedexCic E true t' ∧ t' ≠ .zero ∧ (∀ a, t' ≠ .app .succ a) ∧
+        b = blockTstr E n t')
+  | 0, _, _ =>
+    ⟨fun _ h => by simp [canonLoopTstr] at h, fun _ _ _ h => by simp [canonLoopTstr] at h⟩
+  | f + 1, k, t => by
+    rcases hw : whnfCic E true n t with _ | ⟨u, l⟩
+    · refine ⟨fun _ h => ?_, fun _ _ _ h => ?_⟩ <;> simp [canonLoopTstr, hw] at h
+    obtain ⟨-, hrt, hnr⟩ := whnfCic_sound n hw
+    rcases hh : natHeadTstr u with _ | _ | a
+    · obtain ⟨hz, hs⟩ := natHeadTstr_none hh
+      refine ⟨fun _ h => ?_, fun _ _ _ h => ?_⟩
+      · simp [canonLoopTstr, hw, hh] at h
+      · simp only [canonLoopTstr, hw, hh, CanonTstr.stuck.injEq] at h
+        obtain ⟨rfl, rfl, rfl⟩ := h
+        exact ⟨0, rfl, hrt, hnr, hz, hs, rfl⟩
+    · obtain rfl : u = .zero := by
+        rcases natHeadTstr_some hh with ⟨-, h⟩ | ⟨_, h, -⟩
+        · exact h
+        · cases h
+      refine ⟨fun _ h => ?_, fun _ _ _ h => ?_⟩
+      · simp only [canonLoopTstr, hw, hh, CanonTstr.numeral.injEq] at h
+        subst h
+        exact ⟨0, rfl, hrt⟩
+      · simp [canonLoopTstr, hw, hh] at h
+    · obtain rfl : u = .app .succ a := by
+        rcases natHeadTstr_some hh with ⟨h, -⟩ | ⟨a', h, h'⟩
+        · cases h
+        · obtain rfl := Option.some.inj h
+          exact h'
+      obtain ⟨H1, H2⟩ := canonLoopTstr_sound E n f (k + 1) a
+      have hlift : ∀ {v : TmCic}, Relation.ReflTransGen (StepCic E) a v →
+          Relation.ReflTransGen (StepCic E) t (.app .succ v) := fun hv =>
+        hrt.trans (hv.lift (TmCic.app .succ) fun _ _ h => StepCic.appR h)
+      refine ⟨fun _ h => ?_, fun _ _ _ h => ?_⟩
+      · simp only [canonLoopTstr, hw, hh] at h
+        obtain ⟨i, rfl, hi⟩ := H1 _ h
+        exact ⟨i + 1, by omega, hlift hi⟩
+      · simp only [canonLoopTstr, hw, hh] at h
+        obtain ⟨i, rfl, hi, rest⟩ := H2 _ _ _ h
+        exact ⟨i + 1, by omega, hlift hi, rest⟩
+
+/-- **Algorithm (The numeral of a closed term), the answer.** If the answer is the numeral `k`,
+then `t ↠ k`, so `t ≡ k`. If the answer is `k` with a term `t'`, then `t ↠ Nat.succᵏ t'`, the
+term `t'` is not `Nat.zero` or `Nat.succ a`, its head is not a redex, and the blocking constant
+is the head of the weak head normal form of its major premise.
+
+In Lean: `t ↠ u` is `Relation.ReflTransGen (StepCic E) t u`. That every closed term of type
+`Nat` gets a numeral is canonicity, `thm:tstr-canonicity`, which is not stated. -/
+@[book "alg:tstr-canonical"]
+theorem canonTstr_sound (E : EnvCic) (n : ℕ) (t : TmCic) :
+    (∀ k, canonTstr E n t = .numeral k → Relation.ReflTransGen (StepCic E) t (numeralTstr k)) ∧
+    (∀ k t' b, canonTstr E n t = .stuck k t' b →
+      Relation.ReflTransGen (StepCic E) t (succsTstr k t') ∧ ¬ HeadRedexCic E true t' ∧
+        t' ≠ .zero ∧ (∀ a, t' ≠ .app .succ a) ∧ b = blockTstr E n t') := by
+  obtain ⟨H1, H2⟩ := canonLoopTstr_sound E n n 0 t
+  refine ⟨fun k h => ?_, fun k t' b h => ?_⟩
+  · obtain ⟨i, rfl, hi⟩ := H1 k h
+    rw [Nat.zero_add]
+    exact hi
+  · obtain ⟨i, rfl, hi, rest⟩ := H2 k t' b h
+    rw [Nat.zero_add]
+    exact ⟨hi, rest⟩
 
 end Math3.F7
