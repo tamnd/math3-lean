@@ -791,8 +791,10 @@ theorem octads_steiner_book : IsSteinerBook (Fin 24) 5 8 24 (weightSupportsBook 
   obtain ⟨c', hc', hw', rfl⟩ := mem_weightSupportsBook.1 hb'
   have h := card_supp_add_book c c' _ (subset_refl _) fun i hi => by
     rw [mem_inter, mem_suppBook, mem_suppBook] at hi
-    rcases zmod_two_cases_book (c i) with h1 | h1 <;>
-      rcases zmod_two_cases_book (c' i) with h2 | h2 <;> simp_all <;> decide
+    have h1 := (zmod_two_cases_book (c i)).resolve_left hi.1
+    have h2 := (zmod_two_cases_book (c' i)).resolve_left hi.2
+    rw [h1, h2]
+    exact zmod_two_add_self_book 1
   by_contra hne
   have h0 : c + c' ≠ 0 := by
     intro h0
@@ -828,10 +830,13 @@ theorem weightSupports_sixteen_book :
   rw [mem_image, mem_weightSupportsBook]
   constructor
   · rintro ⟨c, hc, hw, rfl⟩
-    refine ⟨suppBook (c + 1), mem_weightSupportsBook.2
-      ⟨c + 1, golay24Book.add_mem hc one_mem_golay24_book, ?_, rfl⟩, ?_⟩
-    · rw [← card_suppBook, suppBook_add_one_zmod_two, card_compl, card_suppBook, hw,
+    have h1 : c + 1 ∈ golay24Book := golay24Book.add_mem hc one_mem_golay24_book
+    have h2 : hammingNorm (c + 1) = 8 := by
+      rw [← card_suppBook, suppBook_add_one_zmod_two, card_compl, card_suppBook, hw,
         Fintype.card_fin]
+    refine ⟨suppBook (c + 1), ?_, ?_⟩
+    · rw [mem_weightSupportsBook]
+      exact ⟨c + 1, h1, h2, rfl⟩
     · rw [suppBook_add_one_zmod_two, compl_compl]
   · rintro ⟨b, hb, rfl⟩
     obtain ⟨c, hc, hw, rfl⟩ := mem_weightSupportsBook.1 hb
@@ -863,7 +868,7 @@ theorem asm_s5824_book :
   obtain ⟨lam, hlam⟩ := (asm_avoid_book octads_steiner_book).2 (by norm_num)
   rw [← weightSupports_sixteen_book] at hlam
   have h1 := card_blocks_book hlam
-  rw [h16, show (24 - 8).choose 5 = 4368 by decide +kernel,
+  rw [h16, show Nat.choose (24 - 8) 5 = 4368 by decide +kernel,
     show Nat.choose 24 5 = 42504 by decide +kernel] at h1
   obtain rfl : lam = 78 := by omega
   exact ⟨card_octads_book, octads_steiner_book, h16, hlam⟩
@@ -920,7 +925,7 @@ theorem mem_weight_seven_book (b : Finset (Fin 23)) :
     refine ⟨x, hx, h1, ?_⟩
     ext i
     induction i using Fin.lastCases with
-    | last => simp [hl]
+    | last => exact iff_of_true hl (mem_insert_self _ _)
     | cast i =>
       rw [mem_insert, castSucc_mem_map_book, mem_supp_puncture_book,
         or_iff_right (Fin.castSucc_lt_last i).ne]
@@ -964,10 +969,10 @@ theorem map_filter_castSucc_book (b : Finset (Fin 24)) :
       b.erase (Fin.last 23) := by
   ext i
   induction i using Fin.lastCases with
-  | last => simpa using last_notMem_map_book _
+  | last => exact iff_of_false (last_notMem_map_book _) (notMem_erase _ _)
   | cast i =>
     rw [castSucc_mem_map_book, mem_erase, mem_filter]
-    simp [(Fin.castSucc_lt_last i).ne]
+    exact ⟨fun h => ⟨(Fin.castSucc_lt_last i).ne, h.2⟩, fun h => ⟨mem_univ i, h.2⟩⟩
 
 /-- **Designs in the Golay code of length 23.** The supports of the words of weight 7 of `G_23`
 form a Steiner system `S(4, 7, 23)` with 253 blocks. Those of weight 8 form a `4`-`(23, 8, 4)`
@@ -979,7 +984,7 @@ theorem asm_s4723_book :
       IsDesignBook (Fin 23) 4 23 8 4 (weightSupportsBook golay23Book 8) ∧
       (weightSupportsBook golay23Book 8).card = 506 := by
   set B := weightSupportsBook golay24Book 8 with hB
-  have hS := octads_steiner_book
+  have hS : IsSteinerBook (Fin 24) 5 8 24 B := octads_steiner_book
   have h7 : ∀ T : Finset (Fin 23), T.card = 4 →
       ((weightSupportsBook golay23Book 7).filter fun b => T ⊆ b).card =
         (B.filter fun b => T.map Fin.castSuccEmb ⊆ b ∧ Fin.last 23 ∈ b).card := by
@@ -1023,8 +1028,8 @@ theorem asm_s4723_book :
   have hone : ∀ T : Finset (Fin 23), T.card = 4 →
       (B.filter fun b => T.map Fin.castSuccEmb ⊆ b ∧ Fin.last 23 ∈ b).card = 1 := by
     intro T hT
-    rw [← hS.count (insert (Fin.last 23) (T.map Fin.castSuccEmb))
-      (by rw [card_insert_of_notMem (last_notMem_map_book T), card_map, hT])]
+    refine Eq.trans ?_ (hS.count (insert (Fin.last 23) (T.map Fin.castSuccEmb))
+      (by rw [card_insert_of_notMem (last_notMem_map_book T), card_map, hT]))
     congr 1
     ext b
     simp only [mem_filter, insert_subset_iff]
@@ -1032,11 +1037,15 @@ theorem asm_s4723_book :
   have hfour : ∀ T : Finset (Fin 23), T.card = 4 →
       (B.filter fun b => T.map Fin.castSuccEmb ⊆ b ∧ Fin.last 23 ∉ b).card = 4 := by
     intro T hT
-    have h1 := (asm_lambda_s_book hS (s := 4) (by norm_num)).1 (T.map Fin.castSuccEmb)
-      (by rw [card_map, hT])
+    have h0 : (B.filter fun b => T.map Fin.castSuccEmb ⊆ b).card * Nat.choose (8 - 4) (5 - 4) =
+        1 * Nat.choose (24 - 4) (5 - 4) :=
+      (asm_lambda_s_book hS (s := 4) (by norm_num)).1 (T.map Fin.castSuccEmb)
+        (by rw [card_map, hT])
+    rw [show Nat.choose (8 - 4) (5 - 4) = 4 by decide +kernel,
+      show Nat.choose (24 - 4) (5 - 4) = 20 by decide +kernel] at h0
+    have h1 : (B.filter fun b => T.map Fin.castSuccEmb ⊆ b).card = 5 := by omega
     rw [← card_filter_add_card_filter_not (s := B.filter fun b => T.map Fin.castSuccEmb ⊆ b)
       (fun b => Fin.last 23 ∈ b), filter_filter, filter_filter, hone T hT] at h1
-    norm_num at h1
     omega
   have hd7 : IsSteinerBook (Fin 23) 4 7 23 (weightSupportsBook golay23Book 7) :=
     ⟨Fintype.card_fin 23, by norm_num, by norm_num, le_rfl, card_block_weightSupportsBook,
@@ -1075,7 +1084,9 @@ theorem hexads_eq_or_neg_book {c c' : Fin 12 → ZMod 3} (hc : c ∈ golay12Book
     exact (zmod_three_add_or_sub_book _ _ hi'.1 hi'.2).imp (fun h => ⟨hi, h⟩) fun h => ⟨hi, h⟩
   rcases le_or_gt 3 (I.filter fun i => c i + c' i = 0).card with h3 | h3
   · left
-    have h := card_supp_add_book c c' _ (filter_subset _ _) fun i hi => (mem_filter.1 hi).2
+    have h := card_supp_add_book c c' (I.filter fun i => c i + c' i = 0) (filter_subset _ _)
+      fun i hi => (mem_filter.1 hi).2
+    rw [← hI] at h
     by_contra hne
     have := six_le_golay12_book (golay12Book.add_mem hc hc')
       fun h0 => hne (eq_neg_of_add_eq_zero_right h0)
@@ -1083,7 +1094,7 @@ theorem hexads_eq_or_neg_book {c c' : Fin 12 → ZMod 3} (hc : c ∈ golay12Book
   · right
     have h := card_supp_add_book c (-c') (I.filter fun i => c i + -c' i = 0)
       (by rw [hs]; exact filter_subset _ _) fun i hi => (mem_filter.1 hi).2
-    rw [hs] at h
+    rw [hs, ← hI] at h
     by_contra hne
     have := six_le_golay12_book (golay12Book.add_mem hc (golay12Book.neg_mem hc'))
       fun h0 => hne (by simpa using (eq_neg_of_add_eq_zero_right h0))
