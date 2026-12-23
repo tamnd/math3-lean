@@ -30,9 +30,11 @@ then Lean's own: `VecCic` with the conditions that Lean checks, the refused decl
 `D`, the trees and forests `TFCic` as one family over `Bool`, and the rose trees `RoseCic` with
 their mutual translation `RoseMCic` and `RoseListCic`.
 
+The weak head normal form `alg:cic-whnf` is `whnfCic`, with `δ = false` for the variant without
+δ at the head.
+
 These statements are not stated here: `def:cic-guard`, `thm:cic-confluence`, `thm:cic-sn`,
-`prop:cic-recursor-guard`, `prop:cic-transitivity`, `prop:cic-abel-coquand`, `alg:cic-whnf` and
-`alg:cic-defeq`.
+`prop:cic-recursor-guard`, `prop:cic-transitivity`, `prop:cic-abel-coquand` and `alg:cic-defeq`.
 -/
 
 namespace Math3.F7
@@ -746,5 +748,293 @@ In Lean: for `F = List` and the rose trees `T = RoseCic`, with the mutual pair `
 theorem nestedReductionCic :
     (∀ x : RoseListCic, psiCic (phiCic x) = x) ∧ ∀ y : List RoseMCic, phiCic (psiCic y) = y :=
   ⟨psiCic_phiCic, phiCic_psiCic⟩
+
+/-! ### Weak head normal form -/
+
+/-- The application `h a₁ ⋯ aₙ` of a head `h` to the arguments `a₁, …, aₙ`. -/
+def mkAppCic : TmCic → List TmCic → TmCic
+  | h, [] => h
+  | h, a :: rest => mkAppCic (.app h a) rest
+
+theorem mkAppCic_append_singleton (h a : TmCic) (l : List TmCic) :
+    mkAppCic h (l ++ [a]) = .app (mkAppCic h l) a := by
+  induction l generalizing h with
+  | nil => rfl
+  | cons b l ih => exact ih _
+
+/-- The head and the arguments of a term. -/
+def spineCic : TmCic → TmCic × List TmCic
+  | .var i => (.var i, [])
+  | .const c => (.const c, [])
+  | .lam A b => (.lam A b, [])
+  | .app f a => ((spineCic f).1, (spineCic f).2 ++ [a])
+  | .zero => (.zero, [])
+  | .succ => (.succ, [])
+  | .natRec A => (.natRec A, [])
+
+theorem mkAppCic_spineCic (t : TmCic) : mkAppCic (spineCic t).1 (spineCic t).2 = t := by
+  induction t with
+  | app f a ihf _ =>
+    simp only [spineCic]
+    rw [mkAppCic_append_singleton, ihf]
+  | var _ => rfl
+  | const _ => rfl
+  | lam _ _ _ => rfl
+  | zero => rfl
+  | succ => rfl
+  | natRec _ => rfl
+
+theorem stepCic_mkAppCic {E : EnvCic} {f f' : TmCic} (l : List TmCic) (h : StepCic E f f') :
+    StepCic E (mkAppCic f l) (mkAppCic f' l) := by
+  induction l generalizing f f' with
+  | nil => exact h
+  | cons a l ih => exact ih (.appL h)
+
+/-- A sequence of steps `t → u₁ → ⋯ → uₖ = t'`, with the list `[u₁, …, uₖ]`. -/
+inductive StepsCic (E : EnvCic) : TmCic → List TmCic → TmCic → Prop
+  | nil (t : TmCic) : StepsCic E t [] t
+  | cons {t u t' : TmCic} {l : List TmCic} :
+      StepCic E t u → StepsCic E u l t' → StepsCic E t (u :: l) t'
+
+theorem StepsCic.append {E : EnvCic} {t u v : TmCic} {l l' : List TmCic}
+    (h : StepsCic E t l u) (h' : StepsCic E u l' v) : StepsCic E t (l ++ l') v := by
+  induction h with
+  | nil => exact h'
+  | cons hs _ ih => exact .cons hs (ih h')
+
+theorem StepsCic.rtg {E : EnvCic} {t t' : TmCic} {l : List TmCic} (h : StepsCic E t l t') :
+    ReflTransGen (StepCic E) t t' := by
+  induction h with
+  | nil => exact .refl
+  | cons hs _ ih => exact .head hs ih
+
+theorem StepsCic.map {E : EnvCic} {C : TmCic → TmCic}
+    (hC : ∀ u v, StepCic E u v → StepCic E (C u) (C v)) {t t' : TmCic} {l : List TmCic}
+    (h : StepsCic E t l t') : StepsCic E (C t) (l.map C) (C t') := by
+  induction h with
+  | nil => exact .nil _
+  | cons hs _ ih => exact .cons (hC _ _ hs) ih
+
+/-- The value `d` of a definition `c : A := d` of `E`. -/
+def defnCic (E : EnvCic) (c : ℕ) : Option TmCic :=
+  match lookupCic E c with
+  | some (.defn _ d) => some d
+  | _ => none
+
+theorem defnCic_some {E : EnvCic} {c : ℕ} {d : TmCic} (h : defnCic E c = some d) :
+    ∃ A, lookupCic E c = some (.defn A d) := by
+  unfold defnCic at h
+  split at h
+  · cases h
+    exact ⟨_, ‹_›⟩
+  · cases h
+
+theorem defnCic_none {E : EnvCic} {c : ℕ} (h : defnCic E c = none) (A : TyCic) (d : TmCic) :
+    lookupCic E c ≠ some (.defn A d) := by
+  intro hl
+  simp only [defnCic, hl, reduceCtorEq] at h
+
+/-- The ι-step of `Nat.rec z s m a₁ ⋯ aₙ`, if the major premise `m` is a constructor applied to
+all its arguments. -/
+def iotaCic (A : TyCic) (z s : TmCic) (rest : List TmCic) : TmCic → Option TmCic
+  | .zero => some (mkAppCic z rest)
+  | .app .succ k => some (mkAppCic (.app (.app s k) (.app (.app (.app (.natRec A) z) s) k)) rest)
+  | _ => none
+
+theorem iotaCic_step {E : EnvCic} {A : TyCic} {z s m t₃ : TmCic} {rest : List TmCic}
+    (h : iotaCic A z s rest m = some t₃) :
+    StepCic E (mkAppCic (.natRec A) (z :: s :: m :: rest)) t₃ := by
+  change StepCic E (mkAppCic (.app (.app (.app (.natRec A) z) s) m) rest) t₃
+  unfold iotaCic at h
+  split at h
+  · cases h
+    exact stepCic_mkAppCic rest .iotaZero
+  · cases h
+    exact stepCic_mkAppCic rest .iotaSucc
+  · cases h
+
+theorem iotaCic_none {A : TyCic} {z s m : TmCic} {rest : List TmCic}
+    (h : iotaCic A z s rest m = none) : ¬ (m = .zero ∨ ∃ k, m = .app .succ k) := by
+  rintro (rfl | ⟨k, rfl⟩) <;> simp [iotaCic] at h
+
+/-- The test that the head of `h a₁ ⋯ aₙ` is a redex: a λ-term with an argument, a definition
+when `δ` is `true`, or `Nat.rec` with a constructor applied to all its arguments as its major
+premise. -/
+def headRedexCic (E : EnvCic) (δ : Bool) : TmCic → List TmCic → Prop
+  | .lam _ _, _ :: _ => True
+  | .const c, _ => δ = true ∧ ∃ A d, lookupCic E c = some (.defn A d)
+  | .natRec _, _ :: _ :: m :: _ => m = .zero ∨ ∃ k, m = .app .succ k
+  | _, _ => False
+
+/-- The head of `t` is a redex. -/
+def HeadRedexCic (E : EnvCic) (δ : Bool) (t : TmCic) : Prop :=
+  headRedexCic E δ (spineCic t).1 (spineCic t).2
+
+/-- The list `pre ++ l` of steps, for a result `(t', l)`. -/
+def prefixCic (pre : List TmCic) : Option (TmCic × List TmCic) → Option (TmCic × List TmCic)
+  | some (t', l) => some (t', pre ++ l)
+  | none => none
+
+theorem prefixCic_eq {pre : List TmCic} {r : Option (TmCic × List TmCic)} {t' : TmCic}
+    {l : List TmCic} (h : prefixCic pre r = some (t', l)) :
+    ∃ l', r = some (t', l') ∧ l = pre ++ l' := by
+  rcases r with _ | ⟨u, l'⟩
+  · cases h
+  · simp only [prefixCic, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨l', rfl, rfl⟩
+
+/-- **Algorithm (Weak head normal form).** Input: a term `t`. Output: a term `t'` with
+`t ↠ t'` whose head is not a redex, and the list of steps.
+1. Split `t` into its head `h` and arguments `a₁, …, aₙ`.
+2. If `h` is a λ-term and `n ≥ 1`, take a β-step and go to 1.
+3. If `h` is a definition, unfold it by a δ-step and go to 1. In the variant without δ at the
+   head, used by `alg:cic-defeq`, skip this step.
+4. If `h` is `T.rec` with enough arguments, put the major premise in weak head normal form. If
+   it is a constructor `cⱼ` of `T` applied to all its arguments, take the ι-step of
+   `def:indt-recursor` and go to 1.
+5. Otherwise return `t`.
+
+In Lean: `whnfCic E δ n t` for the fragment, where `T.rec` is `natRec A` and the variant without
+δ at the head is `δ = false`. The result is `some (t', l)`, where `l` is the list of the terms
+after each step; the steps that put the major premise in weak head normal form are steps inside
+the term. The bound `n` on the depth of the recursion makes the algorithm end, with `none` when
+it runs out. -/
+@[book "alg:cic-whnf"]
+def whnfCic (E : EnvCic) (δ : Bool) : ℕ → TmCic → Option (TmCic × List TmCic)
+  | 0, _ => none
+  | n + 1, t =>
+    match spineCic t with
+    | (.lam _ b, a :: rest) =>
+      prefixCic [mkAppCic (instCic b a) rest] (whnfCic E δ n (mkAppCic (instCic b a) rest))
+    | (.const c, args) =>
+      match δ, defnCic E c with
+      | true, some d => prefixCic [mkAppCic d args] (whnfCic E δ n (mkAppCic d args))
+      | _, _ => some (t, [])
+    | (.natRec A, z :: s :: m :: rest) =>
+      match whnfCic E δ n m with
+      | none => none
+      | some (m', ms) =>
+        match iotaCic A z s rest m' with
+        | some t₃ =>
+          prefixCic (ms.map (fun u => mkAppCic (.natRec A) (z :: s :: u :: rest)) ++ [t₃])
+            (whnfCic E δ n t₃)
+        | none => some (t, [])
+    | _ => some (t, [])
+
+theorem whnfCic_ctor {E : EnvCic} {δ : Bool} {n : ℕ} {m m' : TmCic} {ms : List TmCic}
+    (hm : m = .zero ∨ ∃ k, m = .app .succ k) (h : whnfCic E δ n m = some (m', ms)) : m' = m := by
+  cases n with
+  | zero => simp [whnfCic] at h
+  | succ n =>
+    rcases hm with rfl | ⟨k, rfl⟩
+    · simp only [whnfCic, spineCic, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, _⟩ := h
+      rfl
+    · simp only [whnfCic, spineCic, List.nil_append, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, _⟩ := h
+      rfl
+
+theorem doneCic {E : EnvCic} {δ : Bool} {t h t' : TmCic} {args l : List TmCic}
+    (hsp : spineCic t = (h, args)) (hn : ¬ headRedexCic E δ h args)
+    (H : some (t, []) = some (t', l)) : StepsCic E t l t' ∧ ¬ HeadRedexCic E δ t' := by
+  simp only [Option.some.injEq, Prod.mk.injEq] at H
+  obtain ⟨rfl, rfl⟩ := H
+  refine ⟨.nil _, ?_⟩
+  rw [HeadRedexCic, hsp]
+  exact hn
+
+/-- **Algorithm (Weak head normal form).** The result `t'` of the algorithm has `t ↠ t'` by the
+steps of its list, and the head of `t'` is not a redex.
+
+In Lean: `StepsCic E t l t'` says that `l` lists the terms of a sequence of steps from `t` to
+`t'`, and `¬ HeadRedexCic E δ t'` that the head of `t'` is not a redex, with the δ-redexes only
+when `δ = true`. -/
+@[book "alg:cic-whnf"]
+theorem whnfCic_sound {E : EnvCic} {δ : Bool} :
+    ∀ (n : ℕ) {t t' : TmCic} {l : List TmCic}, whnfCic E δ n t = some (t', l) →
+      StepsCic E t l t' ∧ ReflTransGen (StepCic E) t t' ∧ ¬ HeadRedexCic E δ t' := by
+  suffices H : ∀ (n : ℕ) {t t' : TmCic} {l : List TmCic}, whnfCic E δ n t = some (t', l) →
+      StepsCic E t l t' ∧ ¬ HeadRedexCic E δ t' by
+    intro n t t' l h
+    obtain ⟨h1, h2⟩ := H n h
+    exact ⟨h1, h1.rtg, h2⟩
+  intro n
+  induction n with
+  | zero => intro t t' l H; simp [whnfCic] at H
+  | succ n ih =>
+    intro t t' l H
+    rcases hsp : spineCic t with ⟨h, args⟩
+    have ht : mkAppCic h args = t := by rw [← mkAppCic_spineCic t, hsp]
+    cases h with
+    | var _ => simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+    | app _ _ => simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+    | zero => simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+    | succ => simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+    | lam A b =>
+      cases args with
+      | nil => simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+      | cons a rest =>
+        simp only [whnfCic, hsp] at H
+        obtain ⟨l', hw, rfl⟩ := prefixCic_eq H
+        obtain ⟨h1, h2⟩ := ih hw
+        have hs : StepCic E (mkAppCic (.lam A b) (a :: rest)) (mkAppCic (instCic b a) rest) :=
+          stepCic_mkAppCic rest .beta
+        rw [ht] at hs
+        exact ⟨.cons hs h1, h2⟩
+    | const c =>
+      cases δ with
+      | false =>
+        simp only [whnfCic, hsp] at H
+        refine doneCic hsp ?_ H
+        rintro ⟨h1, _⟩
+        exact Bool.false_ne_true h1
+      | true =>
+        cases hd : defnCic E c with
+        | none =>
+          simp only [whnfCic, hsp, hd] at H
+          refine doneCic hsp ?_ H
+          rintro ⟨_, A, d, hl⟩
+          exact defnCic_none hd A d hl
+        | some d =>
+          simp only [whnfCic, hsp, hd] at H
+          obtain ⟨l', hw, rfl⟩ := prefixCic_eq H
+          obtain ⟨h1, h2⟩ := ih hw
+          obtain ⟨A, hl⟩ := defnCic_some hd
+          have hs : StepCic E (mkAppCic (.const c) args) (mkAppCic d args) :=
+            stepCic_mkAppCic args (.delta hl)
+          rw [ht] at hs
+          exact ⟨.cons hs h1, h2⟩
+    | natRec A =>
+      rcases args with _ | ⟨z, _ | ⟨s, _ | ⟨m, rest⟩⟩⟩
+      · simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+      · simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+      · simp only [whnfCic, hsp] at H; exact doneCic hsp nofun H
+      · simp only [whnfCic, hsp] at H
+        cases hw : whnfCic E δ n m with
+        | none => simp only [hw, reduceCtorEq] at H
+        | some p =>
+          obtain ⟨m', ms⟩ := p
+          obtain ⟨hm1, _⟩ := ih hw
+          cases hi : iotaCic A z s rest m' with
+          | none =>
+            simp only [hw, hi] at H
+            refine doneCic hsp ?_ H
+            intro hr
+            have hr' : m = .zero ∨ ∃ k, m = .app .succ k := hr
+            have e := whnfCic_ctor hr' hw
+            rw [← e] at hr'
+            exact iotaCic_none hi hr'
+          | some t₃ =>
+            simp only [hw, hi] at H
+            obtain ⟨l', hw3, rfl⟩ := prefixCic_eq H
+            obtain ⟨h1, h2⟩ := ih hw3
+            have hl := StepsCic.map (C := fun u => mkAppCic (.natRec A) (z :: s :: u :: rest))
+              (fun u v e => by
+                change StepCic E (mkAppCic (.app (.app (.app (.natRec A) z) s) u) rest)
+                  (mkAppCic (.app (.app (.app (.natRec A) z) s) v) rest)
+                exact stepCic_mkAppCic rest (.appR e)) hm1
+            rw [← ht]
+            exact ⟨(hl.append (.cons (iotaCic_step hi) (.nil _))).append h1, h2⟩
 
 end Math3.F7

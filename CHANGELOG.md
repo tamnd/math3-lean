@@ -15,6 +15,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G4 Chapter 4 in `Math3.G4`: the flat function and the smooth step, bump functions, partitions of unity and compact exhaustions, zero sets, measure zero and `C¹` images, null slices, the embedding of compact manifolds, smooth homotopies and transverse maps, with 15 ties.
 - The Lean exercises of G4 Chapters 1 to 4 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
 - F7 Chapters 1 to 4 in `Math3.F7`: 18 more ties, among them the substitution and reduction algorithms, type checking and inference, Kripke completeness with a finite model, the disjunction property and the admissibility of weakening and contraction.
+- F7 Chapters 5, 7 and 9 in `Math3.F7`: 4 more ties, the logical relation of System F with its lemma, type inference for a pure type system with its soundness, and weak head normalization in the calculus of inductive constructions.
 
 ## v0.2.28 (2026-12-24)
 
