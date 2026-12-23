@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.MeanInequalities
 import Math3.N2.Ch04TotalDerivative
+import Math3.N2.Ch08InverseImplicit
 
 /-!
 # N2 Chapter 9: Lagrange multipliers
@@ -18,6 +19,8 @@ This module states and proves the results of Chapter 9 of the volume N2.
 
 * Constrained extrema `LagConstrainedExtr`, with their link to `IsLocalExtrOn`, and the zero
   derivative along a curve in the constraint set.
+* The curves with a given velocity in a level set, from the implicit function theorem of
+  Chapter 8.
 * The rule of Lagrange for one constraint and for several constraints, from the weak forms
   `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d` and
   `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt` of Mathlib.
@@ -29,9 +32,6 @@ The space `ℝ^n` is `EuclideanSpace ℝ (Fin n)`. The derivative `Df(a)` of a r
 `fderiv ℝ f a`, a linear map to `ℝ`. The rule `∇f(a) = λ ∇g(a)` is stated in the equal form
 `Df(a) = λ Dg(a)`, and `∇g(a) ≠ 0` is `Dg(a) ≠ 0`. The maps are defined on all of `ℝ^n`; an open
 set `U` of the book is a hypothesis where it is needed.
-
-Not stated here: the curves with a given velocity in a level set (`lem:lag-tangent-curves`), which
-need the implicit function theorem.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -100,6 +100,23 @@ theorem lag_curve_velocity {f : EuclideanSpace ℝ (Fin n) → ℝ}
   have hloc : IsLocalExtr (f ∘ γ) 0 := IsExtrFilter.comp_of_tendsto hext ht
   rw [← lineDeriv_eq_inner_totGradient hf, hf.lineDeriv_eq_fderiv]
   exact hloc.hasDerivAt_eq_zero hd
+
+/-- Curves with a given velocity: let `U` be an open set of `ℝ^n`, let `g : U → ℝ^m` be of class
+`C^1` with `m < n`, let `S = {x ∈ U : g(x) = c}`, and let `a` be a point of `S` where `Dg(a)` has
+rank `m`. Then for each `v` with `Dg(a) v = 0`, there are a `δ > 0` and a `C^1` curve
+`γ : (-δ, δ) → S` with `γ(0) = a` and `γ'(0) = v`.
+
+In Lean: the rank condition is `InvRegularPoint g a` of Chapter 8, and the bound `m < n` is not
+needed. The proof is `mem_invTangentSpace_of_ker`, from the implicit function theorem. -/
+@[book "lem:lag-tangent-curves"]
+theorem lag_tangent_curves {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)} (hg : ContDiffOn ℝ 1 g U)
+    {c : EuclideanSpace ℝ (Fin m)} {a : EuclideanSpace ℝ (Fin n)} (ha : a ∈ U) (hac : g a = c)
+    (hreg : InvRegularPoint g a) {v : EuclideanSpace ℝ (Fin n)} (hv : fderiv ℝ g a v = 0) :
+    ∃ δ > 0, ∃ γ : ℝ → EuclideanSpace ℝ (Fin n), ContDiffOn ℝ 1 γ (Ioo (-δ) δ) ∧
+      (∀ t ∈ Ioo (-δ) δ, γ t ∈ U ∩ {x | g x = c}) ∧ γ 0 = a ∧ HasDerivAt γ v 0 := by
+  subst hac
+  exact mem_invTangentSpace_of_ker hU hg ha hreg hv
 
 /-! ### The rule of Lagrange -/
 

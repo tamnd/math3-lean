@@ -39,6 +39,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C8 Chapter 3 in `Math3.C8`: functionals and variations, the fundamental lemma, the first variation and the Euler-Lagrange equation, Beltrami's identity, Snell's law, the isoperimetric rule, the action, minima over short times, the reduced action and the Jacobi metric, with 13 ties.
 - C8 Chapter 4 in `Math3.C8`: equilibria of natural systems, the theorem of Lagrange and Dirichlet, instability at a maximum, the linearized system, normal modes and frequencies, zero modes, the chain of masses, the min-max values, stiffer systems and interlacing, forced oscillations, the trace criterion for a periodic coefficient, parametric resonance and Kapitza's pendulum near its upper rest, with 17 ties.
 - A2 Chapters 10 and 11 in `Math3.A2`: Sylvester's law of inertia for a real quadratic form (`thm:form-sylvester`), from Mathlib's signature, and the Kronecker product as the matrix of `S ⊗ T` (`thm:tp-kronecker-matrix`).
+- N2 Chapters 8 and 9 in `Math3.N2`: the implicit function theorem in a product of two spaces, in `ℝ^l × ℝ^m` (`thm:implicit-function`) and in two variables (`thm:implicit-function-two-variables`), the tangent space of a level set at a regular point as the kernel of the derivative (`prop:tangent-space-kernel`), the curves with a given velocity in a level set (`lem:lag-tangent-curves`), and the quadratic convergence of Newton's method in `ℝ^n` (`thm:newton-rn`).
 
 ## v0.2.26 (2026-12-23)
 
