@@ -8,6 +8,7 @@ import Mathlib.Algebra.Quaternion
 import Mathlib.Algebra.Star.Unitary
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Topology.Algebra.Group.Subgroup
@@ -27,13 +28,14 @@ This file states the chapter on Lie groups and their Lie algebras. It covers:
 * the identity component is open, closed and normal, its cosets are the components, each open
   subgroup is closed, and a discrete normal subgroup of a connected group lies in the center;
 * complex Lie groups;
-* real forms of a complex Lie algebra.
+* real forms of a complex Lie algebra;
+* the group structure of a semidirect product.
 
 Not stated here: the angle of the four turns, quaternionic matrices as complex matrices, the table
 of the classical groups, the connected classical groups, the constant rank of homomorphisms,
-bijective homomorphisms, semidirect products of Lie groups and their Lie algebras, the adjoint
-representation, the derivative of `Ad`, the center and the Lie algebra, the two real forms of
-`sl(2, ℂ)`, compact complex groups, and the Lie algebra as a null space. The handbook gives the
+bijective homomorphisms, the smooth structure of a semidirect product and its Lie algebra, the
+adjoint representation, the derivative of `Ad`, the center and the Lie algebra, the two real forms
+of `sl(2, ℂ)`, compact complex groups, and the Lie algebra as a null space. The handbook gives the
 reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
@@ -148,5 +150,22 @@ In Lean: `g` is a real subspace of `h` that is closed under the bracket, and eac
 def IsRealForm {L : Type*} [LieRing L] [LieAlgebra ℂ L] (g : Submodule ℝ L) : Prop :=
   (∀ x ∈ g, ∀ y ∈ g, ⁅x, y⁆ ∈ g) ∧
     ∀ z : L, ∃! p : L × L, p.1 ∈ g ∧ p.2 ∈ g ∧ z = p.1 + Complex.I • p.2
+
+/-! ### Semidirect products -/
+
+/-- **Semidirect product of Lie groups.** Let $N$ and $H$ be Lie groups. For each $h \in H$ let
+$\alpha_h$ be an automorphism of $N$, with $\alpha_{hh'} = \alpha_h \circ \alpha_{h'}$, such that
+$(h, n) \mapsto \alpha_h(n)$ is smooth. The semidirect product of Lie groups $N \rtimes H$ is the
+manifold $N \times H$ with the product $(n, h)(n', h') = (n \, \alpha_h(n'), hh')$.
+
+In Lean: Mathlib's semidirect product `N ⋊[α] H` of groups for a homomorphism
+`α : H →* MulAut N`, with the same product (`SemidirectProduct.mul_left` and
+`SemidirectProduct.mul_right`).
+
+Partial: only the group is stated; the smoothness of the action and the manifold structure on
+`N × H` are not. -/
+@[book "def:gliea-semidirect"]
+abbrev semidirectProduct (N H : Type*) [Group N] [Group H] (α : H →* MulAut N) : Type _ :=
+  N ⋊[α] H
 
 end Math3.G12

@@ -11,6 +11,10 @@ import Math3.G12.Ch05HaarMeasure
 import Math3.G12.Ch06RepresentationsSU2
 import Math3.G12.Ch07PeterWeyl
 import Math3.G12.Ch08MaximalTori
+import Math3.G12.Ch09WeylFormulas
+import Math3.G12.Ch10Classification
+import Math3.G12.Ch11NoncompactGroups
+import Math3.G12.Ch12Lattices
 
 /-!
 # G12 Lie Groups

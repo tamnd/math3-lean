@@ -83,6 +83,12 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - A10 Chapter 12 in `Math3.A10`: the derived category, roofs, homotopic morphisms, its triangulated structure, morphisms out of K-projective and into K-injective complexes, the embedding of the abelian category, Ext, complexes of injectives and t-structures, with 10 ties.
 - A10 Chapter 13 in `Math3.A10`: total derived functors by their universal property and the right derived functor on the bounded below derived category, with 2 ties.
 - A10 exercises in `Math3.Exercises.A10` and `Math3.Solutions.A10`: the 13 Lean exercises of Chapters 1 to 13 (`exr:chcx-lean-homotopy`, `exr:lexh-lean-cone`, `exr:resl-lean`, `exr:drvf-lean-zero`, `exr:exto-lean`, `exr:grco-lean-hilbert`, `exr:lieh-lean`, `exr:spsq-lean-row`, `exr:dbcx-lean`, `exr:grss-lean-restriction`, `exr:tria-lean`, `exr:dcat-lean-localization`, `exr:tdrf-lean`), each with a solution.
+- G12 Chapter 9 in `Math3.G12`: the cocharacter lattice and the integral weights of a torus of matrices, and Gelfand-Tsetlin patterns, with 3 ties.
+- G12 Chapter 10 in `Math3.G12`: compact real forms, root data and the dual root datum, the octonions and the rules for their norm and their conjugate, with 5 ties.
+- G12 Chapter 11 in `Math3.G12`: Cartan involutions, restricted roots and the real rank, with 3 ties.
+- G12 Chapter 12 in `Math3.G12`: lattices in a topological group, the Siegel set, the space of unimodular lattices and the equation `x² + y² = 3z²`, with 4 ties.
+- G12 exercises of Chapters 9 to 12 in `Math3.Exercises.G12` and `Math3.Solutions.G12`: the parity of `(a + 1)(b + 1)(a + b + 2)` (`exr:wint-even`), the norm of a product of quaternions (`exr:ccls-lean`), the Bruhat decomposition of `SL(2, F)` (`exr:ncss-lean`) and the equation `x² + y² = 3z²` (`exr:mahl-lean`), each with a solution.
+- G12 Chapters 1, 2 and 4 in `Math3.G12`: the group of a semidirect product, the exponential of commuting matrices and the spin group as Mathlib's spin group of a Clifford algebra, with 3 partial ties.
 
 ## v0.2.27 (2026-12-23)
 
