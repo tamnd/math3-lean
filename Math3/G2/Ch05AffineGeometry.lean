@@ -39,8 +39,24 @@ namespace Math3.G2
 
 open Module
 
+/-! ### Affine spaces -/
+
+/-- The three conditions of an affine space: `P + 0 = P`, `(P + u) + v = P + (u + v)`, and for
+any two points `P`, `Q` exactly one vector `v` with `P + v = Q`. -/
+@[book "def:afg-affine-space"]
+structure AffSpaceAxioms (V P : Type*) [AddCommGroup V] [VAdd V P] : Prop where
+  zero_vadd : ∀ p : P, (0 : V) +ᵥ p = p
+  vadd_vadd : ∀ (p : P) (u v : V), v +ᵥ (u +ᵥ p) = (u + v) +ᵥ p
+  unique : ∀ p q : P, ∃! v : V, v +ᵥ p = q
+
 variable (F : Type*) {V P V' P' : Type*} [Field F] [AddCommGroup V] [Module F V] [AddTorsor V P]
   [AddCommGroup V'] [Module F V'] [AddTorsor V' P']
+
+variable (V P) in
+/-- An `AddTorsor V P` satisfies the three conditions. -/
+theorem affSpaceAxioms : AffSpaceAxioms V P :=
+  ⟨fun p => zero_vadd V p, fun _ _ _ => by rw [vadd_vadd, add_comm],
+    fun p q => ⟨q -ᵥ p, vsub_vadd q p, fun _ hv => by rw [← hv, vadd_vsub]⟩⟩
 
 /-! ### Affine combinations and barycentric coordinates -/
 
@@ -122,7 +138,7 @@ theorem isAffSubspace_iff {S : Set P} (hne : S.Nonempty) :
           have hv' : v +ᵥ p0 ∈ S := hv
           have h := key 3 ![u +ᵥ p0, v +ᵥ p0, p0] ![1, 1, -1]
             (by simp [Fin.forall_fin_succ, hu', hv', hp0]) (by norm_num [Fin.sum_univ_three])
-          change u + v +ᵥ p0 ∈ S
+          change (u + v) +ᵥ p0 ∈ S
           simpa [Fin.sum_univ_three] using h
         zero_mem' := by simpa using hp0
         smul_mem' := fun c v hv => by
@@ -225,7 +241,7 @@ theorem isAffMap_iff (f : P → P') :
   · intro hc
     obtain ⟨O⟩ : Nonempty P := inferInstance
     have h3 : ∀ a b c : P,
-        f ((a -ᵥ c) + (b -ᵥ c) +ᵥ c) = (f a -ᵥ f c) + (f b -ᵥ f c) +ᵥ f c := by
+        f (((a -ᵥ c) + (b -ᵥ c)) +ᵥ c) = ((f a -ᵥ f c) + (f b -ᵥ f c)) +ᵥ f c := by
       intro a b c
       have hw : ∑ i, (![1, 1, -1] : Fin 3 → F) i = 1 := by norm_num [Fin.sum_univ_three]
       have e := hc 3 ![a, b, c] ![1, 1, -1] hw
@@ -267,14 +283,13 @@ def IsRatio (A B C D : P) (t : F) : Prop :=
 @[book "prop:afg-ratio-kept"]
 theorem isRatio_map (f : P →ᵃ[F] P') {A B C D : P} {t : F} (hf : f A ≠ f B)
     (h : IsRatio F A B C D t) : IsRatio F (f A) (f B) (f C) (f D) t :=
-  ⟨hf, by rw [← f.linearMap_vsub, ← f.linearMap_vsub, h.2, map_smul]⟩
+  ⟨hf, by rw [← f.linear_apply_vsub, ← f.linear_apply_vsub, h.2, map_smul]⟩
 
 /-- The only automorphism of the field `ℝ` is the identity. -/
 @[book "lem:afg-real-automorphism"]
 theorem real_ringEquiv_eq_refl (σ : ℝ ≃+* ℝ) : σ = RingEquiv.refl ℝ := by
   ext x
-  have e := congrArg (fun g : ℝ →+* ℝ => g x) (Subsingleton.elim σ.toRingHom (RingHom.id ℝ))
-  simpa using e
+  simp
 
 /-! ### Centroid and Varignon -/
 
@@ -318,7 +333,7 @@ def convHull (X : Set E) : Set E :=
 theorem convHull_eq (X : Set E) : convHull X = convexHull ℝ X := by
   ext x
   rw [mem_convexHull_iff]
-  simp only [convHull, Set.mem_sInter, Set.mem_setOf_eq, and_imp]
+  simp only [convHull, Set.mem_sInter, Set.mem_ofPred_eq, and_imp]
   exact ⟨fun h t hs hc => h t hc hs, fun h t hc hs => h t hs hc⟩
 
 /-- Carathéodory: each point of the convex hull of `X` is in the convex hull of at most `n + 1`
