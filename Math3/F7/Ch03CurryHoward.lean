@@ -1459,9 +1459,9 @@ theorem taitCuho {Γ : List FmCuho} {M : PtCuho} {B : FmCuho} (h : HasTypeCuho �
 sequence of reduction steps from it.
 2. Every proof term has a normal form.
 
-In Lean: part 1, for the typed proof terms without `inl`, `inr` and `case`, by Tait's proof;
-part 2, the normal forms of Prawitz with the detours of `∨`, is not stated. -/
-@[book "thm:cuho-normalization"]
+In Lean: part 1, for the typed proof terms without `inl`, `inr` and `case`, by Tait's proof.
+
+Partial: Part 2, the normal forms of all proof terms, with the detours of `∨`, is left out. -/
 theorem normalizationCuho {Γ : List FmCuho} {M : PtCuho} {A : FmCuho} (h : HasTypeCuho Γ M A)
     (hM : NoOrCuho M) : SNCuho M := by
   have hR := taitCuho h hM PtCuho.var (fun _ => trivial) fun i A _ => redCuho_var A i

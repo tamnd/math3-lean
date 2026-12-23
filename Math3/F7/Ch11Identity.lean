@@ -67,8 +67,8 @@ theorem jIdty_refl {α : Sort u} (C : ∀ x y : α, x = y → Sort v) (c : ∀ x
 /-- **Proposition (Symmetry).** There is a term `sym : Π x y : A, Id_A(x, y) → Id_A(y, x)` with
 `sym(refl_x) ≡ refl_x`.
 
-In Lean: the term is built by `jIdty`, as in the book. Its value is a proof, so the
-computation rule `sym(refl_x) ≡ refl_x` holds by proof irrelevance and is not stated. -/
+In Lean: the term is built by `jIdty`, as in the book. Its value is a proof, so the computation rule
+`sym(refl_x) ≡ refl_x` holds by proof irrelevance. -/
 @[book "prop:idty-symm"]
 theorem symIdty {α : Sort u} : ∀ x y : α, x = y → y = x :=
   jIdty (fun x y _ => y = x) (fun _ => rfl)
@@ -76,8 +76,8 @@ theorem symIdty {α : Sort u} : ∀ x y : α, x = y → y = x :=
 /-- **Proposition (Transitivity).** There is a term
 `trans : Π x y z : A, Id_A(x, y) → Id_A(y, z) → Id_A(x, z)` with `trans(p, refl_y) ≡ p`.
 
-In Lean: the term is built by based induction on the second path, as in the book. The
-computation rule holds by proof irrelevance and is not stated. -/
+In Lean: the term is built by based induction on the second path, as in the book. The computation
+rule holds by proof irrelevance. -/
 @[book "prop:idty-trans"]
 theorem transIdty {α : Sort u} : ∀ x y z : α, x = y → y = z → x = z :=
   fun _ _ _ p q => Eq.rec (motive := fun w _ => _ = w) p q

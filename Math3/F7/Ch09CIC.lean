@@ -48,8 +48,7 @@ universe u
 /-- **Definition (the rules), the types of the fragment.** The types of the fragment are `Nat` and
 the arrows `A → B`, the Π-types `Πx:A.B` in which `x` is not free in `B`.
 
-In Lean: the sorts `Sort u` and the dependent Π-types of the book are left out. -/
-@[book "def:cic-judgement"]
+In Lean: the types are `Nat` and the arrows `A → B`. -/
 inductive TyCic : Type
   | nat : TyCic
   | arr (A B : TyCic) : TyCic
@@ -62,7 +61,6 @@ declaration of `Nat`.
 In Lean: a variable is an index `var i`, a constant of the environment is `const c` with a natural
 number `c` for its name, and `natRec A` is `Nat.rec` at the constant motive `λ _. A`, with its
 arguments taken by application. -/
-@[book "def:cic-judgement"]
 inductive TmCic : Type
   | var (i : ℕ) : TmCic
   | const (c : ℕ) : TmCic
@@ -76,9 +74,9 @@ inductive TmCic : Type
 /-- **Definition (global environment), the declarations.** A declaration is an axiom `c : A` or a
 definition `c : A := t`.
 
-In Lean: the inductive declarations of the book are left out; the declaration of `Nat` is built
-into the terms. -/
-@[book "def:cic-environment"]
+In Lean: the declaration of `Nat` is built into the terms.
+
+Partial: The inductive declarations of the book are left out. -/
 inductive DeclCic : Type
   | ax (A : TyCic) : DeclCic
   | defn (A : TyCic) (t : TmCic) : DeclCic
@@ -92,7 +90,6 @@ def DeclCic.ty : DeclCic → TyCic
 the last one first.
 
 In Lean: a list of pairs of a name and a declaration. -/
-@[book "def:cic-environment"]
 abbrev EnvCic : Type := List (ℕ × DeclCic)
 
 /-- The declaration of a name in an environment, the last one found first. -/
@@ -107,11 +104,11 @@ abbrev CtxCic : Type := List TyCic
 var, const, λ and app, with the types of `Nat.zero`, `Nat.succ` and
 `Nat.rec : A → (Nat → A → A) → Nat → A`.
 
-In Lean: the rules for sorts and Π-types are left out, since the fragment has no sorts. The
-conversion rule is left out, since conversion of simple types is equality. The conditions that `E`
-and `Γ` are well formed are not part of the rules: `WfEnvCic E` is a hypothesis of the theorems
-that need it, and each simple type is a type. -/
-@[book "def:cic-judgement"]
+In Lean: the rules are those of a fragment without sorts. Conversion of simple types is equality, so
+there is no conversion rule. The conditions that `E` and `Γ` are well formed are not part of the
+rules: `WfEnvCic E` is a hypothesis of the theorems that need it, and each simple type is a type.
+
+Partial: The sorts, the dependent Π-types and the conversion rule of the book are left out. -/
 inductive HasTypeCic (E : EnvCic) : CtxCic → TmCic → TyCic → Prop
   | var {Γ : CtxCic} {i : ℕ} {A : TyCic} : Γ[i]? = some A → HasTypeCic E Γ (.var i) A
   | const {Γ : CtxCic} {c : ℕ} {D : DeclCic} :
@@ -130,7 +127,6 @@ declaration uses only the constants declared before it, and for a definition `c 
 term `t` has the type `A` in the environment before it.
 
 In Lean: a type of the fragment is always a type, so an axiom needs only a new name. -/
-@[book "def:cic-environment"]
 inductive WfEnvCic : EnvCic → Prop
   | nil : WfEnvCic []
   | ax {E : EnvCic} {c : ℕ} {A : TyCic} :
@@ -183,7 +179,6 @@ def instCic (b a : TmCic) : TmCic :=
 part of a term.
 
 In Lean: the η-equation is not a step, as in the book. -/
-@[book "def:cic-judgement"]
 inductive StepCic (E : EnvCic) : TmCic → TmCic → Prop
   | beta {A : TyCic} {b a : TmCic} : StepCic E (.app (.lam A b) a) (instCic b a)
   | delta {c : ℕ} {A : TyCic} {t : TmCic} :
@@ -320,10 +315,9 @@ theorem lookupCic_defn {E : EnvCic} (hE : WfEnvCic E) {c : ℕ} {A : TyCic} {t :
 /-- **Theorem (subject reduction).** If `E; Γ ⊢ t : C` and `t → t'`, then `E; Γ ⊢ t' : C`.
 
 In Lean: for the fragment, with `E` well formed. The three cases at the root are the β-step, the
-δ-step and the two ι-steps of `Nat.rec`; the other cases are the steps inside a part. The
-recursors of other inductive types and the dependent types of the book are left out, and with
-them the use of Π-injectivity and of confluence in the proof. -/
-@[book "thm:cic-subject-reduction"]
+δ-step and the two ι-steps of `Nat.rec`; the other cases are the steps inside a part.
+
+Partial: The recursors of other inductive types and the dependent types of the book are left out. -/
 theorem subjectReductionCic {E : EnvCic} (hE : WfEnvCic E) {t t' : TmCic}
     (hs : StepCic E t t') :
     ∀ {Γ : CtxCic} {C : TyCic}, HasTypeCic E Γ t C → HasTypeCic E Γ t' C := by
@@ -579,8 +573,10 @@ In Lean: the fragment has no `Eq`, so the part on the fragment is the conversion
 uses. In the environment `envAddCic`, which is well formed, `add n 0 : Nat` for the variable `n`,
 and `add n 0` reduces to `n` by a δ-step, two β-steps and an ι-step. The term `add 0 n` reduces to
 `natRec Nat 0 s n`, with the variable `n` as major premise, which is a normal form other than `n`.
-That `add 0 n` and `n` are not convertible needs confluence, which is not stated here. The part in
-Lean itself is `Nat.add n 0 = n` by `rfl`. -/
+The part in Lean itself is `Nat.add n 0 = n` by `rfl`.
+
+Partial: The proof term with `Eq` in the environment of the chapter, and that the kernel refuses
+`Nat.add 0 n` in place of `Nat.add n 0`, are left out. -/
 @[book "prop:cic-nat-add"]
 theorem natAddCic :
     WfEnvCic envAddCic ∧
@@ -687,8 +683,9 @@ equation by conversion.
 
 In Lean: for the trees and forests of the chapter, with `n = 2`, `K = Bool` and no parameters. The
 mutual recursors `recTreeCic` and `recForestCic` are defined from `TFCic.rec` with the motive
-`motiveTFCic`, and the three ι-rules hold by `rfl`. The general case is not stated. -/
-@[book "prop:cic-mutual"]
+`motiveTFCic`, and the three ι-rules hold by `rfl`.
+
+Partial: The general case of `n` mutual inductive types is left out. -/
 theorem mutualCic {M₁ : TFCic true → Sort u} {M₂ : TFCic false → Sort u}
     (node : ∀ cs, M₂ cs → M₁ (TFCic.node cs)) (nil : M₂ TFCic.nil)
     (cons : ∀ t f, M₁ t → M₂ f → M₂ (TFCic.cons t f)) :
@@ -743,8 +740,9 @@ are maps `φ : F' → F T'` and `ψ : F T' → F'` with `ψ (φ x) = x` and `φ 
 and `y`.
 
 In Lean: for `F = List` and the rose trees `T = RoseCic`, with the mutual pair `RoseMCic` and
-`RoseListCic` and the maps `phiCic` and `psiCic`. The general case is not stated. -/
-@[book "thm:cic-nested-reduction"]
+`RoseListCic` and the maps `phiCic` and `psiCic`.
+
+Partial: The general case of a nested inductive type is left out. -/
 theorem nestedReductionCic :
     (∀ x : RoseListCic, psiCic (phiCic x) = x) ∧ ∀ y : List RoseMCic, phiCic (psiCic y) = y :=
   ⟨psiCic_phiCic, phiCic_psiCic⟩

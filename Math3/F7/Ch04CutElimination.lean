@@ -732,9 +732,10 @@ derivation has no cut, `M` is normal.
 So `Γ ⇒ C` is derivable in LJ + Cut if and only if `C` has an intuitionistic derivation from
 `Γ`.
 
-In Lean: the last sentence, for a list `Γ` of assumptions, and the same with a proof term `M`
-in place of the derivation, where the context `g` of `M` is the list `Γ`. The number of cuts in
-part 1 and the normal term in part 2 are not stated. -/
+In Lean: the last sentence, for a list `Γ` of assumptions, and the same with a proof term `M` in
+place of the derivation, where the context `g` of `M` is the list `Γ`.
+
+Partial: The number of cuts in part 1 and the normal term in part 2 are left out. -/
 @[book "thm:cutel-translation"]
 theorem translationCutel (Γ : List FmCuho) (C : FmCuho) :
     (Nonempty (DerivCutel true (Γ : Multiset FmCuho) C) ↔ NdCuho false Γ C) ∧
@@ -915,9 +916,9 @@ theorem disjAuxCutel {A B : FmCuho} {Γ : Multiset FmCuho} {C : FmCuho}
 /-- **Proposition (Disjunction property).** If `⇒ A ∨ B` is derivable in LJ + Cut, then `⇒ A`
 or `⇒ B` is derivable.
 
-In Lean: stated for a derivation in LJ, that is without cuts; the step from LJ + Cut to LJ is
-the Hauptsatz, which is not stated here. -/
-@[book "prop:cutel-disjunction"]
+In Lean: stated for a derivation in LJ, that is without cuts.
+
+Partial: The step from LJ + Cut to LJ, which is the Hauptsatz, is left out. -/
 theorem disjunctionCutel {A B : FmCuho} (d : DerivCutel false 0 (.disj A B)) :
     Nonempty (DerivCutel false 0 A) ∨ Nonempty (DerivCutel false 0 B) :=
   disjAuxCutel d rfl rfl
@@ -1170,10 +1171,11 @@ in `≺` than the weight of the conclusion. So every branch of a derivation in G
 branch of a search for one, is finite, and the search for a derivation of a sequent in G4ip
 stops.
 
-In Lean: the order `≺` is the order of Dershowitz and Manna,
-`Multiset.IsDershowitzMannaLT`, and the finiteness of the branches is the well-foundedness of the
-relation `G4PremCutel` between a premise and its conclusion. The search algorithm and the
-finiteness of the search tree are not stated. -/
+In Lean: the order `≺` is the order of Dershowitz and Manna, `Multiset.IsDershowitzMannaLT`, and the
+finiteness of the branches is the well-foundedness of the relation `G4PremCutel` between a premise
+and its conclusion.
+
+Partial: The search algorithm and the finiteness of the search tree are left out. -/
 @[book "thm:cutel-g4ip-terminates"]
 theorem g4ipTerminatesCutel :
     (∀ P S : SequentCutel, G4PremCutel P S →

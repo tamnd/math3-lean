@@ -1358,7 +1358,7 @@ derivable in System F. Part 1: if `Γ ⊢ M : A` and `Γ ⊢ N : B`, then
 and `B` in the same way.
 
 In Lean: the copies of `M` and `N` under the new binders are weakened, their types shifted under
-`ΛX` and their term indices shifted under `λk`. The detour reductions are not stated. -/
+`ΛX` and their term indices shifted under `λk`. -/
 @[book "prop:sysf-connectives"]
 theorem connAndSysf {Γ : CtxSysf} {A B : TySysf} :
     (∀ M N : TmSysf, HasTypeSysf Γ M A → HasTypeSysf Γ N B →
@@ -1428,8 +1428,9 @@ theorem connBotSysf {Γ : CtxSysf} {P : TmSysf} (C : TySysf) (hP : HasTypeSysf �
 free in `Γ` or `C`, then `Γ ⊢ P [C] (ΛY.λy:A.N) : C`.
 
 In Lean: `Y` is the type index `0` of `A`. The copy of `M` under the new binders is weakened, and
-the side condition on `Y` is that the premise for `N` uses `Γ` and `C` shifted. The reduction of
-the elimination of an introduction is not stated. -/
+the side condition on `Y` is that the premise for `N` uses `Γ` and `C` shifted.
+
+Partial: The reductions of the detours, an introduction followed by an elimination, are left out. -/
 @[book "prop:sysf-connectives"]
 theorem connExSysf {Γ : CtxSysf} {A : TySysf} :
     (∀ (B : TySysf) (M : TmSysf), HasTypeSysf Γ M (instTySysf A B) →

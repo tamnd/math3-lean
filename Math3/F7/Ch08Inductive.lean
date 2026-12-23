@@ -168,11 +168,11 @@ parameters, a sort `s` and a list of constructors `c : (a₁ : A₁) → ⋯ →
 which each `A_l` may use `p⃗` and the earlier arguments. An argument is recursive if `T`
 occurs in `A_l`, and then `A_l = (y₁ : B₁) → ⋯ → (y_r : B_r) → T p⃗` with `T` in no `B_j`.
 
-In Lean: a declaration without parameters, in the sort `Type u`. `C` is the type of the
-constructors, `A c` the type of all non-recursive arguments of `c` together, `R c a` the type
-that lists its recursive arguments, and `B c a r` the type of the binders `y⃗` of the
-recursive argument `r`, all in one type. The recursive arguments come after the
-non-recursive ones and the later arguments do not depend on them. -/
+In Lean: a declaration in the sort `Type u`. `C` is the type of the constructors, `A c` the type
+of all non-recursive arguments of `c` together, `R c a` the type that lists its recursive
+arguments, and `B c a r` the type of the binders `y⃗` of the recursive argument `r`, all in one
+type. The recursive arguments come after the non-recursive ones and the later arguments do not
+depend on them. -/
 @[book "def:indt-declaration"]
 structure SigIndt : Type (u + 1) where
   /-- The constructors. -/
@@ -196,7 +196,10 @@ abbrev TIndt (D : SigIndt.{u}) : Type u :=
 its non-recursive arguments `a` and its recursive arguments `g r`, each a function of its
 binders.
 
-In Lean: a node of the W-type. -/
+In Lean: a node of the W-type.
+
+Partial: The parameters of a declaration are left out, and so are the arguments whose type depends
+on an earlier recursive argument. -/
 @[book "def:indt-declaration"]
 def mkIndt (D : SigIndt.{u}) (c : D.C) (a : D.A c) (g : (r : D.R c a) → D.B c a r → TIndt D) :
     TIndt D :=
@@ -285,7 +288,7 @@ def spineIndt : ArgIndt → Bool
 not occur in `A`, or if `A = (y₁ : B₁) → ⋯ → (y_k : B_k) → T p⃗ ı⃗` with `k ≥ 0`, where `T`
 occurs in no `B_j` and in no index.
 
-In Lean: for the argument types of `ArgIndt`, without dependent arrows and indices. -/
+In Lean: for the argument types of `ArgIndt`. -/
 @[book "def:indt-positive"]
 def strictPosIndt (A : ArgIndt) : Bool :=
   !occursIndt A || spineIndt A
@@ -294,7 +297,9 @@ def strictPosIndt (A : ArgIndt) : Bool :=
 if each argument type of each constructor is strictly positive in `T`.
 
 In Lean: a declaration is the list of its constructors, each the list of its argument types;
-with no indices, the condition on the type each constructor returns is empty. -/
+with no indices, the condition on the type each constructor returns is empty.
+
+Partial: The dependent arrows and the indices are left out. -/
 @[book "def:indt-positive"]
 def posDeclIndt (d : List (List ArgIndt)) : Bool :=
   d.all fun c => c.all strictPosIndt
@@ -633,8 +638,9 @@ noncomputable def PairIndt.proj2Indt {A : Type u} {B : A → Type v} (s : PairIn
 `proj_j (mk a⃗) →ι a_j`, and `mk (proj₁ s) ⋯ (proj_m s) = s` for every `s : S`.
 
 In Lean: the case `m = 2`, with `A₂ = B a₁`. That the projections have a type is that their
-definitions typecheck; the ι-steps are proofs by `rfl`. -/
-@[book "prop:indt-projection"]
+definitions typecheck; the ι-steps are proofs by `rfl`.
+
+Partial: The projections for a general number `m` of components are left out. -/
 theorem projectionIndt {A : Type u} {B : A → Type v} :
     (∀ (a : A) (b : B a), (PairIndt.mk a b).proj1Indt = a) ∧
     (∀ (a : A) (b : B a), (PairIndt.mk a b).proj2Indt = b) ∧

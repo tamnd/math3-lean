@@ -555,8 +555,9 @@ theorem noClosedNormalGirsn (M : DbUlc) (hc : ClosedInUlc 0 M) (hn : NormalUlc M
 /-- **Theorem (consistency).** No closed term of System F, in the style of Church or of Curry,
 has the type `∀X.X`.
 
-In Lean: a closed term is a term typable in the empty context. The consequence for second-order
-propositional logic, that it does not derive `⊥`, is not stated. -/
+In Lean: a closed term is a term typable in the empty context.
+
+Partial: The consequence that second-order propositional logic does not derive `⊥` is left out. -/
 @[book "thm:girsn-consistency"]
 theorem consistencyGirsn :
     (∀ M : DbUlc, ¬ HasTypeCuSysf [] M (.all (.tvar 0))) ∧
