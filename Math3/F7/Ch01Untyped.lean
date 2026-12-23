@@ -28,8 +28,8 @@ The proofs use simultaneous renamings `renUlc ρ` and substitutions `sbUlc σ` o
 fact that `betaContrUlc M N` is `sbUlc (consUlc N DbUlc.idx) M`. The proof of the theorem of Church
 and Rosser is Takahashi's proof with complete developments.
 
-These statements are not stated here: `def:ulc-substitution`, `prop:ulc-alpha`,
-`thm:ulc-de-bruijn`, `prop:ulc-eta-confluent` and `thm:ulc-normalization`.
+These statements are not stated here: `alg:ulc-parse`, `thm:ulc-de-bruijn` and
+`thm:ulc-normalization`.
 -/
 
 namespace Math3.F7
@@ -896,5 +896,591 @@ theorem substitutionLemmaUlc (τ : ℕ → DbUlc) (M N : DbUlc) :
     sbUlc τ (betaContrUlc M N) = betaContrUlc (sbUlc (upUlc τ) M) (sbUlc τ N) := by
   rw [betaContrUlc_eq, betaContrUlc_eq]
   exact sbUlc_beta τ M N
+
+/-! ### Capture-avoiding substitution on named terms -/
+
+/-- The size of a named term. -/
+def sizeTmUlc : TermUlc → ℕ
+  | .var _ => 1
+  | .app M N => sizeTmUlc M + sizeTmUlc N + 1
+  | .lam _ M => sizeTmUlc M + 1
+
+/-- The first of `y + 1, y + 2, …, y + b + 1` that is not in the finite set `s`. When `s` has at
+most `b` elements, this is the first of `y + 1, y + 2, …` that is not in `s`. -/
+def nextFreshUlc (y b : ℕ) (s : Finset ℕ) : ℕ :=
+  y + 1 + ((List.range (b + 1)).find? fun k => decide (y + 1 + k ∉ s)).getD 0
+
+/-- The substitution `M[x := N]` with a bound `n` on the depth of the recursion. -/
+def substFuelUlc : ℕ → ℕ → TermUlc → TermUlc → TermUlc
+  | 0, _, _, M => M
+  | _ + 1, x, N, .var y => if y = x then N else .var y
+  | n + 1, x, N, .app P Q => .app (substFuelUlc n x N P) (substFuelUlc n x N Q)
+  | n + 1, x, N, .lam y P =>
+    if y = x ∨ x ∉ fvUlc P then .lam y P
+    else if y ∉ fvUlc N then .lam y (substFuelUlc n x N P)
+    else
+      .lam (nextFreshUlc y (sizeTmUlc P + sizeTmUlc N + 1) (insert x (fvUlc P ∪ fvUlc N)))
+        (substFuelUlc n x N (substFuelUlc n y
+          (.var (nextFreshUlc y (sizeTmUlc P + sizeTmUlc N + 1) (insert x (fvUlc P ∪ fvUlc N))))
+          P))
+
+/-- **Definition (capture-avoiding substitution).** Let `x` be a variable and `N` a term. For
+each term `M` the term `M[x := N]` is defined by recursion on the size of `M`:
+1. `x[x := N] = N`, and `y[x := N] = y` for each variable `y ≠ x`;
+2. `(P Q)[x := N] = P[x := N] Q[x := N]`;
+3. `(λy.P)[x := N] = λy.P` if `y = x` or `x ∉ FV(P)`;
+4. `(λy.P)[x := N] = λy.(P[x := N])` if `y ≠ x`, `x ∈ FV(P)` and `y ∉ FV(N)`;
+5. `(λy.P)[x := N] = λz.(P[y := z][x := N])` if `y ≠ x`, `x ∈ FV(P)` and `y ∈ FV(N)`, where `z`
+   is the first of `y', y'', y''', …` that is not `x` and is not in `FV(P) ∪ FV(N)`.
+
+In Lean: the variables are the natural numbers, and `y', y'', y''', …` are `y + 1, y + 2, …`.
+The recursion on the size is a recursion on a bound on the size, started at the size of `M`; the
+term `P[y := z]` of case 5 has the size of `P`. The search for `z` in case 5 looks at the first
+`size(P) + size(N) + 2` candidates, and the set `{x} ∪ FV(P) ∪ FV(N)` has fewer elements. -/
+@[book "def:ulc-substitution"]
+def substTmUlc (x : ℕ) (N M : TermUlc) : TermUlc :=
+  substFuelUlc (sizeTmUlc M) x N M
+
+/-! ### Names and indices -/
+
+theorem sizeTmUlc_renameUlc (x y : ℕ) (M : TermUlc) :
+    sizeTmUlc (renameUlc x y M) = sizeTmUlc M := by
+  induction M with
+  | var z => by_cases h : z = x <;> simp [renameUlc, sizeTmUlc, h]
+  | app M N ihM ihN => simp [renameUlc, sizeTmUlc, ihM, ihN]
+  | lam z M ih => by_cases h : z = x <;> simp [renameUlc, sizeTmUlc, h, ih]
+
+/-- The position of a name in a list, if it is there. -/
+def lkUlc (Γ : List ℕ) (w : ℕ) : Option ℕ :=
+  if w ∈ Γ then some (Γ.idxOf w) else none
+
+theorem toDbUlc_var_some {Γ : List ℕ} {w i : ℕ} (h : lkUlc Γ w = some i) :
+    toDbUlc Γ (.var w) = .idx i := by
+  by_cases hw : w ∈ Γ
+  · simp only [lkUlc, hw, ↓reduceIte, Option.some.injEq] at h
+    simp [toDbUlc, hw, h]
+  · simp [lkUlc, hw] at h
+
+theorem toDbUlc_var_none {Γ : List ℕ} {w : ℕ} (h : lkUlc Γ w = none) :
+    toDbUlc Γ (.var w) = .fv w := by
+  by_cases hw : w ∈ Γ
+  · simp [lkUlc, hw] at h
+  · simp [toDbUlc, hw]
+
+theorem lkUlc_cons_self (x : ℕ) (Γ : List ℕ) : lkUlc (x :: Γ) x = some 0 := by
+  simp [lkUlc]
+
+theorem lkUlc_cons_ne {x w : ℕ} (Γ : List ℕ) (h : w ≠ x) :
+    lkUlc (x :: Γ) w = (lkUlc Γ w).map (· + 1) := by
+  by_cases hw : w ∈ Γ
+  · simp [lkUlc, hw, Ne.symm h]
+  · simp [lkUlc, hw, h]
+
+theorem lkUlc_mid {x z w : ℕ} (Δ Γ : List ℕ) (hx : w ≠ x) (hz : w ≠ z) :
+    lkUlc (Δ ++ z :: Γ) w = lkUlc (Δ ++ x :: Γ) w := by
+  induction Δ with
+  | nil => simp only [List.nil_append, lkUlc_cons_ne Γ hx, lkUlc_cons_ne Γ hz]
+  | cons a Δ ih =>
+    by_cases ha : w = a
+    · subst ha
+      simp only [List.cons_append, lkUlc_cons_self]
+    · simp only [List.cons_append, lkUlc_cons_ne _ ha, ih]
+
+theorem lkUlc_mid_self {x z : ℕ} (Δ Γ : List ℕ) (hx : x ∉ Δ) (hz : z ∉ Δ) :
+    lkUlc (Δ ++ z :: Γ) z = lkUlc (Δ ++ x :: Γ) x := by
+  induction Δ with
+  | nil => simp only [List.nil_append, lkUlc_cons_self]
+  | cons a Δ ih =>
+    simp only [List.mem_cons, not_or] at hx hz
+    simp only [List.cons_append, lkUlc_cons_ne _ hx.1, lkUlc_cons_ne _ hz.1, ih hx.2 hz.2]
+
+theorem lkUlc_of_mem {w : ℕ} {Γ : List ℕ} (h : w ∈ Γ) : lkUlc Γ w = some (Γ.idxOf w) := by
+  simp [lkUlc, h]
+
+theorem toDbUlc_congr (M : TermUlc) {Γ Γ' : List ℕ}
+    (h : ∀ w ∈ varsUlc M, lkUlc Γ w = lkUlc Γ' w) : toDbUlc Γ M = toDbUlc Γ' M := by
+  induction M generalizing Γ Γ' with
+  | var w =>
+    have hw := h w (by simp [varsUlc])
+    cases e : lkUlc Γ w with
+    | none =>
+      rw [e] at hw
+      rw [toDbUlc_var_none e, toDbUlc_var_none hw.symm]
+    | some i =>
+      rw [e] at hw
+      rw [toDbUlc_var_some e, toDbUlc_var_some hw.symm]
+  | app M N ihM ihN =>
+    simp only [toDbUlc]
+    rw [ihM fun w hw => h w (by simp [varsUlc, hw]), ihN fun w hw => h w (by simp [varsUlc, hw])]
+  | lam x M ih =>
+    simp only [toDbUlc]
+    congr 1
+    apply ih
+    intro w hw
+    by_cases hwx : w = x
+    · subst hwx
+      rw [lkUlc_cons_self, lkUlc_cons_self]
+    · rw [lkUlc_cons_ne _ hwx, lkUlc_cons_ne _ hwx, h w (by simp [varsUlc, hw])]
+
+theorem toDbUlc_renameUlc {x z : ℕ} (M : TermUlc) : z ∉ varsUlc M →
+    ∀ (Δ Γ : List ℕ), x ∉ Δ → z ∉ Δ →
+      toDbUlc (Δ ++ z :: Γ) (renameUlc x z M) = toDbUlc (Δ ++ x :: Γ) M := by
+  induction M with
+  | var w =>
+    intro hzM Δ Γ hx hz
+    have hwz : w ≠ z := by
+      rintro rfl
+      simp [varsUlc] at hzM
+    by_cases hwx : w = x
+    · subst hwx
+      have h2 : lkUlc (Δ ++ w :: Γ) w = some ((Δ ++ w :: Γ).idxOf w) := lkUlc_of_mem (by simp)
+      simp only [renameUlc, ↓reduceIte]
+      rw [toDbUlc_var_some ((lkUlc_mid_self Δ Γ hx hz).trans h2), toDbUlc_var_some h2]
+    · simp only [renameUlc, hwx, ↓reduceIte]
+      refine toDbUlc_congr _ fun v hv => ?_
+      simp only [varsUlc, Finset.mem_singleton] at hv
+      subst hv
+      exact lkUlc_mid Δ Γ hwx hwz
+  | app M N ihM ihN =>
+    intro hzM Δ Γ hx hz
+    simp only [varsUlc, Finset.mem_union, not_or] at hzM
+    simp only [renameUlc, toDbUlc, ihM hzM.1 Δ Γ hx hz, ihN hzM.2 Δ Γ hx hz]
+  | lam w P ih =>
+    intro hzM Δ Γ hx hz
+    simp only [varsUlc, Finset.mem_insert, not_or] at hzM
+    by_cases hwx : w = x
+    · subst hwx
+      rw [show renameUlc w z (.lam w P) = .lam w P by simp [renameUlc]]
+      simp only [toDbUlc]
+      congr 1
+      refine toDbUlc_congr _ fun v hv => ?_
+      by_cases hvw : v = w
+      · subst hvw
+        rw [lkUlc_cons_self, lkUlc_cons_self]
+      · have hvz : v ≠ z := by
+          rintro rfl
+          exact hzM.2 hv
+        rw [lkUlc_cons_ne _ hvw, lkUlc_cons_ne _ hvw, lkUlc_mid Δ Γ hvw hvz]
+    · simp only [renameUlc, hwx, ↓reduceIte, toDbUlc]
+      congr 1
+      exact ih hzM.2 (w :: Δ) Γ (by simp [hx, Ne.symm hwx]) (by simp [hz, hzM.1])
+
+theorem toDbUlc_of_alphaUlc {M N : TermUlc} (h : AlphaUlc M N) :
+    ∀ Γ, toDbUlc Γ M = toDbUlc Γ N := by
+  induction h with
+  | var x => intro Γ; rfl
+  | app _ _ ihM ihN => intro Γ; simp only [toDbUlc, ihM Γ, ihN Γ]
+  | @lam x y z M N hzM hzN _ ih =>
+    intro Γ
+    have e1 := toDbUlc_renameUlc (x := x) M hzM [] Γ (by simp) (by simp)
+    have e2 := toDbUlc_renameUlc (x := y) N hzN [] Γ (by simp) (by simp)
+    simp only [List.nil_append] at e1 e2
+    simp only [toDbUlc]
+    rw [← e1, ← e2, ih (z :: Γ)]
+
+theorem exists_gt_finsetUlc (s : Finset ℕ) : ∃ n, ∀ m ∈ s, m < n := by
+  refine Finset.induction_on s ⟨0, by simp⟩ ?_
+  intro a s _ ih
+  obtain ⟨n, hn⟩ := ih
+  refine ⟨max n (a + 1), fun m hm => ?_⟩
+  rcases Finset.mem_insert.1 hm with rfl | hm
+  · exact lt_of_lt_of_le (Nat.lt_succ_self m) (le_max_right _ _)
+  · exact lt_of_lt_of_le (hn m hm) (le_max_left _ _)
+
+/-- A variable that is not in the finite set `s`. -/
+noncomputable def pickFreshUlc (s : Finset ℕ) : ℕ := Classical.choose (exists_gt_finsetUlc s)
+
+theorem pickFreshUlc_notMem (s : Finset ℕ) : pickFreshUlc s ∉ s := fun h =>
+  lt_irrefl _ (Classical.choose_spec (exists_gt_finsetUlc s) _ h)
+
+theorem alphaUlc_of_toDbUlc : ∀ (n : ℕ) (M : TermUlc), sizeTmUlc M ≤ n →
+    ∀ (N : TermUlc) (Γ : List ℕ), toDbUlc Γ M = toDbUlc Γ N → AlphaUlc M N := by
+  intro n
+  induction n with
+  | zero =>
+    intro M hM
+    cases M <;> simp [sizeTmUlc] at hM
+  | succ n ih =>
+    intro M hM N Γ h
+    cases M with
+    | var w =>
+      cases N with
+      | var w' =>
+        have hww : w = w' := by
+          by_cases hw : w ∈ Γ <;> by_cases hw' : w' ∈ Γ <;>
+            simp only [toDbUlc, hw, hw', ↓reduceIte, DbUlc.idx.injEq, DbUlc.fv.injEq,
+              reduceCtorEq] at h
+          · exact (List.idxOf_inj hw).1 h
+          · exact h
+        subst hww
+        exact .var w
+      | app _ _ =>
+        simp only [toDbUlc] at h
+        split_ifs at h
+      | lam _ _ =>
+        simp only [toDbUlc] at h
+        split_ifs at h
+    | app P Q =>
+      cases N with
+      | app P' Q' =>
+        simp only [toDbUlc, DbUlc.app.injEq] at h
+        simp only [sizeTmUlc] at hM
+        exact .app (ih P (by omega) P' Γ h.1) (ih Q (by omega) Q' Γ h.2)
+      | var _ =>
+        simp only [toDbUlc] at h
+        split_ifs at h
+      | lam _ _ => simp [toDbUlc] at h
+    | lam x P =>
+      cases N with
+      | lam y Q =>
+        simp only [toDbUlc, DbUlc.lam.injEq] at h
+        simp only [sizeTmUlc] at hM
+        have hz := pickFreshUlc_notMem (varsUlc P ∪ varsUlc Q)
+        simp only [Finset.mem_union, not_or] at hz
+        have e1 := toDbUlc_renameUlc (x := x) P hz.1 [] Γ (by simp) (by simp)
+        have e2 := toDbUlc_renameUlc (x := y) Q hz.2 [] Γ (by simp) (by simp)
+        simp only [List.nil_append] at e1 e2
+        exact .lam hz.1 hz.2
+          (ih _ (by rw [sizeTmUlc_renameUlc]; omega) _ _ (by rw [e1, e2, h]))
+      | var _ =>
+        simp only [toDbUlc] at h
+        split_ifs at h
+      | app _ _ => simp [toDbUlc] at h
+
+theorem alphaUlc_iff_toDbUlc (M N : TermUlc) (Γ : List ℕ) :
+    AlphaUlc M N ↔ toDbUlc Γ M = toDbUlc Γ N :=
+  ⟨fun h => toDbUlc_of_alphaUlc h Γ, alphaUlc_of_toDbUlc _ M le_rfl N Γ⟩
+
+/-- The named free variables of a term with indices. -/
+def fvDbUlc : DbUlc → Finset ℕ
+  | .idx _ => ∅
+  | .fv x => {x}
+  | .lam M => fvDbUlc M
+  | .app M N => fvDbUlc M ∪ fvDbUlc N
+
+theorem fvDbUlc_toDbUlc (Γ : List ℕ) (M : TermUlc) :
+    fvDbUlc (toDbUlc Γ M) = fvUlc M \ Γ.toFinset := by
+  induction M generalizing Γ with
+  | var w =>
+    ext v
+    by_cases hw : w ∈ Γ <;> by_cases hv : v = w <;> simp_all [toDbUlc, fvDbUlc, fvUlc]
+  | app M N ihM ihN => simp only [toDbUlc, fvDbUlc, fvUlc, ihM, ihN, Finset.union_sdiff_distrib]
+  | lam x M ih =>
+    simp only [toDbUlc, fvDbUlc, fvUlc, ih]
+    ext v
+    simp only [Finset.mem_sdiff, List.mem_toFinset, List.mem_cons, Finset.mem_singleton]
+    tauto
+
+/-- The bound variables of a named term: the variables next to its `λ`s, from left to right. -/
+def boundUlc : TermUlc → List ℕ
+  | .var _ => []
+  | .app M N => boundUlc M ++ boundUlc N
+  | .lam x M => x :: boundUlc M
+
+theorem boundUlc_renameUlc (x y : ℕ) (M : TermUlc) :
+    boundUlc (renameUlc x y M) = boundUlc M := by
+  induction M with
+  | var z => by_cases h : z = x <;> simp [renameUlc, boundUlc, h]
+  | app M N ihM ihN => simp [renameUlc, boundUlc, ihM, ihN]
+  | lam z M ih => by_cases h : z = x <;> simp [renameUlc, boundUlc, h, ih]
+
+theorem mem_varsUlc_of_mem_boundUlc {v : ℕ} {M : TermUlc} (h : v ∈ boundUlc M) :
+    v ∈ varsUlc M := by
+  induction M with
+  | var z => simp [boundUlc] at h
+  | app M N ihM ihN =>
+    simp only [boundUlc, List.mem_append] at h
+    simp only [varsUlc, Finset.mem_union]
+    exact h.imp ihM ihN
+  | lam z M ih =>
+    simp only [boundUlc, List.mem_cons] at h
+    simp only [varsUlc, Finset.mem_insert]
+    exact h.imp id ih
+
+/-- The term `M` with each binder renamed to a new variable that is not in `A`. -/
+noncomputable def freshenUlc : TermUlc → Finset ℕ → TermUlc
+  | .var x, _ => .var x
+  | .app M N, A => .app (freshenUlc M A) (freshenUlc N (A ∪ varsUlc (freshenUlc M A)))
+  | .lam x M, A =>
+    .lam (pickFreshUlc (A ∪ varsUlc (freshenUlc M A)))
+      (renameUlc x (pickFreshUlc (A ∪ varsUlc (freshenUlc M A))) (freshenUlc M A))
+
+theorem toDbUlc_freshenUlc (M : TermUlc) : ∀ (A : Finset ℕ) (Γ : List ℕ),
+    toDbUlc Γ (freshenUlc M A) = toDbUlc Γ M := by
+  induction M with
+  | var x => intro A Γ; rfl
+  | app M N ihM ihN => intro A Γ; simp only [freshenUlc, toDbUlc, ihM, ihN]
+  | lam x M ih =>
+    intro A Γ
+    have hz := pickFreshUlc_notMem (A ∪ varsUlc (freshenUlc M A))
+    simp only [Finset.mem_union, not_or] at hz
+    have e := toDbUlc_renameUlc (x := x) (freshenUlc M A) hz.2 [] Γ (by simp) (by simp)
+    simp only [List.nil_append] at e
+    simp only [freshenUlc, toDbUlc]
+    rw [e, ih]
+
+theorem boundUlc_freshenUlc (M : TermUlc) : ∀ A : Finset ℕ,
+    (boundUlc (freshenUlc M A)).Nodup ∧ ∀ v ∈ boundUlc (freshenUlc M A), v ∉ A := by
+  induction M with
+  | var x => intro A; simp [freshenUlc, boundUlc]
+  | app M N ihM ihN =>
+    intro A
+    obtain ⟨h1, h2⟩ := ihM A
+    obtain ⟨h3, h4⟩ := ihN (A ∪ varsUlc (freshenUlc M A))
+    simp only [freshenUlc, boundUlc, List.mem_append]
+    refine ⟨List.Nodup.append h1 h3 fun a ha hb =>
+      h4 a hb (Finset.mem_union_right _ (mem_varsUlc_of_mem_boundUlc ha)), ?_⟩
+    rintro v (hv | hv)
+    · exact h2 v hv
+    · exact fun hA => h4 v hv (Finset.mem_union_left _ hA)
+  | lam x M ih =>
+    intro A
+    obtain ⟨h1, h2⟩ := ih A
+    have hz := pickFreshUlc_notMem (A ∪ varsUlc (freshenUlc M A))
+    simp only [Finset.mem_union, not_or] at hz
+    simp only [freshenUlc, boundUlc, boundUlc_renameUlc, List.nodup_cons, List.mem_cons]
+    refine ⟨⟨fun h => hz.2 (mem_varsUlc_of_mem_boundUlc h), h1⟩, ?_⟩
+    rintro v (rfl | hv)
+    · exact hz.1
+    · exact h2 v hv
+
+/-- **Proposition (properties of α-equivalence).**
+1. The relation `=_α` is an equivalence relation.
+2. If `M =_α N`, then `FV(M) = FV(N)`.
+3. For each term `M` and each finite set `X` of variables there is a term `N =_α M` whose bound
+   variables are all different from each other and from the variables of `X`.
+
+In Lean: the bound variables of `N` are the list `boundUlc N` of the variables next to its `λ`s,
+and that they are all different is `List.Nodup`. -/
+@[book "prop:ulc-alpha"]
+theorem ulcAlphaProperties :
+    Equivalence AlphaUlc ∧ (∀ M N : TermUlc, AlphaUlc M N → fvUlc M = fvUlc N) ∧
+      ∀ (M : TermUlc) (X : Finset ℕ),
+        ∃ N, AlphaUlc N M ∧ (boundUlc N).Nodup ∧ ∀ v ∈ boundUlc N, v ∉ X := by
+  have ulcDeBruijn : ∀ M N : TermUlc, AlphaUlc M N ↔ toDbUlc [] M = toDbUlc [] N :=
+    fun M N => alphaUlc_iff_toDbUlc M N []
+  refine ⟨⟨fun M => ?_, fun h => ?_, fun h1 h2 => ?_⟩, fun M N h => ?_, fun M X => ?_⟩
+  · exact (ulcDeBruijn M M).2 rfl
+  · exact (ulcDeBruijn _ _).2 ((ulcDeBruijn _ _).1 h).symm
+  · exact (ulcDeBruijn _ _).2 (((ulcDeBruijn _ _).1 h1).trans ((ulcDeBruijn _ _).1 h2))
+  · have e := congrArg fvDbUlc ((ulcDeBruijn M N).1 h)
+    simpa [fvDbUlc_toDbUlc] using e
+  · exact ⟨freshenUlc M X, (ulcDeBruijn _ _).2 (toDbUlc_freshenUlc M X []),
+      boundUlc_freshenUlc M X⟩
+
+/-! ### Algorithms on terms with indices -/
+
+/-- The three requests of the algorithm of shift and substitution: a shift `shift^d_c(M)`, a
+substitution `M[j := N]`, or the contraction of a β-redex. -/
+inductive SubstReqUlc : Type
+  | shift (d : ℤ) (c : ℕ) (M : DbUlc)
+  | subst (M : DbUlc) (j : ℕ) (N : DbUlc)
+  | beta (M : DbUlc)
+
+/-- **Algorithm (shift and substitute on indices).**
+1. input: a term `M` with indices, and `d, c` for a shift, or `j, N` for a substitution;
+2. shift: walk the tree of `M`; at an index `i ≥ c` write `i + d`; under a `λ` go on with
+   `c + 1`;
+3. substitute: walk the tree of `M`; at the index `j` write `N`; under a `λ` go on with `j + 1`
+   and `shift¹₀(N)`;
+4. β: for `(λ.M) N`, return `shift^{-1}_0(M[0 := shift¹₀(N)])`.
+
+In Lean: the input is one of the three requests of `SubstReqUlc`; the walks of steps 2 and 3 are
+`shiftUlc` and `substUlc`, and step 4 is `betaContrUlc`. A request of step 4 on a term that is not
+a β-redex gives `none`. -/
+@[book "alg:ulc-subst"]
+def ulcSubstAlg : SubstReqUlc → Option DbUlc
+  | .shift d c M => some (shiftUlc d c M)
+  | .subst M j N => some (substUlc M j N)
+  | .beta (.app (.lam M) N) => some (betaContrUlc M N)
+  | .beta _ => none
+
+/-- The step of normal order: the contraction of the leftmost redex, or `none` if there is no
+redex. -/
+def normalStepUlc : DbUlc → Option DbUlc
+  | .idx _ => none
+  | .fv _ => none
+  | .lam M => (normalStepUlc M).map .lam
+  | .app (.lam M) N => some (betaContrUlc M N)
+  | .app M N =>
+    match normalStepUlc M with
+    | some M' => some (.app M' N)
+    | none => (normalStepUlc N).map (.app M)
+
+/-- The step of applicative order: the contraction of the leftmost innermost redex, or `none` if
+there is no redex. -/
+def applicativeStepUlc : DbUlc → Option DbUlc
+  | .idx _ => none
+  | .fv _ => none
+  | .lam M => (applicativeStepUlc M).map .lam
+  | .app M N =>
+    match applicativeStepUlc M with
+    | some M' => some (.app M' N)
+    | none =>
+      match applicativeStepUlc N with
+      | some N' => some (.app M N')
+      | none =>
+        match M with
+        | .lam P => some (betaContrUlc P N)
+        | _ => none
+
+/-- **Algorithm (normal order and applicative order).** Input: a term `M`, a strategy and a bound
+`n` on the number of steps. Output: the terms of the reduction, and whether the last one is in
+normal form.
+1. If `M` has no redex, stop: `M` is in normal form.
+2. In normal order, choose the leftmost redex. In applicative order, choose the leftmost innermost
+   redex.
+3. Contract the chosen redex, and go to step 1 with the new term, unless `n` steps are done.
+
+In Lean: on the terms with indices; the strategy is `true` for normal order and `false` for
+applicative order. The output is the list of the terms of the reduction, from `M` on, and `true`
+if the last one is in normal form. -/
+@[book "alg:ulc-reduce"]
+def ulcReduceAlg (normal : Bool) : ℕ → DbUlc → List DbUlc × Bool
+  | 0, M => ([M], (if normal then normalStepUlc M else applicativeStepUlc M).isNone)
+  | n + 1, M =>
+    match (if normal then normalStepUlc M else applicativeStepUlc M) with
+    | none => ([M], true)
+    | some M' => ((M :: (ulcReduceAlg normal n M').1), (ulcReduceAlg normal n M').2)
+
+example : ulcReduceAlg true 5 (.app (.lam (.idx 0)) (.fv 3)) =
+    ([.app (.lam (.idx 0)) (.fv 3), .fv 3], true) := by decide
+
+/-! ### Confluence of η -/
+
+theorem etaUlc_lam_inv {M N : DbUlc} (h : EtaUlc (.lam M) N) :
+    (∃ P, M = .app (shiftUlc 1 0 P) (.idx 0) ∧ N = P) ∨ ∃ M', EtaUlc M M' ∧ N = .lam M' := by
+  cases h with
+  | eta _ => exact .inl ⟨_, rfl, rfl⟩
+  | lam h => exact .inr ⟨_, h, rfl⟩
+
+theorem etaUlc_app_inv {M N X : DbUlc} (h : EtaUlc (.app M N) X) :
+    (∃ M', EtaUlc M M' ∧ X = .app M' N) ∨ ∃ N', EtaUlc N N' ∧ X = .app M N' := by
+  cases h with
+  | appL _ h => exact .inl ⟨_, h, rfl⟩
+  | appR _ h => exact .inr ⟨_, h, rfl⟩
+
+theorem etaUlc_idx_inv {i : ℕ} {X : DbUlc} (h : EtaUlc (.idx i) X) : False := by
+  cases h
+
+theorem renUlc_liftRenUlc_inv (A : DbUlc) : ∀ (R : DbUlc) (c d : ℕ), d ≤ c →
+    renUlc (liftRenUlc (c + 1)) A = renUlc (liftRenUlc d) R →
+    ∃ R', A = renUlc (liftRenUlc d) R' ∧ R = renUlc (liftRenUlc c) R' := by
+  induction A with
+  | idx i =>
+    intro R c d hdc h
+    cases R <;> simp only [renUlc, reduceCtorEq, DbUlc.idx.injEq] at h
+    rename_i j
+    refine ⟨.idx (if i < d then i else i - 1), ?_, ?_⟩ <;>
+      simp only [renUlc, liftRenUlc, DbUlc.idx.injEq] at h ⊢ <;> split_ifs at h ⊢ <;> omega
+  | fv x =>
+    intro R c d hdc h
+    cases R <;> simp only [renUlc, reduceCtorEq, DbUlc.fv.injEq] at h
+    subst h
+    exact ⟨.fv _, rfl, rfl⟩
+  | lam A ih =>
+    intro R c d hdc h
+    cases R <;> simp only [renUlc, reduceCtorEq, DbUlc.lam.injEq] at h
+    rw [upRenUlc_liftRenUlc, upRenUlc_liftRenUlc] at h
+    obtain ⟨R', h1, h2⟩ := ih _ (c + 1) (d + 1) (by omega) h
+    exact ⟨.lam R', by simp only [renUlc, upRenUlc_liftRenUlc, h1],
+      by simp only [renUlc, upRenUlc_liftRenUlc, h2]⟩
+  | app A B ihA ihB =>
+    intro R c d hdc h
+    cases R <;> simp only [renUlc, reduceCtorEq, DbUlc.app.injEq] at h
+    obtain ⟨R1, h1, h2⟩ := ihA _ c d hdc h.1
+    obtain ⟨R2, h3, h4⟩ := ihB _ c d hdc h.2
+    exact ⟨.app R1 R2, by simp only [renUlc, h1, h3], by simp only [renUlc, h2, h4]⟩
+
+theorem etaUlc_renUlc_inv (P : DbUlc) : ∀ (Q : DbUlc) (c : ℕ),
+    EtaUlc (renUlc (liftRenUlc c) P) Q → ∃ P', Q = renUlc (liftRenUlc c) P' ∧ EtaUlc P P' := by
+  induction P with
+  | idx i => intro Q c h; exact (etaUlc_idx_inv h).elim
+  | fv x => intro Q c h; cases h
+  | app A B ihA ihB =>
+    intro Q c h
+    rcases etaUlc_app_inv h with ⟨A', hA, rfl⟩ | ⟨B', hB, rfl⟩
+    · obtain ⟨A'', rfl, h2⟩ := ihA _ c hA
+      exact ⟨.app A'' B, rfl, .appL _ h2⟩
+    · obtain ⟨B'', rfl, h2⟩ := ihB _ c hB
+      exact ⟨.app A B'', rfl, .appR _ h2⟩
+  | lam A ih =>
+    intro Q c h
+    simp only [renUlc, upRenUlc_liftRenUlc] at h
+    rcases etaUlc_lam_inv h with ⟨R, hR, rfl⟩ | ⟨A', hA, rfl⟩
+    · cases A <;> simp only [renUlc, reduceCtorEq, DbUlc.app.injEq, shiftUlc_one] at hR
+      rename_i A1 B1
+      obtain ⟨hA1, hB1⟩ := hR
+      cases B1 <;> simp only [renUlc, reduceCtorEq, DbUlc.idx.injEq] at hB1
+      rename_i k
+      have hk : k = 0 := by
+        simp only [liftRenUlc] at hB1
+        split_ifs at hB1
+        omega
+      subst hk
+      obtain ⟨R', h1, h2⟩ := renUlc_liftRenUlc_inv A1 _ c 0 (Nat.zero_le _) hA1
+      subst h1
+      subst h2
+      refine ⟨R', rfl, ?_⟩
+      have := EtaUlc.eta R'
+      rw [shiftUlc_one] at this
+      exact this
+    · obtain ⟨A'', rfl, h2⟩ := ih _ (c + 1) hA
+      refine ⟨.lam A'', ?_, .lam h2⟩
+      simp only [renUlc, upRenUlc_liftRenUlc]
+
+theorem etaUlc_weak_diamond {M N₁ N₂ : DbUlc} (h1 : EtaUlc M N₁) (h2 : EtaUlc M N₂) :
+    N₁ = N₂ ∨ ∃ P, EtaUlc N₁ P ∧ EtaUlc N₂ P := by
+  induction h1 generalizing N₂ with
+  | eta P =>
+    rcases etaUlc_lam_inv h2 with ⟨R, hR, rfl⟩ | ⟨M', hM, rfl⟩
+    · simp only [DbUlc.app.injEq, and_true] at hR
+      left
+      have := congrArg (shiftUlc (-1) 0) hR
+      simpa only [shiftUlc_neg_one_shiftUlc_one] using this
+    · rcases etaUlc_app_inv hM with ⟨A', hA, rfl⟩ | ⟨B', hB, rfl⟩
+      · rw [shiftUlc_one] at hA
+        obtain ⟨P', rfl, hP⟩ := etaUlc_renUlc_inv P A' 0 hA
+        have := EtaUlc.eta P'
+        rw [shiftUlc_one] at this
+        exact .inr ⟨P', hP, this⟩
+      · exact (etaUlc_idx_inv hB).elim
+  | appL N h ih =>
+    rcases etaUlc_app_inv h2 with ⟨M', hM, rfl⟩ | ⟨N', hN, rfl⟩
+    · rcases ih hM with rfl | ⟨P, hP1, hP2⟩
+      · exact .inl rfl
+      · exact .inr ⟨.app P N, .appL _ hP1, .appL _ hP2⟩
+    · exact .inr ⟨.app _ N', .appR _ hN, .appL _ h⟩
+  | appR M h ih =>
+    rcases etaUlc_app_inv h2 with ⟨M', hM, rfl⟩ | ⟨N', hN, rfl⟩
+    · exact .inr ⟨.app M' _, .appL _ hM, .appR _ h⟩
+    · rcases ih hN with rfl | ⟨P, hP1, hP2⟩
+      · exact .inl rfl
+      · exact .inr ⟨.app M P, .appR _ hP1, .appR _ hP2⟩
+  | lam h ih =>
+    rcases etaUlc_lam_inv h2 with ⟨R, rfl, rfl⟩ | ⟨M', hM, rfl⟩
+    · rcases etaUlc_app_inv h with ⟨A', hA, rfl⟩ | ⟨B', hB, rfl⟩
+      · rw [shiftUlc_one] at hA
+        obtain ⟨P', rfl, hP⟩ := etaUlc_renUlc_inv _ A' 0 hA
+        have := EtaUlc.eta P'
+        rw [shiftUlc_one] at this
+        exact .inr ⟨P', this, hP⟩
+      · exact (etaUlc_idx_inv hB).elim
+    · rcases ih hM with rfl | ⟨P, hP1, hP2⟩
+      · exact .inl rfl
+      · exact .inr ⟨.lam P, .lam hP1, .lam hP2⟩
+
+/-- **Proposition (η is confluent).** If `M →_η N₁` and `M →_η N₂`, then `N₁ = N₂` or there is a
+`P` with `N₁ →_η P` and `N₂ →_η P`. So `→_η` is confluent. -/
+@[book "prop:ulc-eta-confluent"]
+theorem ulcEtaConfluent :
+    (∀ M N₁ N₂ : DbUlc, EtaUlc M N₁ → EtaUlc M N₂ → N₁ = N₂ ∨ ∃ P, EtaUlc N₁ P ∧ EtaUlc N₂ P) ∧
+      ConfluentUlc EtaUlc := by
+  refine ⟨fun _ _ _ h1 h2 => etaUlc_weak_diamond h1 h2, ?_⟩
+  intro M N₁ N₂ h1 h2
+  refine Relation.church_rosser (fun a b c hab hac => ?_) h1 h2
+  rcases etaUlc_weak_diamond hab hac with rfl | ⟨P, hP1, hP2⟩
+  · exact ⟨b, .refl, .refl⟩
+  · exact ⟨P, .single hP1, .single hP2⟩
 
 end Math3.F7
