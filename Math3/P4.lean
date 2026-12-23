@@ -8,6 +8,10 @@ import Math3.P4.Ch02CountableChains
 import Math3.P4.Ch03HarmonicDrift
 import Math3.P4.Ch04Mixing
 import Math3.P4.Ch05PoissonProcesses
+import Math3.P4.Ch06ContinuousTimeChains
+import Math3.P4.Ch07Renewal
+import Math3.P4.Ch08Branching
+import Math3.P4.Ch09GaussianProcesses
 
 /-!
 # P4 Stochastic Processes
