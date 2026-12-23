@@ -19,12 +19,13 @@ This module states and proves results of Chapter 3 of the volume D5.
   weights divisible by 4.
 * The ternary Golay codes `G_12` and `G_11` from the matrix `S` of signs modulo 5, and the
   self-duality of `G_12` with all weights divisible by 3.
+* The minimum distances of `G_24`, `G_23`, `G_12` and `G_11`: `G_24` has no word of weight 4, and
+  `G_23` and `G_11` are perfect.
 
 Not stated here: that Hamming codes are perfect and the decoding algorithm written as a list of
 steps, the rules that relate the dimension and the minimum distance of modified codes, the
-weights of simplex codes, that `G_24` has no word of weight 4 and has the minimum distance 8,
-that `G_23` and `G_11` are perfect, the computation of the weight distributions, and the
-classification of the perfect codes.
+weights of simplex codes, the computation of the weight distributions, and the classification of
+the perfect codes.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -522,5 +523,469 @@ theorem hgol_ternary_self_dual_book :
   exact hsd.1.le hc c hc
 
 end Golay
+
+section GolayWeights
+
+/-- The binary word of length `n` whose letter at position `i` is the bit `i` of the number
+`x`. -/
+def bitWordBook (n x : ℕ) : Fin n → ZMod 2 := fun i => if x.testBit i then 1 else 0
+
+theorem bitWordBook_zero (n : ℕ) : bitWordBook n 0 = 0 := by
+  ext i
+  simp [bitWordBook]
+
+theorem bitWordBook_xor (n x y : ℕ) :
+    bitWordBook n (x ^^^ y) = bitWordBook n x + bitWordBook n y := by
+  ext i
+  simp only [bitWordBook, Nat.testBit_xor, Pi.add_apply]
+  cases x.testBit i <;> cases y.testBit i <;> decide
+
+/-- The number of ones among the lowest `n` bits of `x`. -/
+def bitWeightBook : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | n + 1, x => x % 2 + bitWeightBook n (x / 2)
+
+theorem hammingNorm_bitWordBook (n x : ℕ) :
+    hammingNorm (bitWordBook n x) = bitWeightBook n x := by
+  induction n generalizing x with
+  | zero => simp [hammingNorm, bitWeightBook]
+  | succ n ih =>
+    rw [bitWeightBook, ← ih]
+    unfold hammingNorm
+    rw [card_filter, card_filter, Fin.sum_univ_succ]
+    congr 1
+    · rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [bitWordBook, Nat.testBit_zero, h]
+    · refine sum_congr rfl fun i _ => ?_
+      simp [bitWordBook, Nat.testBit_succ]
+
+/-- The sum of `g` over the numbers `a ^^^ s`, where `s` runs through the sums without carry of
+the sublists of a list. -/
+def xorSumBook (g : ℕ → ℕ) : List ℕ → ℕ → ℕ
+  | [], a => g a
+  | r :: l, a => xorSumBook g l a + xorSumBook g l (a ^^^ r)
+
+theorem sum_xorSumBook (n : ℕ) (g : (Fin n → ZMod 2) → ℕ) (l : List ℕ) (a : ℕ) :
+    ∑ u : Fin l.length → ZMod 2, g (bitWordBook n a + ∑ i, u i • bitWordBook n (l.get i)) =
+      xorSumBook (fun x => g (bitWordBook n x)) l a := by
+  induction l generalizing a with
+  | nil =>
+    change ∑ u : Fin 0 → ZMod 2, _ = _
+    simp [xorSumBook]
+  | cons r l ih =>
+    have h (G : (Fin (l.length + 1) → ZMod 2) → ℕ) :
+        ∑ u, G u = ∑ c : ZMod 2, ∑ v : Fin l.length → ZMod 2, G (Fin.cons c v) := by
+      rw [← Fintype.sum_prod_type']
+      exact (Fintype.sum_equiv (Fin.consEquiv fun _ => ZMod 2) _ _ fun _ => rfl).symm
+    have h2 (f : ZMod 2 → ℕ) : ∑ c, f c = f 0 + f 1 := Fin.sum_univ_two f
+    refine (h _).trans ?_
+    rw [h2, xorSumBook, ← ih a, ← ih (a ^^^ r)]
+    congr 1
+    · refine sum_congr rfl fun v _ => ?_
+      congr 2
+      refine (Fin.sum_univ_succ _).trans ?_
+      simp
+    · refine sum_congr rfl fun v _ => ?_
+      rw [bitWordBook_xor, add_assoc]
+      congr 2
+      refine (Fin.sum_univ_succ _).trans ?_
+      simp
+
+/-- The codewords of the span of linearly independent rows are counted by the coefficients. -/
+theorem card_filter_codeWords_span_book [Fintype F] {k n : ℕ}
+    (G : Fin k → Fin n → F) (hG : LinearIndependent F G) (P : (Fin n → F) → Prop)
+    [DecidablePred P] :
+    #((codeWordsBook (Submodule.span F (Set.range G))).filter P) =
+      ∑ u : Fin k → F, if P (∑ i, u i • G i) then 1 else 0 := by
+  classical
+  rw [← card_filter]
+  symm
+  refine card_bij (fun u _ => ∑ i, u i • G i) ?_ ?_ ?_
+  · intro u hu
+    rw [mem_filter] at hu ⊢
+    exact ⟨mem_codeWordsBook.2 (Submodule.sum_mem _ fun i _ =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)), hu.2⟩
+  · intro u _ v _ h
+    exact hG.fintypeLinearCombination_injective h
+  · intro c hc
+    rw [mem_filter, mem_codeWordsBook, Submodule.mem_span_range_iff_exists_fun] at hc
+    obtain ⟨⟨u, rfl⟩, hP⟩ := hc
+    exact ⟨u, by simpa using hP, rfl⟩
+
+/-- The rows of `[I_12 | B]` as numbers in base 2, with the position `0` as the lowest bit. -/
+def golayNumBook : List ℕ :=
+  [16769025, 4681730, 9359364, 1945608, 3887120, 7770144, 15536192, 14299264, 11825408, 6877696,
+    13751296, 10729472]
+
+theorem golayGenBook_eq_bitWord (i : Fin 12) :
+    golayGenBook i = bitWordBook 24 (golayNumBook.get i) := by
+  have h : golayGenBook = Matrix.of fun i : Fin 12 => bitWordBook 24 (golayNumBook.get i) := by
+    decide +kernel
+  exact congrFun h i
+
+theorem linearIndependent_golayGenBook : LinearIndependent (ZMod 2) golayGenBook.row :=
+  hgol_golay_self_dual_book.2.2.1
+
+/-- The number of the codewords of `G_24` with a property of the weight, as a computation with
+the numbers `golayNumBook`. -/
+theorem card_golay24_filter_book (P : ℕ → Prop) [DecidablePred P] :
+    #((codeWordsBook golay24Book).filter fun c => P (hammingNorm c)) =
+      xorSumBook (fun x => if P (bitWeightBook 24 x) then 1 else 0) golayNumBook 0 := by
+  have h := card_filter_codeWords_span_book golayGenBook.row linearIndependent_golayGenBook
+    fun c => P (hammingNorm c)
+  have h2 := sum_xorSumBook 24 (fun c => if P (hammingNorm c) then 1 else 0) golayNumBook 0
+  simp only [hammingNorm_bitWordBook, bitWordBook_zero, zero_add] at h2
+  rw [← h2]
+  refine h.trans (sum_congr rfl fun u _ => ?_)
+  have e : ∑ i, u i • golayGenBook.row i =
+      ∑ i : Fin 12, u i • bitWordBook 24 (golayNumBook.get i) :=
+    sum_congr rfl fun i _ => congrArg (u i • ·) (golayGenBook_eq_bitWord i)
+  rw [e]
+  rfl
+
+/-- The numbers of the codewords of `G_24` of weight 8, 12, 16 and 24. -/
+theorem golay24_counts_book :
+    #((codeWordsBook golay24Book).filter fun c => hammingNorm c = 8) = 759 ∧
+      #((codeWordsBook golay24Book).filter fun c => hammingNorm c = 12) = 2576 ∧
+      #((codeWordsBook golay24Book).filter fun c => hammingNorm c = 16) = 759 ∧
+      #((codeWordsBook golay24Book).filter fun c => hammingNorm c = 24) = 1 :=
+  ⟨(card_golay24_filter_book (· = 8)).trans (by decide +kernel),
+    (card_golay24_filter_book (· = 12)).trans (by decide +kernel),
+    (card_golay24_filter_book (· = 16)).trans (by decide +kernel),
+    (card_golay24_filter_book (· = 24)).trans (by decide +kernel)⟩
+
+theorem not_of_card_filter_book [Fintype F] [DecidableEq F] {n : ℕ} {C : Submodule F (Fin n → F)}
+    {P : ℕ → Prop} [DecidablePred P]
+    (h : #((codeWordsBook C).filter fun c => P (hammingNorm c)) = 0) {c : Fin n → F}
+    (hc : c ∈ C) : ¬P (hammingNorm c) := by
+  rw [card_eq_zero, filter_eq_empty_iff] at h
+  exact h (mem_codeWordsBook.2 hc)
+
+/-- A property that no codeword of `G_24` has by its weight, as a computation. -/
+theorem golay24_forall_book (P : ℕ → Prop) [DecidablePred P]
+    (h0 : xorSumBook (fun x => if P (bitWeightBook 24 x) then 1 else 0) golayNumBook 0 = 0)
+    {c : Fin 24 → ZMod 2} (hc : c ∈ golay24Book) : ¬P (hammingNorm c) := by
+  exact not_of_card_filter_book ((card_golay24_filter_book P).trans h0) hc
+
+/-- The weights of the codewords of `G_24`, by a computation with all 4096 codewords. -/
+theorem golay24_weights_book {c : Fin 24 → ZMod 2} (hc : c ∈ golay24Book) :
+    hammingNorm c = 0 ∨ hammingNorm c = 8 ∨ hammingNorm c = 12 ∨ hammingNorm c = 16 ∨
+      hammingNorm c = 24 := by
+  exact not_not.1 (golay24_forall_book
+    (fun w => ¬(w = 0 ∨ w = 8 ∨ w = 12 ∨ w = 16 ∨ w = 24)) (by decide +kernel) hc)
+
+/-- **No word of weight 4.** The code `G_24` has no codeword of weight 4. -/
+@[book "prop:hgol-no-weight-4"]
+theorem hgol_no_weight_four_book : ∀ c ∈ golay24Book, hammingNorm c ≠ 4 := by
+  intro c hc h
+  have := golay24_weights_book hc
+  omega
+
+theorem le_minDistBook_codeWords_book [Fintype F] [DecidableEq F] {n d : ℕ}
+    {C : Submodule F (Fin n → F)} (h : ∀ c ∈ C, c ≠ 0 → d ≤ hammingNorm c) {c : Fin n → F}
+    (hc : c ∈ C) (hw : hammingNorm c = d) (hd : 0 < d) : minDistBook (codeWordsBook C) = d := by
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    rw [hammingNorm_zero] at hw
+    omega
+  refine le_antisymm ?_ (le_csInf ⟨_, c, mem_codeWordsBook.2 hc, 0,
+    mem_codeWordsBook.2 C.zero_mem, hc0, rfl⟩ ?_)
+  · refine (minDistBook_le (mem_codeWordsBook.2 hc) (mem_codeWordsBook.2 C.zero_mem) hc0).trans ?_
+    rw [hammingDist_zero_right, hw]
+  · rintro _ ⟨x, hx, y, hy, hxy, rfl⟩
+    rw [mem_codeWordsBook] at hx hy
+    rw [hammingDist_eq_hammingNorm_sub_book]
+    exact h _ (C.sub_mem hx hy) (sub_ne_zero.2 hxy)
+
+theorem eight_le_golay24_book {c : Fin 24 → ZMod 2} (hc : c ∈ golay24Book) (h0 : c ≠ 0) :
+    8 ≤ hammingNorm c := by
+  have := golay24_weights_book hc
+  have := hammingNorm_pos_iff.2 h0
+  omega
+
+/-- **The extended Golay code.** `G_24` is a self-dual `[24, 12, 8]` code, and its weights are
+among `0, 8, 12, 16, 24`.
+
+In Lean: the minimum distance is the minimum distance of the set of the codewords. -/
+@[book "thm:hgol-golay24"]
+theorem hgol_golay24_book :
+    IsSelfDualBook golay24Book ∧ finrank (ZMod 2) golay24Book = 12 ∧
+      minDistBook (codeWordsBook golay24Book) = 8 ∧
+      ∀ c ∈ golay24Book, hammingNorm c ∈ ({0, 8, 12, 16, 24} : Finset ℕ) := by
+  refine ⟨hgol_golay_self_dual_book.2.2.2.1, hgol_golay_self_dual_book.2.2.2.2.1,
+    le_minDistBook_codeWords_book (fun c hc h => eight_le_golay24_book hc h)
+      (Submodule.subset_span ⟨11, rfl⟩) (by decide +kernel) (by norm_num), fun c hc => ?_⟩
+  simpa using golay24_weights_book hc
+
+/-- Balls that are disjoint and have together as many words as `A^n` form a perfect code. -/
+theorem isPerfectBook_of_card {A : Type*} [Fintype A] [DecidableEq A] {n t : ℕ}
+    {C : Finset (Fin n → A)} (hd : ∀ c ∈ C, ∀ c' ∈ C, c ≠ c' → 2 * t < hammingDist c c')
+    (hcard : #C * ∑ i ∈ range (t + 1), n.choose i * (Fintype.card A - 1) ^ i =
+      Fintype.card (Fin n → A)) : IsPerfectBook C t := by
+  have hdis : (C : Set (Fin n → A)).PairwiseDisjoint (ballBook · t) := by
+    intro c hc c' hc' hne
+    rw [Function.onFun, disjoint_left]
+    intro y hy hy'
+    simp only [ballBook, mem_filter, mem_univ, true_and] at hy hy'
+    have h1 := hd c hc c' hc' hne
+    have h2 := hammingDist_triangle_right c c' y
+    omega
+  have hU : C.biUnion (ballBook · t) = univ := by
+    rw [← card_eq_iff_eq_univ, card_biUnion hdis, ← hcard]
+    rw [sum_congr rfl fun c _ => (chan_ball_volume_book c t).2.1, sum_const, smul_eq_mul]
+  intro y
+  have hy : y ∈ C.biUnion (ballBook · t) := by
+    rw [hU]
+    exact mem_univ y
+  obtain ⟨c, hc, hyc⟩ := mem_biUnion.1 hy
+  refine ⟨c, ⟨hc, hyc⟩, fun c' ⟨hc', hyc'⟩ => ?_⟩
+  by_contra hne
+  exact disjoint_left.1 (hdis hc' hc hne) hyc' hyc
+
+theorem hammingNorm_le_puncture_book [DecidableEq F] {n : ℕ} (x : Fin (n + 1) → F) :
+    hammingNorm x ≤ hammingNorm (fun i => x ((Fin.last n).succAbove i)) + 1 := by
+  rw [hammingNorm_castSucc_book x]
+  simp only [Fin.succAbove_last]
+  split_ifs <;> omega
+
+/-- The puncturing map at the last position is injective on a code whose nonzero words have
+weight at least 2. -/
+theorem finrank_punctureBook_last [DecidableEq F] {n : ℕ} {C : Submodule F (Fin (n + 1) → F)}
+    (h : ∀ c ∈ C, c ≠ 0 → 2 ≤ hammingNorm c) :
+    finrank F (punctureBook C (Fin.last n)) = finrank F C := by
+  rw [punctureBook, ← LinearMap.range_domRestrict]
+  refine LinearMap.finrank_range_of_inj ((injective_iff_map_eq_zero _).2 ?_)
+  rintro ⟨x, hx⟩ h0
+  have h1 : (fun i => x ((Fin.last n).succAbove i)) = 0 := h0
+  have h2 := hammingNorm_le_puncture_book x
+  rw [h1, hammingNorm_zero] at h2
+  by_contra hne
+  have := h x hx fun e => hne (Subtype.ext e)
+  omega
+
+/-- A punctured word has the weight of the word or one less. -/
+theorem puncture_facts_book [DecidableEq F] {n d : ℕ} {C : Submodule F (Fin (n + 1) → F)}
+    (h : ∀ c ∈ C, c ≠ 0 → d + 1 ≤ hammingNorm c) :
+    ∀ c ∈ punctureBook C (Fin.last n), c ≠ 0 → d ≤ hammingNorm c := by
+  rintro _ ⟨x, hx, rfl⟩ hne
+  have h1 : d + 1 ≤ hammingNorm x := h x hx (by rintro rfl; exact hne (map_zero _))
+  have h2 := hammingNorm_le_puncture_book x
+  have h3 : hammingNorm (LinearMap.funLeft F F (Fin.last n).succAbove x) =
+    hammingNorm fun i => x ((Fin.last n).succAbove i) := rfl
+  omega
+
+theorem card_codeWords_pow_book [Fintype F] {n : ℕ} (C : Submodule F (Fin n → F)) :
+    #(codeWordsBook C) = Fintype.card F ^ finrank F C := by
+  classical
+  rw [← Nat.card_eq_fintype_card, ← Module.natCard_eq_pow_finrank, Nat.card_eq_fintype_card,
+    Fintype.card_subtype, codeWordsBook]
+
+/-- A linear code whose words have the weights of a perfect code. -/
+theorem isPerfect_codeWords_book [Fintype F] [DecidableEq F] {n t : ℕ}
+    {C : Submodule F (Fin n → F)} (h : ∀ c ∈ C, c ≠ 0 → 2 * t + 1 ≤ hammingNorm c)
+    (hcard : Fintype.card F ^ finrank F C *
+      ∑ i ∈ range (t + 1), n.choose i * (Fintype.card F - 1) ^ i = Fintype.card F ^ n) :
+    IsPerfectBook (codeWordsBook C) t := by
+  refine isPerfectBook_of_card (fun c hc c' hc' hne => ?_) ?_
+  · rw [mem_codeWordsBook] at hc hc'
+    rw [hammingDist_eq_hammingNorm_sub_book]
+    exact h _ (C.sub_mem hc hc') (sub_ne_zero.2 hne)
+  · rw [card_codeWords_pow_book, hcard, Fintype.card_fun, Fintype.card_fin]
+
+/-- **The binary Golay code is perfect.** `G_23` is a `[23, 12, 7]` code, and it is perfect with
+radius 3. -/
+@[book "thm:hgol-golay23-perfect"]
+theorem hgol_golay23_perfect_book :
+    finrank (ZMod 2) golay23Book = 12 ∧ minDistBook (codeWordsBook golay23Book) = 7 ∧
+      IsPerfectBook (codeWordsBook golay23Book) 3 := by
+  have h7 : ∀ c ∈ golay23Book, c ≠ 0 → 7 ≤ hammingNorm c :=
+    puncture_facts_book fun c hc h => eight_le_golay24_book hc h
+  have hk : finrank (ZMod 2) golay23Book = 12 :=
+    (finrank_punctureBook_last fun c hc h => (by norm_num : 2 ≤ 8).trans
+      (eight_le_golay24_book hc h)).trans hgol_golay_self_dual_book.2.2.2.2.1
+  refine ⟨hk, le_minDistBook_codeWords_book h7
+    (Submodule.mem_map_of_mem (Submodule.subset_span ⟨11, rfl⟩)) (by decide +kernel)
+    (by norm_num), isPerfect_codeWords_book h7 ?_⟩
+  rw [hk, ZMod.card]
+  decide +kernel
+
+end GolayWeights
+
+section TernaryWeights
+
+/-- The word over `F_3` whose letters are the entries of a list, with zeros after its end. -/
+def triWordBook (n : ℕ) (l : List ℕ) : Fin n → ZMod 3 := fun i => ((l.getD i 0 : ℕ) : ZMod 3)
+
+/-- The sum of two lists by entries, without a reduction modulo 3. -/
+def addListBook : List ℕ → List ℕ → List ℕ
+  | [], m => m
+  | a :: l, [] => a :: l
+  | a :: l, b :: m => (a + b) :: addListBook l m
+
+theorem getD_addListBook (l m : List ℕ) (i : ℕ) :
+    (addListBook l m).getD i 0 = l.getD i 0 + m.getD i 0 := by
+  induction l generalizing m i with
+  | nil => simp [addListBook]
+  | cons a l ih =>
+    cases m with
+    | nil => simp [addListBook]
+    | cons b m =>
+      cases i with
+      | zero => simp [addListBook]
+      | succ i => simpa [addListBook] using ih m i
+
+theorem triWordBook_add (n : ℕ) (l m : List ℕ) :
+    triWordBook n (addListBook l m) = triWordBook n l + triWordBook n m := by
+  ext1 i
+  simp only [triWordBook, getD_addListBook, Nat.cast_add, Pi.add_apply]
+
+/-- The number of the first `n` entries of a list that are not divisible by 3. -/
+def triWeightBook : ℕ → List ℕ → ℕ
+  | 0, _ => 0
+  | _ + 1, [] => 0
+  | n + 1, a :: l => (if a % 3 = 0 then 0 else 1) + triWeightBook n l
+
+theorem hammingNorm_triWordBook (n : ℕ) (l : List ℕ) :
+    hammingNorm (triWordBook n l) = triWeightBook n l := by
+  induction n generalizing l with
+  | zero => simp [hammingNorm, triWeightBook]
+  | succ n ih =>
+    cases l with
+    | nil => simp [hammingNorm, triWeightBook, triWordBook]
+    | cons a l =>
+      rw [triWeightBook, ← ih]
+      unfold hammingNorm
+      rw [card_filter, card_filter, Fin.sum_univ_succ]
+      congr 1
+      have h : (a : ZMod 3) = 0 ↔ a % 3 = 0 := by
+        rw [ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero]
+      by_cases h0 : a % 3 = 0
+      · simp [triWordBook, h.2 h0, h0]
+      · simp [triWordBook, mt h.1 h0, h0]
+
+/-- The sum of `g` over the combinations of a list of rows with the coefficients 0, 1 and 2,
+with a start value. -/
+def triSumBook (g : List ℕ → ℕ) : List (List ℕ) → List ℕ → ℕ
+  | [], a => g a
+  | r :: l, a => triSumBook g l a + triSumBook g l (addListBook a r) +
+      triSumBook g l (addListBook (addListBook a r) r)
+
+theorem sum_triSumBook (n : ℕ) (g : (Fin n → ZMod 3) → ℕ) (l : List (List ℕ)) (a : List ℕ) :
+    ∑ u : Fin l.length → ZMod 3, g (triWordBook n a + ∑ i, u i • triWordBook n (l.get i)) =
+      triSumBook (fun x => g (triWordBook n x)) l a := by
+  induction l generalizing a with
+  | nil =>
+    change ∑ u : Fin 0 → ZMod 3, _ = _
+    simp [triSumBook]
+  | cons r l ih =>
+    have h (G : (Fin (l.length + 1) → ZMod 3) → ℕ) :
+        ∑ u, G u = ∑ c : ZMod 3, ∑ v : Fin l.length → ZMod 3, G (Fin.cons c v) := by
+      rw [← Fintype.sum_prod_type']
+      exact (Fintype.sum_equiv (Fin.consEquiv fun _ => ZMod 3) _ _ fun _ => rfl).symm
+    have h2 (f : ZMod 3 → ℕ) : ∑ c, f c = f 0 + f 1 + f 2 := Fin.sum_univ_three f
+    refine (h _).trans ?_
+    rw [h2, triSumBook, ← ih a, ← ih (addListBook a r), ← ih (addListBook (addListBook a r) r)]
+    congr 1
+    · congr 1
+      · refine sum_congr rfl fun v _ => ?_
+        congr 2
+        refine (Fin.sum_univ_succ _).trans ?_
+        simp
+      · refine sum_congr rfl fun v _ => ?_
+        rw [triWordBook_add, add_assoc]
+        congr 2
+        refine (Fin.sum_univ_succ _).trans ?_
+        simp
+    · refine sum_congr rfl fun v _ => ?_
+      rw [triWordBook_add, triWordBook_add, add_assoc, add_assoc, ← add_assoc (triWordBook n r),
+        ← two_smul (ZMod 3) (triWordBook n r)]
+      congr 2
+      refine (Fin.sum_univ_succ _).trans ?_
+      simp
+
+/-- The rows of `[I_6 | S]` as lists. -/
+def ternaryListBook : List (List ℕ) :=
+  [[1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1], [0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 2, 1],
+    [0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 2, 2], [0, 0, 0, 1, 0, 0, 1, 2, 1, 0, 1, 2],
+    [0, 0, 0, 0, 1, 0, 1, 2, 2, 1, 0, 1], [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 1, 0]]
+
+theorem ternaryGenBook_eq_triWord (i : Fin 6) :
+    ternaryGenBook i = triWordBook 12 (ternaryListBook.get i) := by
+  have h : ternaryGenBook =
+      Matrix.of fun i : Fin 6 => triWordBook 12 (ternaryListBook.get i) := by
+    decide +kernel
+  exact congrFun h i
+
+theorem linearIndependent_ternaryGenBook : LinearIndependent (ZMod 3) ternaryGenBook.row :=
+  hgol_ternary_self_dual_book.2.2.1
+
+/-- The number of the codewords of `G_12` with a property of the weight, as a computation with
+the lists `ternaryListBook`. -/
+theorem card_golay12_filter_book (P : ℕ → Prop) [DecidablePred P] :
+    #((codeWordsBook golay12Book).filter fun c => P (hammingNorm c)) =
+      triSumBook (fun x => if P (triWeightBook 12 x) then 1 else 0) ternaryListBook [] := by
+  have h := card_filter_codeWords_span_book ternaryGenBook.row linearIndependent_ternaryGenBook
+    fun c => P (hammingNorm c)
+  have h2 := sum_triSumBook 12 (fun c => if P (hammingNorm c) then 1 else 0) ternaryListBook []
+  have h0 : triWordBook 12 [] = 0 := by
+    ext1 i
+    simp [triWordBook]
+  simp only [hammingNorm_triWordBook, h0, zero_add] at h2
+  rw [← h2]
+  refine h.trans (sum_congr rfl fun u _ => ?_)
+  have e : ∑ i, u i • ternaryGenBook.row i =
+      ∑ i : Fin 6, u i • triWordBook 12 (ternaryListBook.get i) :=
+    sum_congr rfl fun i _ => congrArg (u i • ·) (ternaryGenBook_eq_triWord i)
+  rw [e]
+  rfl
+
+/-- The numbers of the codewords of `G_12` of weight 6, 9 and 12. -/
+theorem golay12_counts_book :
+    #((codeWordsBook golay12Book).filter fun c => hammingNorm c = 6) = 264 ∧
+      #((codeWordsBook golay12Book).filter fun c => hammingNorm c = 9) = 440 ∧
+      #((codeWordsBook golay12Book).filter fun c => hammingNorm c = 12) = 24 :=
+  ⟨(card_golay12_filter_book (· = 6)).trans (by decide +kernel),
+    (card_golay12_filter_book (· = 9)).trans (by decide +kernel),
+    (card_golay12_filter_book (· = 12)).trans (by decide +kernel)⟩
+
+/-- A property that no codeword of `G_12` has by its weight, as a computation. -/
+theorem golay12_forall_book (P : ℕ → Prop) [DecidablePred P]
+    (h0 : triSumBook (fun x => if P (triWeightBook 12 x) then 1 else 0) ternaryListBook [] = 0)
+    {c : Fin 12 → ZMod 3} (hc : c ∈ golay12Book) : ¬P (hammingNorm c) := by
+  exact not_of_card_filter_book ((card_golay12_filter_book P).trans h0) hc
+
+/-- The weights of the codewords of `G_12`. -/
+theorem golay12_weights_book {c : Fin 12 → ZMod 3} (hc : c ∈ golay12Book) :
+    hammingNorm c = 0 ∨ hammingNorm c = 6 ∨ hammingNorm c = 9 ∨ hammingNorm c = 12 := by
+  exact not_not.1 (golay12_forall_book (fun w => ¬(w = 0 ∨ w = 6 ∨ w = 9 ∨ w = 12))
+    (by decide +kernel) hc)
+
+theorem six_le_golay12_book {c : Fin 12 → ZMod 3} (hc : c ∈ golay12Book) (h0 : c ≠ 0) :
+    6 ≤ hammingNorm c := by
+  have := golay12_weights_book hc
+  have := hammingNorm_pos_iff.2 h0
+  omega
+
+/-- **The ternary Golay codes.** `G_12` is a `[12, 6, 6]_3` code. `G_11` is an `[11, 6, 5]_3`
+code, and it is perfect with radius 2. -/
+@[book "thm:hgol-ternary-perfect"]
+theorem hgol_ternary_perfect_book :
+    (finrank (ZMod 3) golay12Book = 6 ∧ minDistBook (codeWordsBook golay12Book) = 6) ∧
+      finrank (ZMod 3) golay11Book = 6 ∧ minDistBook (codeWordsBook golay11Book) = 5 ∧
+      IsPerfectBook (codeWordsBook golay11Book) 2 := by
+  have h12 := hgol_ternary_self_dual_book.2.2.2.2.1
+  have h5 : ∀ c ∈ golay11Book, c ≠ 0 → 5 ≤ hammingNorm c :=
+    puncture_facts_book fun c hc h => six_le_golay12_book hc h
+  have hk : finrank (ZMod 3) golay11Book = 6 :=
+    (finrank_punctureBook_last fun c hc h => (by norm_num : 2 ≤ 6).trans
+      (six_le_golay12_book hc h)).trans h12
+  refine ⟨⟨h12, le_minDistBook_codeWords_book (fun c hc h => six_le_golay12_book hc h)
+    (Submodule.subset_span ⟨0, rfl⟩) (by decide +kernel) (by norm_num)⟩, hk,
+    le_minDistBook_codeWords_book h5
+      (Submodule.mem_map_of_mem (Submodule.subset_span ⟨0, rfl⟩)) (by decide +kernel)
+      (by norm_num), isPerfect_codeWords_book h5 ?_⟩
+  rw [hk, ZMod.card]
+  decide +kernel
+
+end TernaryWeights
 
 end Math3.D5

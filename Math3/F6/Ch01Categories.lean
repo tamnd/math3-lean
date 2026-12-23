@@ -8,6 +8,7 @@ import Mathlib.CategoryTheory.Comma.Over.Basic
 import Mathlib.CategoryTheory.Discrete.Basic
 import Mathlib.CategoryTheory.EpiMono
 import Mathlib.CategoryTheory.EssentiallySmall
+import Mathlib.CategoryTheory.FinCategory.Basic
 import Mathlib.CategoryTheory.Groupoid
 import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 import Mathlib.CategoryTheory.Products.Basic
@@ -31,8 +32,9 @@ Mathlib writes the composite of `f : X ⟶ Y` and `g : Y ⟶ Z` as `f ≫ g`, fi
 The book writes it as `g ∘ f`. The identity of `X` is `𝟙 X`.
 
 These statements are not stated here: the duality principle `thm:cat-duality`, a statement about
-all statements of category theory. The parts of the statements that are not stated are named in
-the docstring of each declaration.
+all statements of category theory, while Lean has no object for such statements, only the
+opposite category `Cᵒᵖ`. The parts of the statements that are not stated are named in the
+docstring of each declaration.
 -/
 
 universe w v u
@@ -447,5 +449,120 @@ abbrev LargeCategoryBook (C : Type (u + 1)) : Type (u + 1) := LargeCategory C
 /-- Each hom-set of a category `Category.{v} C` is a type of the universe `v`. -/
 theorem locallySmall_category (C : Type u) [Category.{v} C] : LocallySmall.{v} C :=
   inferInstance
+
+/-! ### Algorithms -/
+
+/-- A finite table of a category with `n` objects and `m` morphisms: the source and the target
+of each morphism, the identity of each object, and the composite `comp g f` of `g ∘ f`, which is
+`none` where it is not defined. -/
+structure CatTableBook (n m : ℕ) where
+  /-- The source of each morphism. -/
+  src : Fin m → Fin n
+  /-- The target of each morphism. -/
+  tgt : Fin m → Fin n
+  /-- The identity of each object. -/
+  ident : Fin n → Fin m
+  /-- The composite `g ∘ f` of `g` and `f`, or `none` where it is not defined. -/
+  comp : Fin m → Fin m → Option (Fin m)
+
+/-- The axioms of a category for a finite table: the identity of `x` goes from `x` to `x`; the
+composite `g ∘ f` is defined exactly when the target of `f` is the source of `g`, and then it goes
+from the source of `f` to the target of `g`; the identities are neutral; and the composite is
+associative. -/
+def CatTableBook.Axioms {n m : ℕ} (T : CatTableBook n m) : Prop :=
+  (∀ x, T.src (T.ident x) = x ∧ T.tgt (T.ident x) = x) ∧
+  (∀ g f, (T.comp g f).isSome ↔ T.tgt f = T.src g) ∧
+  (∀ g f h, T.comp g f = some h → T.src h = T.src f ∧ T.tgt h = T.tgt g) ∧
+  (∀ f, T.comp f (T.ident (T.src f)) = some f ∧ T.comp (T.ident (T.tgt f)) f = some f) ∧
+  ∀ h g f, T.tgt f = T.src g → T.tgt g = T.src h →
+    ((T.comp g f).bind fun k => T.comp h k) = (T.comp h g).bind fun k => T.comp k f
+
+instance {n m : ℕ} : DecidablePred (CatTableBook.Axioms (n := n) (m := m)) := fun T => by
+  unfold CatTableBook.Axioms; infer_instance
+
+/-- **Algorithm (check the axioms of a finite category).** For each object check the ends of its
+identity; for each pair `(g, f)` of morphisms check that `g ∘ f` is defined exactly when the ends
+match, and then its ends, the identity laws and the associative law.
+
+In Lean: the Bool `decide T.Axioms` on a table `CatTableBook n m`. The check that each source
+and each target is an object is done by the types `Fin n` and `Fin m`. -/
+@[book "alg:cat-check"]
+def catCheckBook {n m : ℕ} (T : CatTableBook n m) : Bool := decide T.Axioms
+
+/-- The check of a finite table is `true` exactly when the table satisfies the axioms of a
+category.
+
+In Lean: `catCheckBook T = true ↔ T.Axioms`. Partial: the step that makes a Mathlib `Category`
+from a table that passes the check is left out. -/
+@[book "alg:cat-check"]
+theorem catCheckBook_spec {n m : ℕ} (T : CatTableBook n m) :
+    catCheckBook T = true ↔ T.Axioms :=
+  decide_eq_true_iff
+
+/-- **Algorithm (the category of a finite monoid).** Make one object and one morphism `a` for
+each element `a` of `M`, let the identity be the unit `e`, and let `g ∘ f` be the product `g f`.
+
+In Lean: the table `CatTableBook 1 m` of a product table `mul` on `Fin m` with the unit `e`. The
+one object category of a monoid is Mathlib's `SingleObj M`, see `singleObj_comp`. -/
+@[book "alg:cat-monoid"]
+def monoidTableBook {m : ℕ} (mul : Fin m → Fin m → Fin m) (e : Fin m) : CatTableBook 1 m where
+  src _ := 0
+  tgt _ := 0
+  ident _ := e
+  comp g f := some (mul g f)
+
+/-- The check of the table of `M` is `true` exactly when the product table is a monoid: `e` is
+neutral and the product is associative. -/
+@[book "alg:cat-monoid"]
+theorem monoidTableBook_spec {m : ℕ} (mul : Fin m → Fin m → Fin m) (e : Fin m) :
+    catCheckBook (monoidTableBook mul e) = true ↔
+      (∀ a, mul a e = a ∧ mul e a = a) ∧ ∀ a b c, mul a (mul b c) = mul (mul a b) c := by
+  rw [catCheckBook_spec]
+  simp only [CatTableBook.Axioms, monoidTableBook, Option.isSome_some, Option.bind_some,
+    Option.some.injEq, Subsingleton.elim _ (0 : Fin 1), forall_const, and_self, true_and,
+    implies_true]
+
+/-- **Algorithm (the category of a finite preorder).** Make one morphism `x → y` for each pair
+with `x ≤ y`; the identity of `x` needs `x ≤ x`, and the composite of `x ≤ y` and `y ≤ z` needs
+`x ≤ z`.
+
+In Lean: the Bool test that a relation table `le` on `Fin n` is reflexive and transitive. -/
+@[book "alg:cat-poset"]
+def preorderCheckBook {n : ℕ} (le : Fin n → Fin n → Bool) : Bool :=
+  decide ((∀ x, le x x = true) ∧ ∀ x y z, le x y = true → le y z = true → le x z = true)
+
+/-- The test is `true` exactly when the table is a preorder. Then the category is the category
+of this preorder, with a morphism `x ⟶ y` exactly when `x ≤ y`, see `preorder_hom_nonempty`. -/
+@[book "alg:cat-poset"]
+theorem preorderCheckBook_spec {n : ℕ} (le : Fin n → Fin n → Bool) :
+    preorderCheckBook le = true ↔ ∃ P : Preorder (Fin n), ∀ x y, P.le x y ↔ le x y = true := by
+  rw [preorderCheckBook, decide_eq_true_iff]
+  constructor
+  · rintro ⟨hr, ht⟩
+    exact ⟨{ le := fun x y => le x y = true
+             lt := fun x y => le x y = true ∧ ¬le y x = true
+             le_refl := hr
+             le_trans := ht }, fun _ _ => Iff.rfl⟩
+  · rintro ⟨P, hP⟩
+    refine ⟨fun x => (hP x x).1 (P.le_refl x), fun x y z hxy hyz => ?_⟩
+    exact (hP x z).1 (P.le_trans x y z ((hP x y).2 hxy) ((hP y z).2 hyz))
+
+/-- **Algorithm (is a morphism a monomorphism?).** For each pair `g ≠ h` of morphisms with the
+same source and with target the source of `m`, test whether `m ∘ g = m ∘ h`.
+
+In Lean: the Bool test over a finite category, Mathlib's `FinCategory`, with decidable equality
+of morphisms. -/
+@[book "alg:cat-mono-epi"]
+def monoCheckBook {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {X Y : C} (m : X ⟶ Y) : Bool :=
+  decide (∀ (W : C) (g h : W ⟶ X), g ≫ m = h ≫ m → g = h)
+
+/-- The test is `true` exactly when `m` is a monomorphism. -/
+@[book "alg:cat-mono-epi"]
+theorem monoCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {X Y : C} (m : X ⟶ Y) :
+    monoCheckBook m = true ↔ Mono m := by
+  rw [monoCheckBook, decide_eq_true_iff]
+  exact ⟨fun h => ⟨fun g k => h _ g k⟩, fun h _ => h.right_cancellation⟩
 
 end Math3.F6

@@ -499,4 +499,104 @@ theorem isIso_unit_app_of_isIso_counit_app {F : C ⥤ D} {G : D ⥤ C} (adj : F 
     infer_instance
   exact IsIso.of_isIso_comp_right _ (G.map (adj.counit.app Y))
 
+/-! ### Algorithms -/
+
+/-- **Algorithm (triangle identities of an adjunction between finite categories).** Check the
+naturality of `η` and of `ε` on each morphism, and the two triangle identities
+`ε_{F(x)} ∘ F(η_x) = 1_{F(x)}` and `G(ε_y) ∘ η_{G(y)} = 1_{G(y)}`.
+
+In Lean: the Bool test of the four conditions for families `η` and `ε` of morphisms. The check
+that `F` and `G` are functors and that the components have the right ends is done by the types
+of `F`, `G`, `η` and `ε`. -/
+@[book "alg:adj-triangles"]
+def adjunctionCheckBook {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) (G : D ⥤ C)
+    (η : ∀ X : C, X ⟶ G.obj (F.obj X)) (ε : ∀ Y : D, F.obj (G.obj Y) ⟶ Y) : Bool :=
+  decide ((∀ (X X' : C) (f : X ⟶ X'), f ≫ η X' = η X ≫ G.map (F.map f)) ∧
+    (∀ (Y Y' : D) (g : Y ⟶ Y'), F.map (G.map g) ≫ ε Y' = ε Y ≫ g) ∧
+    (∀ X : C, F.map (η X) ≫ ε (F.obj X) = 𝟙 (F.obj X)) ∧
+    ∀ Y : D, η (G.obj Y) ≫ G.map (ε Y) = 𝟙 (G.obj Y))
+
+/-- The test is `true` exactly when there is an adjunction `F ⊣ G` with unit `η` and counit
+`ε`. -/
+@[book "alg:adj-triangles"]
+theorem adjunctionCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) (G : D ⥤ C)
+    (η : ∀ X : C, X ⟶ G.obj (F.obj X)) (ε : ∀ Y : D, F.obj (G.obj Y) ⟶ Y) :
+    adjunctionCheckBook F G η ε = true ↔
+      ∃ adj : F ⊣ G, (∀ X, adj.unit.app X = η X) ∧ ∀ Y, adj.counit.app Y = ε Y := by
+  rw [adjunctionCheckBook, decide_eq_true_iff]
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨{ unit := { app := η, naturality := h1 }
+             counit := { app := ε, naturality := h2 }
+             left_triangle_components := h3
+             right_triangle_components := h4 }, fun _ => rfl, fun _ => rfl⟩
+  · rintro ⟨adj, hu, hc⟩
+    obtain rfl : η = fun X => adj.unit.app X := funext fun X => (hu X).symm
+    obtain rfl : ε = fun Y => adj.counit.app Y := funext fun Y => (hc Y).symm
+    exact ⟨fun _ _ f => adj.unit.naturality f, fun _ _ g => adj.counit.naturality g,
+      adj.left_triangle_components, adj.right_triangle_components⟩
+
+/-- **Algorithm (lower adjoint of a monotone map between finite posets).** For each `x ∈ P`, find
+the least element of `T_x = {y ∈ Q | x ≤ G y}`; if some `T_x` has no least element, there is no
+lower adjoint.
+
+In Lean: for a list `L` of the elements of `Q`, the first `l` in `L` that is in `T_x` and is below
+each element of `T_x` in `L`, or `none` if there is none. -/
+@[book "alg:adj-galois"]
+def lowerAdjointBook {P : Type u} {Q : Type w'} [PartialOrder P] [PartialOrder Q]
+    [∀ a b : P, Decidable (a ≤ b)] [∀ a b : Q, Decidable (a ≤ b)] (L : List Q) (G : Q → P)
+    (x : P) : Option Q :=
+  L.find? fun l => decide (x ≤ G l ∧ ∀ y ∈ L, x ≤ G y → l ≤ y)
+
+/-- The output at `x` is `l` exactly when `l` is the least element of `T_x`. -/
+theorem lowerAdjointBook_eq_some_iff {P : Type u} {Q : Type w'} [PartialOrder P]
+    [PartialOrder Q] [∀ a b : P, Decidable (a ≤ b)] [∀ a b : Q, Decidable (a ≤ b)] {L : List Q}
+    (hL : ∀ y, y ∈ L) (G : Q → P) (x : P) (l : Q) :
+    lowerAdjointBook L G x = some l ↔ IsLeast {y | x ≤ G y} l := by
+  have key : ∀ l, (decide (x ≤ G l ∧ ∀ y ∈ L, x ≤ G y → l ≤ y) = true) ↔
+      IsLeast {y | x ≤ G y} l := fun l => by
+    rw [decide_eq_true_iff]
+    exact ⟨fun h => ⟨h.1, fun y hy => h.2 y (hL y) hy⟩, fun h => ⟨h.1, fun y _ hy => h.2 hy⟩⟩
+  constructor
+  · intro h
+    rw [lowerAdjointBook] at h
+    have hs := List.find?_some h
+    exact (key l).1 hs
+  · intro hl
+    cases h : lowerAdjointBook L G x with
+    | none =>
+      exact absurd ((key l).2 hl) (List.find?_eq_none.1 h l (hL l))
+    | some l' =>
+      rw [lowerAdjointBook] at h
+      have hs := List.find?_some h
+      exact congrArg some (((key l').1 hs).unique hl)
+
+/-- For monotone `G`, the output at `x` is the least element of `T_x`, `G` has a lower adjoint
+exactly when there is an output at each `x`, and the outputs then form a lower adjoint.
+
+Partial: the scan that keeps the least element seen so far is left out; the search here gives
+the same output. -/
+@[book "alg:adj-galois"]
+theorem lowerAdjointBook_spec {P : Type u} {Q : Type w'} [PartialOrder P] [PartialOrder Q]
+    [∀ a b : P, Decidable (a ≤ b)] [∀ a b : Q, Decidable (a ≤ b)] {L : List Q}
+    (hL : ∀ y, y ∈ L) {G : Q → P} (hG : Monotone G) :
+    (∀ x l, lowerAdjointBook L G x = some l ↔ IsLeast {y | x ≤ G y} l) ∧
+      ((∃ F : P → Q, GaloisConnection F G) ↔ ∀ x, (lowerAdjointBook L G x).isSome) ∧
+      ∀ F : P → Q, (∀ x, lowerAdjointBook L G x = some (F x)) → GaloisConnection F G := by
+  have h1 := lowerAdjointBook_eq_some_iff hL G
+  have gc : ∀ F : P → Q, (∀ x, lowerAdjointBook L G x = some (F x)) → GaloisConnection F G :=
+    fun F hF x y => by
+      have hx := (h1 x (F x)).1 (hF x)
+      exact ⟨fun h => hx.1.trans (hG h), fun h => hx.2 h⟩
+  refine ⟨h1, ⟨?_, fun h => ?_⟩, gc⟩
+  · rintro ⟨F, hF⟩ x
+    rw [(h1 x (F x)).2 hF.isLeast_l]
+    rfl
+  · exact ⟨fun x => (lowerAdjointBook L G x).get (h x),
+      gc _ fun x => (Option.some_get (h x)).symm⟩
+
 end Math3.F6

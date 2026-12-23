@@ -13,6 +13,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Math3.N5.Ch03Cauchy
 
 /-!
@@ -22,8 +23,8 @@ The statements of Chapter 4 of N5 Complex Analysis. A function is holomorphic on
 `DifferentiableOn ℂ` on `U`. Most statements are in Mathlib, and the theorems here restate them in
 the form of the book.
 
-These statements are not stated here: the integrals with a holomorphic parameter
-`prop:cif-integral-holomorphic`, the general form of Cauchy's theorem `thm:cif-general-formula`,
+These statements are not stated here: the general form of Cauchy's theorem
+`thm:cif-general-formula`,
 the continuity of the difference quotient in `lem:cif-difference-quotient`, and the error of the
 discrete formula `prop:cif-trapezoid-error`.
 -/
@@ -365,5 +366,74 @@ theorem difference_quotient {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
   refine ⟨fun z hz => ?_, dslope_same f ζ,
     (Complex.differentiableOn_dslope (hU.mem_nhds hζ)).mpr hf⟩
   rw [dslope_of_ne f hz, slope_def_field, ← neg_div_neg_eq, neg_sub, neg_sub]
+
+/-- **Proposition (integrals with a holomorphic parameter).** Let `U` be open, let `[α, β]` be a
+compact interval, and let `φ : [α, β] × U → ℂ` be continuous, with `z ↦ φ(t, z)` holomorphic on
+`U` for each `t`. Then `F(z) = ∫_α^β φ(t, z) dt` is holomorphic on `U`. -/
+@[book "prop:cif-integral-holomorphic"]
+theorem integral_holomorphic {φ : ℝ → ℂ → ℂ} {α β : ℝ} (hαβ : α ≤ β) {U : Set ℂ}
+    (hU : IsOpen U) (hφ : ContinuousOn (fun p : ℝ × ℂ => φ p.1 p.2) (Icc α β ×ˢ U))
+    (hd : ∀ t ∈ Icc α β, DifferentiableOn ℂ (φ t) U) :
+    DifferentiableOn ℂ (fun z => ∫ t in α..β, φ t z) U := by
+  intro z₀ hz₀
+  obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hz₀)
+  have hr2 : 0 < r / 2 := by positivity
+  have hball : ∀ z ∈ ball z₀ (r / 2), closedBall z (r / 2) ⊆ closedBall z₀ r := by
+    intro z hz
+    refine closedBall_subset_closedBall' ?_
+    rw [mem_ball] at hz
+    linarith
+  have hcomp : IsCompact (Icc α β ×ˢ closedBall z₀ r) :=
+    isCompact_Icc.prod (isCompact_closedBall _ _)
+  obtain ⟨M, hM⟩ := hcomp.exists_bound_of_continuousOn (hφ.mono (prod_mono_right hrU))
+  have hIoc : uIoc α β ⊆ Icc α β := by
+    rw [uIoc_of_le hαβ]
+    exact Ioc_subset_Icc_self
+  have hct : ∀ z ∈ U, ContinuousOn (fun t => φ t z) (Icc α β) := fun z hz =>
+    hφ.comp (f := fun t : ℝ => (t, z)) (by fun_prop) fun t ht => ⟨ht, hz⟩
+  have hmeas : ∀ z ∈ U, MeasureTheory.AEStronglyMeasurable (fun t => φ t z)
+      (MeasureTheory.volume.restrict (uIoc α β)) := fun z hz =>
+    ((hct z hz).mono hIoc).aestronglyMeasurable measurableSet_uIoc
+  have hder : ∀ t ∈ Icc α β, ∀ z ∈ ball z₀ (r / 2), HasDerivAt (φ t) (deriv (φ t) z) z := by
+    intro t ht z hz
+    have hzU : z ∈ U := hrU (hball z hz (mem_closedBall_self hr2.le))
+    exact ((hd t ht).differentiableAt (hU.mem_nhds hzU)).hasDerivAt
+  have hmeas' : MeasureTheory.AEStronglyMeasurable (fun t => deriv (φ t) z₀)
+      (MeasureTheory.volume.restrict (uIoc α β)) := by
+    obtain ⟨u, hu0, hu⟩ : ∃ u : ℕ → ℂ, (∀ n, u n ≠ 0 ∧ z₀ + u n ∈ U) ∧
+        Tendsto u atTop (𝓝 0) := by
+      refine ⟨fun n => ((r / (n + 2) : ℝ) : ℂ), fun n => ⟨?_, hrU ?_⟩, ?_⟩
+      · exact Complex.ofReal_ne_zero.2 (by positivity : r / ((n : ℝ) + 2) ≠ 0)
+      · rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, Complex.norm_real,
+          Real.norm_of_nonneg (by positivity)]
+        exact div_le_self hr.le (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+      · have h1 : Tendsto (fun n : ℕ => r / ((n : ℝ) + 2)) atTop (𝓝 0) :=
+          tendsto_const_nhds.div_atTop
+            (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+        have h2 := (Complex.continuous_ofReal.tendsto 0).comp h1
+        rw [Complex.ofReal_zero] at h2
+        exact h2
+    refine aestronglyMeasurable_of_tendsto_ae atTop
+      (f := fun n t => (u n)⁻¹ • (φ t (z₀ + u n) - φ t z₀)) (fun n => ?_) ?_
+    · exact ((hmeas _ (hu0 n).2).sub (hmeas _ hz₀)).const_smul (u n)⁻¹
+    · refine (MeasureTheory.ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall ?_)
+      intro t ht
+      have h1 := hder t (hIoc ht) z₀ (mem_ball_self hr2)
+      rw [hasDerivAt_iff_tendsto_slope_zero] at h1
+      exact h1.comp (tendsto_nhdsWithin_iff.2 ⟨hu, Eventually.of_forall fun n => (hu0 n).1⟩)
+  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun z t => φ t z) (F' := fun z t => deriv (φ t) z) (bound := fun _ => M / (r / 2))
+    (μ := MeasureTheory.volume) (a := α) (b := β)
+    (ball_mem_nhds z₀ hr2)
+    (eventually_of_mem (hU.mem_nhds hz₀) hmeas)
+    ((hct z₀ hz₀).intervalIntegrable_of_Icc hαβ) hmeas'
+    (Eventually.of_forall fun t ht z hz => ?_) intervalIntegrable_const
+    (Eventually.of_forall fun t ht z hz => hder t (hIoc ht) z hz)
+  · exact h.2.differentiableAt.differentiableWithinAt
+  · refine Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hr2 ?_ fun w hw => ?_
+    · refine DifferentiableOn.diffContOnCl ?_
+      rw [closure_ball _ hr2.ne']
+      exact (hd t (hIoc ht)).mono ((hball z hz).trans hrU)
+    · exact hM (t, w) ⟨hIoc ht, hball z hz (sphere_subset_closedBall hw)⟩
 
 end Math3.N5

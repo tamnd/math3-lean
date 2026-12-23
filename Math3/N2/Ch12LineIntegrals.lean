@@ -5,10 +5,22 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Convex.Star
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Logic.Relation
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Connected.PathConnected
 import Math3.N2.Ch04TotalDerivative
 
 /-!
@@ -22,8 +34,10 @@ This module states and proves the results of Chapter 12 of the volume N2.
   change of parameter.
 * The gradient theorem, conservative fields `LiConservative` and path independence.
 * Closed fields `LiClosedField` and star-shaped sets `LiStarShaped`.
-* The angle field `liAngleField` and the winding number `liWinding`, with the winding number 1 of
-  the unit circle.
+* Central fields and their potentials, conservative fields of class `C^1` as closed fields, and
+  polygonal paths in open path-connected sets.
+* The angle field `liAngleField`, closed but not conservative, and the winding number `liWinding`,
+  with the winding number 1 of the unit circle.
 
 The space `ℝ^n` is `EuclideanSpace ℝ (Fin n)`, the gradient is `totGradient` of Chapter 4, and the
 velocity of a curve `γ : ℝ → ℝ^n` is `deriv γ`. A line integral is one integral over `[a, b]`: the
@@ -31,12 +45,10 @@ sum of the book over a partition is this integral, because the values of `deriv 
 many points `t_i` do not change it. For the angle field and the winding number the plane is
 `ℝ × ℝ`.
 
-Not stated here: polygonal paths (`lem:li-polygonal`), central fields (`prop:li-central`), the fact
-that conservative fields are closed (`prop:li-conservative-closed`), differentiation under the
-integral (`lem:li-differentiate-under`), the Poincaré lemma (`thm:poincare-lemma`), the angle field
-as a closed field that is not conservative (`prop:angle-form-not-exact`) and its local potential
-(`prop:li-angle-potential`), the winding number as an integer (`thm:winding-integer`), and the rules
-for the winding number (`prop:li-winding-rules`).
+Not stated here: differentiation under the integral (`lem:li-differentiate-under`), the Poincaré
+lemma (`thm:poincare-lemma`), the local potential of the angle field (`prop:li-angle-potential`),
+the winding number as an integer (`thm:winding-integer`), and the rules for the winding number
+(`prop:li-winding-rules`).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -295,6 +307,133 @@ theorem liStarShaped_iff {U : Set (EuclideanSpace ℝ (Fin n))} {c : EuclideanSp
     h.segment_subset hx⟩
   exact h y hy ⟨a, b, ha, hb, hab, rfl⟩
 
+/-! ### Central fields, closed fields and polygonal paths -/
+
+/-- The norm has the derivative `w ↦ ⟪x, w⟫ / ‖x‖` at a point `x ≠ 0`. -/
+theorem li_hasFDerivAt_norm {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) :
+    HasFDerivAt (fun y : EuclideanSpace ℝ (Fin n) => ‖y‖)
+      ((1 / (2 * √(‖x‖ ^ 2))) • (2 • innerSL ℝ x)) x := by
+  have h := (hasStrictFDerivAt_norm_sq x).hasFDerivAt.sqrt (by positivity)
+  simpa only [Real.sqrt_sq (norm_nonneg _)] using h
+
+/-- Central fields have a potential: let `g` be continuous on `(0, ∞)`, let `h` be an antiderivative
+of `g`, and let `F(x) = g(‖x‖) x / ‖x‖` on `ℝ^n \ {0}`. Then `F = ∇f` with `f(x) = h(‖x‖)`. So the
+work of `F` along a piecewise smooth curve from `p` to `q` that does not pass through `0` is
+`h(‖q‖) - h(‖p‖)`.
+
+In Lean: the three parts are `∇f = F` on `ℝ^n \ {0}`, the field `F` is conservative there, and the
+work along a curve of class `C^1` that does not pass through `0`. -/
+@[book "prop:li-central"]
+theorem li_central {g h : ℝ → ℝ} (hg : ContinuousOn g (Ioi 0))
+    (hh : ∀ r > 0, HasDerivAt h (g r) r) :
+    (∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
+      totGradient (fun y => h ‖y‖) x = (g ‖x‖ / ‖x‖) • x) ∧
+    LiConservative {x | x ≠ 0} (fun x : EuclideanSpace ℝ (Fin n) => (g ‖x‖ / ‖x‖) • x) ∧
+    ∀ γ : ℝ → EuclideanSpace ℝ (Fin n), ContDiff ℝ 1 γ → ∀ a b : ℝ, (∀ t ∈ uIcc a b, γ t ≠ 0) →
+      liIntegral (fun x => (g ‖x‖ / ‖x‖) • x) γ a b = h ‖γ b‖ - h ‖γ a‖ := by
+  have hU : IsOpen {x : EuclideanSpace ℝ (Fin n) | x ≠ 0} := isOpen_ne
+  have hfd : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
+      HasFDerivAt (fun y => h ‖y‖) (InnerProductSpace.toDual ℝ _ ((g ‖x‖ / ‖x‖) • x)) x := by
+    intro x hx
+    have hn : 0 < ‖x‖ := norm_pos_iff.2 hx
+    have hn' : ‖x‖ ≠ 0 := hn.ne'
+    have h1 : HasFDerivAt (fun y => h ‖y‖) _ x :=
+      (hh ‖x‖ hn).comp_hasFDerivAt x (li_hasFDerivAt_norm hx)
+    convert h1 using 1
+    ext w
+    simp only [InnerProductSpace.toDual_apply_apply, real_inner_smul_left,
+      smul_apply, innerSL_apply_apply, smul_eq_mul,
+      Real.sqrt_sq (norm_nonneg _), nsmul_eq_mul, Nat.cast_ofNat]
+    field_simp
+  have hgrad : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
+      totGradient (fun y => h ‖y‖) x = (g ‖x‖ / ‖x‖) • x := fun x hx => by
+    rw [totGradient_eq (hfd x hx).differentiableAt]
+    exact (hasGradientAt_iff_hasFDerivAt.2 (hfd x hx)).gradient
+  have hh1 : ContDiffOn ℝ 1 h (Ioi 0) := by
+    rw [← zero_add (1 : WithTop ℕ∞)]
+    exact (contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi).2
+      ⟨fun r hr => (hh r hr).differentiableAt.differentiableWithinAt, by simp,
+        contDiffOn_zero.2 (hg.congr fun r hr => (hh r hr).deriv)⟩
+  have hf1 : ContDiffOn ℝ 1 (fun y : EuclideanSpace ℝ (Fin n) => h ‖y‖) {x | x ≠ 0} :=
+    hh1.comp (fun x hx => (contDiffAt_norm ℝ hx).contDiffWithinAt) fun x hx =>
+      norm_pos_iff.2 hx
+  refine ⟨hgrad, ⟨_, hf1, hgrad⟩, fun γ hγ a b hγU => ?_⟩
+  have e : liIntegral (fun x => (g ‖x‖ / ‖x‖) • x) γ a b =
+      liIntegral (totGradient fun y => h ‖y‖) γ a b :=
+    integral_congr fun t ht => by simp only [hgrad _ (hγU t ht)]
+  rw [e, gradient_theorem hU hf1 hγ hγU]
+
+/-- Conservative fields are closed: a conservative field of class `C^1` is closed.
+
+In Lean: the set `U` is open, and the field is of class `C^1` on `U`. -/
+@[book "prop:li-conservative-closed"]
+theorem li_conservative_closed {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : LiConservative U F)
+    (hF1 : ContDiffOn ℝ 1 F U) : LiClosedField U F := by
+  obtain ⟨f, hf, hfF⟩ := hF
+  refine ⟨hU, hF1, fun x hx i j => ?_⟩
+  have hd : ∀ y ∈ U, DifferentiableAt ℝ f y := fun y hy =>
+    (hf.differentiableOn one_ne_zero y hy).differentiableAt (hU.mem_nhds hy)
+  have hFk : ∀ k : Fin n, ∀ y ∈ U, F y k = fderiv ℝ f y (EuclideanSpace.single k 1) := by
+    intro k y hy
+    rw [← hfF y hy, ← li_inner_totGradient (hd y hy), EuclideanSpace.inner_single_right]
+    simp
+  have hD : ∀ y ∈ U, fderiv ℝ f y = InnerProductSpace.toDual ℝ _ (F y) := fun y hy => by
+    rw [← hfF y hy, totGradient_eq (hd y hy), toDual_gradient]
+  have hD1 : ContDiffOn ℝ 1 (fderiv ℝ f) U :=
+    ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).contDiff.comp_contDiffOn hF1).congr
+      hD
+  have h2 : ContDiffOn ℝ (1 + 1) f U :=
+    (contDiffOn_succ_iff_fderiv_of_isOpen hU).2 ⟨hf.differentiableOn one_ne_zero,
+      by simp, hD1⟩
+  have hsym := ((h2 x hx).contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt
+    (by simpa using one_add_one_eq_two.symm.le)
+  have hDx : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) x :=
+    ((hD1.differentiableOn one_ne_zero x hx).differentiableAt (hU.mem_nhds hx)).hasFDerivAt
+  have key : ∀ k l : Fin n, fderiv ℝ (fun y => F y k) x (EuclideanSpace.single l 1) =
+      fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single l 1) (EuclideanSpace.single k 1) := by
+    intro k l
+    have he : (fun y => F y k) =ᶠ[𝓝 x] fun y => fderiv ℝ f y (EuclideanSpace.single k 1) :=
+      Filter.eventually_of_mem (hU.mem_nhds hx) fun y hy => hFk k y hy
+    have h3 := ((ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single k (1 : ℝ))).hasFDerivAt.comp
+      x hDx).fderiv
+    rw [he.fderiv_eq]
+    exact congrArg (fun L => L (EuclideanSpace.single l 1)) h3
+  rw [key, key]
+  exact hsym _ _
+
+/-- Polygonal paths: let `U ⊆ ℝ^n` be open and path-connected. Then each two points of `U` are
+joined by a polygonal path in `U`, made of finitely many segments.
+
+In Lean: a polygonal path from `x` to `y` is a chain `x = p_0, p_1, ..., p_k = y` in which each
+segment from `p_(i-1)` to `p_i` lies in `U`. This is `Relation.ReflTransGen` of the relation
+"the segment from `p` to `q` lies in `U`". -/
+@[book "lem:li-polygonal"]
+theorem li_polygonal {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U) (hc : IsPathConnected U)
+    {x y : EuclideanSpace ℝ (Fin n)} (hx : x ∈ U) (hy : y ∈ U) :
+    Relation.ReflTransGen (fun p q => segment ℝ p q ⊆ U) x y := by
+  have key : ∀ z ∈ U, ∃ r > 0, ∀ w ∈ Metric.ball z r,
+      w ∈ U ∧ segment ℝ z w ⊆ U ∧ segment ℝ w z ⊆ U := by
+    intro z hz
+    obtain ⟨r, hr, hb⟩ := Metric.isOpen_iff.1 hU z hz
+    refine ⟨r, hr, fun w hw => ⟨hb hw, ?_, ?_⟩⟩
+    · exact ((convex_ball z r).segment_subset (Metric.mem_ball_self hr) hw).trans hb
+    · exact ((convex_ball z r).segment_subset hw (Metric.mem_ball_self hr)).trans hb
+  have hu : IsOpen {z | z ∈ U ∧ Relation.ReflTransGen (fun p q => segment ℝ p q ⊆ U) x z} := by
+    refine Metric.isOpen_iff.2 fun z hz => ?_
+    obtain ⟨r, hr, h⟩ := key z hz.1
+    exact ⟨r, hr, fun w hw => ⟨(h w hw).1, hz.2.tail (h w hw).2.1⟩⟩
+  have hv : IsOpen {z | z ∈ U ∧ ¬ Relation.ReflTransGen (fun p q => segment ℝ p q ⊆ U) x z} := by
+    refine Metric.isOpen_iff.2 fun z hz => ?_
+    obtain ⟨r, hr, h⟩ := key z hz.1
+    exact ⟨r, hr, fun w hw => ⟨(h w hw).1, fun hxw => hz.2 (hxw.tail (h w hw).2.2)⟩⟩
+  have hsub := hc.isConnected.isPreconnected.subset_left_of_subset_union hu hv
+    (Set.disjoint_left.2 fun z h1 h2 => h2.2 h1.2)
+    (fun z hz => (em (Relation.ReflTransGen (fun p q => segment ℝ p q ⊆ U) x z)).elim
+      (fun h => Or.inl ⟨hz, h⟩) fun h => Or.inr ⟨hz, h⟩)
+    ⟨x, hx, hx, Relation.ReflTransGen.refl⟩
+  exact (hsub hy).2
+
 /-! ### The angle field and the winding number -/
 
 /-- Angle field: the angle field is the vector field on `ℝ^2 \ {0}`
@@ -330,5 +469,64 @@ theorem liWinding_circle : liWinding (fun t => (cos t, sin t)) 0 (2 * π) 0 = 1 
   unfold liWinding
   rw [integral_congr (g := fun _ => (1 : ℝ)) fun t _ => h1 t, intervalIntegral.integral_const,
     sub_zero, smul_eq_mul, mul_one, inv_mul_cancel₀ (by positivity)]
+
+/-- The angle field never meets the zero denominator away from the origin. -/
+theorem liAngle_den_ne {q : ℝ × ℝ} (hq : q ≠ 0) : q.1 ^ 2 + q.2 ^ 2 ≠ 0 := by
+  intro h
+  obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).1 h
+  exact hq (Prod.ext ((pow_eq_zero_iff two_ne_zero).1 h1) ((pow_eq_zero_iff two_ne_zero).1 h2))
+
+/-- The angle field is closed but not conservative: the angle field `A` is a closed field on
+`ℝ^2 \ {0}`, but it is not conservative there.
+
+In Lean: the plane is `ℝ × ℝ`, and the partial derivatives `∂P / ∂y` and `∂Q / ∂x` of
+`A = (P, Q)` are derivatives of functions of one variable. The last part says more than "not
+conservative": no function that is differentiable on `ℝ^2 \ {0}` has the derivative
+`v ↦ A · v`. -/
+@[book "prop:angle-form-not-exact"]
+theorem angle_form_not_exact :
+    ContDiffOn ℝ 1 liAngleField {q | q ≠ 0} ∧
+    (∀ x y : ℝ, (x, y) ≠ 0 →
+      deriv (fun s => (liAngleField (x, s)).1) y = deriv (fun s => (liAngleField (s, y)).2) x) ∧
+    ¬ ∃ f : ℝ × ℝ → ℝ, ∀ q : ℝ × ℝ, q ≠ 0 → DifferentiableAt ℝ f q ∧
+      ∀ v : ℝ × ℝ, fderiv ℝ f q v = (liAngleField q).1 * v.1 + (liAngleField q).2 * v.2 := by
+  refine ⟨?_, fun x y hxy => ?_, ?_⟩
+  · have hden : ContDiff ℝ 1 fun q : ℝ × ℝ => q.1 ^ 2 + q.2 ^ 2 := by fun_prop
+    have hne : ∀ q ∈ {q : ℝ × ℝ | q ≠ 0}, q.1 ^ 2 + q.2 ^ 2 ≠ 0 := fun q hq => liAngle_den_ne hq
+    exact (contDiff_snd.neg.contDiffOn.div hden.contDiffOn hne).prodMk
+      (contDiff_fst.contDiffOn.div hden.contDiffOn hne)
+  · have hne : x ^ 2 + y ^ 2 ≠ 0 := liAngle_den_ne hxy
+    have hsq : ∀ s : ℝ, HasDerivAt (fun s : ℝ => s ^ 2) (2 * s) s := fun s => by
+      simpa using hasDerivAt_pow 2 s
+    have hP : HasDerivAt (fun s => -s / (x ^ 2 + s ^ 2))
+        ((-1 * (x ^ 2 + y ^ 2) - -y * (2 * y)) / (x ^ 2 + y ^ 2) ^ 2) y :=
+      (hasDerivAt_neg y).div ((hsq y).const_add (x ^ 2)) hne
+    have hQ : HasDerivAt (fun s => s / (s ^ 2 + y ^ 2))
+        ((1 * (x ^ 2 + y ^ 2) - x * (2 * x)) / (x ^ 2 + y ^ 2) ^ 2) x :=
+      (hasDerivAt_id' x).div ((hsq x).add_const (y ^ 2)) hne
+    have e1 : (fun s => (liAngleField (x, s)).1) = fun s => -s / (x ^ 2 + s ^ 2) := rfl
+    have e2 : (fun s => (liAngleField (s, y)).2) = fun s => s / (s ^ 2 + y ^ 2) := rfl
+    rw [e1, e2, hP.deriv, hQ.deriv]
+    ring
+  · rintro ⟨f, hf⟩
+    have hγ : ∀ t : ℝ, (cos t, sin t) ≠ 0 := fun t h => by
+      have h1 : cos t = 0 := congrArg Prod.fst h
+      have h2 : sin t = 0 := congrArg Prod.snd h
+      have h3 := sin_sq_add_cos_sq t
+      rw [h1, h2] at h3
+      norm_num at h3
+    have hder : ∀ t : ℝ, HasDerivAt (fun t => f (cos t, sin t)) 1 t := by
+      intro t
+      have h1 := (hf _ (hγ t)).1.hasFDerivAt.comp_hasDerivAt t
+        ((hasDerivAt_cos t).prodMk (hasDerivAt_sin t))
+      refine h1.congr_deriv ?_
+      rw [(hf _ (hγ t)).2]
+      simp only [liAngleField, cos_sq_add_sin_sq, div_one]
+      nlinarith [sin_sq_add_cos_sq t]
+    have h2 := integral_eq_sub_of_hasDerivAt (a := 0) (b := 2 * π) (fun t _ => hder t)
+      intervalIntegrable_const
+    rw [intervalIntegral.integral_const, smul_eq_mul, mul_one, cos_two_pi, sin_two_pi, cos_zero,
+      sin_zero, sub_self, sub_zero] at h2
+    exact two_pi_pos.ne' h2
 
 end Math3.N2

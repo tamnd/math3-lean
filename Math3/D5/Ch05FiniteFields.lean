@@ -9,6 +9,8 @@ import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.LinearCombination
+import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 import Math3.Core
 
 /-!
@@ -16,7 +18,8 @@ import Math3.Core
 
 This module states and proves results of Chapter 5 of the volume D5.
 
-* Primitive polynomials, `IsPrimitivePolyBook`.
+* Primitive polynomials, `IsPrimitivePolyBook`: the test by powers of `x` modulo `f`, and their
+  number `φ(q ^ m - 1) / m`.
 * Multiplication by tables of powers and logarithms (`expTableBook`, `logTableBook`,
   `tableMulBook`) and the Zech logarithm `zechBook`, each with a theorem that it computes what
   the book says when `g` generates the group of units.
@@ -27,11 +30,11 @@ This module states and proves results of Chapter 5 of the volume D5.
   convolution, and the test for words over the small field by conjugate values.
 * Euclid's algorithm `euclidRowsBook` on polynomials and the Chien search `chienBook`.
 
-Not stated here: the number `φ(q ^ m - 1) / m` of primitive polynomials, the test for primitive
-polynomials and its algorithm, the theorem on shift registers with the longest period, the
-splitting field of `x ^ n - 1`, the degree of the minimal polynomial `M_s` as the size of its
-coset, the factorization of `x ^ n - 1` into the `M_s`, Blahut's theorem on weight and linear
-complexity, and the degrees `deg t_i + deg r_(i-1) = deg a` in Euclid's algorithm.
+Not stated here: the algorithm that tests if a polynomial is primitive, the theorem on shift
+registers with the longest period, the splitting field of `x ^ n - 1`, the degree of the minimal
+polynomial `M_s` as the size of its coset, the factorization of `x ^ n - 1` into the `M_s`, Blahut's
+theorem on weight and linear complexity, and the degrees `deg t_i + deg r_(i-1) = deg a` in Euclid's
+algorithm.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -793,5 +796,207 @@ theorem mem_chienBook_coeff [Fintype K] {g : K} (hg : orderOf g = Fintype.card K
     ← Fin.sum_univ_eq_sum_range (fun i => p.coeff i * x ^ i)]
 
 end Chien
+
+section PrimitiveTest
+
+universe u
+
+variable {F : Type u} [Field F] [Fintype F]
+
+theorem minpoly_dvd_X_pow_sub_one_book {F K : Type*} [Field F] [Field K] [Algebra F K] (g : K)
+    (k : ℕ) : minpoly F g ∣ X ^ k - 1 ↔ g ^ k = 1 := by
+  rw [minpoly.dvd_iff, map_sub, map_pow, aeval_X, map_one, sub_eq_zero]
+
+/-- If `minpoly F g` is primitive in the sense of the book, then `K` has `q ^ m` elements, where
+`m` is the degree of `minpoly F g`. -/
+theorem card_eq_pow_natDegree_minpoly_book {K : Type*} [Field K] [Fintype K] [Algebra F K] {g : K}
+    (hg : orderOf g = Fintype.card K - 1) :
+    Fintype.card K = Fintype.card F ^ (minpoly F g).natDegree := by
+  have : FiniteDimensional F K := Module.Finite.of_finite
+  have htop : IntermediateField.adjoin F {g} = ⊤ := by
+    rw [eq_top_iff]
+    intro a _
+    by_cases ha : a = 0
+    · rw [ha]
+      exact zero_mem _
+    · obtain ⟨i, -, hi⟩ := exists_pow_eq_of_orderOf_book hg ha
+      rw [← hi]
+      exact pow_mem (IntermediateField.mem_adjoin_simple_self F g) i
+  have h1 := IntermediateField.adjoin.finrank (Algebra.IsIntegral.isIntegral (R := F) g)
+  rw [htop, IntermediateField.finrank_top'] at h1
+  rw [← h1]
+  exact Module.card_eq_pow_finrank
+
+/-- **A test for primitive polynomials.** Let `f ∈ 𝔽_q[x]` be monic of degree `m ≥ 1`, and let
+`N = q ^ m - 1`. Then `f` is primitive exactly when
+1. `x ^ N ≡ 1 (mod f)`, and
+2. `x ^ (N / ℓ) ≢ 1 (mod f)` for every prime `ℓ` that divides `N`.
+
+In Lean: `x ^ k ≡ 1 (mod f)` is the statement that `f` divides `x ^ k - 1`. -/
+@[book "prop:ffc-primitive-test"]
+theorem primitive_test_book {f : F[X]} (hf : f.Monic) (hm : 1 ≤ f.natDegree) :
+    IsPrimitivePolyBook f ↔
+      f ∣ X ^ (Fintype.card F ^ f.natDegree - 1) - 1 ∧
+        ∀ l : ℕ, l.Prime → l ∣ Fintype.card F ^ f.natDegree - 1 →
+          ¬ f ∣ X ^ ((Fintype.card F ^ f.natDegree - 1) / l) - 1 := by
+  have hq : 1 < Fintype.card F := Fintype.one_lt_card
+  have hN : 0 < Fintype.card F ^ f.natDegree - 1 := by
+    have := Nat.one_lt_pow (by omega : f.natDegree ≠ 0) hq
+    omega
+  constructor
+  · rintro ⟨K, _, _, _, g, hg, rfl⟩
+    have hcard := card_eq_pow_natDegree_minpoly_book (F := F) hg
+    rw [← hcard, ← hg] at hN ⊢
+    simp only [minpoly_dvd_X_pow_sub_one_book]
+    refine ⟨pow_orderOf_eq_one g, fun l hl hdvd h => ?_⟩
+    have h1 := orderOf_dvd_of_pow_eq_one h
+    have h2 : orderOf g / l < orderOf g := Nat.div_lt_self hN hl.one_lt
+    have h3 : 0 < orderOf g / l := Nat.div_pos (Nat.le_of_dvd hN hdvd) hl.pos
+    exact absurd (Nat.le_of_dvd h3 h1) (by omega)
+  · rintro ⟨h1, h2⟩
+    have hroot : ∀ k, f ∣ X ^ k - 1 ↔ AdjoinRoot.root f ^ k = 1 := by
+      intro k
+      rw [← AdjoinRoot.mk_eq_zero, map_sub, map_pow, AdjoinRoot.mk_X, map_one, sub_eq_zero]
+    have : Nontrivial (AdjoinRoot f) :=
+      AdjoinRoot.nontrivial f (by rw [degree_eq_natDegree hf.ne_zero]; exact_mod_cast (by omega))
+    have hfin : Module.Finite F (AdjoinRoot f) := (AdjoinRoot.powerBasis' hf).finite
+    have : Finite (AdjoinRoot f) := Module.finite_of_finite F
+    let := Fintype.ofFinite (AdjoinRoot f)
+    have hcard : Fintype.card (AdjoinRoot f) = Fintype.card F ^ f.natDegree := by
+      rw [Module.card_eq_pow_finrank (K := F), (AdjoinRoot.powerBasis' hf).finrank,
+        AdjoinRoot.powerBasis'_dim]
+    have hord : orderOf (AdjoinRoot.root f) = Fintype.card F ^ f.natDegree - 1 :=
+      orderOf_eq_of_pow_and_pow_div_prime ((hroot _).1 h1)
+        fun p hp hd h => h2 p hp hd ((hroot _).2 h)
+    have hunit : IsUnit (AdjoinRoot.root f) := IsUnit.of_pow_eq_one ((hroot _).1 h1) hN.ne'
+    have hsurj : ∀ a : AdjoinRoot f, a ≠ 0 → ∃ i, AdjoinRoot.root f ^ i = a := by
+      classical
+      have himg : (range (orderOf (AdjoinRoot.root f))).image (AdjoinRoot.root f ^ ·) =
+          univ.erase 0 := by
+        apply eq_of_subset_of_card_le
+        · intro a ha
+          obtain ⟨i, -, rfl⟩ := mem_image.1 ha
+          exact mem_erase.2 ⟨(hunit.pow i).ne_zero, mem_univ _⟩
+        · rw [card_erase_of_mem (mem_univ _), card_univ, hcard,
+            card_image_of_injOn, card_range, hord]
+          intro i hi j hj hij
+          exact pow_injOn_Iio_orderOf (by simpa using hi) (by simpa using hj) hij
+      intro a ha
+      have : a ∈ (range (orderOf (AdjoinRoot.root f))).image (AdjoinRoot.root f ^ ·) := by
+        rw [himg]
+        exact mem_erase.2 ⟨ha, mem_univ _⟩
+      obtain ⟨i, -, hi⟩ := mem_image.1 this
+      exact ⟨i, hi⟩
+    have hdom : IsDomain (AdjoinRoot f) := by
+      have : NoZeroDivisors (AdjoinRoot f) := ⟨fun {a b} hab => by
+        by_contra! h
+        obtain ⟨i, rfl⟩ := hsurj a h.1
+        exact h.2 ((hunit.pow i).mul_right_eq_zero.1 hab)⟩
+      exact NoZeroDivisors.to_isDomain _
+    have hirr : Irreducible f :=
+      ((Ideal.span_singleton_prime hf.ne_zero).1
+        ((Ideal.Quotient.isDomain_iff_prime _).1 hdom)).irreducible
+    have : Fact (Irreducible f) := ⟨hirr⟩
+    refine ⟨AdjoinRoot f, inferInstance, inferInstance, inferInstance, AdjoinRoot.root f, ?_, ?_⟩
+    · rw [hord, hcard]
+    · rw [AdjoinRoot.minpoly_root hf.ne_zero, hf.leadingCoeff, inv_one, C_1, mul_one]
+
+/-- **The number of primitive polynomials.** There are `φ(q ^ m - 1) / m` primitive polynomials
+of degree `m` over `𝔽_q`.
+
+In Lean: `m ≥ 1`, and the second part says that the division is exact. -/
+@[book "thm:ffc-primitive-count"]
+theorem primitive_count_book {m : ℕ} (hm : 1 ≤ m) :
+    {f : F[X] | IsPrimitivePolyBook f ∧ f.natDegree = m}.ncard =
+        (Fintype.card F ^ m - 1).totient / m ∧
+      m ∣ (Fintype.card F ^ m - 1).totient := by
+  classical
+  obtain ⟨p, hp⟩ := CharP.exists F
+  have hpp : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
+  obtain ⟨s, -, hs⟩ := FiniteField.card F p
+  have hq : 1 < Fintype.card F := Fintype.one_lt_card
+  have hqm : 1 < Fintype.card F ^ m := Nat.one_lt_pow (by omega) hq
+  set N := Fintype.card F ^ m - 1 with hNdef
+  have hN : 0 < N := by omega
+  have hcop1 : Nat.Coprime (Fintype.card F) N := by
+    have h1 : Nat.Coprime (Fintype.card F ^ m) N := by
+      rw [show Fintype.card F ^ m = N + 1 by omega]
+      exact (Nat.coprime_self_add_left.2 (Nat.coprime_one_left N))
+    exact Nat.Coprime.coprime_dvd_left (dvd_pow_self _ (by omega)) h1
+  have hcop : p.Coprime N := by
+    refine Nat.Coprime.coprime_dvd_left ?_ hcop1
+    rw [hs]
+    exact dvd_pow_self p s.pos.ne'
+  -- the order of `q` modulo `N` is `m`
+  have hord : orderOf (ZMod.unitOfCoprime _ (hcop.pow_left s)) = m := by
+    have key : ∀ j, ZMod.unitOfCoprime _ (hcop.pow_left s) ^ j = 1 ↔
+        N ∣ Fintype.card F ^ j - 1 := by
+      intro j
+      rw [← Units.val_inj, Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime, Units.val_one, ← hs,
+        ← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ (by omega)), sub_eq_zero]
+      push_cast
+      rfl
+    rw [orderOf_eq_iff (by omega)]
+    refine ⟨(key m).2 dvd_rfl, fun j hj hj0 h => ?_⟩
+    have h1 := (key j).1 h
+    have h2 : 1 < Fintype.card F ^ j := Nat.one_lt_pow (by omega) hq
+    have h3 : Fintype.card F ^ j < Fintype.card F ^ m := Nat.pow_lt_pow_right hq hj
+    exact absurd (Nat.le_of_dvd (by omega) h1) (by omega)
+  have hNF : NeZero ((N : ℕ) : F) := ⟨by
+    rw [Ne, CharP.cast_eq_zero_iff F p]
+    exact fun h => (hpp.out.coprime_iff_not_dvd.1 hcop) h⟩
+  have hset : {f : F[X] | IsPrimitivePolyBook f ∧ f.natDegree = m} =
+      ((UniqueFactorizationMonoid.normalizedFactors (cyclotomic N F)).toFinset : Set F[X]) := by
+    ext f
+    rw [Set.mem_ofPred_eq, mem_coe, Multiset.mem_toFinset,
+      UniqueFactorizationMonoid.mem_normalizedFactors_iff' (cyclotomic_ne_zero N F)]
+    constructor
+    · rintro ⟨⟨K, _, _, _, g, hg, rfl⟩, hdeg⟩
+      have hcard := card_eq_pow_natDegree_minpoly_book (F := F) hg
+      rw [hdeg] at hcard
+      have hint : IsIntegral F g := Algebra.IsIntegral.isIntegral g
+      have hprim : IsPrimitiveRoot g N := by
+        rw [hNdef, ← hcard, ← hg]
+        exact IsPrimitiveRoot.orderOf g
+      refine ⟨minpoly.irreducible hint, (minpoly.monic hint).normalize_eq_self, ?_⟩
+      rw [minpoly.dvd_iff, aeval_def, ← eval_map, map_cyclotomic]
+      exact hprim.isRoot_cyclotomic hN
+    · rintro ⟨hirr, hnorm, hdvd⟩
+      have hmon : f.Monic := by
+        rw [← hnorm]
+        exact monic_normalize hirr.ne_zero
+      have hdeg : f.natDegree = m := by
+        rw [natDegree_of_dvd_cyclotomic_of_irreducible hs hcop hdvd hirr, hord]
+      refine ⟨?_, hdeg⟩
+      have : Fact (Irreducible f) := ⟨hirr⟩
+      have hfin : Module.Finite F (AdjoinRoot f) := (AdjoinRoot.powerBasis' hmon).finite
+      have : Finite (AdjoinRoot f) := Module.finite_of_finite F
+      let := Fintype.ofFinite (AdjoinRoot f)
+      have hcard : Fintype.card (AdjoinRoot f) = Fintype.card F ^ f.natDegree := by
+        rw [Module.card_eq_pow_finrank (K := F), (AdjoinRoot.powerBasis' hmon).finrank,
+          AdjoinRoot.powerBasis'_dim]
+      have hmin : minpoly F (AdjoinRoot.root f) = f := by
+        rw [AdjoinRoot.minpoly_root hmon.ne_zero, hmon.leadingCoeff, inv_one, C_1, mul_one]
+      refine ⟨AdjoinRoot f, inferInstance, inferInstance, inferInstance, AdjoinRoot.root f, ?_,
+        hmin⟩
+      have hNK : NeZero ((N : ℕ) : AdjoinRoot f) := ⟨by
+        rw [← map_natCast (algebraMap F (AdjoinRoot f)), Ne,
+          map_eq_zero_iff _ (algebraMap F (AdjoinRoot f)).injective]
+        exact hNF.out⟩
+      have hr : IsRoot (cyclotomic N (AdjoinRoot f)) (AdjoinRoot.root f) := by
+        rw [← map_cyclotomic N (algebraMap F (AdjoinRoot f)), IsRoot.def, eval_map, ← aeval_def,
+          ← minpoly.dvd_iff, hmin]
+        exact hdvd
+      rw [hcard, hdeg, ← hNdef]
+      exact (isRoot_cyclotomic_iff.1 hr).eq_orderOf.symm
+  have hcount := normalizedFactors_cyclotomic_card hs hcop
+  rw [hord] at hcount
+  refine ⟨by rw [hset, Set.ncard_coe_finset, hcount], ?_⟩
+  have : NeZero N := ⟨hN.ne'⟩
+  have h := ZMod.card_units_eq_totient N
+  rw [← h, ← hord]
+  exact orderOf_dvd_card
+
+end PrimitiveTest
 
 end Math3.D5

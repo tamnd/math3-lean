@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Category.Grp.Limits
+import Mathlib.Algebra.Category.Ring.Basic
+import Mathlib.Algebra.Field.IsField
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.CategoryTheory.Filtered.Basic
 import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
@@ -17,6 +20,10 @@ import Mathlib.CategoryTheory.Limits.Types.ColimitType
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.CategoryTheory.Limits.Yoneda
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Logic.Function.Coequalizer
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Category.TopCat.Limits.Basic
 import Math3.F6.Ch04Yoneda
 
@@ -28,9 +35,9 @@ Mathlib's `Cone D`, and a limit is a cone `c` with `IsLimit c`. Products, equali
 pullbacks are limits of special shapes: a fan `Fan X`, a fork `Fork f g`, and a square with
 `IsPullback`. A complete category is one with `HasLimits C`.
 
-These statements are not stated here: the limits of fields `prop:lim-fields`, which needs the
-category of fields. The parts of the statements that are not stated are named in the docstring
-of each declaration.
+All the labelled statements of the chapter are stated here. The category of fields is
+`FieldsBook`, the full subcategory of the fields in `CommRingCat`. The parts of the statements
+that are not stated are named in the docstring of each declaration.
 -/
 
 universe w v u
@@ -520,5 +527,214 @@ theorem filtered_commute_finite {K J : Type v} [SmallCategory K] [SmallCategory 
     [FinCategory K] [IsFiltered J] (D : K × J ⥤ Type v) :
     IsIso (colimitLimitToLimitColimit D) :=
   inferInstance
+
+/-! ### Algorithms -/
+
+/-- One step of the join: in the labelling `c`, give the label of `a` to each element that has
+the label of `b`. -/
+def joinBook {m : ℕ} (c : Fin m → Fin m) (a b : Fin m) : Fin m → Fin m :=
+  fun y => if c y = c b then c a else c y
+
+/-- The equivalence closure of `R` is in the equivalence closure of `R ∨ S`. -/
+theorem eqvGen_mono_or {α : Type*} {R S : α → α → Prop} {p q : α} (h : Relation.EqvGen R p q) :
+    Relation.EqvGen (fun x y => R x y ∨ S x y) p q := by
+  induction h with
+  | rel x y h => exact .rel _ _ (Or.inl h)
+  | refl x => exact .refl _
+  | symm x y _ ih => exact .symm _ _ ih
+  | trans x y z _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
+
+/-- If the labels of `c` are the classes of the equivalence closure of `R`, the labels after one
+join are the classes of the closure of `R` with the pair `(a, b)` added. -/
+theorem joinBook_iff {m : ℕ} {c : Fin m → Fin m} {R : Fin m → Fin m → Prop}
+    (hc : ∀ y y', c y = c y' ↔ Relation.EqvGen R y y') (a b y y' : Fin m) :
+    joinBook c a b y = joinBook c a b y' ↔
+      Relation.EqvGen (fun p q => R p q ∨ (a = p ∧ b = q)) y y' := by
+  have edge : Relation.EqvGen (fun p q => R p q ∨ (a = p ∧ b = q)) a b :=
+    .rel _ _ (Or.inr ⟨rfl, rfl⟩)
+  constructor
+  · intro h
+    simp only [joinBook] at h
+    split_ifs at h with h1 h2 h2
+    · exact eqvGen_mono_or ((hc y y').1 (h1.trans h2.symm))
+    · exact .trans _ _ _ (.trans _ _ _ (eqvGen_mono_or ((hc y b).1 h1)) (.symm _ _ edge))
+        (eqvGen_mono_or ((hc a y').1 h))
+    · exact .trans _ _ _ (eqvGen_mono_or ((hc y a).1 h))
+        (.trans _ _ _ edge (eqvGen_mono_or ((hc b y').1 h2.symm)))
+    · exact eqvGen_mono_or ((hc y y').1 h)
+  · intro h
+    induction h with
+    | rel p q hpq =>
+      rcases hpq with hpq | ⟨rfl, rfl⟩
+      · have := (hc p q).2 (.rel _ _ hpq)
+        simp only [joinBook, this]
+      · simp [joinBook]
+    | refl => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- **Algorithm (coequalizer of two maps of finite sets).** Start from the partition of
+`{0, ..., m - 1}` into one-element classes, and for each `x` in the source join the classes of
+`f(x)` and `g(x)`.
+
+In Lean: each class is a label in `Fin m`, and the join is `joinBook`, one step for each `x`. -/
+@[book "alg:lim-coeq"]
+def coeqLabelsBook {k m : ℕ} (f g : Fin k → Fin m) : Fin m → Fin m :=
+  (List.finRange k).foldl (fun c x => joinBook c (f x) (g x)) id
+
+/-- The labels after the joins along a list `L` are the classes of the closure of `R` with the
+pairs `(f x, g x)` for `x ∈ L` added. -/
+theorem foldl_joinBook_iff {k m : ℕ} (f g : Fin k → Fin m) (L : List (Fin k)) :
+    ∀ (c : Fin m → Fin m) (R : Fin m → Fin m → Prop),
+      (∀ y y', c y = c y' ↔ Relation.EqvGen R y y') → ∀ y y',
+        L.foldl (fun c x => joinBook c (f x) (g x)) c y =
+            L.foldl (fun c x => joinBook c (f x) (g x)) c y' ↔
+          Relation.EqvGen (fun p q => R p q ∨ ∃ x ∈ L, f x = p ∧ g x = q) y y' := by
+  induction L with
+  | nil =>
+    intro c R hc y y'
+    simpa using hc y y'
+  | cons x L ih =>
+    intro c R hc y y'
+    rw [List.foldl_cons, ih _ _ (joinBook_iff hc (f x) (g x))]
+    have : (fun p q => (R p q ∨ f x = p ∧ g x = q) ∨ ∃ x' ∈ L, f x' = p ∧ g x' = q) =
+        fun p q => R p q ∨ ∃ x' ∈ x :: L, f x' = p ∧ g x' = q := by
+      funext p q
+      simp only [List.mem_cons, exists_eq_or_imp, or_assoc]
+    rw [this]
+
+/-- Two elements get the same label exactly when they have the same image in Mathlib's
+coequalizer `Function.Coequalizer f g` of the two maps.
+
+Partial: the renumbering of the classes in the order of their least elements is left out. -/
+@[book "alg:lim-coeq"]
+theorem coeqLabelsBook_spec {k m : ℕ} (f g : Fin k → Fin m) (y y' : Fin m) :
+    coeqLabelsBook f g y = coeqLabelsBook f g y' ↔
+      Function.Coequalizer.mk f g y = Function.Coequalizer.mk f g y' := by
+  have h0 : ∀ y y' : Fin m, id y = id y' ↔ Relation.EqvGen (fun _ _ => False) y y' := by
+    intro y y'
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · simp only [id] at h
+      subst h
+      exact .refl _
+    · induction h with
+      | rel _ _ h => exact h.elim
+      | refl => rfl
+      | symm _ _ _ ih => exact ih.symm
+      | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+  rw [coeqLabelsBook, foldl_joinBook_iff f g _ id _ h0]
+  have : (fun p q => False ∨ ∃ x ∈ List.finRange k, f x = p ∧ g x = q) =
+      Function.Coequalizer.Rel f g := by
+    funext p q
+    apply propext
+    constructor
+    · rintro (h | ⟨x, -, rfl, rfl⟩)
+      · exact h.elim
+      · exact .intro x
+    · rintro ⟨x⟩
+      exact Or.inr ⟨x, List.mem_finRange x, rfl, rfl⟩
+  rw [this]
+  exact ⟨fun h => Quot.eqvGen_sound h, fun h => Quot.eqvGen_exact h⟩
+
+/-- **Algorithm (limit of a finite diagram of finite sets).** Fill the entries of a family one
+object at a time, and keep a value when each morphism between filled objects carries the
+entries to each other.
+
+In Lean: the `Finset` of the compatible families, as a filter of all families. -/
+@[book "alg:lim-finset"]
+def limitFamiliesBook {J : Type v} [SmallCategory J] [FinCategory J] [DecidableEq J]
+    (D : J ⥤ Type v) [∀ j, Fintype (D.obj j)] [∀ j, DecidableEq (D.obj j)] :
+    Finset (∀ j, D.obj j) :=
+  Finset.univ.filter fun x => ∀ (i j : J) (u : i ⟶ j), D.map u (x i) = x j
+
+/-- The output is the set of sections of `D`, and the limit of `D` is in bijection with it.
+
+Partial: the backtracking order, which drops a partial family as soon as it fails, is left
+out; the output is the same. -/
+@[book "alg:lim-finset"]
+theorem limitFamiliesBook_spec {J : Type v} [SmallCategory J] [FinCategory J] [DecidableEq J]
+    (D : J ⥤ Type v) [∀ j, Fintype (D.obj j)] [∀ j, DecidableEq (D.obj j)] :
+    (∀ x, x ∈ limitFamiliesBook D ↔ x ∈ D.sections) ∧
+      Nonempty (limit D ≃ {x // x ∈ limitFamiliesBook D}) := by
+  have h : ∀ x, x ∈ limitFamiliesBook D ↔ x ∈ D.sections := fun x => by
+    simp only [limitFamiliesBook, Finset.mem_filter, Finset.mem_univ, true_and,
+      Functor.sections, Set.mem_ofPred_eq]
+  exact ⟨h, ⟨(Types.limitEquivSections D).trans (Equiv.subtypeEquivRight fun x => (h x).symm)⟩⟩
+
+/-- **Algorithm (check the property of a limit cone).** For each cone `q` over `D` with the
+apex `{0, ..., t - 1}`, count the maps `u` from the apex to `L` with `p_i ∘ u = q_i` for each
+object `i`, and report that `(L, p)` is not a limit if the count is not `1`.
+
+In Lean: the test for the cones with the one-point apex, which are the compatible families of
+`limitFamiliesBook D`. -/
+@[book "alg:lim-check"]
+def limitCheckBook {J : Type v} [SmallCategory J] [FinCategory J] [DecidableEq J]
+    (D : J ⥤ Type v) [∀ j, Fintype (D.obj j)] [∀ j, DecidableEq (D.obj j)] (c : Cone D)
+    [Fintype c.pt] : Bool :=
+  decide (∀ s ∈ limitFamiliesBook D,
+    (Finset.univ.filter fun x : c.pt => ∀ j, c.π.app j x = s j).card = 1)
+
+/-- The test is `true` exactly when the cone is a limit cone. -/
+@[book "alg:lim-check"]
+theorem limitCheckBook_spec {J : Type v} [SmallCategory J] [FinCategory J] [DecidableEq J]
+    (D : J ⥤ Type v) [∀ j, Fintype (D.obj j)] [∀ j, DecidableEq (D.obj j)] (c : Cone D)
+    [Fintype c.pt] : limitCheckBook D c = true ↔ Nonempty (IsLimit c) := by
+  rw [limitCheckBook, decide_eq_true_iff, Types.isLimit_iff]
+  refine forall_congr' fun s => imp_congr ((limitFamiliesBook_spec D).1 s) ?_
+  simp only [Finset.card_eq_one_iff_existsUnique, Finset.mem_filter, Finset.mem_univ, true_and]
+
+/-- The category of fields, as the full subcategory of the fields in `CommRingCat`. -/
+abbrev FieldsBook : Type 1 :=
+  ObjectProperty.FullSubcategory fun R : CommRingCat.{0} => IsField R
+
+/-- The field `𝔽₂ = ZMod 2` as an object of `FieldsBook`. -/
+def fieldF2Book : FieldsBook := ⟨CommRingCat.of (ZMod 2), Field.toIsField (ZMod 2)⟩
+
+/-- The field `𝔽₃ = ZMod 3` as an object of `FieldsBook`. -/
+def fieldF3Book : FieldsBook := ⟨CommRingCat.of (ZMod 3), Field.toIsField (ZMod 3)⟩
+
+/-- A ring map out of a field into a nontrivial ring sends only `0` to `0`. -/
+theorem eq_zero_of_map_eq_zero_book {K L : Type*} [CommRing K] [Semiring L] [Nontrivial L]
+    (hK : IsField K) (φ : K →+* L) {x : K} (hx : φ x = 0) : x = 0 := by
+  by_contra h
+  obtain ⟨b, hb⟩ := hK.mul_inv_cancel h
+  have := congrArg φ hb
+  rw [map_mul, hx, zero_mul, map_one] at this
+  exact zero_ne_one this
+
+/-- No field has ring maps to both `𝔽₂` and `𝔽₃`. -/
+theorem not_maps_to_two_three {K : Type*} [CommRing K] (hK : IsField K) (φ : K →+* ZMod 2)
+    (ψ : K →+* ZMod 3) : False := by
+  have h2 : (2 : K) = 0 := eq_zero_of_map_eq_zero_book hK φ (by rw [map_ofNat]; decide)
+  have h := congrArg ψ h2
+  rw [map_ofNat, map_zero] at h
+  exact absurd h (by decide)
+
+/-- No field has ring maps from both `𝔽₂` and `𝔽₃`. -/
+theorem not_maps_from_two_three {K : Type*} [CommRing K] (hK : IsField K) (φ : ZMod 2 →+* K)
+    (ψ : ZMod 3 →+* K) : False := by
+  have h2 : (2 : K) = 0 := by
+    rw [← map_ofNat φ 2, show (OfNat.ofNat 2 : ZMod 2) = 0 by decide, map_zero]
+  have h3 : (3 : K) = 0 := by
+    rw [← map_ofNat ψ 3, show (OfNat.ofNat 3 : ZMod 3) = 0 by decide, map_zero]
+  obtain ⟨x, y, hxy⟩ := hK.exists_pair_ne
+  have h1 : (1 : K) = 0 := by linear_combination h3 - h2
+  exact hxy (by rw [← mul_one x, ← mul_one y, h1, mul_zero, mul_zero])
+
+/-- **Fields have few limits.** The category of fields has no product of `𝔽₂` and `𝔽₃`, no
+coproduct of `𝔽₂` and `𝔽₃`, no initial object and no terminal object. -/
+@[book "prop:lim-fields"]
+theorem fields_few_limits :
+    ¬ HasBinaryProduct fieldF2Book fieldF3Book ∧ ¬ HasBinaryCoproduct fieldF2Book fieldF3Book ∧
+      ¬ HasInitial FieldsBook ∧ ¬ HasTerminal FieldsBook := by
+  refine ⟨fun _ => ?_, fun _ => ?_, fun _ => ?_, fun _ => ?_⟩
+  · exact not_maps_to_two_three (fieldF2Book ⨯ fieldF3Book).property
+      (prod.fst : _ ⟶ fieldF2Book).hom.hom (prod.snd : _ ⟶ fieldF3Book).hom.hom
+  · exact not_maps_from_two_three (fieldF2Book ⨿ fieldF3Book).property
+      (coprod.inl : fieldF2Book ⟶ _).hom.hom (coprod.inr : fieldF3Book ⟶ _).hom.hom
+  · exact not_maps_to_two_three (⊥_ FieldsBook).property
+      (initial.to fieldF2Book).hom.hom (initial.to fieldF3Book).hom.hom
+  · exact not_maps_from_two_three (⊤_ FieldsBook).property
+      (terminal.from fieldF2Book).hom.hom (terminal.from fieldF3Book).hom.hom
 
 end Math3.F6

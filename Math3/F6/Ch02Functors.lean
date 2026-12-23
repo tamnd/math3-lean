@@ -9,6 +9,7 @@ import Mathlib.CategoryTheory.NatIso
 import Mathlib.CategoryTheory.Yoneda
 import Mathlib.Algebra.Category.Grp.Basic
 import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Data.Fintype.Pi
 import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
@@ -351,5 +352,86 @@ theorem bifunctor {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   rw [← F.map_comp]
   congr 1
   ext <;> simp
+
+/-! ### Algorithms -/
+
+/-- **Algorithm (is a map of finite categories a functor?).** For each object `x` test
+`F(1_x) = 1_{F(x)}`, and for each composable pair test `F(g ∘ f) = F(g) ∘ F(f)`.
+
+In Lean: the Bool test of the two laws for a prefunctor `F : C ⥤q D` out of a finite category,
+Mathlib's `FinCategory`. The test that `F(f)` goes from `F(x)` to `F(y)` is done by the type of
+`F.map`. -/
+@[book "alg:fnt-check"]
+def functorCheckBook {C : Type v} [SmallCategory C] [FinCategory C] {D : Type u}
+    [Category.{v'} D] [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤q D) : Bool :=
+  decide ((∀ X : C, F.map (𝟙 X) = 𝟙 (F.obj X)) ∧
+    ∀ (X Y Z : C) (f : X ⟶ Y) (g : Y ⟶ Z), F.map (f ≫ g) = F.map f ≫ F.map g)
+
+/-- The test is `true` exactly when the prefunctor is the map of a functor `C ⥤ D`. -/
+@[book "alg:fnt-check"]
+theorem functorCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C] {D : Type u}
+    [Category.{v'} D] [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤q D) :
+    functorCheckBook F = true ↔ ∃ G : C ⥤ D, G.toPrefunctor = F := by
+  rw [functorCheckBook, decide_eq_true_iff]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨{ obj := F.obj, map := F.map, map_id := h1,
+             map_comp := fun f g => h2 _ _ _ f g }, rfl⟩
+  · rintro ⟨G, rfl⟩
+    exact ⟨G.map_id, fun _ _ _ f g => G.map_comp f g⟩
+
+/-- **Algorithm (is a functor faithful? is it full?).** For each pair of objects `x, y`, test
+whether two morphisms `x → y` have the same image, and whether the images fill
+`D(F(x), F(y))`.
+
+In Lean: the pair of Bool tests that each map `F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y)` is
+injective and that it is surjective, for finite categories with decidable equality of
+morphisms. -/
+@[book "alg:fnt-full-faithful"]
+def fullFaithfulCheckBook {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v'} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) : Bool × Bool :=
+  (decide (∀ X Y : C, Function.Injective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y))),
+    decide (∀ X Y : C, Function.Surjective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y))))
+
+/-- The first test is `true` exactly when `F` is faithful, and the second exactly when `F` is
+full. -/
+@[book "alg:fnt-full-faithful"]
+theorem fullFaithfulCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v'} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) :
+    ((fullFaithfulCheckBook F).1 = true ↔ F.Faithful) ∧
+      ((fullFaithfulCheckBook F).2 = true ↔ F.Full) := by
+  simp only [fullFaithfulCheckBook, decide_eq_true_iff]
+  exact ⟨⟨fun h => ⟨fun {X Y} => h X Y⟩, fun h _ _ => h.map_injective⟩,
+    ⟨fun h => ⟨fun {X Y} => h X Y⟩, fun h _ _ => h.map_surjective⟩⟩
+
+/-- **Algorithm (list the natural transformations from `F` to `G`).** For each choice of a
+component `a_x : F(x) → G(x)` for each object `x`, output `(a_x)` when
+`G(f) ∘ a_x = a_y ∘ F(f)` for each `f : x → y`.
+
+In Lean: the `Finset` of the families of components that pass the test, for a finite category
+`C` and finite hom-sets of `D` with decidable equality. -/
+@[book "alg:fnt-natural"]
+def natTransListBook {C : Type v} [SmallCategory C] [FinCategory C] [DecidableEq C] {D : Type u}
+    [Category.{v'} D] [∀ X Y : D, Fintype (X ⟶ Y)] [∀ X Y : D, DecidableEq (X ⟶ Y)]
+    (F G : C ⥤ D) : Finset (∀ X : C, F.obj X ⟶ G.obj X) :=
+  Finset.univ.filter fun a => ∀ (X Y : C) (f : X ⟶ Y), F.map f ≫ a Y = a X ≫ G.map f
+
+/-- The listed families are exactly the families of components of the natural transformations
+`F ⟶ G`, and a natural transformation is fixed by its components. -/
+@[book "alg:fnt-natural"]
+theorem natTransListBook_spec {C : Type v} [SmallCategory C] [FinCategory C] [DecidableEq C]
+    {D : Type u} [Category.{v'} D] [∀ X Y : D, Fintype (X ⟶ Y)] [∀ X Y : D, DecidableEq (X ⟶ Y)]
+    (F G : C ⥤ D) :
+    (∀ a, a ∈ natTransListBook F G ↔ ∃ τ : NatTrans F G, τ.app = a) ∧
+      Function.Injective (NatTrans.app : NatTrans F G → ∀ X, F.obj X ⟶ G.obj X) := by
+  refine ⟨fun a => ?_, fun _ _ h => NatTrans.ext h⟩
+  simp only [natTransListBook, Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · intro h
+    exact ⟨⟨a, fun X Y f => h X Y f⟩, rfl⟩
+  · rintro ⟨τ, rfl⟩ X Y f
+    exact τ.naturality f
 
 end Math3.F6

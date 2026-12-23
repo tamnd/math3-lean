@@ -8,6 +8,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.List.Sublists
 import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.Convert
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.SplitIfs
@@ -22,13 +23,14 @@ This module states and proves results of Chapter 8 of the volume D12.
 * Weighted interval scheduling and its recurrence
   `OPT(j) = max(OPT(j - 1), v_j + OPT(p(j)))`.
 * Longest common subsequences and the recurrence for their length.
+* Edit distance and its recurrence.
 * The knapsack problem and the recurrence of its table.
 * Pseudo-polynomial time.
 * Subwalks of shortest walks are shortest.
 
 Not stated here: the cost of memoization, the patience method for increasing subsequences,
-edit distance and its recurrence, matrix chains, optimal binary search trees, independent sets
-of a tree, and the algorithm of Bellman, Held and Karp.
+matrix chains, optimal binary search trees, independent sets of a tree, and the algorithm of
+Bellman, Held and Karp.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -280,6 +282,121 @@ theorem dyp_lcs (x y : List α) (a b : α) :
   rw [dypLcs_cons, dypLcs_reverse, h1, h2]
 
 end Lcs
+
+/-! ### Edit distance -/
+
+section EditDistance
+
+variable {α : Type*} [DecidableEq α]
+
+/-- `DypAlign x y c`: there is a sequence alignment of `x` and `y` of cost `c`. The alignment
+is read column by column from the left. A column `(a, -)` or `(-, b)` costs 1, and a column
+`(a, b)` costs 1 when `a ≠ b` and 0 when `a = b`. -/
+inductive DypAlign : List α → List α → ℕ → Prop
+  | nil : DypAlign [] [] 0
+  | del (a : α) {x y : List α} {c : ℕ} : DypAlign x y c → DypAlign (a :: x) y (c + 1)
+  | ins (b : α) {x y : List α} {c : ℕ} : DypAlign x y c → DypAlign x (b :: y) (c + 1)
+  | sub (a b : α) {x y : List α} {c : ℕ} :
+      DypAlign x y c → DypAlign (a :: x) (b :: y) (c + if a = b then 0 else 1)
+
+theorem dypAlign_exists : ∀ x y : List α, ∃ c, DypAlign x y c
+  | [], [] => ⟨0, .nil⟩
+  | [], b :: y => by
+    obtain ⟨c, h⟩ := dypAlign_exists [] y
+    exact ⟨c + 1, .ins b h⟩
+  | a :: x, y => by
+    obtain ⟨c, h⟩ := dypAlign_exists x y
+    exact ⟨c + 1, .del a h⟩
+
+/-- The *edit distance* `d(x, y)` of two words `x` and `y` is the least cost of an alignment
+of `x` and `y`.
+
+In Lean: an alignment of cost `c` is a proof of `DypAlign x y c`. -/
+@[book "def:dyp-edit-distance"]
+noncomputable def dypEdit (x y : List α) : ℕ := sInf {c | DypAlign x y c}
+
+theorem dypEdit_le {x y : List α} {c : ℕ} (h : DypAlign x y c) : dypEdit x y ≤ c :=
+  Nat.sInf_le h
+
+theorem dypEdit_spec (x y : List α) : DypAlign x y (dypEdit x y) :=
+  Nat.sInf_mem (s := {c | DypAlign x y c}) (dypAlign_exists x y)
+
+theorem DypAlign.append {x y x' y' : List α} {c c' : ℕ} (h : DypAlign x y c)
+    (h' : DypAlign x' y' c') : DypAlign (x ++ x') (y ++ y') (c + c') := by
+  induction h with
+  | nil => simpa using h'
+  | del a _ ih =>
+    rw [Nat.add_right_comm]
+    exact .del a ih
+  | ins b _ ih =>
+    rw [Nat.add_right_comm]
+    exact .ins b ih
+  | sub a b _ ih =>
+    rw [Nat.add_right_comm]
+    exact .sub a b ih
+
+theorem DypAlign.reverse {x y : List α} {c : ℕ} (h : DypAlign x y c) :
+    DypAlign x.reverse y.reverse c := by
+  induction h with
+  | nil => exact .nil
+  | del a _ ih => simpa using ih.append (.del a .nil)
+  | ins b _ ih => simpa using ih.append (.ins b .nil)
+  | sub a b _ ih => simpa using ih.append (.sub a b .nil)
+
+theorem dypEdit_reverse (x y : List α) : dypEdit x.reverse y.reverse = dypEdit x y :=
+  le_antisymm (dypEdit_le (dypEdit_spec x y).reverse)
+    (by simpa using dypEdit_le (dypEdit_spec x.reverse y.reverse).reverse)
+
+theorem dypAlign_nil_left : ∀ {y : List α} {c : ℕ}, DypAlign [] y c → c = y.length
+  | [], _, h => by
+    cases h
+    rfl
+  | b :: y, _, h => by
+    cases h with
+    | ins _ h => simp [dypAlign_nil_left h]
+
+theorem dypAlign_nil_right : ∀ {x : List α} {c : ℕ}, DypAlign x [] c → c = x.length
+  | [], _, h => by
+    cases h
+    rfl
+  | a :: x, _, h => by
+    cases h with
+    | del _ h => simp [dypAlign_nil_right h]
+
+/-- The recurrence for the edit distance, read from the left end of the words. -/
+theorem dypEdit_cons (a b : α) (x y : List α) :
+    dypEdit (a :: x) (b :: y) = min (dypEdit x (b :: y) + 1)
+      (min (dypEdit (a :: x) y + 1) (dypEdit x y + if a = b then 0 else 1)) := by
+  apply le_antisymm
+  · exact le_min (dypEdit_le (.del a (dypEdit_spec _ _)))
+      (le_min (dypEdit_le (.ins b (dypEdit_spec _ _))) (dypEdit_le (.sub a b (dypEdit_spec _ _))))
+  · have h := dypEdit_spec (a :: x) (b :: y)
+    generalize dypEdit (a :: x) (b :: y) = c at h
+    cases h with
+    | del _ h => exact min_le_of_left_le (Nat.add_le_add_right (dypEdit_le h) 1)
+    | ins _ h =>
+      exact min_le_of_right_le (min_le_of_left_le (Nat.add_le_add_right (dypEdit_le h) 1))
+    | sub _ _ h =>
+      exact min_le_of_right_le (min_le_of_right_le (Nat.add_le_add_right (dypEdit_le h) _))
+
+/-- Let `d(i, j) = d(x_{≤ i}, y_{≤ j})`. Then `d(i, 0) = i`, `d(0, j) = j`, and for
+`i, j ≥ 1`,
+`d(i, j) = min(d(i - 1, j) + 1, d(i, j - 1) + 1, d(i - 1, j - 1) + [x_i ≠ y_j])`,
+where `[x_i ≠ y_j]` is 1 if the letters differ and 0 if they are equal.
+
+In Lean: the prefixes `x_{≤ i}` and `y_{≤ j}` with `i, j ≥ 1` are the words `x ++ [a]` and
+`y ++ [b]`, so that `a` is `x_i` and `b` is `y_j`. -/
+@[book "thm:dyp-edit-distance"]
+theorem dyp_edit_distance (x y : List α) (a b : α) :
+    dypEdit x [] = x.length ∧ dypEdit [] y = y.length ∧
+      dypEdit (x ++ [a]) (y ++ [b]) = min (dypEdit x (y ++ [b]) + 1)
+        (min (dypEdit (x ++ [a]) y + 1) (dypEdit x y + if a = b then 0 else 1)) := by
+  refine ⟨dypAlign_nil_right (dypEdit_spec x []), dypAlign_nil_left (dypEdit_spec [] y), ?_⟩
+  rw [← dypEdit_reverse (x ++ [a]) (y ++ [b]), ← dypEdit_reverse x (y ++ [b]),
+    ← dypEdit_reverse (x ++ [a]) y, ← dypEdit_reverse x y]
+  simpa using dypEdit_cons a b x.reverse y.reverse
+
+end EditDistance
 
 /-! ### Knapsack -/
 
