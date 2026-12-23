@@ -275,6 +275,10 @@ import Math3.Solutions.G12.Ch05HaarMeasure
 import Math3.Solutions.G12.Ch06RepresentationsSU2
 import Math3.Solutions.G12.Ch07PeterWeyl
 import Math3.Solutions.G12.Ch08MaximalTori
+import Math3.Solutions.G12.Ch09WeylFormulas
+import Math3.Solutions.G12.Ch10Classification
+import Math3.Solutions.G12.Ch11NoncompactGroups
+import Math3.Solutions.G12.Ch12Lattices
 import Math3.Solutions.A10.Ch01ChainComplexes
 import Math3.Solutions.A10.Ch02LongExactSequences
 import Math3.Solutions.A10.Ch03Resolutions
