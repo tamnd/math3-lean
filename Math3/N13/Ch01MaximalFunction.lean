@@ -172,7 +172,7 @@ theorem hmx_besicovitch {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
         range q.c ⊆ ⋃ i, ⋃ j ∈ s i, Metric.ball (q.c j) (q.r j) :=
   ⟨Besicovitch.multiplicity E, Besicovitch.multiplicity_le,
     Besicovitch.exist_disjoint_covering_families (Besicovitch.one_lt_goodτ E)
-      Besicovitch.isEmpty_satelliteConfig_multiplicity q⟩
+      (Besicovitch.isEmpty_satelliteConfig_multiplicity E) q⟩
 
 /-- **Differentiation of Radon measures.** Let $\mu$ be a Radon measure on $\mathbb{R}^n$, and let
 $\nu$ be a Radon measure with the Lebesgue decomposition $\nu = f\mu + \nu_s$. Then for

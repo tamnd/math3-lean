@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -23,7 +24,7 @@ open Math3.Exercises.N13
 theorem blockSum_succ (a : ℕ → ℚ) (s m : ℕ) :
     blockSum a s (m + 1) = blockSum a s m + blockSum a (s + 2 ^ m) m := by
   have h : s + 2 ^ m + 2 ^ m = s + 2 ^ (m + 1) := by ring
-  have h2 : s + 2 ^ m ≤ s + 2 ^ (m + 1) := by rw [← h]; omega
+  have h2 : s + 2 ^ m ≤ s + 2 ^ (m + 1) := by rw [← h]; exact Nat.le_add_right _ _
   unfold blockSum
   rw [← Finset.sum_Ico_consecutive a (Nat.le_add_right s (2 ^ m)) h2, h]
 

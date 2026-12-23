@@ -66,7 +66,7 @@ In Lean: the predicate that `g` is a periodic conjugate function of `f`, on the 
 `AddCircle T` of any period `T > 0` (the book takes `T = 1`). -/
 @[book "def:hht-conjugate"]
 def IsPeriodicConjugate {T : ℝ} [Fact (0 < T)] (f g : AddCircle T → ℂ) : Prop :=
-  MemLp f 2 haarAddCircle ∧ MemLp g 2 haarAddCircle ∧
+  MemLp f 2 AddCircle.haarAddCircle ∧ MemLp g 2 AddCircle.haarAddCircle ∧
     ∀ k : ℤ, fourierCoeff g k = -Complex.I * (Int.sign k : ℂ) * fourierCoeff f k
 
 /-- **Discrete Hilbert transform.** Let $1 \le p < \infty$. The discrete Hilbert transform of
