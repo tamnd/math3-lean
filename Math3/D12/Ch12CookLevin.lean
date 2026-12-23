@@ -16,10 +16,11 @@ This module states and proves results of Chapter 12 of the volume D12.
 * CNF formulas, satisfiability, CNF-SAT and 3-SAT.
 * The tableau of a Turing machine and the windows of a tableau.
 * The graph of a formula, and the reduction from satisfiability to independent sets.
+* The "or" gadget of the reduction from 3-SAT to colourings.
 
 Not stated here: CNF-SAT is in NP, the windows fix the next row, the theorem of Cook and Levin,
-3-SAT is NP-complete, 2-SAT is in P, clique and vertex cover are NP-complete, the "or" gadget,
-colourings, detours and Hamiltonian cycles, the removal of directions, the travelling salesman
+3-SAT is NP-complete, 2-SAT is in P, clique and vertex cover are NP-complete, colourings,
+detours and Hamiltonian cycles, the removal of directions, the travelling salesman
 problem, subset sum, knapsack and partition.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
@@ -233,5 +234,60 @@ theorem ckl_independent_set (φ : CklCnf) :
         · rw [hw, hlit]
           exact Bool.false_ne_true
       simp [this]
+
+/-! ### The "or" gadget -/
+
+/-- The three colours, named after the vertices `T`, `F` and `B` of the palette. -/
+inductive CklColour
+  | T
+  | F
+  | B
+deriving DecidableEq
+
+/-- The vertices of the "or" gadget: the inputs `a` and `b`, and the triangle `p`, `q`, `r`
+with the output `r`. -/
+inductive CklOrVertex
+  | a
+  | b
+  | p
+  | q
+  | r
+deriving DecidableEq
+
+/-- A colouring `c` of the "or" gadget with the three colours: the ends of each of the edges
+`ap`, `bq`, `pq`, `qr` and `pr` get different colours. -/
+def CklOrProper (c : CklOrVertex → CklColour) : Prop :=
+  c .a ≠ c .p ∧ c .b ≠ c .q ∧ c .p ≠ c .q ∧ c .q ≠ c .r ∧ c .p ≠ c .r
+
+/-- Take a colouring with the three colours of `T`, `F` and `B`.
+
+1. If `a` and `b` both have the colour of `F`, then `r` has the colour of `F`.
+2. Let `a` and `b` have colours in `{T, F}`, and let at least one of them have the colour of
+   `T`. Then the colours of `a` and `b` extend to a colouring of the gadget in which `r` has
+   the colour of `T`.
+
+In Lean: the gadget has the vertices `CklOrVertex`, and `CklOrProper c` says that `c` is a
+colouring of it. -/
+@[book "lem:ckl-or-gadget"]
+theorem ckl_or_gadget :
+    (∀ c : CklOrVertex → CklColour, CklOrProper c → c .a = .F → c .b = .F → c .r = .F) ∧
+      ∀ ca cb : CklColour, ca ≠ .B → cb ≠ .B → (ca = .T ∨ cb = .T) →
+        ∃ c : CklOrVertex → CklColour, CklOrProper c ∧ c .a = ca ∧ c .b = cb ∧ c .r = .T := by
+  refine ⟨fun c ⟨h1, h2, h3, h4, h5⟩ ha hb => ?_, fun ca cb hca hcb h => ?_⟩
+  · rw [ha] at h1
+    rw [hb] at h2
+    revert h1 h2 h3 h4 h5
+    generalize c .p = x
+    generalize c .q = y
+    generalize c .r = z
+    cases x <;> cases y <;> cases z <;> decide
+  · refine ⟨fun v => match v with
+      | .a => ca
+      | .b => cb
+      | .p => if ca = .T then .F else .B
+      | .q => if ca = .T then .B else .F
+      | .r => .T, ?_, rfl, rfl, rfl⟩
+    unfold CklOrProper
+    cases ca <;> cases cb <;> first | decide | simp at hca hcb h
 
 end Math3.D12
