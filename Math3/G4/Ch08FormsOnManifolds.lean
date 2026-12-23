@@ -54,7 +54,7 @@ In Lean: a `k`-linear map on `V`, with the swap of the arguments `i` and `j` as 
 with `Equiv.swap i j`. -/
 @[book "def:dfm-alternating-tensor"]
 def IsAlternatingTensor {V : Type*} [AddCommGroup V] [Module ℝ V] {k : ℕ}
-    (α : MultilinearMap ℝ (fun _ : Fin k ↦ V) ℝ) : Prop :=
+    (α : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) : Prop :=
   ∀ (v : Fin k → V) (i j : Fin k), i ≠ j → α (v ∘ Equiv.swap i j) = -α v
 
 /-- **Alternating tensor.** The alternating $k$-tensors form a subspace $\Lambda^k(V^*)$ of
@@ -63,14 +63,15 @@ $T^k(V^*)$.
 In Lean: the submodule of the `k`-linear maps that satisfy `IsAlternatingTensor`. -/
 @[book "def:dfm-alternating-tensor"]
 def alternatingTensors (V : Type*) [AddCommGroup V] [Module ℝ V] (k : ℕ) :
-    Submodule ℝ (MultilinearMap ℝ (fun _ : Fin k ↦ V) ℝ) where
+    Submodule ℝ (MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) where
   carrier := {α | IsAlternatingTensor α}
   add_mem' {α β} (hα : IsAlternatingTensor α) (hβ : IsAlternatingTensor β) v i j hij := by
-    rw [MultilinearMap.add_apply, MultilinearMap.add_apply, hα v i j hij, hβ v i j hij, neg_add]
-  zero_mem' _ _ _ _ := by
-    rw [MultilinearMap.zero_apply, neg_zero]
+    change α (v ∘ Equiv.swap i j) + β (v ∘ Equiv.swap i j) = -(α v + β v)
+    rw [hα v i j hij, hβ v i j hij, neg_add]
+  zero_mem' _ _ _ _ := neg_zero.symm
   smul_mem' c {α} (hα : IsAlternatingTensor α) v i j hij := by
-    rw [MultilinearMap.smul_apply, MultilinearMap.smul_apply, hα v i j hij, smul_neg]
+    change c • α (v ∘ Equiv.swap i j) = -(c • α v)
+    rw [hα v i j hij, smul_neg]
 
 /-- **Interior product.** For $v \in V$ and $\alpha \in \Lambda^k(V^*)$ with $k \ge 1$, the
 interior product of $v$ and $\alpha$ is the alternating $(k - 1)$-tensor

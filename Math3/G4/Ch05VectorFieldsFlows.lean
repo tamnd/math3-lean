@@ -211,6 +211,8 @@ theorem bracket_jacobi [CompleteSpace E] [IsManifold I ∞ M]
   have h2 : minSmoothness ℝ 2 ≤ ∞ := by simp
   have : IsManifold I (minSmoothness ℝ 2) M := IsManifold.of_le h2
   have : IsManifold I (minSmoothness ℝ 3) M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold I (((⊤ : ℕ∞) : WithTop ℕ∞) + 1) M :=
+    IsManifold.of_le (n := ∞) ENat.coe_top_add_one.le
   have hXZ : ContMDiff I I.tangent ∞
       (fun q ↦ (⟨q, VectorField.mlieBracket I X Z q⟩ : TangentBundle I M)) := fun p ↦
     ContMDiffAt.mlieBracket_vectorField (m := ⊤) (n := ⊤) (ContMDiff.contMDiffAt hX)

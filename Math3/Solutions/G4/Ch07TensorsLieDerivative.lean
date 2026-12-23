@@ -25,23 +25,19 @@ theorem tlieLean : TlieLean := by
   intro B _ F _ _ E _ _ _ _ _ _ _ _ g
   refine ⟨{ inner := fun b ↦ (2 : ℝ) • g.inner b
             symm := fun b v w ↦ by
-              rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply,
-                ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, g.symm b v w]
+              change 2 * g.inner b v w = 2 * g.inner b w v
+              rw [g.symm b v w]
             pos := fun b v hv ↦ by
-              rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+              change 0 < 2 * g.inner b v v
               exact mul_pos two_pos (g.pos b v hv)
             continuousAt := fun b ↦ by
-              refine ((g.continuousAt b).const_mul (2 : ℝ)).congr
-                (Filter.Eventually.of_forall fun v ↦ ?_)
-              rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+              change ContinuousAt (fun v ↦ 2 * g.inner b v v) 0
+              exact (g.continuousAt b).const_mul 2
             isVonNBounded := fun b ↦ by
               refine (g.isVonNBounded b).subset fun v hv ↦ ?_
-              rw [Set.mem_ofPred_eq] at hv ⊢
-              rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply,
-                smul_eq_mul] at hv
+              change 2 * g.inner b v v < 1 at hv
+              change g.inner b v v < 1
               by_contra h
-              linarith [not_lt.mp h] }, fun b v w ↦ ?_⟩
-  change ((2 : ℝ) • g.inner b) v w = _
-  rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+              linarith [not_lt.mp h] }, fun b v w ↦ rfl⟩
 
 end Math3.Solutions.G4
