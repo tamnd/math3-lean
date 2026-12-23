@@ -6,6 +6,9 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G12 Chapter 10 in `Math3.G12`: simple compact Lie groups, through the Lie algebra of a Lie group in Mathlib, with 1 tie.
+- G12 Chapter 12 in `Math3.G12`: Dirichlet's theorem with the factor `1/√3`, from Hurwitz's theorem in Mathlib, with 1 tie.
+
 ## v0.2.28 (2026-12-24)
 
 ### Added
