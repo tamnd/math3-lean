@@ -1,0 +1,245 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import Mathlib.Geometry.Manifold.VectorBundle.Hom
+import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Math3.G4.Ch06VectorBundles
+
+/-!
+# G4 Manifolds, Chapter 7: Tensors and the Lie derivative
+
+This file states the chapter on covector fields, tensor fields and Riemannian metrics. It covers:
+
+* covector fields and their line integrals;
+* covariant tensor fields, smooth and symmetric ones;
+* Riemannian metrics and Riemannian manifolds;
+* the length of a piecewise smooth curve and the Riemannian distance;
+* isometries and local isometries;
+* the Riemannian gradient of a function.
+
+A covector at `p` is a continuous linear map `TangentSpace I p →L[ℝ] ℝ`, and the cotangent bundle
+is Mathlib's bundle of these maps, with the model fibre `E →L[ℝ] ℝ`.
+
+Not stated here: the angle form, the change of the components of a tensor, the induced metric,
+the round metric, the existence of Riemannian metrics, the distance as a metric for the topology,
+the gradient of the height function, the Lie derivative and its formulas, the Lie derivative of a
+vector field as the bracket, the product rule, the Lie derivative and `d`, the derivative along a
+flow, the invariance of a tensor under a flow, Killing fields and the Killing fields of the plane
+and of the sphere. The handbook gives the reasons.
+
+Each declaration that carries a statement of the book quotes it in its docstring and has the
+attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
+`Math3.Exercises.G4.Ch07TensorsLieDerivative`.
+-/
+
+namespace Math3.G4
+
+open Set Bundle
+open scoped Manifold ContDiff
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
+
+/-! ### Covector fields -/
+
+/-- **Covector field.** Let $M$ be a smooth manifold. A covector field on $M$ is a section
+$\omega$ of the cotangent bundle $T^*M$: it assigns to each point $p$ a covector
+$\omega_p \in T_p^*M$. It is a smooth covector field when $\omega \colon M \to T^*M$ is smooth.
+
+In Lean: `θ p` is a continuous linear map from `TangentSpace I p` to `ℝ`. The field is smooth when
+the map `p ↦ (p, θ p)` into Mathlib's bundle of these maps is smooth. -/
+@[book "def:tlie-covector-field"]
+def IsSmoothCovectorField (I : ModelWithCorners ℝ E H) [IsManifold I 1 M]
+    (θ : Π p : M, TangentSpace I p →L[ℝ] ℝ) : Prop :=
+  ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞ (fun p ↦ TotalSpace.mk' (E →L[ℝ] ℝ) p (θ p))
+
+/-- **Covector field.** The smooth covector fields on $M$ form a vector space
+$\mathfrak{X}^*(M)$.
+
+In Lean: Mathlib's type of the smooth sections of the cotangent bundle, with its structure of a
+vector space over `ℝ`. -/
+@[book "def:tlie-covector-field"]
+abbrev SmoothCovectorField (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I ∞ M] : Type _ :=
+  Cₛ^∞⟮I; E →L[ℝ] ℝ, fun p : M ↦ TangentSpace I p →L[ℝ] ℝ⟯
+
+/-- **Line integral of a covector field.** Let $\omega$ be a smooth covector field on $M$, and let
+$\gamma \colon [a, b] \to M$ be piecewise smooth with the partition $t_0 < \dots < t_k$. The line
+integral of $\omega$ along $\gamma$ is
+$\int_\gamma \omega = \sum_{m=1}^k \int_{t_{m-1}}^{t_m} \omega_{\gamma(t)}(\gamma'(t)) \, dt$.
+
+In Lean: one integral over `[a, b]`, with the velocity `mfderiv 𝓘(ℝ, ℝ) I γ t 1`. At the finitely
+many corners of `γ` the derivative does not exist and Mathlib's `mfderiv` is `0`. These points do
+not change the integral, so it is the sum of the integrals over the pieces. -/
+@[book "def:tlie-line-integral"]
+noncomputable def lineIntegral (I : ModelWithCorners ℝ E H)
+    (θ : Π p : M, TangentSpace I p →L[ℝ] ℝ) (γ : ℝ → M) (a b : ℝ) : ℝ :=
+  ∫ t in a..b, θ (γ t) (mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ))
+
+/-! ### Tensor fields -/
+
+/-- **Tensor field.** A covariant tensor field of order $k$ on $M$ is a section $A$ of
+$T^kT^*M$: it assigns to each point $p$ a $k$-tensor $A_p$ on $T_pM$.
+
+In Lean: `A p` is a continuous `k`-linear map from `TangentSpace I p` to `ℝ`. -/
+@[book "def:tlie-tensor-field"]
+abbrev TensorField (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] (k : ℕ) : Type _ :=
+  Π p : M, ContinuousMultilinearMap ℝ (fun _ : Fin k ↦ TangentSpace I p) ℝ
+
+/-- **Tensor field.** A tensor field $A$ is smooth when it is smooth as a map
+$M \to T^kT^*M$.
+
+In Lean: the test by vector fields. For all smooth vector fields `X₁, …, X_k` the function
+`p ↦ A_p (X₁ p, …, X_k p)` is smooth.
+
+Partial: The equivalence of this test with the smoothness of `A` as a map into the bundle
+`T^k T^*M` is not proved here, since Mathlib has no bundle of `k`-linear maps. -/
+@[book "def:tlie-tensor-field"]
+def TensorField.IsSmooth [IsManifold I 1 M] {k : ℕ} (A : TensorField I M k) : Prop :=
+  ∀ X : Fin k → Π p : M, TangentSpace I p, (∀ i, IsSmoothVectorField I (X i)) →
+    ContMDiff I 𝓘(ℝ, ℝ) ∞ (fun p ↦ A p (fun i ↦ X i p))
+
+/-- **Tensor field.** A tensor field $A$ is symmetric when each $A_p$ is symmetric. -/
+@[book "def:tlie-tensor-field"]
+def TensorField.IsSymmetric {k : ℕ} (A : TensorField I M k) : Prop :=
+  ∀ (p : M) (v : Fin k → TangentSpace I p) (σ : Equiv.Perm (Fin k)), A p (v ∘ σ) = A p v
+
+/-! ### Riemannian metrics -/
+
+/-- **Riemannian metric.** A Riemannian metric on a smooth manifold $M$ is a smooth symmetric
+covariant $2$-tensor field $g$ on $M$ that is positive definite at each point: $g_p(v, v) > 0$ for
+each $p \in M$ and each $v \ne 0$ in $T_pM$.
+
+In Lean: `inner p` is a continuous bilinear form on `TangentSpace I p`, and the map
+`p ↦ (p, inner p)` into Mathlib's bundle of these forms is smooth. Mathlib's
+`ContMDiffRiemannianMetric` has the same fields and one more, `isVonNBounded`, which asks that the
+inner product gives the topology of the fibre; it holds by itself in finite dimension. -/
+@[book "def:tlie-riemannian-metric"]
+structure RiemannianMetricOn (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I ∞ M] where
+  /-- The inner product on the tangent space at `p`. -/
+  inner (p : M) : TangentSpace I p →L[ℝ] TangentSpace I p →L[ℝ] ℝ
+  /-- The inner product is symmetric. -/
+  symm (p : M) (v w : TangentSpace I p) : inner p v w = inner p w v
+  /-- The inner product is positive definite. -/
+  pos (p : M) (v : TangentSpace I p) (hv : v ≠ 0) : 0 < inner p v v
+  /-- The inner product depends smoothly on the point. -/
+  contMDiff : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+    (fun p ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ) p (inner p))
+
+/-- **Riemannian manifold.** A Riemannian manifold is a pair $(M, g)$ of a smooth manifold $M$ and
+a Riemannian metric $g$ on $M$.
+
+In Lean: the structure of a Riemannian manifold on the type `M`, with the proof that `M` is a
+smooth manifold and the metric `g`. -/
+@[book "def:tlie-riemannian-manifold"]
+structure RiemannianManifold (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I ∞ M] where
+  /-- `M` is a smooth manifold. -/
+  isSmoothManifold : IsSmoothManifold I M
+  /-- The Riemannian metric. -/
+  metric : RiemannianMetricOn I M
+
+/-! ### Length and distance -/
+
+/-- **Length of a curve.** Let $(M, g)$ be a Riemannian manifold, and let
+$\gamma \colon [a, b] \to M$ be piecewise smooth. Its length is
+$L_g(\gamma) = \int_a^b \lvert \gamma'(t) \rvert_g \, dt$, the sum of the integrals over the
+intervals of a partition on which $\gamma$ is smooth.
+
+In Lean: one integral over `[a, b]` of the norm `√(g(γ'(t), γ'(t)))`. At the finitely many corners
+of `γ` the derivative `mfderiv` is `0`, which does not change the integral. Mathlib's
+`Manifold.pathELength` is the same integral for a norm on the tangent spaces. -/
+@[book "def:tlie-length"]
+noncomputable def curveLength [IsManifold I ∞ M] (g : RiemannianMetricOn I M) (γ : ℝ → M)
+    (a b : ℝ) : ℝ :=
+  ∫ t in a..b, Real.sqrt (g.inner (γ t) (mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ))
+    (mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ)))
+
+/-- A piecewise smooth curve on `[a, b]`: it is continuous, and smooth on each interval of a finite
+partition of `[a, b]`. -/
+def IsPiecewiseSmoothCurve (I : ModelWithCorners ℝ E H) (γ : ℝ → M) (a b : ℝ) : Prop :=
+  a ≤ b ∧ ContinuousOn γ (Icc a b) ∧ ∃ (n : ℕ) (t : Fin (n + 1) → ℝ), Monotone t ∧ t 0 = a ∧
+    t (Fin.last n) = b ∧ ∀ i : Fin n, ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ (Icc (t i.castSucc) (t i.succ))
+
+/-- **Riemannian distance.** Let $(M, g)$ be a connected Riemannian manifold. The Riemannian
+distance of $p, q \in M$ is
+$d_g(p, q) = \inf \{ L_g(\gamma) : \gamma \text{ is a piecewise smooth curve from } p
+\text{ to } q \}$.
+
+In Lean: the infimum of the set of these lengths in `ℝ`. Mathlib's `Manifold.riemannianEDist` is
+an infimum over the `C^1` paths. -/
+@[book "def:tlie-riemannian-distance"]
+noncomputable def riemannianDistance [IsManifold I ∞ M] (g : RiemannianMetricOn I M) (p q : M) :
+    ℝ :=
+  sInf {L | ∃ (γ : ℝ → M) (a b : ℝ), IsPiecewiseSmoothCurve I γ a b ∧ γ a = p ∧ γ b = q ∧
+    L = curveLength g γ a b}
+
+/-! ### Isometries and the gradient -/
+
+/-- **Isometry.** Let $(M, g)$ and $(N, h)$ be Riemannian manifolds. An isometry is a
+diffeomorphism $F \colon M \to N$ with $F^*h = g$, so that
+$\langle dF_p v, dF_p w \rangle_h = \langle v, w \rangle_g$ for all $p$ and all
+$v, w \in T_pM$.
+
+In Lean: the second form, for a Mathlib diffeomorphism `F : M ≃ₘ^∞⟮I, I'⟯ M'`. -/
+@[book "def:tlie-isometry"]
+def IsRiemannianIsometry [IsManifold I ∞ M] [IsManifold I' ∞ M'] (g : RiemannianMetricOn I M)
+    (h : RiemannianMetricOn I' M') (F : M ≃ₘ^∞⟮I, I'⟯ M') : Prop :=
+  ∀ (p : M) (v w : TangentSpace I p),
+    h.inner (F p) (mfderiv I I' F p v) (mfderiv I I' F p w) = g.inner p v w
+
+/-- **Isometry.** A local diffeomorphism with $F^*h = g$ is a local isometry.
+
+In Lean: Mathlib's `IsLocalDiffeomorph I I' ∞ F`. -/
+@[book "def:tlie-isometry"]
+def IsLocalIsometry [IsManifold I ∞ M] [IsManifold I' ∞ M'] (g : RiemannianMetricOn I M)
+    (h : RiemannianMetricOn I' M') (F : M → M') : Prop :=
+  IsLocalDiffeomorph I I' ∞ F ∧ ∀ (p : M) (v w : TangentSpace I p),
+    h.inner (F p) (mfderiv I I' F p v) (mfderiv I I' F p w) = g.inner p v w
+
+/-- The metric at `p` as a bilinear form on the tangent space. -/
+noncomputable def RiemannianMetricOn.bilin [IsManifold I ∞ M] (g : RiemannianMetricOn I M) (p : M) :
+    LinearMap.BilinForm ℝ (TangentSpace I p) :=
+  (ContinuousLinearMap.coeLM ℝ).comp (g.inner p).toLinearMap
+
+/-- The metric at `p` is nondegenerate. -/
+theorem RiemannianMetricOn.bilin_nondegenerate [IsManifold I ∞ M] (g : RiemannianMetricOn I M)
+    (p : M) : (g.bilin p).Nondegenerate := by
+  refine ⟨fun x hx ↦ ?_, fun y hy ↦ ?_⟩
+  · by_contra h
+    exact (g.pos p x h).ne' (hx x)
+  · by_contra h
+    exact (g.pos p y h).ne' (hy y)
+
+/-- **Gradient.** Let $(M, g)$ be a Riemannian manifold and $f \in C^\infty(M)$. The Riemannian
+gradient of $f$ is the smooth vector field $\operatorname{grad} f = (df)^\sharp$. So at each point
+$p$, $\langle \operatorname{grad} f(p), v \rangle_g = df_p(v) = v f$ for all $v \in T_pM$.
+
+In Lean: the map `♯` at `p` is the inverse of the map from `T_pM` to its dual given by the
+nondegenerate form `g_p`, Mathlib's `LinearMap.BilinForm.toDual`. The equation is
+`gradient_inner`.
+
+Partial: The smoothness of the vector field `grad f` is not proved here. -/
+@[book "def:tlie-gradient"]
+noncomputable def gradient [FiniteDimensional ℝ E] [IsManifold I ∞ M] (g : RiemannianMetricOn I M)
+    (f : M → ℝ) : Π p : M, TangentSpace I p :=
+  fun p ↦
+    let _ : FiniteDimensional ℝ (TangentSpace I p) := inferInstanceAs (FiniteDimensional ℝ E)
+    ((g.bilin p).toDual (g.bilin_nondegenerate p)).symm
+      ((mfderiv I 𝓘(ℝ, ℝ) f p).toLinearMap : Module.Dual ℝ (TangentSpace I p))
+
+/-- The gradient satisfies `⟨grad f(p), v⟩_g = df_p(v)`. -/
+theorem gradient_inner [FiniteDimensional ℝ E] [IsManifold I ∞ M] (g : RiemannianMetricOn I M)
+    (f : M → ℝ) (p : M) (v : TangentSpace I p) :
+    g.inner p (gradient g f p) v = mfderiv I 𝓘(ℝ, ℝ) f p v :=
+  LinearMap.BilinForm.apply_toDual_symm_apply (B := g.bilin p) _ v
+
+end Math3.G4

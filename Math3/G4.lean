@@ -7,6 +7,10 @@ import Math3.G4.Ch01SmoothManifolds
 import Math3.G4.Ch02TangentSpaces
 import Math3.G4.Ch03SubmersionsImmersions
 import Math3.G4.Ch04PartitionsWhitney
+import Math3.G4.Ch05VectorFieldsFlows
+import Math3.G4.Ch06VectorBundles
+import Math3.G4.Ch07TensorsLieDerivative
+import Math3.G4.Ch08FormsOnManifolds
 
 /-!
 # G4 Manifolds
