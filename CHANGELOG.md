@@ -19,6 +19,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - T5 Chapter 11 in `Math3.T5`: isotropic forms, the Hilbert symbol and the Hasse invariant, with 3 ties.
 - T5 Chapter 12 in `Math3.T5`: the numbers `8b + 7` that are not sums of three squares, with 1 tie.
 - T5 exercises in `Math3.Exercises.T5` and `Math3.Solutions.T5`: the 12 Lean exercises of Chapters 1 to 12 (`exr:labs-lean`, `exr:lcmp-lean`, `exr:lhen-lean-simple-root`, `exr:lcdv-lean-dvr`, `exr:lext-lean-spectral`, `exr:lunr-lean-cube-roots`, `exr:lrmg-lean-inertia`, `exr:ldif-lean-gaussian`, `exr:lwit-lean`, `exr:lpos-lean`, `exr:lqfm-lean-three-squares`, `exr:lhmk-lean`), each with a solution.
+- The library `A6` (A6 Modules), with its root `Math3.A6`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A6 Chapters 1 to 4 in `Math3.A6`: left and right modules and bimodules, the opposite ring, group algebras and group actions, quiver representations and the two vertex quiver, the Weyl algebra and its lack of finite dimensional modules, endomorphism rings and matrices, summands and idempotents, the invariant basis number, chain complexes, the snake lemma and the long exact sequence, the five and short five lemmas, extensions, the index of an endomorphism, projective and stably free modules, their equivalent forms and idempotents, the trace and the rank, summands from the Chinese remainder theorem, projective resolutions, the primary splitting over a PID, the Hermite form, integer systems, linear recurrences, chip firing and the critical group, and the ideal `(x, y)`, which is not free.
 - G2 Chapter 11 in `Math3.G2`: the distance in the half-plane, tied to Mathlib's `UpperHalfPlane.cosh_dist`.
 
 ## v0.2.27 (2026-12-23)
