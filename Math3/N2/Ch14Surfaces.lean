@@ -284,10 +284,11 @@ theorem schwarz_lantern {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) :
     ring
   have hsq : √(1 + (n : ℝ) ^ 2 * (1 - cos (π / m)) ^ 2) =
       n * √((1 - cos (π / m)) ^ 2 + 1 / (n : ℝ) ^ 2) := by
-    rw [← Real.sqrt_sq hn0.le, ← Real.sqrt_mul (sq_nonneg _)]
-    congr 1
-    field_simp
-    ring
+    have h : (1 : ℝ) + n ^ 2 * (1 - cos (π / m)) ^ 2 =
+        n ^ 2 * ((1 - cos (π / m)) ^ 2 + 1 / (n : ℝ) ^ 2) := by
+      rw [mul_add, mul_one_div_cancel (pow_ne_zero 2 hn0.ne')]
+      ring
+    rw [h, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hn0.le]
   rw [hsum, hsq, hT]
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   ring
@@ -439,12 +440,10 @@ theorem surfMobius_normal (u : ℝ) : surfNormal surfMobius (u, 0) = surfMobiusN
     (surf_hasDerivAt_u hd).unique (surf_hasDerivAt_vec
       (by simpa using (hasDerivAt_cos u).const_mul 2)
       (by simpa using (hasDerivAt_sin u).const_mul 2) (by simpa using hasDerivAt_const u (0 : ℝ)))
+  have d1 := ((hasDerivAt_id' (0 : ℝ)).mul_const (cos (u / 2))).const_add 2
   have e2 : surfRv surfMobius (u, 0) = ![cos (u / 2) * cos u, cos (u / 2) * sin u, sin (u / 2)] :=
     (surf_hasDerivAt_v hd).unique (surf_hasDerivAt_vec
-      (by simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (cos (u / 2))).const_add 2).mul_const
-        (cos u))
-      (by simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (cos (u / 2))).const_add 2).mul_const
-        (sin u))
+      (by simpa using d1.mul_const (cos u)) (by simpa using d1.mul_const (sin u))
       (by simpa using (hasDerivAt_id' (0 : ℝ)).mul_const (sin (u / 2))))
   rw [surfNormal, e1, e2, cross_apply, surfMobiusN]
   ext i
@@ -472,7 +471,7 @@ In Lean: no map `n` is an orientation of the patch `surfMobius` on this rectangl
 theorem mobius_not_orientable :
     ¬ ∃ n, SurfOrientation (Icc 0 (2 * π) ×ˢ Icc (-(1 / 2)) (1 / 2)) surfMobius n := by
   rintro ⟨n, hcont, hn⟩
-  set g : ℝ → ℝ := fun u => n (surfMobius (u, 0)) ⬝ᵥ surfMobiusN u with hg
+  obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ, g = fun u => n (surfMobius (u, 0)) ⬝ᵥ surfMobiusN u := ⟨_, rfl⟩
   have hc : Continuous fun u : ℝ => surfMobius (u, 0) :=
     continuous_pi fun i => by
       fin_cases i <;>
@@ -486,17 +485,24 @@ theorem mobius_not_orientable :
   have hnc : ContinuousOn (fun u => n (surfMobius (u, 0))) (Icc 0 (2 * π)) :=
     hcont.comp hc.continuousOn fun u hu => ⟨(u, 0), ⟨hu, by norm_num, by norm_num⟩, rfl⟩
   have hgc : ContinuousOn g (Icc 0 (2 * π)) := by
-    simp only [hg, dotProduct]
-    exact continuousOn_finset_sum _ fun i _ =>
+    have hi : ∀ i : Fin 3, ContinuousOn (fun u => n (surfMobius (u, 0)) i * surfMobiusN u i)
+        (Icc 0 (2 * π)) := fun i =>
       ((continuous_apply i).comp_continuousOn hnc).mul ((continuous_apply i).comp hN).continuousOn
+    have h : g = fun u => n (surfMobius (u, 0)) 0 * surfMobiusN u 0 +
+        n (surfMobius (u, 0)) 1 * surfMobiusN u 1 + n (surfMobius (u, 0)) 2 * surfMobiusN u 2 := by
+      rw [hg]
+      funext u
+      exact vec3_dotProduct _ _
+    rw [h]
+    exact ((hi 0).add (hi 1)).add (hi 2)
   have hsq : EqOn (fun u => g u ^ 2) (fun _ => 4) (Icc 0 (2 * π)) := by
     refine EqOn.of_subset_closure (s := Ioo 0 (2 * π)) (fun u hu => ?_) (hgc.pow 2)
-      continuousOn_const Ioo_subset_Icc_self (closure_Ioo (by positivity)).le
+      continuousOn_const Ioo_subset_Icc_self (closure_Ioo two_pi_pos.ne).ge
     have hin : (u, (0 : ℝ)) ∈ interior (Icc 0 (2 * π) ×ˢ Icc (-(1 / 2) : ℝ) (1 / 2)) := by
       rw [interior_prod_eq, interior_Icc, interior_Icc]
       exact ⟨hu, by norm_num, by norm_num⟩
     obtain ⟨h1, h2, h3⟩ := hn _ hin
-    change (n (surfMobius (u, 0)) ⬝ᵥ surfMobiusN u) ^ 2 = 4
+    simp only [hg]
     rw [← surfMobius_normal, surfNormal, surf_dot_cross_sq h1 h2 h3, ← surfNormal,
       surfMobius_normal, surfMobiusN_dot]
   have hp : surfMobius (2 * π, 0) = surfMobius (0, 0) := by simp [surfMobius]
@@ -513,7 +519,8 @@ theorem mobius_not_orientable :
     rw [hg2]
     constructor <;> nlinarith)
   have hgu : g u ^ 2 = 4 := hsq hu
-  rcases mul_eq_zero.1 hu0 with h | h
+  have hu1 : g u * g 0 = 0 := hu0
+  rcases mul_eq_zero.1 hu1 with h | h
   · rw [h] at hgu
     norm_num at hgu
   · rw [h] at hg0
