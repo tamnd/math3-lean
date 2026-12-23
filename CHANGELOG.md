@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - C1 Chapters 1, 3, 4 and 5 in `Math3.C1`: more ties, on the cancellation factor and the stable formula for the roots of a quadratic, the barycentric weights of equispaced points, the near-best interpolant in the Chebyshev points, the trigonometric interpolant, spectral derivatives, zero padding and the Chebyshev points as a cosine transform.
+- C1 Chapters 7, 8, 11 and 12 in `Math3.C1`: more ties, on growth under partial pivoting, the Thomas algorithm, the eigenvectors and eigenvalues of the discrete Laplacian, the consistency conditions of a multistep method, and the explicit Runge-Kutta methods, which are not A-stable.
 
 ## v0.2.26 (2026-12-23)
 

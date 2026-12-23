@@ -3,9 +3,14 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Fintype.Order
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
 import Math3.Core
 
 /-!
@@ -16,13 +21,16 @@ substitution, counts the flops of elimination and of a solve, defines the pivot 
 iterative refinement with its convergence, band matrices, strictly diagonally dominant matrices
 with one step of elimination on them, and fill-in.
 
+Growth under partial pivoting `prop:dls-growth-bound` is stated for a matrix whose rows are in
+the order that partial pivoting chooses, and the matrix `W_n` that attains the bound is not
+stated. Of the Thomas algorithm `prop:dls-thomas` the solution is stated, and the count of
+`8n - 7` flops is not.
+
 These statements are not stated here: the backward error of a triangular solve
-`thm:dls-triangular-backward`, growth under partial pivoting `prop:dls-growth-bound`, the
-backward error of Gaussian elimination `thm:dls-wilkinson` and `cor:dls-normwise`, the LU
-factors of a band matrix `prop:dls-band-lu`, the backward error of Cholesky
-`thm:dls-cholesky-stable`, the Thomas algorithm `prop:dls-thomas`, elimination on the graph
-`prop:dls-graph-elimination`, and the condition of the normal equations
-`prop:dls-normal-equations-condition`.
+`thm:dls-triangular-backward`, the backward error of Gaussian elimination `thm:dls-wilkinson`
+and `cor:dls-normwise`, the LU factors of a band matrix `prop:dls-band-lu`, the backward error
+of Cholesky `thm:dls-cholesky-stable`, elimination on the graph `prop:dls-graph-elimination`,
+and the condition of the normal equations `prop:dls-normal-equations-condition`.
 -/
 
 namespace Math3.C1
@@ -135,6 +143,70 @@ elimination over the largest entry of `A`. -/
 @[book "def:dls-growth-factor"]
 noncomputable def dlsGrowthFactor {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (⨆ (k : Fin n) (i : Fin n) (j : Fin n), |dlsElim A k i j|) / ⨆ (i : Fin n) (j : Fin n), |A i j|
+
+/-- Partial pivoting asks for no row exchange: at every step `k` of elimination the pivot is an
+entry of largest size in its column, on and below the diagonal. A matrix whose rows are first
+put in the order that partial pivoting chooses has this property. -/
+def DlsPivoted {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∀ (k : ℕ) (h : k < n) (i : Fin n), k < (i : ℕ) →
+    |dlsElim A k i ⟨k, h⟩| ≤ |dlsElim A k ⟨k, h⟩ ⟨k, h⟩|
+
+/-- Under partial pivoting every step of elimination at most doubles the largest entry. -/
+theorem dlsElim_abs_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : DlsPivoted A) {M : ℝ}
+    (hMA : ∀ i j, |A i j| ≤ M) (hM : 0 ≤ M) (m : ℕ) (i j : Fin n) :
+    |dlsElim A m i j| ≤ 2 ^ m * M := by
+  induction m generalizing i j with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact hMA i j
+  | succ m ih =>
+    have hm2 : 2 ^ m * M ≤ 2 ^ (m + 1) * M := by
+      rw [pow_succ]
+      nlinarith [pow_pos (two_pos : (0 : ℝ) < 2) m]
+    rw [dlsElim]
+    split_ifs with h
+    · simp only [dlsElimStep]
+      split_ifs with hk
+      · have hl : |dlsElim A m i ⟨m, h⟩ / dlsElim A m ⟨m, h⟩ ⟨m, h⟩| ≤ 1 := by
+          rw [abs_div]
+          rcases eq_or_ne (dlsElim A m ⟨m, h⟩ ⟨m, h⟩) 0 with h0 | h0
+          · rw [h0, abs_zero, div_zero]
+            exact zero_le_one
+          · exact (div_le_one (abs_pos.2 h0)).2 (hA m h i hk)
+        have h1 := ih i j
+        have h2 : |dlsElim A m i ⟨m, h⟩ / dlsElim A m ⟨m, h⟩ ⟨m, h⟩ * dlsElim A m ⟨m, h⟩ j| ≤
+            2 ^ m * M := by
+          rw [abs_mul]
+          exact (mul_le_of_le_one_left (abs_nonneg _) hl).trans (ih _ j)
+        rw [pow_succ]
+        rw [abs_le] at h1 h2 ⊢
+        constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+      · exact (ih i j).trans hm2
+    · exact (ih i j).trans hm2
+
+/-- Growth under partial pivoting (`prop:dls-growth-bound`): elimination with partial pivoting
+on an `n × n` matrix has the growth factor `ρ_n ≤ 2^{n-1}`. The matrix is taken with its rows
+in the order that partial pivoting chooses (`DlsPivoted`). -/
+@[book "prop:dls-growth-bound"]
+theorem dls_growth_bound {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : DlsPivoted A) :
+    dlsGrowthFactor A ≤ 2 ^ (n - 1) := by
+  have hM : 0 ≤ ⨆ (i : Fin n) (j : Fin n), |A i j| :=
+    Real.iSup_nonneg fun i => Real.iSup_nonneg fun _ => abs_nonneg _
+  have hMA : ∀ i j, |A i j| ≤ ⨆ (i : Fin n) (j : Fin n), |A i j| := fun i j =>
+    (le_ciSup (Finite.bddAbove_range (fun j => |A i j|)) j).trans
+      (le_ciSup (Finite.bddAbove_range (fun i => ⨆ j, |A i j|)) i)
+  have hP : (0 : ℝ) ≤ 2 ^ (n - 1) * ⨆ (i : Fin n) (j : Fin n), |A i j| :=
+    mul_nonneg (by positivity) hM
+  rcases hM.eq_or_lt with h0 | hpos
+  · rw [dlsGrowthFactor, ← h0, div_zero]
+    positivity
+  · rw [dlsGrowthFactor, div_le_iff₀ hpos]
+    refine Real.iSup_le (fun k => Real.iSup_le (fun i => Real.iSup_le (fun j => ?_) hP) hP) hP
+    have hk : (k : ℕ) ≤ n - 1 := by
+      have := k.isLt
+      omega
+    exact (dlsElim_abs_le hA hMA hM k i j).trans
+      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ one_le_two hk) hM)
 
 /-! ### Iterative refinement -/
 
@@ -302,6 +374,78 @@ theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1))
           rw [sum_add_distrib, mul_sum]
       _ ≤ ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0| := by linarith [hrR i]
       _ = ∑ j, |A i.succ j| := by rw [Fin.sum_univ_succ]; ring
+
+/-- The tridiagonal matrix with the subdiagonal `a`, the diagonal `b` and the superdiagonal
+`c`: its row `i` is `a_i x_{i-1} + b_i x_i + c_i x_{i+1}`. The indices start at `0`. -/
+def dlsTridiagMatrix (n : ℕ) (a b c : ℕ → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if (j : ℕ) = i then b i else if (j : ℕ) + 1 = i then a i else
+    if (j : ℕ) = (i : ℕ) + 1 then c i else 0
+
+/-- The pivots `u_0 = b_0`, `u_i = b_i - m_i c_{i-1}` of the Thomas algorithm, with the
+multipliers `m_i = a_i / u_{i-1}`. -/
+noncomputable def dlsThomasU (a b c : ℕ → ℝ) : ℕ → ℝ
+  | 0 => b 0
+  | i + 1 => b (i + 1) - a (i + 1) / dlsThomasU a b c i * c i
+
+/-- The forward sweep `y_0 = d_0`, `y_i = d_i - m_i y_{i-1}` of the Thomas algorithm. -/
+noncomputable def dlsThomasY (a b c d : ℕ → ℝ) : ℕ → ℝ
+  | 0 => d 0
+  | i + 1 => d (i + 1) - a (i + 1) / dlsThomasU a b c i * dlsThomasY a b c d i
+
+/-- A sum over `Fin n` of a term that is zero except at one index. -/
+theorem dls_sum_fin_ite (n a : ℕ) (f : ℕ → ℝ) :
+    ∑ j : Fin n, (if (j : ℕ) = a then f j else 0) = if a < n then f a else 0 := by
+  rw [Fin.sum_univ_eq_sum_range (fun j => if j = a then f j else 0) n, sum_ite_eq']
+  simp only [mem_range]
+
+/-- The Thomas algorithm (`prop:dls-thomas`): if the pivots `u_i` are not zero, the vector `x`
+of the back sweep `x_{n-1} = y_{n-1} / u_{n-1}`, `x_i = (y_i - c_i x_{i+1}) / u_i` solves the
+tridiagonal system `A x = d`. -/
+@[book "prop:dls-thomas"]
+theorem dls_thomas {n : ℕ} {a b c d x : ℕ → ℝ} (hu : ∀ i < n, dlsThomasU a b c i ≠ 0)
+    (hlast : x (n - 1) = dlsThomasY a b c d (n - 1) / dlsThomasU a b c (n - 1))
+    (hback : ∀ i, i + 1 < n →
+      x i = (dlsThomasY a b c d i - c i * x (i + 1)) / dlsThomasU a b c i) :
+    (dlsTridiagMatrix n a b c *ᵥ fun j : Fin n => x j) = fun i : Fin n => d i := by
+  have key : ∀ i, i < n → dlsThomasU a b c i * x i +
+      (if i + 1 < n then c i * x (i + 1) else 0) = dlsThomasY a b c d i := by
+    intro i hi
+    split_ifs with h
+    · rw [hback i h, mul_div_assoc', mul_div_cancel_left₀ _ (hu i hi)]
+      ring
+    · have e : i = n - 1 := by omega
+      rw [add_zero, e, hlast, mul_div_assoc', mul_div_cancel_left₀ _ (hu (n - 1) (by omega))]
+  funext i
+  obtain ⟨i, hi⟩ := i
+  have hrow : ∀ j : Fin n, dlsTridiagMatrix n a b c ⟨i, hi⟩ j * x j =
+      (if (j : ℕ) = i then b i * x j else 0) + (if (j : ℕ) + 1 = i then a i * x j else 0) +
+        (if (j : ℕ) = i + 1 then c i * x j else 0) := by
+    intro j
+    simp only [dlsTridiagMatrix]
+    split_ifs <;> first | omega | ring
+  rw [mulVec, dotProduct, sum_congr rfl fun j _ => hrow j, sum_add_distrib, sum_add_distrib,
+    dls_sum_fin_ite n i (fun j => b i * x j), dls_sum_fin_ite n (i + 1) (fun j => c i * x j),
+    ite_eq_left hi]
+  change _ = d i
+  cases i with
+  | zero =>
+    have hz : ∑ j : Fin n, (if (j : ℕ) + 1 = 0 then a 0 * x j else 0) = 0 :=
+      sum_eq_zero fun j _ => ite_eq_right (by omega)
+    rw [hz, add_zero]
+    exact key 0 hi
+  | succ i =>
+    have e : ∀ j : Fin n, (if (j : ℕ) + 1 = i + 1 then a (i + 1) * x j else 0) =
+        if (j : ℕ) = i then a (i + 1) * x j else 0 := fun j => by
+      simp only [Nat.add_right_cancel_iff]
+    rw [sum_congr rfl fun j _ => e j, dls_sum_fin_ite n i (fun j => a (i + 1) * x j),
+      ite_eq_left (show i < n by omega)]
+    have k0 := key i (by omega)
+    have k1 := key (i + 1) hi
+    rw [ite_eq_left hi] at k0
+    rw [dlsThomasU, dlsThomasY] at k1
+    have hq : a (i + 1) / dlsThomasU a b c i * dlsThomasU a b c i = a (i + 1) :=
+      div_mul_cancel₀ _ (hu i (by omega))
+    linear_combination k1 + (a (i + 1) / dlsThomasU a b c i) * k0 - x i * hq
 
 /-! ### Fill-in -/
 

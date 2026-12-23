@@ -4,12 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Algebra.Polynomial
 import Math3.Core
 import Math3.C1.Ch10OneStepMethods
 import Math3.C1.Ch11MultistepMethods
@@ -23,12 +25,12 @@ absolute stability for Runge-Kutta and multistep methods, A-stability, the regio
 implicit Euler and trapezoidal methods, L-stability and A(α)-stability, and collocation methods.
 
 These statements are not stated here: stability for a linear system `prop:stf-linear-system`,
-the boundary locus `prop:stf-boundary-locus`, explicit methods are not A-stable
-`thm:stf-explicit-not-a-stable`, the test on the imaginary axis `prop:stf-maximum-principle`,
-the second Dahlquist barrier `thm:stf-second-barrier`, the stability function and order of a
-collocation method `thm:stf-collocation-order`, Gauss methods are A-stable
-`thm:stf-gauss-a-stable`, and the Radau IIA methods `prop:stf-radau-l-stable`. Of
-`thm:stf-stability-function` the step `y_1 = R(z) y_0` is stated.
+the boundary locus `prop:stf-boundary-locus`, the test on the imaginary axis
+`prop:stf-maximum-principle`, the second Dahlquist barrier `thm:stf-second-barrier`, the
+stability function and order of a collocation method `thm:stf-collocation-order`, Gauss methods
+are A-stable `thm:stf-gauss-a-stable`, and the Radau IIA methods `prop:stf-radau-l-stable`. Of
+`thm:stf-stability-function` the step `y_1 = R(z) y_0` is stated, and of
+`thm:stf-explicit-not-a-stable` the part on Runge-Kutta methods is stated.
 -/
 
 namespace Math3.C1
@@ -195,6 +197,98 @@ theorem stf_trapezoid_a_stable :
     have h3 := Complex.abs_re_le_norm (z - 1)
     rw [Complex.sub_re, Complex.one_re] at h3
     linarith [le_abs_self (1 - z.re), abs_sub_comm z.re 1]
+
+/-! ### Explicit methods are not A-stable -/
+
+/-- A strictly lower triangular matrix `B` has `(B ^ m) i j = 0` for `i < j + m`. -/
+theorem stf_pow_strict_lower {s : ℕ} {B : Matrix (Fin s) (Fin s) ℂ}
+    (hB : ∀ i j, i ≤ j → B i j = 0) (m : ℕ) :
+    ∀ i j : Fin s, (i : ℕ) < j + m → (B ^ m) i j = 0 := by
+  induction m with
+  | zero =>
+    intro i j h
+    rw [pow_zero]
+    exact Matrix.one_apply_ne fun hij => by rw [hij] at h; omega
+  | succ m ih =>
+    intro i j h
+    rw [pow_succ, Matrix.mul_apply]
+    refine sum_eq_zero fun l _ => ?_
+    by_cases hl : (j : ℕ) < l
+    · rw [ih i l (by omega), zero_mul]
+    · rw [hB l j (Fin.le_iff_val_le_val.mpr (by omega)), mul_zero]
+
+/-- The stability function of an explicit Runge-Kutta method is the polynomial
+`1 + ∑_{m < s} (bᵀ Aᵐ 𝟙) z ^ (m + 1)`. -/
+theorem stfR_explicit {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} (hA : OsmRkExplicit A)
+    (b : Fin s → ℝ) (z : ℂ) :
+    stfR A b z = (1 + ∑ m ∈ range s, Polynomial.C ((fun i => (b i : ℂ)) ⬝ᵥ
+      (((A.map fun x : ℝ => (x : ℂ)) ^ m) *ᵥ fun _ => (1 : ℂ))) *
+        Polynomial.X ^ (m + 1)).eval z := by
+  set B : Matrix (Fin s) (Fin s) ℂ := A.map fun x : ℝ => (x : ℂ) with hBdef
+  have hB : ∀ i j, i ≤ j → B i j = 0 := fun i j h => by
+    rw [hBdef, Matrix.map_apply, hA i j h, Complex.ofReal_zero]
+  have hBs : B ^ s = 0 := by
+    ext i j
+    rw [Matrix.zero_apply]
+    exact stf_pow_strict_lower hB s i j (by have := i.isLt; omega)
+  have hinv : (1 - z • B)⁻¹ = ∑ m ∈ range s, (z • B) ^ m :=
+    Matrix.inv_eq_right_inv (by rw [mul_neg_geom_sum, smul_pow, hBs, smul_zero, sub_zero])
+  rw [stfR, ← hBdef, hinv, sum_mulVec, dotProduct_sum, mul_sum]
+  simp only [Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_finsetSum,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+  congr 1
+  refine sum_congr rfl fun m _ => ?_
+  rw [smul_pow, smul_mulVec, dotProduct_smul, smul_eq_mul]
+  ring
+
+/-- Explicit methods are not A-stable: the region of absolute stability of a consistent explicit
+Runge-Kutta method (`∑ b_i = 1`) is bounded, so the method is not A-stable.
+
+In Lean: the same statement for consistent zero-stable explicit linear multistep methods is not
+stated. -/
+@[book "thm:stf-explicit-not-a-stable"]
+theorem stf_explicit_not_a_stable {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} {b : Fin s → ℝ}
+    (hA : OsmRkExplicit A) (hb : ∑ i, b i = 1) :
+    Bornology.IsBounded (stfRegion A b) ∧ ¬ StfAStable (stfRegion A b) := by
+  set P : Polynomial ℂ := 1 + ∑ m ∈ range s, Polynomial.C ((fun i => (b i : ℂ)) ⬝ᵥ
+    (((A.map fun x : ℝ => (x : ℂ)) ^ m) *ᵥ fun _ => (1 : ℂ))) * Polynomial.X ^ (m + 1) with hP
+  have hR : ∀ z, stfR A b z = P.eval z := stfR_explicit hA b
+  have hs : 0 < s := by
+    rcases Nat.eq_zero_or_pos s with h | h
+    · subst h
+      simp at hb
+    · exact h
+  have h0 : (1 : Polynomial ℂ).coeff 1 = 0 := by rw [Polynomial.coeff_one, ite_eq_right one_ne_zero]
+  have hc1 : P.coeff 1 = 1 := by
+    rw [hP, Polynomial.coeff_add, h0, zero_add, Polynomial.finsetSum_coeff, sum_eq_single 0]
+    · rw [Polynomial.coeff_C_mul_X_pow, ite_eq_left rfl, pow_zero, Matrix.one_mulVec]
+      simp only [dotProduct, mul_one]
+      exact_mod_cast hb
+    · intro m _ hm
+      rw [Polynomial.coeff_C_mul_X_pow, ite_eq_right (show ¬(1 = m + 1) by omega)]
+    · intro h
+      exact absurd (mem_range.mpr hs) h
+  have h1 : 1 ≤ P.natDegree := Polynomial.le_natDegree_of_ne_zero (by rw [hc1]; exact one_ne_zero)
+  have hdeg : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp h1
+  have ht := (P.tendsto_norm_atTop hdeg tendsto_norm_cocompact_atTop).eventually_gt_atTop 1
+  obtain ⟨K, hK, hKs⟩ := mem_cocompact.mp ht
+  have hbdd : Bornology.IsBounded (stfRegion A b) := by
+    refine hK.isBounded.subset fun z hz => ?_
+    by_contra hzK
+    have h1 : 1 < ‖P.eval z‖ := hKs hzK
+    have h2 := hz.2
+    rw [hR z] at h2
+    linarith
+  refine ⟨hbdd, fun hAs => ?_⟩
+  obtain ⟨r, hr⟩ := (hbdd.subset hAs).subset_closedBall 0
+  have hz : (((-(|r| + 1) : ℝ)) : ℂ) ∈ {z : ℂ | z.re ≤ 0} := by
+    change (((-(|r| + 1) : ℝ)) : ℂ).re ≤ 0
+    rw [Complex.ofReal_re]
+    linarith [abs_nonneg r]
+  have h3 := hr hz
+  rw [Metric.mem_closedBall, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_neg (show -(|r| + 1) < 0 by linarith [abs_nonneg r])] at h3
+  linarith [le_abs_self r]
 
 /-- An L-stable Runge-Kutta method (`def:stf-l-stable`): it is A-stable and `R(z) → 0` as
 `z → ∞`. -/
