@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Probability.StrongLaw
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.CentralLimitTheorem
-import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import Math3.P2.Ch01DescriptiveStatistics
 
 /-!
@@ -600,7 +600,7 @@ theorem indep_dot_quad (h : SdistStd P Z) {A : Matrix ι ι ℝ} (hs : Aᵀ = A)
     rw [mulVec, dotProduct_comm] at h2
     exact h2
   have h3 := (h.indep h1).comp (φ := fun v : Fin 1 → ℝ => v 0) (ψ := fun w : ι → ℝ => w ⬝ᵥ w)
-    (by fun_prop) (by simp only [dotProduct]; fun_prop)
+    (measurable_pi_apply 0) (by simp only [dotProduct]; fun_prop)
   simp only [sdist_quad_eq hs hi]
   exact h3
 
@@ -821,7 +821,7 @@ theorem sdist_chiSq_prod_add (k m : ℕ) :
       have h3 := congrArg Fin.val h2
       simp only [Fin.val_castAdd, Fin.val_natAdd] at h3
       omega
-    simp [Matrix.mul_apply, Matrix.one_apply, h1.symm]
+    simp [Matrix.mul_apply, Matrix.one_apply, h1]
   have hq : ∀ k : ℕ, Measurable fun z : Fin k → ℝ => ∑ i, z i ^ 2 := fun k => by fun_prop
   have e1 : ∀ z : Fin (k + m) → ℝ,
       (1 : Matrix (Fin (k + m)) (Fin (k + m)) ℝ).submatrix (Fin.castAdd m) id *ᵥ z =
