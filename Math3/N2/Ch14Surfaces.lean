@@ -10,6 +10,9 @@ import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Order.IntermediateValue
 import Math3.Core
 
 /-!
@@ -217,6 +220,78 @@ theorem graph_surface_area {D : Set (ℝ × ℝ)} (hD : MeasurableSet D) {f : �
   congr 1
   ring
 
+/-! ### The Schwarz lantern -/
+
+/-- The area `‖(B - A) × (C - A)‖ / 2` of the triangle with the vertices `A`, `B` and `C`. -/
+noncomputable def surfTriArea (A B C : Fin 3 → ℝ) : ℝ := surfLen ((B - A) ⨯₃ (C - A)) / 2
+
+/-- The point `(cos θ, sin θ, z)` of the cylinder of radius 1 around the `z`-axis. -/
+noncomputable def surfCylPt (θ z : ℝ) : Fin 3 → ℝ := ![cos θ, sin θ, z]
+
+/-- The area of a triangle of the lantern: one vertex is at the angle `θ` and the height `z`, and
+the two other vertices are at the angles `θ - π/m` and `θ + π/m` and the height `z'`. -/
+noncomputable def surfLanternTri (m : ℕ) (θ z z' : ℝ) : ℝ :=
+  surfTriArea (surfCylPt θ z) (surfCylPt (θ - π / m) z') (surfCylPt (θ + π / m) z')
+
+/-- The area of the Schwarz lantern `L(m, n)`, the sum of the areas of its `2mn` triangles. The
+circle `k` is at the height `k/n` and has the marked points at the angles `(2j + k)π/m`. Each
+marked point of the circle `k < n` and the two nearest points of the circle `k + 1` form a
+triangle, and so does each marked point of the circle `k + 1` with the two nearest points of the
+circle `k`. -/
+noncomputable def surfLanternArea (m n : ℕ) : ℝ :=
+  ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range m,
+    (surfLanternTri m ((2 * j + k) * π / m) (k / n) ((k + 1) / n) +
+      surfLanternTri m ((2 * j + k + 1) * π / m) ((k + 1) / n) (k / n))
+
+/-- The area of a triangle with one vertex on a circle of the cylinder and the two other vertices
+at the angles `±a` from it on a second circle. -/
+theorem surf_tri_cyl (θ a z z' : ℝ) :
+    surfTriArea (surfCylPt θ z) (surfCylPt (θ - a) z') (surfCylPt (θ + a) z') =
+      |sin a| * √((1 - cos a) ^ 2 + (z - z') ^ 2) := by
+  have hX : (surfCylPt (θ - a) z' - surfCylPt θ z) ⨯₃ (surfCylPt (θ + a) z' - surfCylPt θ z) ⬝ᵥ
+      (surfCylPt (θ - a) z' - surfCylPt θ z) ⨯₃ (surfCylPt (θ + a) z' - surfCylPt θ z) =
+      (2 * sin a) ^ 2 * ((1 - cos a) ^ 2 + (z - z') ^ 2) := by
+    simp only [surfCylPt, cos_sub, sin_sub, cos_add, sin_add, cons_sub_cons, empty_sub_empty,
+      cross_apply, vec3_dotProduct, cons_val_zero, cons_val_one, cons_val_two, head_cons,
+      tail_cons]
+    linear_combination (4 * (z - z') ^ 2 * sin a ^ 2 +
+      4 * (cos a - 1) ^ 2 * sin a ^ 2 * (cos θ ^ 2 + sin θ ^ 2 + 1)) * sin_sq_add_cos_sq θ
+  rw [surfTriArea, surfLen, hX, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, abs_mul,
+    abs_two]
+  ring
+
+/-- Area of the Schwarz lantern: the Schwarz lantern `L(m, n)` has the area
+`A(m, n) = 2m sin(π/m) √(1 + n^2 (1 - cos(π/m))^2)`. -/
+@[book "prop:schwarz-lantern"]
+theorem schwarz_lantern {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) :
+    surfLanternArea m n = 2 * m * sin (π / m) * √(1 + n ^ 2 * (1 - cos (π / m)) ^ 2) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
+  have hS : 0 ≤ sin (π / m) :=
+    sin_nonneg_of_nonneg_of_le_pi (by positivity) (div_le_self pi_pos.le hm1)
+  set T := sin (π / m) * √((1 - cos (π / m)) ^ 2 + 1 / (n : ℝ) ^ 2) with hT
+  have hterm : ∀ θ z z' : ℝ, (z - z') ^ 2 = 1 / (n : ℝ) ^ 2 → surfLanternTri m θ z z' = T :=
+    fun θ z z' h => by rw [surfLanternTri, surf_tri_cyl, abs_of_nonneg hS, h]
+  have h1 : ∀ k : ℕ, ((k : ℝ) / n - (k + 1) / n) ^ 2 = 1 / (n : ℝ) ^ 2 := fun k => by
+    field_simp
+    ring
+  have h2 : ∀ k : ℕ, (((k : ℝ) + 1) / n - k / n) ^ 2 = 1 / (n : ℝ) ^ 2 := fun k => by
+    field_simp
+    ring
+  have hsum : surfLanternArea m n = ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range m, 2 * T := by
+    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => ?_
+    rw [hterm _ _ _ (h1 k), hterm _ _ _ (h2 k)]
+    ring
+  have hsq : √(1 + (n : ℝ) ^ 2 * (1 - cos (π / m)) ^ 2) =
+      n * √((1 - cos (π / m)) ^ 2 + 1 / (n : ℝ) ^ 2) := by
+    rw [← Real.sqrt_sq hn0.le, ← Real.sqrt_mul (sq_nonneg _)]
+    congr 1
+    field_simp
+    ring
+  rw [hsum, hsq, hT]
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  ring
+
 /-! ### Surface integrals and flux -/
 
 /-- Surface integral of a function: let `r` be a regular surface patch with the parameter domain
@@ -330,5 +405,118 @@ theorem flux_reparametrization {D' : Set (ℝ × ℝ)} (hD' : MeasurableSet D')
     refine setIntegral_congr_fun hD' fun p hp => ?_
     simp only [hpt p hp, hdet, abs_of_neg (hJ p hp), smul_eq_mul]
     ring
+
+/-! ### The Möbius band -/
+
+/-- The Möbius band: a segment of length 1 whose centre runs around the circle of radius 2 in the
+`xy`-plane, and which turns by half a turn while the centre goes once around. -/
+noncomputable def surfMobius (p : ℝ × ℝ) : Fin 3 → ℝ :=
+  ![(2 + p.2 * cos (p.1 / 2)) * cos p.1, (2 + p.2 * cos (p.1 / 2)) * sin p.1, p.2 * sin (p.1 / 2)]
+
+/-- If `x` is a unit vector orthogonal to `a` and `b`, then `(x · (a × b))^2 = ‖a × b‖^2`. -/
+theorem surf_dot_cross_sq {x a b : Fin 3 → ℝ} (h1 : x ⬝ᵥ x = 1) (h2 : x ⬝ᵥ a = 0)
+    (h3 : x ⬝ᵥ b = 0) : (x ⬝ᵥ a ⨯₃ b) ^ 2 = a ⨯₃ b ⬝ᵥ a ⨯₃ b := by
+  simp only [cross_apply, vec3_dotProduct, cons_val_zero, cons_val_one, cons_val_two, head_cons,
+    tail_cons] at h1 h2 h3 ⊢
+  linear_combination ((a 1 * b 2 - a 2 * b 1) ^ 2 + (a 2 * b 0 - a 0 * b 2) ^ 2 +
+      (a 0 * b 1 - a 1 * b 0) ^ 2) * h1 -
+    ((x 0 * b 0 + x 1 * b 1 + x 2 * b 2) * (a 0 ^ 2 + a 1 ^ 2 + a 2 ^ 2) -
+      (x 0 * a 0 + x 1 * a 1 + x 2 * a 2) * (a 0 * b 0 + a 1 * b 1 + a 2 * b 2)) * h3 -
+    ((x 0 * a 0 + x 1 * a 1 + x 2 * a 2) * (b 0 ^ 2 + b 1 ^ 2 + b 2 ^ 2) -
+      (x 0 * b 0 + x 1 * b 1 + x 2 * b 2) * (a 0 * b 0 + a 1 * b 1 + a 2 * b 2)) * h2
+
+/-- The normal vector of the Möbius band on its centre circle `v = 0`. -/
+noncomputable def surfMobiusN (u : ℝ) : Fin 3 → ℝ :=
+  ![2 * cos u * sin (u / 2), 2 * sin u * sin (u / 2), -2 * cos (u / 2)]
+
+theorem surfMobius_normal (u : ℝ) : surfNormal surfMobius (u, 0) = surfMobiusN u := by
+  have hd : DifferentiableAt ℝ surfMobius (u, 0) :=
+    differentiableAt_pi.2 fun i => by
+      fin_cases i <;>
+        simp only [surfMobius, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+          cons_val_zero, cons_val_one, cons_val] <;> fun_prop
+  have e1 : surfRu surfMobius (u, 0) = ![-(2 * sin u), 2 * cos u, 0] :=
+    (surf_hasDerivAt_u hd).unique (surf_hasDerivAt_vec
+      (by simpa using (hasDerivAt_cos u).const_mul 2)
+      (by simpa using (hasDerivAt_sin u).const_mul 2) (by simpa using hasDerivAt_const u (0 : ℝ)))
+  have e2 : surfRv surfMobius (u, 0) = ![cos (u / 2) * cos u, cos (u / 2) * sin u, sin (u / 2)] :=
+    (surf_hasDerivAt_v hd).unique (surf_hasDerivAt_vec
+      (by simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (cos (u / 2))).const_add 2).mul_const
+        (cos u))
+      (by simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (cos (u / 2))).const_add 2).mul_const
+        (sin u))
+      (by simpa using (hasDerivAt_id' (0 : ℝ)).mul_const (sin (u / 2))))
+  rw [surfNormal, e1, e2, cross_apply, surfMobiusN]
+  ext i
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, cons_val_zero, cons_val_one, cons_val_two, head_cons,
+      tail_cons]
+    ring
+  · simp only [Fin.mk_one, Fin.isValue, cons_val_zero, cons_val_one, cons_val_two, head_cons,
+      tail_cons]
+    ring
+  · simp only [Fin.reduceFinMk, Fin.isValue, cons_val_zero, cons_val_one, cons_val_two,
+      head_cons, tail_cons, cons_val]
+    linear_combination (-2 * cos (u / 2)) * sin_sq_add_cos_sq u
+
+theorem surfMobiusN_dot (u : ℝ) : surfMobiusN u ⬝ᵥ surfMobiusN u = 4 := by
+  simp only [surfMobiusN, vec3_dotProduct, cons_val_zero, cons_val_one, cons_val_two, head_cons,
+    tail_cons]
+  linear_combination 4 * sin (u / 2) ^ 2 * sin_sq_add_cos_sq u + 4 * sin_sq_add_cos_sq (u / 2)
+
+/-- The Möbius band has no orientation: the Möbius band `r(u, v)` with
+`(u, v) ∈ [0, 2π] × [-1/2, 1/2]` is not orientable.
+
+In Lean: no map `n` is an orientation of the patch `surfMobius` on this rectangle. -/
+@[book "prop:mobius-not-orientable"]
+theorem mobius_not_orientable :
+    ¬ ∃ n, SurfOrientation (Icc 0 (2 * π) ×ˢ Icc (-(1 / 2)) (1 / 2)) surfMobius n := by
+  rintro ⟨n, hcont, hn⟩
+  set g : ℝ → ℝ := fun u => n (surfMobius (u, 0)) ⬝ᵥ surfMobiusN u with hg
+  have hc : Continuous fun u : ℝ => surfMobius (u, 0) :=
+    continuous_pi fun i => by
+      fin_cases i <;>
+        simp only [surfMobius, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+          cons_val_zero, cons_val_one, cons_val] <;> fun_prop
+  have hN : Continuous surfMobiusN :=
+    continuous_pi fun i => by
+      fin_cases i <;>
+        simp only [surfMobiusN, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+          cons_val_zero, cons_val_one, cons_val] <;> fun_prop
+  have hnc : ContinuousOn (fun u => n (surfMobius (u, 0))) (Icc 0 (2 * π)) :=
+    hcont.comp hc.continuousOn fun u hu => ⟨(u, 0), ⟨hu, by norm_num, by norm_num⟩, rfl⟩
+  have hgc : ContinuousOn g (Icc 0 (2 * π)) := by
+    simp only [hg, dotProduct]
+    exact continuousOn_finset_sum _ fun i _ =>
+      ((continuous_apply i).comp_continuousOn hnc).mul ((continuous_apply i).comp hN).continuousOn
+  have hsq : EqOn (fun u => g u ^ 2) (fun _ => 4) (Icc 0 (2 * π)) := by
+    refine EqOn.of_subset_closure (s := Ioo 0 (2 * π)) (fun u hu => ?_) (hgc.pow 2)
+      continuousOn_const Ioo_subset_Icc_self (closure_Ioo (by positivity)).le
+    have hin : (u, (0 : ℝ)) ∈ interior (Icc 0 (2 * π) ×ˢ Icc (-(1 / 2) : ℝ) (1 / 2)) := by
+      rw [interior_prod_eq, interior_Icc, interior_Icc]
+      exact ⟨hu, by norm_num, by norm_num⟩
+    obtain ⟨h1, h2, h3⟩ := hn _ hin
+    change (n (surfMobius (u, 0)) ⬝ᵥ surfMobiusN u) ^ 2 = 4
+    rw [← surfMobius_normal, surfNormal, surf_dot_cross_sq h1 h2 h3, ← surfNormal,
+      surfMobius_normal, surfMobiusN_dot]
+  have hp : surfMobius (2 * π, 0) = surfMobius (0, 0) := by simp [surfMobius]
+  have hN2 : surfMobiusN (2 * π) = -surfMobiusN 0 := by
+    have h : 2 * π / 2 = π := by ring
+    ext i
+    fin_cases i <;> simp [surfMobiusN, h]
+  have hg2 : g (2 * π) = -g 0 := by
+    simp only [hg, hp, hN2, dotProduct_neg]
+  have hg0 : g 0 ^ 2 = 4 := hsq ⟨le_rfl, by positivity⟩
+  have hivt := intermediate_value_Icc' (by positivity : (0 : ℝ) ≤ 2 * π)
+    (hgc.mul (continuousOn_const (c := g 0)))
+  obtain ⟨u, hu, hu0⟩ := hivt (show (0 : ℝ) ∈ Icc (g (2 * π) * g 0) (g 0 * g 0) by
+    rw [hg2]
+    constructor <;> nlinarith)
+  have hgu : g u ^ 2 = 4 := hsq hu
+  rcases mul_eq_zero.1 hu0 with h | h
+  · rw [h] at hgu
+    norm_num at hgu
+  · rw [h] at hg0
+    norm_num at hg0
 
 end Math3.N2
