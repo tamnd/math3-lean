@@ -243,6 +243,10 @@ import Math3.Exercises.T5.Ch09WittVectors
 import Math3.Exercises.T5.Ch10PositiveCharacteristic
 import Math3.Exercises.T5.Ch11HilbertSymbol
 import Math3.Exercises.T5.Ch12HasseMinkowski
+import Math3.Exercises.N13.Ch01MaximalFunction
+import Math3.Exercises.N13.Ch02Interpolation
+import Math3.Exercises.N13.Ch03HilbertTransform
+import Math3.Exercises.N13.Ch04SingularIntegrals
 
 /-!
 # Exercises
