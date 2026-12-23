@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.CategoryTheory.CommSq
+import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import Mathlib.CategoryTheory.Comma.Over.Basic
 import Mathlib.CategoryTheory.Discrete.Basic
 import Mathlib.CategoryTheory.EpiMono
@@ -17,6 +18,7 @@ import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.Algebra.Category.ModuleCat.EpiMono
 import Mathlib.Algebra.Category.Ring.Basic
+import Mathlib.Algebra.Category.Ring.Limits
 import Mathlib.Data.Matrix.Mul
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Topology.Algebra.Order.Archimedean
@@ -248,20 +250,22 @@ theorem mono_epi_iff {C : Type u} [Category.{v} C] {X Y : C} (f : X ⟶ Y) :
   ⟨⟨fun h _ => h.right_cancellation, fun h => ⟨fun g k => h _ g k⟩⟩,
     ⟨fun h _ => h.left_cancellation, fun h => ⟨fun g k => h _ g k⟩⟩⟩
 
-/-- **Theorem (monomorphisms are injective maps).** In `Set`, `Grp`, `Ab`, `Mod_R` and `Top`, a
-morphism is a monomorphism exactly when it is injective.
+/-- **Theorem (monomorphisms are injective maps).** In `Set`, `Grp`, `Ab`, `Ring`, `Vect_K`, `Mod_R`
+and `Top`, a morphism is a monomorphism exactly when it is injective.
 
 In Lean: `Set` is the category of the types of a universe, `Ab` is `AddCommGrpCat` and `Mod_R` is
-`ModuleCat R`, which contains `Vect_K` for a field. The case of `Ring` is not stated. -/
+`ModuleCat R`. The category `Vect_K` is the case of a field `R = K`. -/
 @[book "thm:cat-mono-concrete"]
 theorem mono_iff_injective_concrete :
     (∀ {X Y : Type u} (f : X ⟶ Y), Mono f ↔ Function.Injective f) ∧
       (∀ {A B : GrpCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
       (∀ {A B : AddCommGrpCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
+      (∀ {A B : RingCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
       (∀ (R : Type u) [Ring R] {M N : ModuleCat.{v} R} (f : M ⟶ N),
         Mono f ↔ Function.Injective f) ∧
       ∀ {X Y : TopCat.{u}} (f : X ⟶ Y), Mono f ↔ Function.Injective f :=
   ⟨mono_iff_injective, GrpCat.mono_iff_injective, AddCommGrpCat.mono_iff_injective,
+    fun f => ConcreteCategory.mono_iff_injective_of_preservesPullback f,
     fun _ _ _ _ => ModuleCat.mono_iff_injective, TopCat.mono_iff_injective⟩
 
 /-- The inclusion `ℤ → ℚ` as a morphism of `Ring`. -/

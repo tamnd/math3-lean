@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.Order.Hom.Basic
 import Math3.Core
@@ -16,9 +17,8 @@ The statements of Chapter 3 of D2 Combinatorics. A permutation of `[n]` is a per
 numbered from `0` in Lean and from `1` in the book; the descent set and the major index keep the
 numbers of the book.
 
-These statements are not stated here: the part `sgn w = (-1)^{n - cyc(w)}` of
-`prop:pst-sign-inversions`, the Lehmer code as a bijection `prop:pst-lehmer-bijection`, the
-generating functions `thm:pst-inversion-gf`, `thm:pst-macmahon` and `cor:pst-mahonian`, the
+These statements are not stated here: the Lehmer code as a bijection `prop:pst-lehmer-bijection`,
+the generating functions `thm:pst-inversion-gf`, `thm:pst-macmahon` and `cor:pst-mahonian`, the
 bijection of Foata `thm:pst-foata`, the Eulerian numbers and polynomials
 (`prop:pst-eulerian-recurrence`, `thm:pst-worpitzky`, `thm:pst-eulerian-gf`), the fundamental
 bijection (`thm:pst-fundamental-bijection`, `cor:pst-exc-eulerian`), and the patterns
@@ -81,13 +81,30 @@ theorem signAux_eq_neg_one_pow_invBook (w : Perm (Fin n)) :
   · intro p _
     rfl
 
-/-- For each `w ∈ S_n`, `sgn w = (-1)^{inv(w)}`.
+/-- The number `cyc(w)` of the cycles of `w`, with the fixed points as cycles of length `1`. -/
+def cycBook (w : Perm (Fin n)) : ℕ :=
+  w.partition.parts.card
 
-In Lean: from `Equiv.Perm.signAux` and `Equiv.Perm.finPairsLT` of Mathlib. The part
-`sgn w = (-1)^{n - cyc(w)}` is not stated. -/
+/-- For each `w ∈ S_n`, `sgn w = (-1)^{inv(w)} = (-1)^{n - cyc(w)}`.
+
+In Lean: the first equation is from `Equiv.Perm.signAux` and `Equiv.Perm.finPairsLT` of Mathlib,
+and the second one from `Equiv.Perm.sign_of_cycleType`. The number `cyc(w)` is `cycBook w`. -/
 @[book "prop:pst-sign-inversions"]
-theorem sign_inversions_book (w : Perm (Fin n)) : Perm.sign w = (-1) ^ invBook w := by
-  rw [sign_eq_signAux_book, signAux_eq_neg_one_pow_invBook]
+theorem sign_inversions_book (w : Perm (Fin n)) :
+    Perm.sign w = (-1) ^ invBook w ∧ Perm.sign w = (-1) ^ (n - cycBook w) := by
+  refine ⟨by rw [sign_eq_signAux_book, signAux_eq_neg_one_pow_invBook], ?_⟩
+  have hle : w.cycleType.card ≤ w.cycleType.sum := by
+    have h := Multiset.card_nsmul_le_sum (s := w.cycleType) (a := 1) fun x hx =>
+      (Perm.one_lt_of_mem_cycleType hx).le
+    rwa [smul_eq_mul, mul_one] at h
+  have hn : w.cycleType.sum ≤ n := by
+    simpa using w.sum_cycleType_le
+  have hc : cycBook w = w.cycleType.card + (n - w.cycleType.sum) := by
+    rw [cycBook, Perm.parts_partition, Multiset.card_add, Multiset.card_replicate, Fintype.card_fin,
+      Perm.sum_cycleType]
+  rw [Perm.sign_of_cycleType, hc, show w.cycleType.sum + w.cycleType.card =
+    n - (w.cycleType.card + (n - w.cycleType.sum)) + 2 * w.cycleType.card by omega, pow_add,
+    pow_mul, neg_one_sq, one_pow, mul_one]
 
 /-- The Lehmer code of `w` is the sequence `(c_1, …, c_n)` in which `c_i` is the number of the
 places `j > i` with `w_j < w_i`. -/

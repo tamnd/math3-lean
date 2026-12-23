@@ -19,13 +19,12 @@ sign `sgn : α → ℤˣ`, and a weighted set is a finite set with a weight `w :
 the Dyck words `DyckWord` of Mathlib, and binary trees are `BinaryTree Unit`.
 
 These statements are not stated here: the infinite weighted sets of `def:invol-weighted-set`, the
-part of `thm:invol-signed-sum` on positive fixed points, the involutions of
-`prop:invol-inclusion-exclusion` and `prop:invol-derangement-involution` (only the counts that they
-give are stated), the tournaments (`lem:invol-distinct-scores` and the involution of
-`thm:invol-vandermonde-tournaments`), the bijection of Garsia and Milne `thm:invol-garsia-milne`,
-the bijections of `thm:invol-catalan-bijections` other than the one with binary trees, the cycle
-lemma `thm:invol-cycle-lemma`, the proof of `cor:invol-catalan-third-proof` by the cycle lemma, and
-the ballot numbers `cor:invol-ballot`.
+involutions of `prop:invol-inclusion-exclusion` and `prop:invol-derangement-involution` (only the
+counts that they give are stated), the tournaments (`lem:invol-distinct-scores` and the involution
+of `thm:invol-vandermonde-tournaments`), the bijection of Garsia and Milne
+`thm:invol-garsia-milne`, the bijections of `thm:invol-catalan-bijections` other than the one with
+binary trees, the cycle lemma `thm:invol-cycle-lemma`, the proof of `cor:invol-catalan-third-proof`
+by the cycle lemma, and the ballot numbers `cor:invol-ballot`.
 -/
 
 namespace Math3.D2
@@ -94,19 +93,25 @@ theorem sum_eq_sum_fixed_of_involution {α M : Type*} [AddCommGroup M] [Decidabl
 
 /-- Let `ι` be a sign-reversing involution of a signed set `A`. Then the signed sum of `A` is the
 signed sum of the fixed points of `ι`. If `A` also has a weight with `w (ι a) = w a`, the same holds
-with `sgn a · x^{w(a)}` in place of `sgn a`.
+with `sgn a · x^{w(a)}` in place of `sgn a`. In particular, if all the fixed points are positive,
+the signed sum is the number of the fixed points.
 
-In Lean: the two sums, the second one as an equation of polynomials. The case where all fixed
-points are positive is not stated here. -/
+In Lean: the sum with the weight is an equation of polynomials. -/
 @[book "thm:invol-signed-sum"]
 theorem signed_sum_book {α : Type*} [DecidableEq α] (A : Finset α) (sgn : α → ℤˣ) (ι : α → α)
     (h : IsSignReversingBook A sgn ι) (w : α → ℕ) (hw : ∀ a ∈ A, w (ι a) = w a) :
     signedSumBook A sgn = ∑ a ∈ A with ι a = a, (sgn a : ℤ) ∧
-      ∑ a ∈ A, C (sgn a : ℤ) * X ^ w a = ∑ a ∈ A with ι a = a, C (sgn a : ℤ) * X ^ w a := by
-  refine ⟨sum_eq_sum_fixed_of_involution A ι _ h.1 h.2.1 fun a ha hne => ?_,
-    sum_eq_sum_fixed_of_involution A ι _ h.1 h.2.1 fun a ha hne => ?_⟩
-  · rw [h.2.2 a ha hne, Units.val_neg]
+      ∑ a ∈ A, C (sgn a : ℤ) * X ^ w a = ∑ a ∈ A with ι a = a, C (sgn a : ℤ) * X ^ w a ∧
+      ((∀ a ∈ A, ι a = a → sgn a = 1) → signedSumBook A sgn = #{a ∈ A | ι a = a}) := by
+  have h1 : signedSumBook A sgn = ∑ a ∈ A with ι a = a, (sgn a : ℤ) :=
+    sum_eq_sum_fixed_of_involution A ι _ h.1 h.2.1 fun a ha hne => by
+      rw [h.2.2 a ha hne, Units.val_neg]
+  refine ⟨h1, sum_eq_sum_fixed_of_involution A ι _ h.1 h.2.1 fun a ha hne => ?_, fun hpos => ?_⟩
   · rw [h.2.2 a ha hne, hw a ha, Units.val_neg, C_neg, neg_mul]
+  · rw [h1, Finset.card_eq_sum_ones, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun a ha => ?_
+    rw [Finset.mem_filter] at ha
+    rw [hpos a ha.1 ha.2, Units.val_one, Nat.cast_one]
 
 /-- For `n ≥ 1` and `0 ≤ m ≤ n - 1`, `∑_{k=0}^{m} (-1)^k C(n, k) = (-1)^m C(n - 1, m)`.
 

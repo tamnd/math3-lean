@@ -66,16 +66,21 @@ abbrev WedgeAlternating (F V W ι : Type*) [Field F] [AddCommGroup V] [Module F 
 
 1. If two arguments change places, `f` changes sign.
 2. For each permutation `σ` of `{1, ..., k}`, `f(v_σ(1), ..., v_σ(k)) = sgn σ f(v_1, ..., v_k)`.
+3. If a multiple of one argument is added to another, `f` does not change.
 4. If `v_1, ..., v_k` are linearly dependent, then `f(v_1, ..., v_k) = 0`.
 
-In Lean: part 3 is not stated here. -/
+In Lean: in part 3, `c v_i` is added to `v_j` for `i ≠ j`. -/
 @[book "prop:wedge-alternating-rules"]
 theorem wedge_alternating_rules {ι : Type*} [DecidableEq ι] [Fintype ι]
     (f : WedgeAlternating F V W ι) (v : ι → V) :
     (∀ i j : ι, i ≠ j → f (v ∘ Equiv.swap i j) = -f v) ∧
     (∀ σ : Equiv.Perm ι, f (v ∘ σ) = Equiv.Perm.sign σ • f v) ∧
+    (∀ i j : ι, i ≠ j → ∀ c : F, f (Function.update v j (v j + c • v i)) = f v) ∧
     (¬LinearIndependent F v → f v = 0) :=
   ⟨fun _ _ hij => f.map_swap v hij, fun σ => f.map_perm v σ,
+    fun i j hij c => by
+      rw [f.map_update_add, f.map_update_smul, f.map_update_self v hij.symm, smul_zero, add_zero,
+        Function.update_eq_self],
     fun h => f.map_linearDependent v h⟩
 
 /-- Let `D` be an alternating `n`-linear form on `(F^n)^n`. Then
