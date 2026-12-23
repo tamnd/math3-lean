@@ -30,13 +30,13 @@ three points fix a Möbius map (`prop:pdh-three-points`), the distance in the di
 isometries of the disc and of the half-plane (`thm:pdh-disc-isometries`,
 `thm:pdh-half-plane-isometries`), the Cayley map (`prop:pdh-cayley-map`), the distance and the
 cross ratio (`prop:pdh-distance-cross-ratio`), segments are shortest
-(`thm:pdh-geodesics-shortest`), area and defect (`thm:pdh-area-defect`), hyperbolic circles (`thm:pdh-circles`), circumference and
-area of a circle (`prop:pdh-circumference`), horocycles and equidistant curves
-(`def:pdh-horocycle`, `def:pdh-equidistant`), the area of ideal triangles
-(`prop:pdh-ideal-area`), and regular tilings (`def:pdh-regular-tiling`, `thm:pdh-tilings`). They
-need the action of the Möbius maps on `OnePoint ℂ`, the transport of the distance of `H²` to
-the disc and the half-plane, and the integrals of length and area, and they are left for a later
-pass.
+(`thm:pdh-geodesics-shortest`), area and defect (`thm:pdh-area-defect`), hyperbolic circles
+(`thm:pdh-circles`), circumference and area of a circle (`prop:pdh-circumference`), horocycles
+and equidistant curves (`def:pdh-horocycle`, `def:pdh-equidistant`), the area of ideal
+triangles (`prop:pdh-ideal-area`), and regular tilings (`def:pdh-regular-tiling`,
+`thm:pdh-tilings`). They need the action of the Möbius maps on `OnePoint ℂ`, the transport of
+the distance of `H²` to the disc and the half-plane, and the integrals of length and area, and
+they are left for a later pass.
 -/
 
 namespace Math3.G2
