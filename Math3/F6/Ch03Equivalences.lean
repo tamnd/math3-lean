@@ -27,8 +27,10 @@ Mathlib's `C ≌ D`, with the functors `e.functor` and `e.inverse` and the natur
 `e.unitIso` and `e.counitIso`. A functor that is part of an equivalence is `F.IsEquivalence`.
 
 These statements are not stated here: the self-duality of the finite abelian groups
-`prop:eqv-finite-abelian`, which needs the characters of a finite abelian group. The parts of
-the statements that are not stated are named in the docstring of each declaration.
+`prop:eqv-finite-abelian`. Mathlib has the double dual bijection for one finite abelian group,
+`AddChar.doubleDualEmb_bijective`, but no category of finite abelian groups with a dual functor
+and no natural double dual isomorphism. The parts of the statements that are not stated are
+named in the docstring of each declaration.
 -/
 
 universe w v v' v'' u u' u''
@@ -357,5 +359,93 @@ theorem equivalence_preserves {C : Type u} [Category.{v} C] {D : Type u'} [Categ
   ⟨(isIso_iff_of_reflects_iso f F).symm, (F.mono_map_iff_mono f).symm,
     (F.epi_map_iff_epi f).symm, (IsInitial.isInitialIffObj F X).nonempty_congr,
     (IsTerminal.isTerminalIffObj F X).nonempty_congr⟩
+
+/-! ### Algorithms -/
+
+/-- **Algorithm (is a functor an equivalence?).** Test that `F` is faithful and full, and for
+each object `y` of `D` search the objects `x` of `C` for a morphism `F(x) → y` that has an
+inverse.
+
+In Lean: the Bool test of the three conditions, for finite categories with decidable equality
+of morphisms. -/
+@[book "alg:eqv-check"]
+def equivalenceCheckBook {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) : Bool :=
+  decide ((∀ X Y : C, Function.Injective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y))) ∧
+    (∀ X Y : C, Function.Surjective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y))) ∧
+    ∀ Y : D, ∃ (X : C) (f : F.obj X ⟶ Y) (g : Y ⟶ F.obj X), f ≫ g = 𝟙 _ ∧ g ≫ f = 𝟙 _)
+
+/-- The test is `true` exactly when `F` is an equivalence. -/
+@[book "alg:eqv-check"]
+theorem equivalenceCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C]
+    [∀ X Y : C, DecidableEq (X ⟶ Y)] {D : Type v} [SmallCategory D] [FinCategory D]
+    [∀ X Y : D, DecidableEq (X ⟶ Y)] (F : C ⥤ D) :
+    equivalenceCheckBook F = true ↔ F.IsEquivalence := by
+  rw [equivalenceCheckBook, decide_eq_true_iff]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    have : F.Faithful := ⟨fun {X Y} => h1 X Y⟩
+    have : F.Full := ⟨fun {X Y} => h2 X Y⟩
+    have : F.EssSurj := ⟨fun Y => by
+      obtain ⟨X, f, g, hfg, hgf⟩ := h3 Y
+      exact ⟨X, ⟨⟨f, g, hfg, hgf⟩⟩⟩⟩
+    exact {}
+  · intro _
+    refine ⟨fun _ _ => F.map_injective, fun _ _ => F.map_surjective, fun Y => ?_⟩
+    obtain ⟨X, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage F Y
+    exact ⟨X, e.hom, e.inv, e.hom_inv_id, e.inv_hom_id⟩
+
+/-- **Algorithm (skeleton of a finite category).** Sort the objects into classes of isomorphic
+objects, keep the first object of each class, and keep the morphisms between kept objects.
+
+In Lean: for a numbering `num` of the objects, the property of being the object with the least
+number in its isomorphism class. The kept morphisms are the morphisms of the full subcategory
+`(skeletonKeepBook num).FullSubcategory`. -/
+@[book "alg:eqv-skeleton"]
+def skeletonKeepBook {C : Type u} [Category.{v} C] (num : C → ℕ) : ObjectProperty C :=
+  fun X => ∀ Y : C, Nonempty (Y ≅ X) → num X ≤ num Y
+
+/-- For a finite category and an injective numbering, the kept objects form a skeleton in the
+sense of `IsSkeletonBook`, and the inclusion of the full subcategory is an equivalence.
+
+Partial: the new numbering of the kept morphisms is left out. -/
+@[book "alg:eqv-skeleton"]
+theorem skeletonKeepBook_spec {C : Type u} [Category.{v} C] [Finite C] {num : C → ℕ}
+    (hnum : Function.Injective num) :
+    IsSkeletonBook (skeletonKeepBook num) ∧ (skeletonKeepBook num).ι.IsEquivalence := by
+  have h : IsSkeletonBook (skeletonKeepBook num) := by
+    refine ⟨?_, fun X => ?_⟩
+    · rintro ⟨X, hX⟩ ⟨Y, hY⟩ ⟨e⟩
+      have e' : X ≅ Y := (skeletonKeepBook num).ι.mapIso e
+      obtain rfl : X = Y := hnum (le_antisymm (hX Y ⟨e'.symm⟩) (hY X ⟨e'⟩))
+      rfl
+    · classical
+      have := Fintype.ofFinite C
+      obtain ⟨Y, hY, hmin⟩ := Finset.exists_min_image
+        (Finset.univ.filter fun Y : C => Nonempty (Y ≅ X)) num
+        ⟨X, Finset.mem_filter.2 ⟨Finset.mem_univ _, ⟨Iso.refl X⟩⟩⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hY hmin
+      obtain ⟨e2⟩ := hY
+      exact ⟨Y, fun Z ⟨e⟩ => hmin Z ⟨e ≪≫ e2⟩, ⟨e2⟩⟩
+  exact ⟨h, h.isEquivalence⟩
+
+/-- **Algorithm (inverse image on bit masks).** For each subset `S` of `{0, ..., n - 1}` and each
+`i < m`, put `i` in `f⁻¹(S)` when `f(i) ∈ S`.
+
+In Lean: the inverse image of a `Finset` of `Fin n` under `f : Fin m → Fin n`, as a filter of
+`Fin m`. -/
+@[book "alg:eqv-boolean"]
+def preimageBook {m n : ℕ} (f : Fin m → Fin n) (S : Finset (Fin n)) : Finset (Fin m) :=
+  Finset.univ.filter fun i => f i ∈ S
+
+/-- The output is the inverse image `f ⁻¹' S`.
+
+Partial: the coding of subsets as bit masks from `0` to `2^n - 1` is left out. -/
+@[book "alg:eqv-boolean"]
+theorem preimageBook_spec {m n : ℕ} (f : Fin m → Fin n) (S : Finset (Fin n)) :
+    (preimageBook f S : Set (Fin m)) = f ⁻¹' S := by
+  ext i
+  simp [preimageBook]
 
 end Math3.F6

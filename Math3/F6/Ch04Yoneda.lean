@@ -390,4 +390,98 @@ theorem nonempty_isInitial_elements_iff {C : Type u} [Category.{v} C] (G : C ⥤
       (fun Y m => Functor.Elements.Hom.ext ?_)⟩
     exact (hu Y.obj Y.val).unique m.map_val (hu Y.obj Y.val).exists.choose_spec
 
+/-! ### Algorithms -/
+
+/-- The prefunctor `Cᵒᵖ ⥤q Type` given by a table: the set `Fin (n x)` at each object `x`, and
+a map `P f : Fin (n y) → Fin (n x)` for each morphism `f : x ⟶ y`. -/
+def presheafTableBook {C : Type v} [SmallCategory C] (n : C → ℕ)
+    (P : ∀ {X Y : C}, (X ⟶ Y) → Fin (n Y) → Fin (n X)) : Cᵒᵖ ⥤q Type where
+  obj X := Fin (n X.unop)
+  map f := TypeCat.ofHom (P f.unop)
+
+/-- **Algorithm (check a presheaf).** For each object `x` check that `F(1_x)` is the identity,
+and for each composable pair `f`, `g` check `F(g ∘ f)(i) = F(f)(F(g)(i))` for each `i`.
+
+In Lean: the Bool test of the two laws for a table `presheafTableBook n P` on a finite
+category. The check that `F(f)` has one entry in `F(x)` for each element of `F(y)` is done by
+the type of `P f`. -/
+@[book "alg:yon-presheaves"]
+def presheafCheckBook {C : Type v} [SmallCategory C] [FinCategory C] (n : C → ℕ)
+    (P : ∀ {X Y : C}, (X ⟶ Y) → Fin (n Y) → Fin (n X)) : Bool :=
+  decide ((∀ (X : C) (i : Fin (n X)), P (𝟙 X) i = i) ∧
+    ∀ (X Y Z : C) (f : X ⟶ Y) (g : Y ⟶ Z) (i : Fin (n Z)), P (f ≫ g) i = P f (P g i))
+
+/-- The test is `true` exactly when the table is the map of a presheaf `Cᵒᵖ ⥤ Type`. -/
+@[book "alg:yon-presheaves"]
+theorem presheafCheckBook_spec {C : Type v} [SmallCategory C] [FinCategory C] (n : C → ℕ)
+    (P : ∀ {X Y : C}, (X ⟶ Y) → Fin (n Y) → Fin (n X)) :
+    presheafCheckBook n P = true ↔ ∃ F : Cᵒᵖ ⥤ Type, F.toPrefunctor = presheafTableBook n P := by
+  rw [presheafCheckBook, decide_eq_true_iff]
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨{ obj := (presheafTableBook n P).obj, map := (presheafTableBook n P).map,
+               map_id := fun X => ?_, map_comp := fun f g => ?_ }, rfl⟩
+    · ext i
+      exact h1 X.unop i
+    · ext i
+      exact h2 _ _ _ g.unop f.unop i
+  · rintro ⟨G, hG⟩
+    have key : ∀ Q : Cᵒᵖ ⥤q Type, G.toPrefunctor = Q →
+        (∀ X, Q.map (𝟙 X) = 𝟙 (Q.obj X)) ∧
+          ∀ {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z), Q.map (f ≫ g) = Q.map f ≫ Q.map g := by
+      rintro Q rfl
+      exact ⟨G.map_id, fun f g => G.map_comp f g⟩
+    obtain ⟨hid, hcomp⟩ := key _ hG
+    exact ⟨fun X i => types_congr_hom (hid (op X)) i,
+      fun X Y Z f g i => types_congr_hom (hcomp g.op f.op) i⟩
+
+/-- **Algorithm (the transformation of an element).** For each object `y` and each morphism
+`h : y → x`, send `h` to `F(h)(e)`.
+
+In Lean: the family `h ↦ F.map h.op e`. -/
+@[book "alg:yon-nat"]
+def yonedaFamilyBook {C : Type u} [Category.{v} C] {X : C} {F : Cᵒᵖ ⥤ Type v}
+    (e : F.obj (op X)) (Y : C) (h : Y ⟶ X) : F.obj (op Y) :=
+  F.map h.op e
+
+/-- The family is the transformation `yoneda.obj X ⟶ F` that the Yoneda lemma gives for `e`. -/
+@[book "alg:yon-nat"]
+theorem yonedaFamilyBook_spec {C : Type u} [Category.{v} C] {X : C} {F : Cᵒᵖ ⥤ Type v}
+    (e : F.obj (op X)) (Y : C) (h : Y ⟶ X) :
+    yonedaFamilyBook e Y h = (yonedaEquiv.symm e).app (op Y) h :=
+  (yonedaEquiv_symm_app_apply e (op Y) h).symm
+
+/-- **Algorithm (category of elements).** The objects are the pairs `(x, i)` with `i ∈ F(x)`.
+For each object `(x, i)` and each morphism `f : y → x`, add a morphism `(y, F(f)(i)) → (x, i)`
+over `f`, and compose over `g ∘ f`.
+
+In Lean: the morphism over `f` in `PresheafElementsBook F`, Mathlib's category of elements
+`F.Elementsᵒᵖ`. -/
+@[book "alg:yon-elements"]
+def presheafElementsHomBook {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type w) {X Y : C}
+    (f : Y ⟶ X) (i : F.obj (op X)) :
+    (op (F.elementsMk (op Y) (F.map f.op i)) : PresheafElementsBook F) ⟶
+      op (F.elementsMk (op X) i) :=
+  Quiver.Hom.op (⟨f.op, rfl⟩ : F.elementsMk (op X) i ⟶ F.elementsMk (op Y) (F.map f.op i))
+
+/-- The morphism lies over `f`, the composite of the morphisms over `g` and `f` lies over
+`g ≫ f`, and the morphisms `(y, j) → (x, i)` are the morphisms `f : y ⟶ x` with
+`F(f)(i) = j`.
+
+Partial: the numbering of the objects and of the morphisms is left out. -/
+@[book "alg:yon-elements"]
+theorem presheafElementsHomBook_spec {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type w) :
+    (∀ {X Y : C} (f : Y ⟶ X) (i : F.obj (op X)),
+      (presheafElementsHomBook F f i).unop.hom.unop = f) ∧
+    (∀ {X Y Z : C} (f : Y ⟶ X) (g : Z ⟶ Y) (i : F.obj (op X)),
+      (presheafElementsHomBook F g (F.map f.op i) ≫ presheafElementsHomBook F f i).unop.hom.unop =
+        g ≫ f) ∧
+    ∀ p q : PresheafElementsBook F, Nonempty ((p ⟶ q) ≃
+      {f : p.unop.obj.unop ⟶ q.unop.obj.unop // F.map f.op q.unop.val = p.unop.val}) :=
+  ⟨fun _ _ => rfl, fun _ _ _ => rfl, fun p q => ⟨{
+    toFun := fun u => ⟨u.unop.hom.unop, u.unop.map_val⟩
+    invFun := fun f => Quiver.Hom.op (⟨f.1.op, f.2⟩ : q.unop ⟶ p.unop)
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl }⟩⟩
+
 end Math3.F6
