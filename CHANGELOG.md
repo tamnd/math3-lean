@@ -16,6 +16,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - The Lean exercises of G4 Chapters 1 to 4 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
 - F7 Chapters 1 to 4 in `Math3.F7`: 18 more ties, among them the substitution and reduction algorithms, type checking and inference, Kripke completeness with a finite model, the disjunction property and the admissibility of weakening and contraction.
 - F7 Chapters 5, 7 and 9 in `Math3.F7`: 4 more ties, the logical relation of System F with its lemma, type inference for a pure type system with its soundness, and weak head normalization in the calculus of inductive constructions.
+- G4 Chapter 5 in `Math3.G4`: smooth vector fields, integral curves with their existence and uniqueness, complete and related fields, the pushforward, the Lie bracket and its rules with the Jacobi identity, with 8 ties.
+- G4 Chapter 6 in `Math3.G4`: smooth vector bundles, local trivializations, transition functions and the cocycle condition, bundle maps, sections and frames, trivial bundles, parallelizable manifolds, the Whitney sum, the pullback, the normal and the tautological bundles, with 13 ties.
+- G4 Chapter 7 in `Math3.G4`: covector fields and line integrals, tensor fields, Riemannian metrics and manifolds, the length of a curve, the Riemannian distance, isometries and the gradient, with 9 ties.
+- G4 Chapter 8 in `Math3.G4`: alternating tensors, the interior product, differential forms, the pullback of a form and Hamiltonian vector fields, with 5 ties.
+- The Lean exercises of G4 Chapters 5 to 8 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
 
 ## v0.2.28 (2026-12-24)
 
