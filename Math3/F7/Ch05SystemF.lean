@@ -30,9 +30,11 @@ The type checker `alg:sysf-check` returns the type and not the derivation. The d
 connectives `prop:sysf-connectives` are stated for the typing rules; the detour reductions are
 not stated.
 
+The relational interpretation `def:sysf-relation` is `interpSysf A ρ`, for an environment
+`EnvSysf` that gives a value to every type index; β-equality is `ConvSysf`.
+
 These statements are not stated here: `thm:sysf-church-rosser`, `thm:sysf-wells`,
-`thm:sysf-reynolds`, `def:sysf-relation`, `lem:sysf-relation`, `thm:sysf-abstraction`,
-`thm:sysf-identity` and `prop:sysf-map`.
+`thm:sysf-reynolds`, `thm:sysf-abstraction`, `thm:sysf-identity` and `prop:sysf-map`.
 -/
 
 namespace Math3.F7
@@ -1509,5 +1511,341 @@ theorem hasTypeCuSysf_eraseSysf {Γ : CtxSysf} {M : TmSysf} {A : TySysf}
   | app _ _ ihM ihN => exact .app ihM ihN
   | tlam _ ih => exact .gen ih
   | tapp B _ ih => exact .inst B ih
+
+/-! ### The relational interpretation -/
+
+/-- The β-equality `=_β` of System F: the equivalence closure of the β-step. -/
+abbrev ConvSysf : TmSysf → TmSysf → Prop :=
+  EqvGen BetaSysf
+
+/-- A type is closed when it has no free type index. -/
+def ClosedTySysf (B : TySysf) : Prop :=
+  ∀ i, ¬ FreeTySysf i B
+
+/-- A binary relation on terms. -/
+abbrev RelSysf : Type :=
+  TmSysf → TmSysf → Prop
+
+/-- For closed types `B` and `C`, a relation `R : B ↔ C` is a set of pairs `(b, c)` with `⊢ b : B`
+and `⊢ c : C`, closed under conversion. -/
+structure IsRelSysf (B C : TySysf) (R : RelSysf) : Prop where
+  typed : ∀ b c, R b c → HasTypeSysf [] b B ∧ HasTypeSysf [] c C
+  conv : ∀ b c b' c', R b c → ConvSysf b b' → ConvSysf c c' → HasTypeSysf [] b' B →
+    HasTypeSysf [] c' C → R b' c'
+
+/-- **Definition (Relational interpretation).** An environment `ρ` assigns to each type variable
+`X` of a finite set `dom(ρ)` two closed types `ρ₁ X` and `ρ₂ X` and a relation
+`ρ X : ρ₁ X ↔ ρ₂ X`.
+
+In Lean: the type variables are the de Bruijn indices, and an environment gives a value to every
+index, so that `FTV(A) ⊆ dom(ρ)` holds for every type `A`; the relation of a type depends only on
+the values at its free indices. The conditions on the values are `EnvSysf.Wf`. -/
+@[book "def:sysf-relation", ext]
+structure EnvSysf where
+  t1 : ℕ → TySysf
+  t2 : ℕ → TySysf
+  rel : ℕ → RelSysf
+
+/-- **Definition (Relational interpretation).** The values of an environment are closed types and
+relations between them. -/
+@[book "def:sysf-relation"]
+def EnvSysf.Wf (ρ : EnvSysf) : Prop :=
+  ∀ i, ClosedTySysf (ρ.t1 i) ∧ ClosedTySysf (ρ.t2 i) ∧ IsRelSysf (ρ.t1 i) (ρ.t2 i) (ρ.rel i)
+
+/-- The relations of an environment with `R` put in front. -/
+def consRelSysf (R : RelSysf) (σ : ℕ → RelSysf) : ℕ → RelSysf
+  | 0 => R
+  | i + 1 => σ i
+
+/-- **Definition (Relational interpretation).** The environment `ρ[X ↦ R]` for the bound variable
+`X` of a `∀`, which is the index `0`: it sends `X` to `B`, `C` and `R`. -/
+@[book "def:sysf-relation"]
+def EnvSysf.cons (ρ : EnvSysf) (B C : TySysf) (R : RelSysf) : EnvSysf :=
+  ⟨consTySysf B ρ.t1, consTySysf C ρ.t2, consRelSysf R ρ.rel⟩
+
+/-- **Definition (Relational interpretation).** The environment `ρ` with the variable `i` sent to
+`B`, `C` and `R`. -/
+@[book "def:sysf-relation"]
+def EnvSysf.update (ρ : EnvSysf) (i : ℕ) (B C : TySysf) (R : RelSysf) : EnvSysf :=
+  ⟨Function.update ρ.t1 i B, Function.update ρ.t2 i C, Function.update ρ.rel i R⟩
+
+/-- **Definition (Relational interpretation).** For a type `A` let `ρ₁ A` and `ρ₂ A` be `A` with
+each free `X` replaced by `ρ₁ X` and by `ρ₂ X`. The relation `⟦A⟧ρ : ρ₁ A ↔ ρ₂ A` is defined by
+recursion on `A`:
+1. `⟦X⟧ρ = ρ X`;
+2. `(f, g) ∈ ⟦A → B⟧ρ` if `(f a, g b) ∈ ⟦B⟧ρ` for all `(a, b) ∈ ⟦A⟧ρ`;
+3. `(f, g) ∈ ⟦∀X.A⟧ρ` if `(f [B], g [C]) ∈ ⟦A⟧ρ[X ↦ R]` for all closed types `B`, `C` and all
+   relations `R : B ↔ C`.
+Here `ρ[X ↦ R]` is `ρ` with `X` sent to `B`, `C` and `R`. For a closed type `A` we write `⟦A⟧`
+for `⟦A⟧ρ` with any `ρ`.
+
+In Lean: `ρ₁ A` is `sbTySysf ρ.t1 A` and `⟦A⟧ρ` is `interpSysf A ρ`. In clauses 2 and 3 the pair
+`(f, g)` is also typed, with `⊢ f : ρ₁ A` and `⊢ g : ρ₂ A` for the type `A` of the clause, since
+all terms of the relation are closed and typed. -/
+@[book "def:sysf-relation"]
+def interpSysf : TySysf → EnvSysf → RelSysf
+  | .tvar i, ρ => ρ.rel i
+  | .arr A B, ρ => fun f g =>
+      HasTypeSysf [] f (.arr (sbTySysf ρ.t1 A) (sbTySysf ρ.t1 B)) ∧
+        HasTypeSysf [] g (.arr (sbTySysf ρ.t2 A) (sbTySysf ρ.t2 B)) ∧
+          ∀ a b, interpSysf A ρ a b → interpSysf B ρ (.app f a) (.app g b)
+  | .all A, ρ => fun f g =>
+      HasTypeSysf [] f (.all (sbTySysf (upTySysf ρ.t1) A)) ∧
+        HasTypeSysf [] g (.all (sbTySysf (upTySysf ρ.t2) A)) ∧
+          ∀ B C, ClosedTySysf B → ClosedTySysf C → ∀ R, IsRelSysf B C R →
+            interpSysf A (ρ.cons B C R) (.tapp f B) (.tapp g C)
+
+theorem convSysf_appL {M M' : TmSysf} (N : TmSysf) (h : ConvSysf M M') :
+    ConvSysf (.app M N) (.app M' N) := by
+  induction h with
+  | rel _ _ h => exact .rel _ _ (.appL N h)
+  | refl _ => exact .refl _
+  | symm _ _ _ ih => exact .symm _ _ ih
+  | trans _ _ _ _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
+
+theorem convSysf_tappL {M M' : TmSysf} (B : TySysf) (h : ConvSysf M M') :
+    ConvSysf (.tapp M B) (.tapp M' B) := by
+  induction h with
+  | rel _ _ h => exact .rel _ _ (.tappL B h)
+  | refl _ => exact .refl _
+  | symm _ _ _ ih => exact .symm _ _ ih
+  | trans _ _ _ _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
+
+theorem instTySysf_upTySysf (σ : ℕ → TySysf) (A B : TySysf) :
+    instTySysf (sbTySysf (upTySysf σ) A) B = sbTySysf (consTySysf B σ) A := by
+  unfold instTySysf
+  rw [sbTySysf_sbTySysf]
+  congr 1
+  funext i
+  cases i with
+  | zero => rfl
+  | succ i => exact instTySysf_shiftTySysf (σ i) B
+
+theorem freeTySysf_renTySysf (A : TySysf) :
+    ∀ (ξ : ℕ → ℕ) (m : ℕ), FreeTySysf m (renTySysf ξ A) → ∃ n, FreeTySysf n A ∧ ξ n = m := by
+  induction A with
+  | tvar i => exact fun ξ m h => ⟨i, rfl, Eq.symm h⟩
+  | arr A B ihA ihB =>
+    intro ξ m h
+    rcases h with h | h
+    · obtain ⟨n, h1, h2⟩ := ihA ξ m h
+      exact ⟨n, Or.inl h1, h2⟩
+    · obtain ⟨n, h1, h2⟩ := ihB ξ m h
+      exact ⟨n, Or.inr h1, h2⟩
+  | all A ih =>
+    intro ξ m h
+    obtain ⟨n, h1, h2⟩ := ih (upRenUlc ξ) (m + 1) h
+    cases n with
+    | zero => exact (Nat.succ_ne_zero m h2.symm).elim
+    | succ k => exact ⟨k, h1, Nat.succ.inj h2⟩
+
+theorem freeTySysf_sbTySysf (A : TySysf) :
+    ∀ (σ : ℕ → TySysf) (j : ℕ), FreeTySysf j (sbTySysf σ A) →
+      ∃ i, FreeTySysf i A ∧ FreeTySysf j (σ i) := by
+  induction A with
+  | tvar i => exact fun σ j h => ⟨i, rfl, h⟩
+  | arr A B ihA ihB =>
+    intro σ j h
+    rcases h with h | h
+    · obtain ⟨i, h1, h2⟩ := ihA σ j h
+      exact ⟨i, Or.inl h1, h2⟩
+    · obtain ⟨i, h1, h2⟩ := ihB σ j h
+      exact ⟨i, Or.inr h1, h2⟩
+  | all A ih =>
+    intro σ j h
+    obtain ⟨i, h1, h2⟩ := ih (upTySysf σ) (j + 1) h
+    cases i with
+    | zero => exact (Nat.succ_ne_zero j h2).elim
+    | succ k =>
+      obtain ⟨n, h3, h4⟩ := freeTySysf_renTySysf (σ k) Nat.succ (j + 1) h2
+      exact ⟨k, h1, Nat.succ.inj h4 ▸ h3⟩
+
+theorem closedTySysf_sbTySysf {σ : ℕ → TySysf} (hσ : ∀ i, ClosedTySysf (σ i)) (A : TySysf) :
+    ClosedTySysf (sbTySysf σ A) := fun j h =>
+  let ⟨i, _, h2⟩ := freeTySysf_sbTySysf A σ j h
+  hσ i j h2
+
+theorem isRelSysf_interpSysf (A : TySysf) :
+    ∀ ρ : EnvSysf, ρ.Wf → IsRelSysf (sbTySysf ρ.t1 A) (sbTySysf ρ.t2 A) (interpSysf A ρ) := by
+  induction A with
+  | tvar i => exact fun ρ hρ => (hρ i).2.2
+  | arr A B ihA ihB =>
+    intro ρ hρ
+    refine ⟨fun f g h => ?_, fun f g f' g' h hf hg tf tg => ?_⟩
+    · simp only [interpSysf] at h
+      exact ⟨h.1, h.2.1⟩
+    · simp only [interpSysf] at h ⊢
+      refine ⟨tf, tg, fun a b hab => ?_⟩
+      have hA := (ihA ρ hρ).typed a b hab
+      exact (ihB ρ hρ).conv _ _ _ _ (h.2.2 a b hab) (convSysf_appL a hf) (convSysf_appL b hg)
+        (.app tf hA.1) (.app tg hA.2)
+  | all A ih =>
+    intro ρ hρ
+    refine ⟨fun f g h => ?_, fun f g f' g' h hf hg tf tg => ?_⟩
+    · simp only [interpSysf] at h
+      exact ⟨h.1, h.2.1⟩
+    · simp only [interpSysf] at h ⊢
+      refine ⟨tf, tg, fun B C hB hC R hR => ?_⟩
+      have hρ' : (ρ.cons B C R).Wf := fun i => by
+        cases i with
+        | zero => exact ⟨hB, hC, hR⟩
+        | succ i => exact hρ i
+      have t1 := HasTypeSysf.tapp B tf
+      have t2 := HasTypeSysf.tapp C tg
+      rw [instTySysf_upTySysf] at t1 t2
+      exact (ih (ρ.cons B C R) hρ').conv _ _ _ _ (h.2.2 B C hB hC R hR) (convSysf_tappL B hf)
+        (convSysf_tappL C hg) t1 t2
+
+theorem sbTySysf_congrFree (A : TySysf) :
+    ∀ {σ τ : ℕ → TySysf}, (∀ i, FreeTySysf i A → σ i = τ i) → sbTySysf σ A = sbTySysf τ A := by
+  induction A with
+  | tvar i => exact fun h => h i rfl
+  | arr A B ihA ihB =>
+    intro σ τ h
+    exact congrArg₂ TySysf.arr (ihA (σ := σ) (τ := τ) fun i hi => h i (Or.inl hi))
+      (ihB (σ := σ) (τ := τ) fun i hi => h i (Or.inr hi))
+  | all A ih =>
+    intro σ τ h
+    refine congrArg TySysf.all (ih (σ := upTySysf σ) (τ := upTySysf τ) fun i hi => ?_)
+    cases i with
+    | zero => rfl
+    | succ i => exact congrArg (renTySysf Nat.succ) (h i hi)
+
+theorem interpSysf_congrFree (A : TySysf) :
+    ∀ ρ ρ' : EnvSysf, (∀ i, FreeTySysf i A → ρ.t1 i = ρ'.t1 i ∧ ρ.t2 i = ρ'.t2 i ∧
+      ρ.rel i = ρ'.rel i) → interpSysf A ρ = interpSysf A ρ' := by
+  induction A with
+  | tvar i => exact fun ρ ρ' h => (h i rfl).2.2
+  | arr A B ihA ihB =>
+    intro ρ ρ' h
+    have e1 : TySysf.arr (sbTySysf ρ.t1 A) (sbTySysf ρ.t1 B) =
+        .arr (sbTySysf ρ'.t1 A) (sbTySysf ρ'.t1 B) :=
+      sbTySysf_congrFree (.arr A B) fun i hi => (h i hi).1
+    have e2 : TySysf.arr (sbTySysf ρ.t2 A) (sbTySysf ρ.t2 B) =
+        .arr (sbTySysf ρ'.t2 A) (sbTySysf ρ'.t2 B) :=
+      sbTySysf_congrFree (.arr A B) fun i hi => (h i hi).2.1
+    have eA := ihA ρ ρ' fun i hi => h i (Or.inl hi)
+    have eB := ihB ρ ρ' fun i hi => h i (Or.inr hi)
+    simp only [interpSysf, e1, e2, eA, eB]
+  | all A ih =>
+    intro ρ ρ' h
+    have e1 : TySysf.all (sbTySysf (upTySysf ρ.t1) A) = .all (sbTySysf (upTySysf ρ'.t1) A) :=
+      sbTySysf_congrFree (.all A) fun i hi => (h i hi).1
+    have e2 : TySysf.all (sbTySysf (upTySysf ρ.t2) A) = .all (sbTySysf (upTySysf ρ'.t2) A) :=
+      sbTySysf_congrFree (.all A) fun i hi => (h i hi).2.1
+    have e : ∀ B C R, interpSysf A (ρ.cons B C R) = interpSysf A (ρ'.cons B C R) :=
+      fun B C R => ih _ _ fun i hi => by
+        cases i with
+        | zero => exact ⟨rfl, rfl, rfl⟩
+        | succ i => exact h i hi
+    simp only [interpSysf, e1, e2, e]
+
+/-- The environment `ρ` read through a renaming `ξ` of the type indices. -/
+def EnvSysf.ren (ρ : EnvSysf) (ξ : ℕ → ℕ) : EnvSysf :=
+  ⟨ρ.t1 ∘ ξ, ρ.t2 ∘ ξ, ρ.rel ∘ ξ⟩
+
+theorem EnvSysf.ren_t1 (ρ : EnvSysf) (ξ : ℕ → ℕ) : (ρ.ren ξ).t1 = ρ.t1 ∘ ξ := rfl
+
+theorem EnvSysf.ren_t2 (ρ : EnvSysf) (ξ : ℕ → ℕ) : (ρ.ren ξ).t2 = ρ.t2 ∘ ξ := rfl
+
+theorem EnvSysf.cons_ren (ρ : EnvSysf) (ξ : ℕ → ℕ) (B C : TySysf) (R : RelSysf) :
+    (ρ.cons B C R).ren (upRenUlc ξ) = (ρ.ren ξ).cons B C R := by
+  refine EnvSysf.ext ?_ ?_ ?_ <;> funext i <;> cases i <;> rfl
+
+theorem EnvSysf.cons_ren_succ (ρ : EnvSysf) (B C : TySysf) (R : RelSysf) :
+    (ρ.cons B C R).ren Nat.succ = ρ := by
+  refine EnvSysf.ext ?_ ?_ ?_ <;> funext i <;> rfl
+
+theorem upTySysf_comp_upRenUlc (σ : ℕ → TySysf) (ξ : ℕ → ℕ) :
+    upTySysf σ ∘ upRenUlc ξ = upTySysf (σ ∘ ξ) := by
+  funext i; cases i <;> rfl
+
+theorem interpSysf_renTySysf (A : TySysf) :
+    ∀ (ξ : ℕ → ℕ) (ρ : EnvSysf), interpSysf (renTySysf ξ A) ρ = interpSysf A (ρ.ren ξ) := by
+  induction A with
+  | tvar i => exact fun _ _ => rfl
+  | arr A B ihA ihB =>
+    intro ξ ρ
+    simp only [renTySysf, interpSysf, sbTySysf_renTySysf, EnvSysf.ren_t1, EnvSysf.ren_t2, ihA,
+      ihB]
+  | all A ih =>
+    intro ξ ρ
+    simp only [renTySysf, interpSysf, sbTySysf_renTySysf, upTySysf_comp_upRenUlc,
+      EnvSysf.ren_t1, EnvSysf.ren_t2, ih, EnvSysf.cons_ren]
+
+/-- The environment that sends the index `i` to `ρ₁ (σ i)`, `ρ₂ (σ i)` and `⟦σ i⟧ρ`. -/
+def EnvSysf.comp (ρ : EnvSysf) (σ : ℕ → TySysf) : EnvSysf :=
+  ⟨sbTySysf ρ.t1 ∘ σ, sbTySysf ρ.t2 ∘ σ, fun i => interpSysf (σ i) ρ⟩
+
+theorem EnvSysf.comp_t1 (ρ : EnvSysf) (σ : ℕ → TySysf) : (ρ.comp σ).t1 = sbTySysf ρ.t1 ∘ σ :=
+  rfl
+
+theorem EnvSysf.comp_t2 (ρ : EnvSysf) (σ : ℕ → TySysf) : (ρ.comp σ).t2 = sbTySysf ρ.t2 ∘ σ :=
+  rfl
+
+theorem EnvSysf.cons_comp (ρ : EnvSysf) (σ : ℕ → TySysf) (B C : TySysf) (R : RelSysf) :
+    (ρ.cons B C R).comp (upTySysf σ) = (ρ.comp σ).cons B C R := by
+  refine EnvSysf.ext ?_ ?_ ?_ <;> funext i
+  · cases i with
+    | zero => rfl
+    | succ i => exact sbTySysf_cons_shiftTySysf _ _ _
+  · cases i with
+    | zero => rfl
+    | succ i => exact sbTySysf_cons_shiftTySysf _ _ _
+  · cases i with
+    | zero => rfl
+    | succ i =>
+      change interpSysf (renTySysf Nat.succ (σ i)) (ρ.cons B C R) = interpSysf (σ i) ρ
+      rw [interpSysf_renTySysf, EnvSysf.cons_ren_succ]
+
+theorem sbTySysf_upTySysf_comp (τ σ : ℕ → TySysf) :
+    sbTySysf (upTySysf τ) ∘ upTySysf σ = upTySysf (sbTySysf τ ∘ σ) := by
+  funext i
+  cases i with
+  | zero => rfl
+  | succ i => exact (sbTySysf_renTySysf _ _ _).trans (renTySysf_sbTySysf _ _ _).symm
+
+theorem interpSysf_sbTySysf (A : TySysf) :
+    ∀ (σ : ℕ → TySysf) (ρ : EnvSysf), interpSysf (sbTySysf σ A) ρ = interpSysf A (ρ.comp σ) := by
+  induction A with
+  | tvar i => exact fun _ _ => rfl
+  | arr A B ihA ihB =>
+    intro σ ρ
+    simp only [sbTySysf, interpSysf, sbTySysf_sbTySysf, EnvSysf.comp_t1, EnvSysf.comp_t2, ihA,
+      ihB]
+  | all A ih =>
+    intro σ ρ
+    simp only [sbTySysf, interpSysf, sbTySysf_sbTySysf, sbTySysf_upTySysf_comp,
+      EnvSysf.comp_t1, EnvSysf.comp_t2, ih, EnvSysf.cons_comp]
+
+/-- **Lemma (Properties of the interpretation).**
+1. Each `⟦A⟧ρ` is a relation `ρ₁ A ↔ ρ₂ A`: it is closed under conversion.
+2. If `X` is not free in `A`, then `⟦A⟧ρ[X ↦ R] = ⟦A⟧ρ`.
+3. `⟦A[X := B]⟧ρ = ⟦A⟧ρ[X ↦ ⟦B⟧ρ]`, where `X` is sent to `ρ₁ B`, `ρ₂ B` and `⟦B⟧ρ`.
+
+In Lean: part 1 is for an environment `ρ` with closed types and relations as values, and it says
+as well that `ρ₁ A` and `ρ₂ A` are closed. In part 2 the variable `X` is the index `i`, and part 2
+holds for any values `B`, `C` and `R` at `X`. In part 3 the variable `X` is the index `0` of `A`,
+the bound variable of `∀X.A`, as in `instTySysf A B`. -/
+@[book "lem:sysf-relation"]
+theorem relationSysf :
+    (∀ (A : TySysf) (ρ : EnvSysf), ρ.Wf → ClosedTySysf (sbTySysf ρ.t1 A) ∧
+      ClosedTySysf (sbTySysf ρ.t2 A) ∧ IsRelSysf (sbTySysf ρ.t1 A) (sbTySysf ρ.t2 A)
+        (interpSysf A ρ)) ∧
+    (∀ (A : TySysf) (ρ : EnvSysf) (i : ℕ) (B C : TySysf) (R : RelSysf), ¬ FreeTySysf i A →
+      interpSysf A (ρ.update i B C R) = interpSysf A ρ) ∧
+    (∀ (A B : TySysf) (ρ : EnvSysf), interpSysf (instTySysf A B) ρ =
+      interpSysf A (ρ.cons (sbTySysf ρ.t1 B) (sbTySysf ρ.t2 B) (interpSysf B ρ))) := by
+  refine ⟨fun A ρ hρ => ⟨closedTySysf_sbTySysf (fun i => (hρ i).1) A,
+    closedTySysf_sbTySysf (fun i => (hρ i).2.1) A, isRelSysf_interpSysf A ρ hρ⟩,
+    fun A ρ i B C R hA => ?_, fun A B ρ => ?_⟩
+  · refine interpSysf_congrFree A _ _ fun j hj => ?_
+    have hji : j ≠ i := fun e => hA (e ▸ hj)
+    exact ⟨Function.update_of_ne hji _ _, Function.update_of_ne hji _ _,
+      Function.update_of_ne hji _ _⟩
+  · unfold instTySysf
+    rw [interpSysf_sbTySysf]
+    congr 1
+    refine EnvSysf.ext ?_ ?_ ?_ <;> funext i <;> cases i <;> rfl
 
 end Math3.F7

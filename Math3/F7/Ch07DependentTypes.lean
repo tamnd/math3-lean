@@ -33,6 +33,9 @@ soundness for the fragment without Σ-types; completeness is left out. In `prop:
 equivalence of the premises of ΠF, which needs strengthening, is left out, and
 `def:dept-conversion` is stated without Σ-types, annotations and definitions.
 
+Type inference `alg:dept-pts` is `inferDept`, with normalization by normal order `nfDept`
+for a bound on the steps; `inferDept_sound` states that it is sound.
+
 These statements are not stated here: `thm:dept-subject-reduction`, `thm:dept-decidable`,
 `thm:dept-coc-sn`, `prop:dept-system-f` and `prop:dept-nbe`.
 -/
@@ -806,5 +809,310 @@ theorem bidirectionalDept (P : PtsDept S) {Γ : List (TmDept S)} (hΓ : WfDept P
     (∀ {c : BtmDept S} {c' A : TmDept S} {s : S}, ElabDept P false Γ c c' A →
       TypedDept P Γ A (.sort s) → TypedDept P Γ c' A) :=
   ⟨fun h => (elabDept_sound h hΓ).1 rfl, fun h hA => (elabDept_sound h hΓ).2 rfl _ hA⟩
+
+/-! ### Type inference for a pure type system -/
+
+deriving instance DecidableEq for TmDept
+
+/-- A result of `Option`, with the error `e` for `none`. -/
+def optDept {α : Type} (o : Option α) (e : String) : Except String α :=
+  match o with
+  | some a => .ok a
+  | none => .error e
+
+theorem optDept_ok {α : Type} {o : Option α} {e : String} {a : α} (h : optDept o e = .ok a) :
+    o = some a := by
+  cases o with
+  | some b => cases h; rfl
+  | none => cases h
+
+theorem bindOkDept {α β : Type} {x : Except String α} {g : α → Except String β} {c : β}
+    (h : x.bind g = .ok c) : ∃ a, x = .ok a ∧ g a = .ok c := by
+  cases x with
+  | error e => cases h
+  | ok a => exact ⟨a, rfl, h⟩
+
+/-- The test that a term is a sort. -/
+def isSortDept : TmDept S → Except String Unit
+  | .sort _ => .ok ()
+  | _ => .error "not a sort"
+
+theorem isSortDept_ok {D : TmDept S} {u : Unit} (h : isSortDept D = .ok u) :
+    ∃ s, D = .sort s := by
+  cases D with
+  | sort s => exact ⟨s, rfl⟩
+  | _ => cases h
+
+/-- A step inside one of the two parts of `c x y`, in the left part first. -/
+def stepPairDept (c : TmDept S → TmDept S → TmDept S) (x y : TmDept S) :
+    Option (TmDept S) → Option (TmDept S) → Option (TmDept S)
+  | some x', _ => some (c x' y)
+  | none, some y' => some (c x y')
+  | none, none => none
+
+/-- The β-step at the root of `f a`, if `f` is a λ-term. -/
+def betaHeadDept : TmDept S → TmDept S → Option (TmDept S)
+  | .lam _ b, a => some (sbDept (consDept a .var) b)
+  | _, _ => none
+
+/-- One step of normal order: the leftmost outermost β-redex is contracted, and the result is
+`none` if the term is normal. -/
+def stepDept : TmDept S → Option (TmDept S)
+  | .var _ => none
+  | .sort _ => none
+  | .pi A B => stepPairDept .pi A B (stepDept A) (stepDept B)
+  | .lam A b => stepPairDept .lam A b (stepDept A) (stepDept b)
+  | .app f a => match betaHeadDept f a with
+    | some t => some t
+    | none => stepPairDept .app f a (stepDept f) (stepDept a)
+
+theorem stepPairDept_beta {c : TmDept S → TmDept S → TmDept S} {x y : TmDept S}
+    {ox oy : Option (TmDept S)} {t : TmDept S} (h : stepPairDept c x y ox oy = some t)
+    (hx : ∀ x', ox = some x' → BetaDept (c x y) (c x' y))
+    (hy : ∀ y', oy = some y' → BetaDept (c x y) (c x y')) : BetaDept (c x y) t := by
+  cases ox with
+  | some x' => cases h; exact hx x' rfl
+  | none =>
+    cases oy with
+    | some y' => cases h; exact hy y' rfl
+    | none => cases h
+
+theorem betaHeadDept_beta {f a t : TmDept S} (h : betaHeadDept f a = some t) :
+    BetaDept (.app f a) t := by
+  cases f with
+  | lam _ _ => cases h; exact .beta _ _ _
+  | _ => cases h
+
+theorem stepDept_beta {t t' : TmDept S} (h : stepDept t = some t') : BetaDept t t' := by
+  induction t generalizing t' with
+  | var _ => simp [stepDept] at h
+  | sort _ => simp [stepDept] at h
+  | pi _ _ ihA ihB =>
+    simp only [stepDept] at h
+    refine stepPairDept_beta h ?_ ?_
+    · intro _ e; exact .piL _ (ihA e)
+    · intro _ e; exact .piR _ (ihB e)
+  | lam _ _ ihA ihb =>
+    simp only [stepDept] at h
+    refine stepPairDept_beta h ?_ ?_
+    · intro _ e; exact .lamL _ (ihA e)
+    · intro _ e; exact .lamR _ (ihb e)
+  | app f a ihf iha =>
+    simp only [stepDept] at h
+    cases hb : betaHeadDept f a with
+    | some u =>
+      simp only [hb, Option.some.injEq] at h
+      subst h
+      exact betaHeadDept_beta hb
+    | none =>
+      simp only [hb] at h
+      refine stepPairDept_beta h ?_ ?_
+      · intro _ e; exact .appL _ (ihf e)
+      · intro _ e; exact .appR _ (iha e)
+
+/-- Normalization by normal order for at most `n` steps, with `none` if the steps run out. -/
+def nfDept : ℕ → TmDept S → Option (TmDept S)
+  | 0, _ => none
+  | n + 1, t => match stepDept t with
+    | none => some t
+    | some t' => nfDept n t'
+
+theorem nfDept_conv {n : ℕ} {t u : TmDept S} (h : nfDept n t = some u) : ConvDept t u := by
+  induction n generalizing t with
+  | zero => simp [nfDept] at h
+  | succ n ih =>
+    simp only [nfDept] at h
+    cases hs : stepDept t with
+    | none =>
+      simp only [hs, Option.some.injEq] at h
+      subst h
+      exact .refl _
+    | some t' =>
+      simp only [hs] at h
+      exact .trans _ _ _ (.rel _ _ (stepDept_beta hs)) (ih h)
+
+section InferDept
+
+variable [DecidableEq S]
+
+/-- The test that the normal forms of `A` and `A'` are equal. -/
+def sameNfDept (n : ℕ) (A A' : TmDept S) : Except String Unit :=
+  match nfDept n A, nfDept n A' with
+  | some u, some u' => if u = u' then .ok () else .error "types differ"
+  | _, _ => .error "out of steps"
+
+theorem sameNfDept_conv {n : ℕ} {A A' : TmDept S} {u : Unit} (h : sameNfDept n A A' = .ok u) :
+    ConvDept A' A := by
+  unfold sameNfDept at h
+  cases hu : nfDept n A <;> cases hu' : nfDept n A' <;> simp only [hu, hu', reduceCtorEq] at h
+  split at h
+  · rename_i e
+    subst e
+    exact .trans _ _ _ (nfDept_conv hu') (.symm _ _ (nfDept_conv hu))
+  · cases h
+
+/-- The sort of an inferred type `C`: the normal form of `C` must be a sort `s`. If it is not
+`C` itself, the conversion rule needs a type of `s`, so `s` must have an axiom. -/
+def sortOfDept (ax : S → Option S) (n : ℕ) (C : TmDept S) : Except String S :=
+  (optDept (nfDept n C) "out of steps").bind fun D =>
+    match D with
+    | .sort s => if C = .sort s then .ok s else (optDept (ax s) "no axiom").bind fun _ => .ok s
+    | _ => .error "not a sort"
+
+/-- The Π-type of an inferred type `C`: the normal form of `C` must be a Π-type `Πx:A.B`. If it
+is not `C` itself, the conversion rule needs a sort of `Πx:A.B`, which `inf` infers by step 3. -/
+def piOfDept (inf : TmDept S → Except String (TmDept S)) (n : ℕ) (C : TmDept S) :
+    Except String (TmDept S × TmDept S) :=
+  (optDept (nfDept n C) "out of steps").bind fun D =>
+    match D with
+    | .pi A B => if C = .pi A B then .ok (A, B) else
+        (inf (.pi A B)).bind fun E => (isSortDept E).bind fun _ => .ok (A, B)
+    | _ => .error "not a Π-type"
+
+/-- **Algorithm (Type inference for a pure type system).** Input: the sorts, axioms and rules
+of a system, a context, and a term `t`. Output: a type of `t`, or the first rule that fails.
+1. If `t` is a sort `s`, return `s'` with `s : s' ∈ 𝒜`, or fail with "no axiom".
+2. If `t` is a variable, return its type in the context.
+3. If `t = Πx:A.B`, infer the sort `s₁` of `A` and, with `x : A` added, the sort `s₂` of `B`,
+   each up to normalization. Return `s₃` if `(s₁, s₂, s₃) ∈ ℛ`, or fail with "no rule".
+4. If `t = λx:A.b`, add `x : A`, infer the type `B` of `b`, check with step 3 that `Πx:A.B` has
+   a sort, and return `Πx:A.B`.
+5. If `t = f a`, normalize the type of `f` to `Πx:A.B`, infer the type `A'` of `a`, compare the
+   normal forms of `A` and `A'`, and return `B[x := a]`.
+
+In Lean: `inferDept ax rl n Γ t`, where `ax s` is a sort `s'` with `s : s'` and `rl s₁ s₂` a
+sort `s₃` with `(s₁, s₂, s₃) ∈ ℛ`, if there is one. The result is `.ok C` for a type `C`, or
+`.error e` with the name `e` of the rule that fails. Normalization is normal order `nfDept`;
+`n` bounds its steps and the depth of the recursion, and when it runs out the error is
+"out of steps". The normal forms are compared by the decidable equality of the terms with
+indices, which is α-equivalence. The conversion rule `TypedDept.conv` needs the new type to
+have a sort, so when the normal form `s` or `Πx:A.B` of an inferred type is not that type
+itself, steps 3 and 5 also check that `s` has an axiom (`sortOfDept`) or, by step 3, that
+`Πx:A.B` has a sort (`piOfDept`). -/
+@[book "alg:dept-pts"]
+def inferDept (ax : S → Option S) (rl : S → S → Option S) :
+    ℕ → List (TmDept S) → TmDept S → Except String (TmDept S)
+  | 0, _, _ => .error "out of steps"
+  | _ + 1, _, .sort s => (optDept (ax s) "no axiom").bind fun s' => .ok (.sort s')
+  | _ + 1, Γ, .var i => (optDept Γ[i]? "no variable").bind fun A => .ok (liftDept (i + 1) A)
+  | n + 1, Γ, .pi A B =>
+    (inferDept ax rl n Γ A).bind fun C₁ => (sortOfDept ax n C₁).bind fun s₁ =>
+    (inferDept ax rl n (A :: Γ) B).bind fun C₂ => (sortOfDept ax n C₂).bind fun s₂ =>
+    (optDept (rl s₁ s₂) "no rule").bind fun s₃ => .ok (.sort s₃)
+  | n + 1, Γ, .lam A b =>
+    (inferDept ax rl n (A :: Γ) b).bind fun B =>
+    (inferDept ax rl n Γ (.pi A B)).bind fun D => (isSortDept D).bind fun _ => .ok (.pi A B)
+  | n + 1, Γ, .app f a =>
+    (inferDept ax rl n Γ f).bind fun C =>
+    (piOfDept (fun t => inferDept ax rl n Γ t) n C).bind fun p =>
+    (inferDept ax rl n Γ a).bind fun A' =>
+    (sameNfDept n p.1 A').bind fun _ => .ok (sbDept (consDept a .var) p.2)
+
+variable {ax : S → Option S} {rl : S → S → Option S}
+
+theorem sortOfDept_sound (hax : ∀ s s', ax s = some s' → P.Ax s s') {n : ℕ}
+    {Γ : List (TmDept S)} {t C : TmDept S} {s : S} (hΓ : WfDept P Γ) (ht : TypedDept P Γ t C)
+    (h : sortOfDept ax n C = .ok s) : TypedDept P Γ t (.sort s) := by
+  unfold sortOfDept at h
+  obtain ⟨D, hn, h⟩ := bindOkDept h
+  cases D with
+  | sort s' =>
+    dsimp only at h
+    split at h
+    · rename_i e
+      cases h
+      subst e
+      exact ht
+    · obtain ⟨s'', ha, h⟩ := bindOkDept h
+      cases h
+      exact .conv ht (typedDept_sort hΓ (hax _ _ (optDept_ok ha))) (nfDept_conv (optDept_ok hn))
+  | _ => cases h
+
+theorem piOfDept_sound {inf : TmDept S → Except String (TmDept S)} {n : ℕ}
+    {Γ : List (TmDept S)} {f C : TmDept S} {p : TmDept S × TmDept S}
+    (h : piOfDept inf n C = .ok p) (hf : TypedDept P Γ f C)
+    (hinf : ∀ t D, inf t = .ok D → TypedDept P Γ t D) :
+    TypedDept P Γ f (.pi p.1 p.2) ∧ ∃ s, TypedDept P Γ (.pi p.1 p.2) (.sort s) := by
+  unfold piOfDept at h
+  obtain ⟨D, hn, h⟩ := bindOkDept h
+  cases D with
+  | pi A B =>
+    dsimp only at h
+    split at h
+    · rename_i e
+      cases h
+      subst e
+      refine ⟨hf, ?_⟩
+      rcases typedDept_type hf with ⟨s, e⟩ | hs
+      · cases e
+      · exact hs
+    · obtain ⟨E, hE, h⟩ := bindOkDept h
+      obtain ⟨u, hs, h⟩ := bindOkDept h
+      obtain ⟨s, rfl⟩ := isSortDept_ok hs
+      cases h
+      have hP := hinf _ _ hE
+      exact ⟨.conv hf hP (nfDept_conv (optDept_ok hn)), _, hP⟩
+  | _ => cases h
+
+/-- **Algorithm (Type inference for a pure type system).** The algorithm is sound: if it
+returns a type `C` of `t`, then `Γ ⊢ t : C`.
+
+In Lean: for a context `Γ` in which each entry has a sort (`WfDept P Γ`), and for functions
+`ax` and `rl` that give only axioms and rules of `P`, the result `.ok C` of `inferDept` gives
+`TypedDept P Γ t C`. -/
+@[book "alg:dept-pts"]
+theorem inferDept_sound (hax : ∀ s s', ax s = some s' → P.Ax s s')
+    (hrl : ∀ s₁ s₂ s₃, rl s₁ s₂ = some s₃ → P.Rl s₁ s₂ s₃) :
+    ∀ (n : ℕ) {Γ : List (TmDept S)} {t C : TmDept S}, WfDept P Γ →
+      inferDept ax rl n Γ t = .ok C → TypedDept P Γ t C := by
+  intro n
+  induction n with
+  | zero => intro Γ t C _ h; simp only [inferDept, reduceCtorEq] at h
+  | succ n ih =>
+    intro Γ t C hΓ h
+    cases t with
+    | sort s =>
+      simp only [inferDept] at h
+      obtain ⟨s', ha, h⟩ := bindOkDept h
+      cases h
+      exact typedDept_sort hΓ (hax _ _ (optDept_ok ha))
+    | var i =>
+      simp only [inferDept] at h
+      obtain ⟨A, hA, h⟩ := bindOkDept h
+      cases h
+      exact typedDept_var hΓ (optDept_ok hA)
+    | pi A B =>
+      simp only [inferDept] at h
+      obtain ⟨C₁, h1, h⟩ := bindOkDept h
+      obtain ⟨s₁, h2, h⟩ := bindOkDept h
+      obtain ⟨C₂, h3, h⟩ := bindOkDept h
+      obtain ⟨s₂, h4, h⟩ := bindOkDept h
+      obtain ⟨s₃, h5, h⟩ := bindOkDept h
+      cases h
+      have hA := sortOfDept_sound hax hΓ (ih hΓ h1) h2
+      have hB := sortOfDept_sound hax (.cons hΓ hA) (ih (.cons hΓ hA) h3) h4
+      exact .pi hA hB (hrl _ _ _ (optDept_ok h5))
+    | lam A b =>
+      simp only [inferDept] at h
+      obtain ⟨B, h1, h⟩ := bindOkDept h
+      obtain ⟨D, h2, h⟩ := bindOkDept h
+      obtain ⟨u, h3, h⟩ := bindOkDept h
+      obtain ⟨s, rfl⟩ := isSortDept_ok h3
+      cases h
+      have hP := ih hΓ h2
+      obtain ⟨s₁, hA⟩ := typedDept_pi_dom hP rfl
+      exact .lam (ih (.cons hΓ hA) h1) hP
+    | app f a =>
+      simp only [inferDept] at h
+      obtain ⟨C₀, h1, h⟩ := bindOkDept h
+      obtain ⟨p, h2, h⟩ := bindOkDept h
+      obtain ⟨A', h3, h⟩ := bindOkDept h
+      obtain ⟨u, h4, h⟩ := bindOkDept h
+      cases h
+      obtain ⟨hf, s, hP⟩ := piOfDept_sound h2 (ih hΓ h1) (fun _ _ e => ih hΓ e)
+      obtain ⟨s₁, hA⟩ := typedDept_pi_dom hP rfl
+      exact .app hf (.conv (ih hΓ h3) hA (sameNfDept_conv h4))
+
+end InferDept
 
 end Math3.F7
