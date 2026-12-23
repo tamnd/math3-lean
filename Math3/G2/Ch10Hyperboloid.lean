@@ -114,11 +114,13 @@ theorem timelike_complement {x : Fin 3 → ℝ} (hx : IsTimelike x) :
         linarith
       have := lt_of_mul_lt_mul_right key hx2.le
       nlinarith
-  · have hX' : x 0 * x 0 + x 1 * x 1 - x 2 * x 2 ≠ 0 := hX
-    refine ⟨(lorentz v x / lorentz x x, v - (lorentz v x / lorentz x x) • x), ⟨?_, ?_⟩, ?_⟩
-    · simp only [lorentz, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      ring
+  · refine ⟨(lorentz v x / lorentz x x, v - (lorentz v x / lorentz x x) • x), ⟨?_, ?_⟩, ?_⟩
+    · have e : lorentz x (v - (lorentz v x / lorentz x x) • x) =
+          lorentz v x - lorentz v x / lorentz x x * lorentz x x := by
+        simp only [lorentz, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+      change lorentz x (v - (lorentz v x / lorentz x x) • x) = 0
+      rw [e, div_mul_cancel₀ _ hX, sub_self]
     · simp
     · rintro ⟨a, z⟩ h
       obtain ⟨hz, hv⟩ : lorentz x z = 0 ∧ v = a • x + z := h
@@ -179,19 +181,19 @@ def hypRefl (n x : Fin 3 → ℝ) : Fin 3 → ℝ := x - (2 * lorentz x n) • n
 timelike. -/
 @[book "def:hyb-elliptic"]
 def IsEllipticIso (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
-  A ∈ lorentzPlus ∧ A.det = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsTimelike m
+  A ∈ lorentzPlus ∧ Matrix.det A = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsTimelike m
 
 /-- A parabolic isometry: `A ≠ I` in `O⁺(2,1)` with `det A = 1`, whose fixed vectors are
 lightlike. -/
 @[book "def:hyb-parabolic"]
 def IsParabolicIso (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
-  A ∈ lorentzPlus ∧ A.det = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsLightlike m
+  A ∈ lorentzPlus ∧ Matrix.det A = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsLightlike m
 
 /-- A hyperbolic translation: `A ≠ I` in `O⁺(2,1)` with `det A = 1`, whose fixed vectors are
 spacelike. -/
 @[book "def:hyb-translation"]
 def IsHypTranslation (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
-  A ∈ lorentzPlus ∧ A.det = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsSpacelike m
+  A ∈ lorentzPlus ∧ Matrix.det A = 1 ∧ A ≠ 1 ∧ ∀ m, m ≠ 0 → A *ᵥ m = m → IsSpacelike m
 
 /-! ### Triangles and parallels -/
 

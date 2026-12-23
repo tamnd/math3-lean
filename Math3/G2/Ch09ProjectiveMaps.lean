@@ -122,19 +122,15 @@ theorem crossRatio_coordinates :
     refine crossRatio_scale (pow_ne_zero 2 hM) a b c d _ _ _ _ ?_ ?_ <;> ring
   · simp [crossRatio, det2]
   · rw [crossRatio]
-    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, sub_zero, zero_sub,
-      one_mul]
-    rw [mul_comm (-1 : F), mul_comm (c - b), mul_div_mul_right _ _ (neg_ne_zero.2 one_ne_zero)]
+    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, zero_sub, one_mul]
+    rw [mul_neg_one, neg_one_mul, neg_div_neg_eq]
   · rw [crossRatio]
-    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, sub_zero, zero_sub,
-      one_mul]
-    rw [mul_div_mul_left _ _ (neg_ne_zero.2 one_ne_zero)]
+    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, zero_sub, one_mul]
+    rw [mul_neg_one, neg_one_mul, neg_div_neg_eq]
   · rw [crossRatio]
-    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, sub_zero, zero_sub,
-      one_mul]
+    simp only [det2, cons_val_zero, cons_val_one, mul_one, zero_mul, sub_zero, one_mul]
   · rw [crossRatio]
-    simp only [det2, cons_val_zero, cons_val_one, mul_one, mul_zero, sub_zero, zero_sub,
-      one_mul]
+    simp only [det2, cons_val_zero, cons_val_one, mul_one, zero_mul, sub_zero, one_mul]
 
 /-- A projective map of lines, given by an invertible `2 × 2` matrix, keeps the cross ratio. -/
 @[book "thm:pmap-cross-ratio-invariant"]
