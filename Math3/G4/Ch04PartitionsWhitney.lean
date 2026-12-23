@@ -1,0 +1,334 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Geometry.Manifold.PartitionOfUnity
+import Mathlib.Geometry.Manifold.WhitneyEmbedding
+import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.Topology.Compactness.SigmaCompact
+import Math3.G4.Ch03SubmersionsImmersions
+
+/-!
+# G4 Manifolds, Chapter 4: Partitions of unity, Sard and Whitney
+
+This file states the chapter on bump functions, partitions of unity and their uses. It covers:
+
+* the flat function `g` and the smooth step `h` built from it;
+* bump functions, smooth partitions of unity and their existence, and compact exhaustions;
+* exhaustion functions, and closed sets as zero sets of smooth functions;
+* sets of measure zero in `ℝ^n` and in a manifold, their images under `C¹` maps, and compact sets
+  with null slices;
+* the embedding of a compact manifold in some `ℝ^N`;
+* smooth homotopies and transverse maps.
+
+Not stated here: the extension of smooth functions from closed sets, the existence of exhaustion
+functions, the easy case and the full form of Sard's theorem, Whitney's embedding theorem in
+`ℝ^(2n+1)`, the embedding of the projective plane in `ℝ^4`, the transversality theorem and its
+parametric form, the approximation of continuous maps, the classification of compact
+`1`-manifolds, the stack of records, the homotopy count, the homogeneity lemma, the degree mod
+`2` and its invariance, the retraction theorem, Brouwer's fixed point theorem, the identity of the
+sphere, and triangulations. The handbook gives the reasons.
+
+Each declaration that carries a statement of the book quotes it in its docstring and has the
+attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
+`Math3.Exercises.G4.Ch04PartitionsWhitney`.
+-/
+
+namespace Math3.G4
+
+open Set Module Function Filter MeasureTheory
+open scoped Manifold ContDiff Topology
+
+/-! ### The flat function and the smooth step -/
+
+/-- **A smooth function with all derivatives 0 at 0.** The function $g$, with
+$g(t) = e^{-1/t}$ for $t > 0$ and $g(t) = 0$ for $t \le 0$, is smooth on $\mathbb{R}$, and
+$g^{(k)}(0) = 0$ for all $k \ge 0$.
+
+In Lean: Mathlib's `expNegInvGlue` is the function `g`, and `expNegInvGlue.contDiff` gives the
+smoothness. Each derivative `g^(k)` is `0` on the open set `t < 0`, and it is continuous, so it is
+`0` at `0` too.
+
+Partial: The formula `g^(k)(t) = p_k(1/t) e^(-1/t)` for `t > 0`, with the polynomials `p_k` of
+degree `2k`, is left out. -/
+@[book "lem:pou-flat"]
+theorem flat_function :
+    (∀ t : ℝ, 0 < t → expNegInvGlue t = Real.exp (-t⁻¹)) ∧ (∀ t : ℝ, t ≤ 0 → expNegInvGlue t = 0) ∧
+      ContDiff ℝ ∞ expNegInvGlue ∧ ∀ k : ℕ, iteratedDeriv k expNegInvGlue 0 = 0 := by
+  refine ⟨fun t ht => ?_, fun t ht => expNegInvGlue.zero_of_nonpos ht, expNegInvGlue.contDiff,
+    fun k => ?_⟩
+  · rw [expNegInvGlue, ite_eq_right_iff.mpr]
+    intro h
+    exact absurd ht (not_lt.mpr h)
+  have hneg : ∀ k : ℕ, ∀ x : ℝ, x < 0 → iteratedDeriv k expNegInvGlue x = 0 := by
+    intro k
+    induction k with
+    | zero =>
+      intro x hx
+      rw [iteratedDeriv_zero]
+      exact expNegInvGlue.zero_of_nonpos hx.le
+    | succ k ih =>
+      intro x hx
+      rw [iteratedDeriv_succ]
+      have h : iteratedDeriv k expNegInvGlue =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+        eventually_of_mem (Iio_mem_nhds hx) fun y hy => ih y hy
+      rw [h.deriv_eq, deriv_const]
+  have hcl : IsClosed {x : ℝ | iteratedDeriv k expNegInvGlue x = 0} :=
+    isClosed_eq ((expNegInvGlue.contDiff (n := ⊤)).continuous_iteratedDeriv k
+      (by exact_mod_cast le_top)) continuous_const
+  have hsub : closure (Iio (0 : ℝ)) ⊆ {x : ℝ | iteratedDeriv k expNegInvGlue x = 0} :=
+    hcl.closure_subset_iff.2 fun x hx => hneg k x hx
+  rw [closure_Iio] at hsub
+  exact hsub right_mem_Iic
+
+/-- **A smooth step.** Let $h(t) = g(t) / (g(t) + g(1 - t))$. Then $h$ is smooth on
+$\mathbb{R}$, $h(t) = 0$ for $t \le 0$, $h(t) = 1$ for $t \ge 1$, and $0 < h(t) < 1$ for
+$0 < t < 1$. Moreover $h(t) + h(1 - t) = 1$ for all $t$, and $h$ is increasing.
+
+In Lean: Mathlib's `Real.smoothTransition` is the function `h`, with its lemmas for each part. The
+sum `h(t) + h(1 - t)` is `1` since the two fractions have the same denominator. -/
+@[book "lem:pou-step"]
+theorem smooth_step :
+    (∀ t, Real.smoothTransition t =
+      expNegInvGlue t / (expNegInvGlue t + expNegInvGlue (1 - t))) ∧
+    ContDiff ℝ ∞ Real.smoothTransition ∧ (∀ t ≤ 0, Real.smoothTransition t = 0) ∧
+    (∀ t, 1 ≤ t → Real.smoothTransition t = 1) ∧
+    (∀ t, 0 < t → t < 1 → 0 < Real.smoothTransition t ∧ Real.smoothTransition t < 1) ∧
+    (∀ t, Real.smoothTransition t + Real.smoothTransition (1 - t) = 1) ∧
+    Monotone Real.smoothTransition := by
+  refine ⟨fun t => rfl, Real.smoothTransition.contDiff,
+    fun t ht => Real.smoothTransition.zero_of_nonpos ht,
+    fun t ht => Real.smoothTransition.one_of_one_le ht,
+    fun t h0 h1 => ⟨Real.smoothTransition.pos_of_pos h0, Real.smoothTransition.lt_one_of_lt_one h1⟩,
+    fun t => ?_, Real.smoothTransition.monotone⟩
+  have hd := Real.smoothTransition.pos_denom t
+  change expNegInvGlue t / (expNegInvGlue t + expNegInvGlue (1 - t)) +
+    expNegInvGlue (1 - t) / (expNegInvGlue (1 - t) + expNegInvGlue (1 - (1 - t))) = 1
+  rw [sub_sub_cancel, add_comm (expNegInvGlue (1 - t)), ← add_div]
+  exact div_self hd.ne'
+
+/-! ### Bump functions and partitions of unity -/
+
+section Manifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **Bump function.** Let $M$ be a smooth manifold, let $A \subseteq M$ be a closed set, and let
+$U \supseteq A$ be open. A bump function for $A$ supported in $U$ is a smooth function
+$\psi \colon M \to [0, 1]$ with $\psi = 1$ on $A$ and $\operatorname{supp} \psi \subseteq U$.
+
+In Lean: the support of the book is the closed support `tsupport ψ`. -/
+@[book "def:pou-bump"]
+def IsBumpFunction (A U : Set M) (ψ : M → ℝ) : Prop :=
+  ContMDiff I 𝓘(ℝ, ℝ) ∞ ψ ∧ (∀ x, ψ x ∈ Icc 0 1) ∧ EqOn ψ 1 A ∧ tsupport ψ ⊆ U
+
+/-- **Smooth partition of unity.** Let $(U_\alpha)_{\alpha \in A}$ be an open cover of a smooth
+manifold $M$. A smooth partition of unity subordinate to $(U_\alpha)$ is a family
+$(\psi_\alpha)_{\alpha \in A}$ of smooth functions $\psi_\alpha \colon M \to [0, 1]$ such that
+$\operatorname{supp} \psi_\alpha \subseteq U_\alpha$ for each $\alpha$, the family of supports is
+locally finite, and $\sum_\alpha \psi_\alpha(p) = 1$ for each $p \in M$.
+
+In Lean: the supports are the closed supports `tsupport`, and the sum is the sum `finsum` of the
+values that are not `0`. Mathlib's structure `SmoothPartitionOfUnity` with `IsSubordinate` says
+the same in another form. -/
+@[book "def:pou-partition"]
+def IsSmoothPartitionOfUnity {ι : Type*} (U : ι → Set M) (ψ : ι → M → ℝ) : Prop :=
+  (∀ i, ContMDiff I 𝓘(ℝ, ℝ) ∞ (ψ i)) ∧ (∀ i x, ψ i x ∈ Icc 0 1) ∧
+    (∀ i, tsupport (ψ i) ⊆ U i) ∧ LocallyFinite (fun i => tsupport (ψ i)) ∧
+    ∀ p, ∑ᶠ i, ψ i p = 1
+
+/-- **Compact exhaustion.** Each topological manifold $M$ has compact sets $K_1, K_2, \dots$
+with $K_j \subseteq \operatorname{int} K_{j+1}$ for each $j$ and $\bigcup_j K_j = M$.
+
+In Lean: `M` is second countable with an atlas into `ℝ^n`, so it is locally compact and
+sigma-compact, and Mathlib's `CompactExhaustion.choice` gives the sets. The index starts at
+`0`. -/
+@[book "lem:pou-compact-exhaustion"]
+theorem exists_compact_exhaustion {n : ℕ} {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [SecondCountableTopology M] :
+    ∃ K : ℕ → Set M, (∀ j, IsCompact (K j)) ∧ (∀ j, K j ⊆ interior (K (j + 1))) ∧
+      ⋃ j, K j = univ := by
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin n)) M
+  let K := CompactExhaustion.choice M
+  exact ⟨K, K.isCompact, K.subset_interior_succ, K.iUnion_eq⟩
+
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+
+/-- **Existence of smooth partitions of unity.** Let $M$ be a smooth manifold and
+$(U_\alpha)_{\alpha \in A}$ an open cover of $M$. Then there is a smooth partition of unity
+$(\psi_\alpha)_{\alpha \in A}$ subordinate to $(U_\alpha)$.
+
+In Lean: Mathlib's `SmoothPartitionOfUnity.exists_isSubordinate`. The manifold is Hausdorff and
+sigma-compact, which holds for a second countable manifold of finite dimension. -/
+@[book "thm:pou-partition-exists"]
+theorem exists_smoothPartitionOfUnity {ι : Type*} (U : ι → Set M) (hU : ∀ i, IsOpen (U i))
+    (hcov : ⋃ i, U i = univ) : ∃ ψ : ι → M → ℝ, IsSmoothPartitionOfUnity I U ψ := by
+  obtain ⟨f, hf⟩ := SmoothPartitionOfUnity.exists_isSubordinate I isClosed_univ U hU hcov.ge
+  exact ⟨fun i => f i, fun i => f.contMDiff i, fun i x => ⟨f.nonneg i x, f.le_one i x⟩, hf,
+    f.locallyFinite.closure, fun p => f.sum_eq_one (mem_univ p)⟩
+
+/-- **Bump functions exist.** Let $M$ be a smooth manifold, $A \subseteq M$ closed and
+$U \supseteq A$ open. Then there is a bump function for $A$ supported in $U$. In particular, if
+$A$ and $B$ are disjoint closed sets, there is a smooth $\psi \colon M \to [0, 1]$ with
+$\psi = 1$ on $A$ and $\psi = 0$ on $B$.
+
+In Lean: an open `V` with `A ⊆ V` and `closure V ⊆ U` exists since `M` is normal. Mathlib's
+`exists_contMDiffMap_zero_one_of_isClosed` gives a function that is `0` off `V` and `1` on `A`;
+its closed support lies in `closure V`. The second part is the same lemma. -/
+@[book "prop:pou-cutoff"]
+theorem exists_bumpFunction {A U : Set M} (hA : IsClosed A) (hU : IsOpen U) (hAU : A ⊆ U) :
+    (∃ ψ, IsBumpFunction I A U ψ) ∧
+      ∀ B : Set M, IsClosed B → Disjoint A B →
+        ∃ ψ : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ ψ ∧ (∀ x, ψ x ∈ Icc 0 1) ∧ EqOn ψ 1 A ∧
+          EqOn ψ 0 B := by
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  have : NormalSpace M := inferInstance
+  refine ⟨?_, fun B hB hAB => ?_⟩
+  · obtain ⟨V, hVo, hAV, hVU⟩ := normal_exists_closure_subset hA hU hAU
+    obtain ⟨f, hf0, hf1, hf⟩ := exists_contMDiffMap_zero_one_of_isClosed I (n := ⊤)
+      hVo.isClosed_compl hA (disjoint_compl_left_iff_subset.2 hAV)
+    refine ⟨f, f.contMDiff, hf, hf1, ?_⟩
+    refine (closure_mono fun x hx => ?_).trans hVU
+    by_contra hxV
+    exact hx (hf0 hxV)
+  · obtain ⟨f, hf0, hf1, hf⟩ := exists_contMDiffMap_zero_one_of_isClosed I (n := ⊤)
+      hB hA hAB.symm
+    exact ⟨f, f.contMDiff, hf, hf1, hf0⟩
+
+/-- **Exhaustion function.** A continuous function $f \colon M \to \mathbb{R}$ is an exhaustion
+function when each of its sublevel sets $f^{-1}((-\infty, c])$ is compact. -/
+@[book "def:pou-exhaustion"]
+def IsExhaustionFunction {M : Type*} [TopologicalSpace M] (f : M → ℝ) : Prop :=
+  Continuous f ∧ ∀ c : ℝ, IsCompact (f ⁻¹' Iic c)
+
+/-- **Closed sets are zero sets.** Let $A$ be a closed subset of a smooth manifold $M$. Then
+there is a smooth function $f \colon M \to [0, 1]$ with $f^{-1}(0) = A$.
+
+In Lean: Mathlib's `exists_contMDiff_zero_iff_one_iff_of_isClosed`, with the empty set as the
+second closed set. -/
+@[book "prop:pou-zero-set"]
+theorem exists_zero_set {A : Set M} (hA : IsClosed A) :
+    ∃ f : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ f ∧ range f ⊆ Icc 0 1 ∧ f ⁻¹' {0} = A := by
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  obtain ⟨f, hf, hr, h0, -⟩ := exists_contMDiff_zero_iff_one_iff_of_isClosed I (n := ⊤) hA
+    isClosed_empty (disjoint_empty A)
+  exact ⟨f, hf, hr, ext fun x => (h0 x).symm⟩
+
+end Manifold
+
+/-! ### Measure zero -/
+
+/-- **Measure zero.** A set $A \subseteq \mathbb{R}^n$ has measure zero when for each
+$\varepsilon > 0$ there are countably many closed cubes that cover $A$ with a total volume less
+than $\varepsilon$.
+
+In Lean: the Lebesgue measure `volume A` is `0`. The Lebesgue outer measure is the infimum of the
+total volumes of the countable covers by boxes, and boxes can be cut into cubes, so this is the
+condition of the book. -/
+@[book "def:pou-measure-zero"]
+def HasMeasureZero {n : ℕ} (A : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+  volume A = 0
+
+/-- **Measure zero.** A subset $A$ of a smooth $n$-manifold $M$ has measure zero in $M$ when
+$\varphi(A \cap U)$ has measure zero in $\mathbb{R}^n$ for each smooth chart $(U, \varphi)$ of
+$M$.
+
+In Lean: the smooth charts are the charts of the maximal atlas for the model `𝓡 n`. -/
+@[book "def:pou-measure-zero"]
+def HasMeasureZeroIn {n : ℕ} {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] (A : Set M) : Prop :=
+  ∀ e ∈ IsManifold.maximalAtlas (𝓡 n) ∞ M, HasMeasureZero (e '' (A ∩ e.source))
+
+/-- **C¹ maps keep measure zero.** Let $U \subseteq \mathbb{R}^n$ be open, let
+$F \colon U \to \mathbb{R}^n$ be of class $C^1$, and let $A \subseteq U$ have measure zero. Then
+$F(A)$ has measure zero.
+
+In Lean: `F` is a map on `ℝ^n` that is `C¹` on `U`. Mathlib's
+`addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero` needs only that `F` is
+differentiable on `A`. -/
+@[book "prop:pou-measure-zero-invariant"]
+theorem hasMeasureZero_image {n : ℕ} {U A : Set (EuclideanSpace ℝ (Fin n))}
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : ContDiffOn ℝ 1 F U)
+    (hAU : A ⊆ U) (hA : HasMeasureZero A) : HasMeasureZero (F '' A) :=
+  addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume
+    ((hF.differentiableOn le_rfl).mono hAU) hA
+
+/-- **Slices of measure zero.** Let $K \subseteq \mathbb{R} \times \mathbb{R}^{n-1}$ be compact,
+and suppose that each slice $K_t = \{ \mathbf{y} : (t, \mathbf{y}) \in K \}$ has measure zero in
+$\mathbb{R}^{n-1}$. Then $K$ has measure zero in $\mathbb{R}^n$.
+
+In Lean: the measure on `ℝ × ℝ^m` is the product of the Lebesgue measures, which is the Lebesgue
+measure of `ℝ^(m+1)` in these coordinates. Mathlib's `Measure.measure_prod_null_of_ae_null`
+gives the result; a compact set is closed, so it is measurable. -/
+@[book "lem:pou-fubini"]
+theorem measure_zero_of_slices {m : ℕ} {K : Set (ℝ × EuclideanSpace ℝ (Fin m))}
+    (hK : IsCompact K) (h : ∀ t : ℝ, HasMeasureZero {y | (t, y) ∈ K}) : volume K = 0 := by
+  rw [Measure.volume_eq_prod]
+  exact Measure.measure_prod_null_of_ae_null hK.isClosed.measurableSet
+    (Eventually.of_forall fun t => h t)
+
+/-! ### Embeddings, homotopies and transversality -/
+
+section Maps
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
+  (I' : ModelWithCorners ℝ E' H') {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- **Compact manifolds embed.** Let $M$ be a compact smooth $n$-manifold. Then there is a smooth
+embedding $F \colon M \to \mathbb{R}^N$ for some $N$.
+
+In Lean: Mathlib's `exists_embedding_euclidean_of_compact` gives a smooth closed embedding with
+injective derivatives, a smooth embedding in the sense of `IsSmoothEmbedding`. -/
+@[book "prop:pou-compact-embedding"]
+theorem exists_smoothEmbedding_of_compact [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M]
+    [CompactSpace M] :
+    ∃ (N : ℕ) (F : M → EuclideanSpace ℝ (Fin N)), IsSmoothEmbedding I (𝓡 N) F := by
+  obtain ⟨N, F, hF, he, hinj⟩ := exists_embedding_euclidean_of_compact (I := I) (M := M)
+  exact ⟨N, F, ⟨hF, hinj⟩, he.isEmbedding⟩
+
+/-- **Smooth homotopy.** Let $F, G \colon M \to N$ be smooth maps. A smooth homotopy from $F$ to
+$G$ is a smooth map $H \colon M \times \mathbb{R} \to N$ with $H(p, 0) = F(p)$ and
+$H(p, 1) = G(p)$ for all $p \in M$.
+
+In Lean: `M × ℝ` has the product model `I.prod 𝓘(ℝ, ℝ)`. -/
+@[book "def:pou-smooth-homotopy"]
+def IsSmoothHomotopy (F G : M → N) (Φ : M × ℝ → N) : Prop :=
+  ContMDiff (I.prod 𝓘(ℝ, ℝ)) I' ∞ Φ ∧ ∀ p, Φ (p, 0) = F p ∧ Φ (p, 1) = G p
+
+/-- **Smooth homotopy.** The maps $F$ and $G$ are smoothly homotopic when there is a smooth
+homotopy from $F$ to $G$. -/
+@[book "def:pou-smooth-homotopy"]
+def SmoothlyHomotopic (F G : M → N) : Prop :=
+  ∃ Φ : M × ℝ → N, IsSmoothHomotopy I I' F G Φ
+
+/-- **Transverse map.** A smooth map $F \colon M \to N$ is transverse to an embedded submanifold
+$Z \subseteq N$ when $dF_p(T_pM) + T_{F(p)}Z = T_{F(p)}N$ for each $p \in F^{-1}(Z)$.
+
+In Lean: `Z` has an atlas into `ℝ^k`, and its tangent space at `q` is the range of the derivative
+of the inclusion `Subtype.val` at `q`, a subspace of the tangent space of `N`. -/
+@[book "def:pou-transverse"]
+def IsTransverse {k : ℕ} (F : M → N) (Z : Set N) [ChartedSpace (EuclideanSpace ℝ (Fin k)) Z] :
+    Prop :=
+  ∀ p (hp : F p ∈ Z), LinearMap.range (mfderiv I I' F p).toLinearMap ⊔
+    LinearMap.range (mfderiv (𝓡 k) I' (Subtype.val : Z → N) ⟨F p, hp⟩).toLinearMap = ⊤
+
+/-- **Transverse map.** Two embedded submanifolds $M, Z$ of $N$ are transverse when the
+inclusion of $M$ is transverse to $Z$, that is, $T_qM + T_qZ = T_qN$ at each $q \in M \cap Z$. -/
+@[book "def:pou-transverse"]
+def AreTransverse {j k : ℕ} (S Z : Set N) [ChartedSpace (EuclideanSpace ℝ (Fin j)) S]
+    [ChartedSpace (EuclideanSpace ℝ (Fin k)) Z] : Prop :=
+  IsTransverse (𝓡 j) I' (Subtype.val : S → N) Z
+
+end Maps
+
+end Math3.G4
