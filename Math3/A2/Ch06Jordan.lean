@@ -307,27 +307,27 @@ theorem jor_chains_aux (d : ℕ) :
     choose w hw using hw0
     -- the old chains, seen in `W`
     have hold : ∀ i (j : ℕ) (hj : j < k' i),
-        (jorChains (N.restrict hRN) k' u' ⟨i, ⟨j, hj⟩⟩ : W) = (N ^ (k' i - 1 - j + 1)) (w i) := by
+        (jorChains (N.restrict hRN) k' u' ⟨i, ⟨j, hj⟩⟩).1 = (N ^ (k' i - 1 - j + 1)) (w i) := by
       intro i j hj
       change (((N.restrict hRN) ^ (k' i - 1 - j)) (u' i) : W) = _
       rw [jor_pow_restrict_apply, ← hw i, jor_pow_apply]
     have hli' := linearIndependent_of_top_le_span_of_card_eq_finrank hspan'.ge hcard'
     have htopli : LinearIndependent F
-        (fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W)) :=
+        (fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1) :=
       (hli'.comp (fun i => (⟨i, ⟨0, hpos i⟩⟩ : Σ i, Fin (k' i)))
         fun _ _ h => congrArg Sigma.fst h).map' _ (Submodule.ker_subtype _)
     obtain ⟨q, hq⟩ := Submodule.exists_isCompl
       (Submodule.span F (Set.range
-        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W)))
+        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1))
     obtain ⟨t, ⟨cb⟩⟩ : ∃ t, Nonempty (Basis (Fin t) F ↥(q ⊓ LinearMap.ker N)) :=
       ⟨_, ⟨Module.finBasis F _⟩⟩
     have hTK : Submodule.span F (Set.range
-        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W)) ≤ LinearMap.ker N := by
+        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1) ≤ LinearMap.ker N := by
       refine Submodule.span_le.2 (Set.range_subset_iff.2 fun i => ?_)
       rw [SetLike.mem_coe, LinearMap.mem_ker, hold, jor_apply_pow,
         show k' i - 1 - 0 + 1 + 1 = k' i + 1 by have := hpos i; omega, ← jor_pow_apply, hw i, huW]
     have hK : Submodule.span F (Set.range
-        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W)) ⊔
+        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1) ⊔
           q ⊓ LinearMap.ker N = LinearMap.ker N := by
       rw [← sup_inf_assoc_of_le q hTK, hq.sup_eq_top, top_inf_eq]
     -- the new chains
@@ -382,9 +382,9 @@ theorem jor_chains_aux (d : ℕ) :
         rw [pow_one]
         exact LinearMap.mem_ker.1 (Submodule.mem_inf.1 (cb l).2).2
     · have h1 := Submodule.finrank_sup_add_finrank_inf_eq (Submodule.span F (Set.range
-        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W))) (q ⊓ LinearMap.ker N)
+        fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1)) (q ⊓ LinearMap.ker N)
       have h2 : Submodule.span F (Set.range
-          fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩ : W)) ⊓
+          fun i => (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).1) ⊓
             (q ⊓ LinearMap.ker N) = ⊥ :=
         eq_bot_iff.2 (le_trans (inf_le_inf_left _ inf_le_left) hq.inf_eq_bot.le)
       rw [hK, h2, finrank_bot, finrank_span_eq_card htopli, Module.finrank_eq_card_basis cb,
@@ -415,7 +415,10 @@ theorem jor_nilpotent_structure [FiniteDimensional F V] (N : Module.End F V) (hN
   obtain ⟨ι, _, k, u, hk, hu, hcard, hspan⟩ := jor_chains_aux (finrank F V) V N hN le_rfl
   have hli := linearIndependent_of_top_le_span_of_card_eq_finrank hspan.ge hcard
   exact ⟨ι, inferInstance, k, u, Basis.mk hli hspan.ge, hk, hu,
-    fun i => hli.ne_zero ⟨i, ⟨0, hk i⟩⟩, Basis.coe_mk _ _⟩
+    fun i => by
+      have h := hli.ne_zero ⟨i, ⟨0, hk i⟩⟩
+      change (N ^ (k i - 1 - 0)) (u i) ≠ 0 at h
+      rwa [Nat.sub_zero] at h, Basis.coe_mk _ _⟩
 
 /-! ### The matrix of a chain basis -/
 
@@ -429,7 +432,7 @@ theorem jor_repr_zero {ι : Type*} [DecidableEq ι] {k : ι → ℕ} (b : Basis 
   · rw [Matrix.blockDiagonal'_apply_eq]
     rcases a with _ | a
     · simp [jorBlock]
-    · simp [jorBlock, Finsupp.single_apply, (Nat.succ_ne_zero a).symm,
+    · simp [jorBlock, (Nat.succ_ne_zero a).symm,
         (Nat.succ_ne_zero (a + 1)).symm]
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hi]
     simp [Finsupp.single_apply, Ne.symm hi]
@@ -497,6 +500,7 @@ theorem jorForm_of_chains [FiniteDimensional F V] (T : Module.End F V) {ι : Typ
     refine hspan.trans (Submodule.span_mono ?_)
     rintro _ ⟨⟨i, ⟨j, hj⟩⟩, rfl⟩
     refine ⟨⟨f.symm i, ⟨j, by rw [hk1, f.apply_symm_apply]; exact hj⟩⟩, ?_⟩
+    dsimp only
     rw [hv, f.apply_symm_apply]
     rfl
   have hcard' : Fintype.card (Σ m : Fin bs.length, Fin (bs.get m).1) = finrank F V := by
@@ -537,8 +541,8 @@ theorem jor_existence [IsAlgClosed F] [FiniteDimensional F V] (T : Module.End F 
   letI := hι
   refine jorForm_of_chains T (ι := Σ μ, ι μ) (fun p => k p.1 p.2) (fun p => p.1.1)
     (fun p => (u p.1 p.2 : V)) (fun p => hk p.1 p.2) (fun p => ?_) ?_ ?_
-  · have h := congrArg Subtype.val (hu p.1 p.2)
-    rwa [jor_pow_restrict_apply, ZeroMemClass.coe_zero] at h
+  · have h := (jor_pow_restrict_apply _ _ _ _).symm.trans (congrArg Subtype.val (hu p.1 p.2))
+    rwa [ZeroMemClass.coe_zero] at h
   · rw [Module.finrank_eq_card_basis (hint.collectedBasis b)]
     exact Fintype.card_congr (Equiv.sigmaAssoc fun μ i => Fin (k μ i))
   · rw [← (hint.collectedBasis b).span_eq]
