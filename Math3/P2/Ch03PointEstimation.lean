@@ -9,7 +9,11 @@ import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import Mathlib.Probability.StrongLaw
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
+import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Math3.P2.Ch01DescriptiveStatistics
+import Math3.P2.Ch02SamplingLaws
 
 /-!
 # P2 Chapter 3: point estimation
@@ -25,11 +29,11 @@ This module states and proves results of Chapter 3 of the volume P2.
 * Exponential families, the joint function of a sample, and complete statistics.
 * The theorem of Rao and Blackwell: the conditional expectation keeps the bias and lowers the
   mean squared error by the mean conditional variance.
+* The mean squared errors of the estimators of a normal variance.
+* The consistency of the method of moments, and the theorem of Lehmann and Scheffé.
 
-Not stated here: the mean squared errors of the estimators of a normal variance, the estimators
-from the maximum, the consistency of the method of moments, the moments of an exponential
-family from the log-normalizer, the theorem of Lehmann and Scheffé, and the efficiency of the
-median against the mean.
+Not stated here: the estimators from the maximum, and the efficiency of the median against the
+mean. The moments of an exponential family from the log-normalizer are in Chapter 4.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -397,6 +401,385 @@ theorem pest_rao_blackwell {Θ 𝒳 : Type*} {m : MeasurableSpace 𝒳} [m₀ : 
     filter_upwards [hc] with x hx
     exact hx
   linarith
+
+section
+
+open scoped NNReal
+
+/-! ### The estimators of a normal variance -/
+
+section NormalVariance
+
+theorem pest_chiSq_mse (k : ℕ) {s d : ℝ} (hd : 0 < d) :
+    ∫ y, (s / d * y - s) ^ 2 ∂(sdistChiSq k) = (2 * k + (k - d) ^ 2) / d ^ 2 * s ^ 2 := by
+  have : IsProbabilityMeasure (sdistChiSq k) := by
+    unfold sdistChiSq
+    infer_instance
+  have h0 : (0 : ℝ) ∈ interior (integrableExpSet id (sdistChiSq k)) := by
+    refine interior_mono (s := Set.Iio (1 / 2)) (fun t ht => sdist_chiSq_integrable_exp k ht) ?_
+    rw [interior_Iio]
+    exact (by norm_num : (0 : ℝ) < 1 / 2)
+  have hL : MemLp (fun y : ℝ => y) 2 (sdistChiSq k) :=
+    memLp_of_mem_interior_integrableExpSet h0 2
+  have h1 := pest_bias_variance (fun _ : Unit => sdistChiSq k) (fun y => s / d * y)
+    (fun _ => s) () (hL.const_mul _)
+  have h2 := (sdist_chi_squared_mgf k).2
+  have h3 : variance (fun y : ℝ => y) (sdistChiSq k) = 2 * k := h2.2
+  rw [variance_const_mul, h3] at h1
+  unfold pestMse pestBias at h1
+  rw [integral_const_mul, h2.1] at h1
+  rw [h1]
+  have := hd.ne'
+  field_simp
+
+/-- Let `X_1, ..., X_n` be a normal sample with `n ≥ 2`, and for `d > 0` let `V_d = W / d`,
+where `W = ∑ (X_i - X̄_n)²`. Then
+`MSE_{V_d}(σ²) = (2(n - 1) + (n - 1 - d)²) / d² · σ⁴`. In particular `S_n² = V_{n-1}` has the
+mean squared error `2σ⁴/(n - 1)`, and `σ̂_n² = V_n` has `(2n - 1)/n² · σ⁴`, which is smaller.
+Among all `V_d`, the smallest mean squared error is `2σ⁴/(n + 1)`, at `d = n + 1`.
+
+In Lean: the model is `θ = (μ, σ) ↦ N(μ, σ²)^n`, and `σ > 0`. The last part says that the mean
+squared error at `d` is at least `2σ⁴/(n + 1)`, with equality only at `d = n + 1`. -/
+@[book "prop:pest-s2-mse"]
+theorem pest_s2_mse {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {σ : NNReal} (hσ : σ ≠ 0) :
+    let P : PestModel (ℝ × NNReal) (Fin n → ℝ) := fun θ =>
+      Measure.pi fun _ => gaussianReal θ.1 (θ.2 ^ 2)
+    let V : ℝ → (Fin n → ℝ) → ℝ := fun d x => (∑ i, (x i - descMean x) ^ 2) / d
+    let g : ℝ × NNReal → ℝ := fun θ => (θ.2 : ℝ) ^ 2
+    (∀ d : ℝ, 0 < d → pestMse P (V d) g (μ, σ) =
+      (2 * (n - 1) + (n - 1 - d) ^ 2) / d ^ 2 * (σ : ℝ) ^ 4) ∧
+    pestMse P descSampleVar g (μ, σ) = 2 * (σ : ℝ) ^ 4 / (n - 1) ∧
+    pestMse P descHatVar g (μ, σ) = (2 * n - 1) / n ^ 2 * (σ : ℝ) ^ 4 ∧
+    pestMse P descHatVar g (μ, σ) < pestMse P descSampleVar g (μ, σ) ∧
+    ∀ d : ℝ, 0 < d → 2 * (σ : ℝ) ^ 4 / (n + 1) ≤ pestMse P (V d) g (μ, σ) ∧
+      (pestMse P (V d) g (μ, σ) = 2 * (σ : ℝ) ^ 4 / (n + 1) ↔ d = n + 1) := by
+  intro P V g
+  have hn1 : (0 : ℝ) < n - 1 := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hs0 : (0 : ℝ) < σ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hσ)
+  have hs4 : (0 : ℝ) < (σ : ℝ) ^ 4 := by positivity
+  have hcast : ((n - 1 : ℕ) : ℝ) = n - 1 := by
+    rw [Nat.cast_sub (by omega), Nat.cast_one]
+  have hmean : Continuous fun x : Fin n → ℝ => descMean x := by
+    unfold descMean
+    fun_prop
+  have hSm : Continuous fun x : Fin n → ℝ => descSampleVar x := by
+    unfold descSampleVar
+    fun_prop
+  have hlaw := (sdist_normal_sample hn hσ
+    (sdist_pi_sample n (gaussianReal μ (σ ^ 2)))).2.1
+  have hall : ∀ d : ℝ, 0 < d → pestMse P (V d) g (μ, σ) =
+      (2 * (n - 1) + (n - 1 - d) ^ 2) / d ^ 2 * (σ : ℝ) ^ 4 := by
+    intro d hd
+    have h1 := pest_chiSq_mse (n - 1) (s := (σ : ℝ) ^ 2) hd
+    rw [← hlaw, integral_map (by fun_prop)
+      (Continuous.aestronglyMeasurable (by fun_prop)), hcast] at h1
+    rw [← show ((σ : ℝ) ^ 2) ^ 2 = (σ : ℝ) ^ 4 by ring, ← h1]
+    refine integral_congr_ae (ae_of_all _ fun x => ?_)
+    simp only [V, g, descSampleVar]
+    congr 1
+    field_simp
+  have hS : descSampleVar = V (n - 1) := rfl
+  have hH : descHatVar = V n := rfl
+  have hS' : pestMse P descSampleVar g (μ, σ) = 2 * (σ : ℝ) ^ 4 / (n - 1) := by
+    rw [hS, hall _ hn1]
+    field_simp
+    ring
+  have hH' : pestMse P descHatVar g (μ, σ) = (2 * n - 1) / n ^ 2 * (σ : ℝ) ^ 4 := by
+    rw [hH, hall _ hn0]
+    ring
+  refine ⟨hall, hS', hH', ?_, fun d hd => ?_⟩
+  · rw [hS', hH', div_mul_eq_mul_div, div_lt_div_iff₀ (by positivity) hn1]
+    nlinarith [mul_pos hs4 hn0]
+  · have h2 : pestMse P (V d) g (μ, σ) - 2 * (σ : ℝ) ^ 4 / (n + 1) =
+        (n - 1) * (d - (n + 1)) ^ 2 / ((n + 1) * d ^ 2) * (σ : ℝ) ^ 4 := by
+      rw [hall d hd]
+      field_simp
+      ring
+    constructor
+    · have h3 : 0 ≤ (n - 1) * (d - (n + 1)) ^ 2 / ((n + 1) * d ^ 2) * (σ : ℝ) ^ 4 := by
+        positivity
+      linarith
+    · constructor
+      · intro h3
+        rw [h3, sub_self] at h2
+        have h4 := h2.symm
+        have h5 : ((n : ℝ) + 1) * d ^ 2 ≠ 0 := by positivity
+        rw [mul_eq_zero, or_iff_left hs4.ne', div_eq_zero_iff, or_iff_left h5, mul_eq_zero,
+          or_iff_right hn1.ne', sq_eq_zero_iff] at h4
+        linarith
+      · rintro rfl
+        rw [sub_self] at h2
+        rw [← sub_eq_zero, h2]
+        simp
+
+end NormalVariance
+
+/-! ### The method of moments is consistent -/
+
+/-- Suppose that `E_θ |X_1|^k < ∞` for every `θ`, that the moment map `μ` is one to one from
+`Θ` onto an open set `U ⊆ ℝ^k`, and that its inverse `μ⁻¹ : U → Θ` is continuous. Then the
+method of moments estimator `θ̂_n` is strongly consistent for `θ`.
+
+In Lean: `X_0, X_1, ...` is a sequence that is i.i.d. under each `P_θ`, and `g` is a function on
+`ℝ^k` that is the inverse of `μ` on its image `U`. -/
+@[book "thm:pest-moments-consistent"]
+theorem pest_moments_consistent {Θ Ω : Type*} [TopologicalSpace Θ] [MeasurableSpace Ω] {k : ℕ}
+    (P : Θ → Measure Ω) {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
+    (hind : ∀ θ, iIndepFun X (P θ)) (hid : ∀ θ i, IdentDistrib (X i) (X 0) (P θ) (P θ))
+    (hk : ∀ θ, Integrable (fun ω => |X 0 ω| ^ k) (P θ)) {μ : Θ → Fin k → ℝ}
+    (hμ : ∀ θ j, μ θ j = ∫ ω, X 0 ω ^ ((j : ℕ) + 1) ∂P θ) (hU : IsOpen (Set.range μ))
+    {g : (Fin k → ℝ) → Θ} (hg : ∀ θ, g (μ θ) = θ) (hgc : ContinuousOn g (Set.range μ))
+    (θ₀ θ : Θ) :
+    ∀ᵐ ω ∂P θ, Tendsto (fun n : ℕ => pestMoM μ θ₀ fun i : Fin n => X i ω) atTop (𝓝 θ) := by
+  have := (hind θ).isProbabilityMeasure
+  have hint : ∀ j : Fin k, Integrable (fun ω => X 0 ω ^ ((j : ℕ) + 1)) (P θ) := by
+    intro j
+    refine ((integrable_const (1 : ℝ)).add (hk θ)).mono'
+      ((hX 0).pow_const _).aestronglyMeasurable (ae_of_all _ fun ω => ?_)
+    rw [norm_pow, Real.norm_eq_abs]
+    change |X 0 ω| ^ ((j : ℕ) + 1) ≤ 1 + |X 0 ω| ^ k
+    rcases le_total |X 0 ω| 1 with h | h
+    · have h1 := pow_le_one₀ (n := (j : ℕ) + 1) (abs_nonneg (X 0 ω)) h
+      have h2 : 0 ≤ |X 0 ω| ^ k := by positivity
+      linarith
+    · have h1 : |X 0 ω| ^ ((j : ℕ) + 1) ≤ |X 0 ω| ^ k := pow_le_pow_right₀ h j.isLt
+      linarith
+  have hslln : ∀ j : Fin k, ∀ᵐ ω ∂P θ, Tendsto
+      (fun n : ℕ => pestSampleMoment (fun i : Fin n => X i ω) ((j : ℕ) + 1)) atTop
+        (𝓝 (μ θ j)) := by
+    intro j
+    have hp : Measurable fun x : ℝ => x ^ ((j : ℕ) + 1) := by fun_prop
+    have h1 := strong_law_ae_real (fun i ω => X i ω ^ ((j : ℕ) + 1)) (hint j)
+      (fun a b hab => ((hind θ).indepFun hab).comp hp hp) (fun i => (hid θ i).comp hp)
+    filter_upwards [h1] with ω hω
+    rw [hμ]
+    refine hω.congr fun n => ?_
+    rw [pestSampleMoment, descMean, Fin.sum_univ_eq_sum_range fun i => X i ω ^ ((j : ℕ) + 1)]
+  filter_upwards [ae_all_iff.2 hslln] with ω hω
+  have hlim : Tendsto (fun (n : ℕ) (j : Fin k) =>
+      pestSampleMoment (fun i : Fin n => X i ω) ((j : ℕ) + 1)) atTop (𝓝 (μ θ)) :=
+    tendsto_pi_nhds.2 hω
+  have hnhds : Set.range μ ∈ 𝓝 (μ θ) := hU.mem_nhds ⟨θ, rfl⟩
+  have h2 := (hgc.continuousAt hnhds).tendsto.comp hlim
+  rw [hg] at h2
+  refine h2.congr' ?_
+  filter_upwards [hlim.eventually_mem hnhds] with n hn
+  have h3 : ∃ θ', μ θ' = fun j : Fin k =>
+      pestSampleMoment (fun i : Fin n => X i ω) ((j : ℕ) + 1) := hn
+  rw [pestMoM, dite_eq_left h3, Function.comp_apply]
+  conv_lhs => rw [← h3.choose_spec]
+  exact hg _
+
+/-! ### The theorem of Lehmann and Scheffé -/
+
+section LehmannScheffe
+
+variable {Θ 𝒳 S : Type*} [MeasurableSpace 𝒳] [MeasurableSpace S] {P : PestModel Θ 𝒳}
+  [∀ θ, IsProbabilityMeasure (P θ)] {t : 𝒳 → S}
+
+theorem pest_sufficient_lintegral (ht : Measurable t) (hs : PestSufficient P t)
+    {f : 𝒳 → ENNReal} (hf : Measurable f) :
+    ∃ q : S → ℝ, Measurable q ∧ ∀ θ, ∫⁻ x, f x ∂P θ ≠ ⊤ →
+      (P θ)[fun x => (f x).toReal | MeasurableSpace.comap t ‹_›] =ᵐ[P θ] q ∘ t := by
+  have hm : MeasurableSpace.comap t ‹_› ≤ ‹MeasurableSpace 𝒳› := ht.comap_le
+  refine Measurable.ennreal_induction (motive := fun f => ∃ q : S → ℝ, Measurable q ∧
+    ∀ θ, ∫⁻ x, f x ∂P θ ≠ ⊤ →
+      (P θ)[fun x => (f x).toReal | MeasurableSpace.comap t ‹_›] =ᵐ[P θ] q ∘ t) ?_ ?_ ?_ hf
+  · intro c B hB
+    obtain ⟨q, hq, hqθ⟩ := hs B hB
+    refine ⟨fun s => c.toReal * q s, hq.const_mul _, fun θ _ => ?_⟩
+    have h1 : (fun x => (B.indicator (fun _ => c) x).toReal) =
+        c.toReal • B.indicator fun _ => (1 : ℝ) := by
+      funext x
+      by_cases hx : x ∈ B <;> simp [hx]
+    rw [h1]
+    filter_upwards [condExp_smul (μ := P θ) c.toReal (B.indicator fun _ => (1 : ℝ))
+      (MeasurableSpace.comap t ‹_›), hqθ θ] with x h2 h3
+    rw [h2, Pi.smul_apply, h3, smul_eq_mul]
+    rfl
+  · intro f g _ hf hg ihf ihg
+    obtain ⟨q, hq, hqθ⟩ := ihf
+    obtain ⟨r, hr, hrθ⟩ := ihg
+    refine ⟨fun s => q s + r s, hq.add hr, fun θ hθ => ?_⟩
+    have h0 : ∫⁻ x, f x ∂P θ + ∫⁻ x, g x ∂P θ ≠ ⊤ := by
+      rw [← lintegral_add_left hf]
+      exact hθ
+    have hfi := (ENNReal.add_ne_top.1 h0).1
+    have hgi := (ENNReal.add_ne_top.1 h0).2
+    have h1 : (fun x => ((f + g) x).toReal) =ᵐ[P θ]
+        (fun x => (f x).toReal) + fun x => (g x).toReal := by
+      filter_upwards [ae_lt_top hf hfi, ae_lt_top hg hgi] with x h2 h3
+      exact ENNReal.toReal_add h2.ne h3.ne
+    filter_upwards [condExp_congr_ae (m := MeasurableSpace.comap t ‹_›) h1,
+      condExp_add (integrable_toReal_of_lintegral_ne_top hf.aemeasurable hfi)
+        (integrable_toReal_of_lintegral_ne_top hg.aemeasurable hgi)
+        (MeasurableSpace.comap t ‹_›), hqθ θ hfi, hrθ θ hgi] with x h2 h3 h4 h5
+    rw [h2, h3, Pi.add_apply, h4, h5]
+    rfl
+  · intro f hf hmono ih
+    beta_reduce at ih
+    choose q hq hqθ using ih
+    refine ⟨fun s => (⨆ n, ENNReal.ofReal (q n s)).toReal,
+      (Measurable.iSup fun n => (hq n).ennreal_ofReal).ennreal_toReal, fun θ hθ => ?_⟩
+    set F : 𝒳 → ENNReal := fun x => ⨆ n, f n x with hF
+    have hFm : Measurable F := Measurable.iSup hf
+    have hle : ∀ n x, f n x ≤ F x := fun n x => le_iSup (fun n => f n x) n
+    have hfin : ∀ n, ∫⁻ x, f n x ∂P θ ≠ ⊤ := fun n =>
+      ne_top_of_le_ne_top hθ (lintegral_mono (hle n))
+    have hFi : Integrable (fun x => (F x).toReal) (P θ) :=
+      integrable_toReal_of_lintegral_ne_top hFm.aemeasurable hθ
+    have hfi : ∀ n, Integrable (fun x => (f n x).toReal) (P θ) := fun n =>
+      integrable_toReal_of_lintegral_ne_top (hf n).aemeasurable (hfin n)
+    have hFtop : ∀ᵐ x ∂P θ, F x < ⊤ := ae_lt_top hFm hθ
+    -- the conditional expectations of the terms
+    set m₁ := MeasurableSpace.comap t ‹_› with hm₁
+    have hqa : ∀ᵐ x ∂P θ, ∀ n, ((P θ)[fun x => (f n x).toReal | m₁]) x = q n (t x) :=
+      ae_all_iff.2 fun n => hqθ n θ (hfin n)
+    have h0 : ∀ᵐ x ∂P θ, ∀ n, 0 ≤ ((P θ)[fun x => (f n x).toReal | m₁]) x :=
+      ae_all_iff.2 fun n => condExp_nonneg (ae_of_all _ fun x => ENNReal.toReal_nonneg)
+    have hup : ∀ᵐ x ∂P θ, ∀ n, ((P θ)[fun x => (f n x).toReal | m₁]) x ≤
+        ((P θ)[fun x => (F x).toReal | m₁]) x := ae_all_iff.2 fun n =>
+      condExp_mono (hfi n) hFi (by
+        filter_upwards [hFtop] with x hx using ENNReal.toReal_mono hx.ne (hle n x))
+    have hmon : ∀ᵐ x ∂P θ, ∀ n, ((P θ)[fun x => (f n x).toReal | m₁]) x ≤
+        ((P θ)[fun x => (f (n + 1) x).toReal | m₁]) x := ae_all_iff.2 fun n =>
+      condExp_mono (hfi n) (hfi (n + 1)) (by
+        filter_upwards [hFtop] with x hx using
+          ENNReal.toReal_mono (ne_top_of_le_ne_top hx.ne (hle _ x)) (hmono n.le_succ x))
+    set L : 𝒳 → ℝ := fun x => (⨆ n, ENNReal.ofReal (q n (t x))).toReal with hL
+    have hlim : ∀ᵐ x ∂P θ, Tendsto (fun n => ((P θ)[fun x => (f n x).toReal | m₁]) x) atTop
+        (𝓝 (L x)) := by
+      filter_upwards [hqa, h0, hup, hmon] with x h1 h2 h3 h4
+      simp only [h1] at h2 h3 h4 ⊢
+      have hmo : Monotone fun n => ENNReal.ofReal (q n (t x)) :=
+        monotone_nat_of_le_succ fun n => ENNReal.ofReal_le_ofReal (h4 n)
+      have hne : (⨆ n, ENNReal.ofReal (q n (t x))) ≠ ⊤ :=
+        ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+          (iSup_le fun n => ENNReal.ofReal_le_ofReal (h3 n))
+      refine ((ENNReal.tendsto_toReal hne).comp (tendsto_atTop_iSup hmo)).congr fun n => ?_
+      exact ENNReal.toReal_ofReal (h2 n)
+    have hLb : ∀ᵐ x ∂P θ, ‖L x‖ ≤ ((P θ)[fun x => (F x).toReal | m₁]) x := by
+      filter_upwards [hlim, hup] with x h1 h2
+      rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]
+      exact le_of_tendsto' h1 h2
+    have hLm : Measurable[m₁] L :=
+      (Measurable.iSup fun n => (hq n).ennreal_ofReal).ennreal_toReal.comp
+        (comap_measurable t)
+    have hLi : Integrable L (P θ) :=
+      integrable_condExp.mono' (hLm.mono hm le_rfl).aestronglyMeasurable hLb
+    have huniq := tendsto_condExp_unique (m := m₁) (μ := P θ) (fun n x => (f n x).toReal)
+      (fun n => (P θ)[fun x => (f n x).toReal | m₁]) (fun x => (F x).toReal) L hfi
+      (fun n => integrable_condExp) (by
+        filter_upwards [hFtop] with x hx
+        exact (ENNReal.tendsto_toReal hx.ne).comp
+          (tendsto_atTop_iSup fun a b hab => hmono hab x)) hlim
+      (fun x => (F x).toReal) hFi ((P θ)[fun x => (F x).toReal | m₁]) integrable_condExp
+      (fun n => by
+        filter_upwards [hFtop] with x hx
+        rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]
+        exact ENNReal.toReal_mono hx.ne (hle n x)) (fun n => by
+        filter_upwards [h0, hup] with x h1 h2
+        rw [Real.norm_of_nonneg (h1 n)]
+        exact h2 n) fun n => (condExp_condExp_of_le le_rfl hm).symm
+    rw [condExp_of_stronglyMeasurable hm hLm.stronglyMeasurable hLi] at huniq
+    exact huniq
+
+/-- For a sufficient statistic `T`, the conditional expectation of `δ` given `T` is one function
+`q(T)` for all `θ`. -/
+theorem pest_sufficient_condExp (ht : Measurable t) (hs : PestSufficient P t) {δ : 𝒳 → ℝ}
+    (hδ : Measurable δ) (hi : ∀ θ, Integrable δ (P θ)) :
+    ∃ q : S → ℝ, Measurable q ∧
+      ∀ θ, (P θ)[δ | MeasurableSpace.comap t ‹_›] =ᵐ[P θ] q ∘ t := by
+  obtain ⟨q, hq, hqθ⟩ := pest_sufficient_lintegral ht hs hδ.ennreal_ofReal
+  obtain ⟨r, hr, hrθ⟩ := pest_sufficient_lintegral ht hs hδ.neg.ennreal_ofReal
+  refine ⟨fun s => q s - r s, hq.sub hr, fun θ => ?_⟩
+  have h1 : δ = (fun x => (ENNReal.ofReal (δ x)).toReal) -
+      fun x => (ENNReal.ofReal ((-δ) x)).toReal := by
+    funext x
+    simp only [Pi.sub_apply, Pi.neg_apply, ENNReal.toReal_ofReal']
+    rcases le_total 0 (δ x) with h | h
+    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), sub_zero]
+    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]
+      ring
+  have hfi := (hi θ).lintegral_lt_top.ne
+  have hgi := (hi θ).neg.lintegral_lt_top.ne
+  have h2 := condExp_sub (integrable_toReal_of_lintegral_ne_top
+    hδ.ennreal_ofReal.aemeasurable hfi) (integrable_toReal_of_lintegral_ne_top
+    hδ.neg.ennreal_ofReal.aemeasurable hgi) (MeasurableSpace.comap t ‹_›)
+  rw [← h1] at h2
+  filter_upwards [h2, hqθ θ hfi, hrθ θ hgi] with x h3 h4 h5
+  rw [h3, Pi.sub_apply, h4, h5]
+  rfl
+
+/-- A conditional expectation has no larger variance, and the two variances are equal only when
+the variable is equal to its conditional expectation. -/
+theorem pest_condExp_evariance {X : Type*} {m m₀ : MeasurableSpace X} {μ : Measure X}
+    [IsProbabilityMeasure μ] (hm : m ≤ m₀) {δ φ : X → ℝ} (hδ2 : MemLp δ 2 μ) (hφ : MemLp φ 2 μ)
+    (h2 : μ[δ | m] =ᵐ[μ] φ) :
+    evariance φ μ ≤ evariance δ μ ∧ (evariance δ μ = evariance φ μ → δ =ᵐ[μ] φ) := by
+  have h3 := integral_condVar_add_variance_condExp hm hδ2
+  rw [variance_congr h2] at h3
+  have h4 : 0 ≤ ∫ x, condVar m δ μ x ∂μ :=
+    integral_nonneg_of_ae (condExp_nonneg (ae_of_all _ fun x => sq_nonneg _))
+  rw [← ofReal_variance hδ2, ← ofReal_variance hφ]
+  refine ⟨ENNReal.ofReal_le_ofReal (by linarith), fun h5 => ?_⟩
+  rw [ENNReal.ofReal_eq_ofReal_iff (variance_nonneg _ _) (variance_nonneg _ _)] at h5
+  have h6 : ∫ x, condVar m δ μ x ∂μ = 0 := by linarith
+  have h7 : MemLp (δ - μ[δ | m]) 2 μ := hδ2.sub (hδ2.condExp one_le_two)
+  rw [condVar, integral_condExp hm] at h6
+  obtain ⟨r, hr⟩ : ∃ r, r = δ - μ[δ | m] := ⟨_, rfl⟩
+  rw [← hr] at h6 h7
+  have h8 := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun x => sq_nonneg (r x))
+    h7.integrable_sq).1 h6
+  filter_upwards [h8, h2] with x h9 h10
+  have h11 : r x = 0 := by simpa using h9
+  rw [hr, Pi.sub_apply, h10] at h11
+  exact sub_eq_zero.1 h11
+
+/-- Let `T` be a complete sufficient statistic, and let `ψ(T)` be an unbiased estimator of
+`g(θ)` with `E_θ ψ(T)² < ∞` for all `θ`. Then `ψ(T)` is a minimum variance unbiased estimator
+of `g(θ)`. It is the only one: any unbiased estimator with the same variance at every `θ`
+equals `ψ(T)` with probability 1.
+
+In Lean: `evariance` is the variance with the value `∞` for an estimator that has no second
+moment, so `δ` is any unbiased estimator with a mean. The uniqueness holds at each `θ` at which
+the variances are equal. -/
+@[book "thm:pest-lehmann-scheffe"]
+theorem pest_lehmann_scheffe (ht : Measurable t) (hs : PestSufficient P t)
+    (hc : PestComplete P t) {g : Θ → ℝ} {ψ : S → ℝ} (hψ2 : ∀ θ, MemLp (ψ ∘ t) 2 (P θ))
+    (hψu : PestUnbiased P (ψ ∘ t) g) {δ : 𝒳 → ℝ} (hδ : Measurable δ)
+    (hδi : ∀ θ, Integrable δ (P θ)) (hδu : PestUnbiased P δ g) (θ : Θ) :
+    evariance (ψ ∘ t) (P θ) ≤ evariance δ (P θ) ∧
+      (evariance δ (P θ) = evariance (ψ ∘ t) (P θ) → δ =ᵐ[P θ] ψ ∘ t) := by
+  have hm : MeasurableSpace.comap t ‹_› ≤ ‹MeasurableSpace 𝒳› := ht.comap_le
+  obtain ⟨q, _, hqθ⟩ := pest_sufficient_condExp ht hs hδ hδi
+  have hqi : ∀ θ, Integrable (q ∘ t) (P θ) := fun θ => integrable_condExp.congr (hqθ θ)
+  have hψi : ∀ θ, Integrable (ψ ∘ t) (P θ) := fun θ => (hψ2 θ).integrable one_le_two
+  have h1 := hc (fun s => q s - ψ s) (fun θ => (hqi θ).sub (hψi θ)) (fun θ => by
+    have h2 : ∫ x, (q ∘ t) x ∂P θ = ∫ x, δ x ∂P θ := by
+      rw [← integral_congr_ae (hqθ θ), integral_condExp hm]
+    have h3 := hδu θ
+    have h4 := hψu θ
+    unfold pestBias at h3 h4
+    have h5 := integral_sub (hqi θ) (hψi θ)
+    refine Eq.trans h5 ?_
+    rw [h2]
+    linarith) θ
+  have h2 : (P θ)[δ | MeasurableSpace.comap t ‹_›] =ᵐ[P θ] ψ ∘ t := by
+    filter_upwards [hqθ θ, h1] with x h3 h4
+    rw [h3]
+    exact sub_eq_zero.1 h4
+  by_cases hδ2 : MemLp δ 2 (P θ)
+  · exact pest_condExp_evariance hm hδ2 (hψ2 θ) h2
+  · rw [evariance_eq_top hδ.aestronglyMeasurable hδ2]
+    exact ⟨le_top, fun h => absurd h.symm (evariance_ne_top (hψ2 θ))⟩
+
+end LehmannScheffe
+
+end
 
 end
 
