@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -34,7 +34,7 @@ later pass.
 
 namespace Math3.G2
 
-open Module
+open Module Matrix
 
 local notation "𝔼²" => EuclideanSpace ℝ (Fin 2)
 

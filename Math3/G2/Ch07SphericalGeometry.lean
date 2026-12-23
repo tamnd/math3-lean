@@ -152,7 +152,7 @@ theorem inner_tangent {A B C : 𝔼³} (hC : ‖C‖ = 1) :
     ⟪A - ⟪A, C⟫ • C, B - ⟪B, C⟫ • C⟫ = ⟪A, B⟫ - ⟪A, C⟫ * ⟪B, C⟫ := by
   have hCC : ⟪C, C⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hC, one_pow]
   simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, hCC,
-    real_inner_comm A C, real_inner_comm B C]
+    real_inner_comm B C]
   ring
 
 theorem law_cosines_aux (X a b p q : ℝ) (h : X - a * b = 0 ∨ p * q ≠ 0) :
