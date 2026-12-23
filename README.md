@@ -59,6 +59,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `P4` | `Math3.P4`, `Math3/P4/` | `Math3.P4` | P4 Stochastic Processes |
 | `C6` | `Math3.C6`, `Math3/C6/` | `Math3.C6` | C6 Signal Processing |
 | `C8` | `Math3.C8`, `Math3/C8/` | `Math3.C8` | C8 Classical Mechanics |
+| `F5` | `Math3.F5`, `Math3/F5/` | `Math3.F5` | F5 Computability |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
