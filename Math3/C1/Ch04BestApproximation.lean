@@ -9,6 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Topology.Order.Compact
+import Math3.C1.Ch03Interpolation
 import Math3.Core
 
 /-!
@@ -26,8 +27,9 @@ These statements are not stated here: the three-term recurrence `thm:bap-three-t
 zeros of orthogonal polynomials `prop:bap-zeros-real`, the minimal property of the Chebyshev
 polynomials `thm:bap-chebyshev-minimal`, the equioscillation theorem `thm:bap-equioscillation`,
 the bound of de la Vallee Poussin `prop:bap-de-la-vallee-poussin`, the decay of the Chebyshev
-coefficients `prop:bap-bv-decay` and `thm:bap-analytic-decay`, and the near-best property of
-Chebyshev interpolation `prop:bap-near-best`.
+coefficients `prop:bap-bv-decay` and `thm:bap-analytic-decay`. The near-best property of
+Chebyshev interpolation `prop:bap-near-best` is given with the Lebesgue constant in place of its
+logarithmic bound.
 -/
 
 namespace Math3.C1
@@ -171,6 +173,27 @@ whose largest error on `[a, b]` is the least among such polynomials. -/
 @[book "def:bap-minimax"]
 def BapMinimax (a b : ℝ) (n : ℕ) (f : ℝ → ℝ) (p : ℝ[X]) : Prop :=
   p.natDegree ≤ n ∧ ∀ q : ℝ[X], q.natDegree ≤ n → bapSupErr a b f p ≤ bapSupErr a b f q
+
+/-- Chebyshev interpolation is near-best: if `p` is a minimax approximation of degree `n ≥ 1` to a
+continuous `f` on `[-1, 1]`, then the interpolant `p_n` of `f` at the Chebyshev points
+`cos (j π / n)` has `|f t - p_n t| ≤ (1 + Λ_n) E_n(f)` on `[-1, 1]`, with the Lebesgue constant
+`Λ_n` of the Chebyshev points.
+
+In Lean: the bound `Λ_n ≤ 1 + (2 / π) log (n + 1)` is `prop:itp-chebyshev-log`, which is not
+stated, so the bound is given with `Λ_n`. -/
+@[book "prop:bap-near-best"]
+theorem bap_near_best {n : ℕ} (hn : 1 ≤ n) {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc (-1) 1))
+    {p : ℝ[X]} (hp : BapMinimax (-1) 1 n f p) :
+    ∀ t ∈ Set.Icc (-1 : ℝ) 1,
+      |f t - (Lagrange.interpolate Finset.univ (itpChebyshevPoint n)
+          fun i => f (itpChebyshevPoint n i)).eval t| ≤
+        (1 + itpLebesgueConst (itpChebyshevPoint n) (-1) 1) * bapSupErr (-1) 1 f p := by
+  have hdeg : p.degree < ↑(n + 1) :=
+    (degree_le_of_natDegree_le hp.1).trans_lt (by exact_mod_cast Nat.lt_succ_self n)
+  have hbdd : BddAbove ((fun x => |f x - p.eval x|) '' Set.Icc (-1) 1) :=
+    isCompact_Icc.bddAbove_image (hf.sub p.continuous.continuousOn).abs
+  exact itp_lebesgue (itpChebyshevPoint_injective hn) (itpChebyshevPoint_mem n) f hdeg
+    fun t ht => le_csSup hbdd ⟨t, ht, rfl⟩
 
 /-! ### Chebyshev series -/
 

@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Order.Compact
 import Math3.Core
@@ -21,13 +22,12 @@ Vandermonde matrix is `Matrix.vandermonde`, the node polynomial is `Lagrange.nod
 barycentric weights are `Lagrange.nodalWeight`. The divided difference `itpDivDiff` is the top
 coefficient of the interpolant.
 
-These statements are not stated here: the weights of equispaced nodes
-`prop:itp-weights-equispaced`, Newton's form `prop:itp-newton`, the mean value form of a divided
-difference `thm:itp-divided-mean`, the error of interpolation `thm:itp-error`, the node
-polynomial of equispaced nodes `prop:itp-ell-equispaced`, the weights of the Chebyshev points
-`prop:itp-weights-chebyshev`, the logarithmic bound `prop:itp-chebyshev-log`, the Hermite
-theorem `thm:itp-hermite`, the spline system `prop:itp-spline-system`, and Holladay's theorem
-`thm:itp-holladay`.
+These statements are not stated here: Newton's form `prop:itp-newton`, the mean value form of
+a divided difference `thm:itp-divided-mean`, the error of interpolation `thm:itp-error`, the
+node polynomial of equispaced nodes `prop:itp-ell-equispaced`, the weights of the Chebyshev
+points `prop:itp-weights-chebyshev`, the logarithmic bound `prop:itp-chebyshev-log`, the
+Hermite theorem `thm:itp-hermite`, the spline system `prop:itp-spline-system`, and Holladay's
+theorem `thm:itp-holladay`.
 -/
 
 namespace Math3.C1
@@ -95,6 +95,76 @@ theorem itpWeight_eq {n : ℕ} (x : Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
       itpWeight x j = ((derivative (itpNodePoly x)).eval (x j))⁻¹ :=
   ⟨by rw [itpWeight, Lagrange.nodalWeight, prod_inv_distrib],
     Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ j)⟩
+
+open scoped Nat in
+/-- The product `∏ (j - i)` over `i = 0, ..., n` with `i ≠ j` is `(-1) ^ (n - j) j! (n - j)!`. -/
+theorem itp_prod_equispaced {n j : ℕ} (hj : j ≤ n) :
+    ∏ i ∈ range (n + 1), (if i = j then (1 : ℝ) else (j - i : ℝ)) =
+      (-1) ^ (n - j) * (j ! : ℝ) * ((n - j) ! : ℝ) := by
+  have hsplit : n + 1 = j + 1 + (n - j) := by omega
+  rw [hsplit, prod_range_add, prod_range_succ, ite_eq_left rfl, mul_one]
+  have h1 : ∏ i ∈ range j, (if i = j then (1 : ℝ) else (j - i : ℝ)) = (j ! : ℝ) := by
+    calc ∏ i ∈ range j, (if i = j then (1 : ℝ) else (j - i : ℝ))
+        = ∏ i ∈ range j, (((j - 1 - i : ℕ) : ℝ) + 1) := prod_congr rfl fun i hi => by
+          have := mem_range.mp hi
+          rw [ite_eq_right (show i ≠ j by omega), Nat.cast_sub (show i ≤ j - 1 by omega),
+            Nat.cast_sub (show 1 ≤ j by omega), Nat.cast_one]
+          ring
+      _ = ∏ i ∈ range j, ((i : ℝ) + 1) := prod_range_reflect (fun i => ((i : ℝ) + 1)) j
+      _ = (j ! : ℝ) := by exact_mod_cast prod_range_add_one_eq_factorial j
+  have h2 : ∏ m ∈ range (n - j), (if j + 1 + m = j then (1 : ℝ) else (j - (j + 1 + m : ℕ) : ℝ)) =
+      (-1) ^ (n - j) * ((n - j) ! : ℝ) := by
+    calc ∏ m ∈ range (n - j), (if j + 1 + m = j then (1 : ℝ) else (j - (j + 1 + m : ℕ) : ℝ))
+        = ∏ m ∈ range (n - j), ((-1 : ℝ) * ((m : ℝ) + 1)) := prod_congr rfl fun m _ => by
+          rw [ite_eq_right (show j + 1 + m ≠ j by omega)]
+          push_cast
+          ring
+      _ = (-1) ^ (n - j) * ((n - j) ! : ℝ) := by
+        rw [prod_mul_distrib, prod_const, card_range]
+        congr 1
+        exact_mod_cast prod_range_add_one_eq_factorial (n - j)
+  rw [h1, h2]
+  ring
+
+open scoped Nat in
+/-- The barycentric weights of the equispaced nodes `x j = a + j h`:
+`w j = (-1) ^ (n - j) C(n, j) / (h ^ n n!)`. -/
+@[book "prop:itp-weights-equispaced"]
+theorem itp_weights_equispaced {n : ℕ} (a : ℝ) {h : ℝ} (hh : h ≠ 0) (j : Fin (n + 1)) :
+    itpWeight (fun i : Fin (n + 1) => a + (i : ℕ) * h) j =
+      (-1) ^ (n - (j : ℕ)) * (n.choose j : ℝ) / (h ^ n * (n ! : ℝ)) := by
+  have hj : (j : ℕ) ≤ n := Nat.lt_succ_iff.mp j.isLt
+  have hprod : ∏ k ∈ univ.erase j, ((a + (j : ℕ) * h) - (a + (k : ℕ) * h)) =
+      (-1) ^ (n - (j : ℕ)) * ((j : ℕ) ! : ℝ) * ((n - (j : ℕ)) ! : ℝ) * h ^ n := by
+    calc ∏ k ∈ univ.erase j, ((a + (j : ℕ) * h) - (a + (k : ℕ) * h))
+        = ∏ k ∈ univ.erase j, ((((j : ℕ) : ℝ) - (k : ℕ)) * h) :=
+          prod_congr rfl fun k _ => by ring
+      _ = (∏ k ∈ univ.erase j, (((j : ℕ) : ℝ) - (k : ℕ))) * h ^ n := by
+        rw [prod_mul_distrib, prod_const, card_erase_of_mem (mem_univ j), card_univ,
+          Fintype.card_fin, Nat.add_sub_cancel]
+      _ = (∏ k : Fin (n + 1),
+            (if (k : ℕ) = j then (1 : ℝ) else (((j : ℕ) : ℝ) - (k : ℕ)))) * h ^ n := by
+        congr 1
+        rw [← prod_erase univ (f := fun k : Fin (n + 1) =>
+          if (k : ℕ) = j then (1 : ℝ) else (((j : ℕ) : ℝ) - (k : ℕ))) (a := j) (ite_eq_left rfl)]
+        exact prod_congr rfl fun k hk => (ite_eq_right (Fin.val_ne_of_ne (ne_of_mem_erase hk))).symm
+      _ = _ := by
+        rw [Fin.prod_univ_eq_prod_range
+          (fun i => if i = (j : ℕ) then (1 : ℝ) else (((j : ℕ) : ℝ) - i)) (n + 1),
+          itp_prod_equispaced hj]
+  rw [(itpWeight_eq _ j).1]
+  change (∏ k ∈ univ.erase j, ((a + (j : ℕ) * h) - (a + (k : ℕ) * h)))⁻¹ = _
+  rw [hprod]
+  have hc : (n.choose j : ℝ) * ((j : ℕ) ! : ℝ) * ((n - (j : ℕ)) ! : ℝ) = n ! := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
+  have hs2 : ((-1 : ℝ) ^ (n - (j : ℕ))) * (-1) ^ (n - (j : ℕ)) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  have hden : h ^ n * (n ! : ℝ) ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ hh) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
+  refine inv_eq_of_mul_eq_one_right ?_
+  rw [mul_div_assoc', div_eq_one_iff_eq hden, ← hc]
+  linear_combination
+    (h ^ n * (n.choose j : ℝ) * ((j : ℕ) ! : ℝ) * ((n - (j : ℕ)) ! : ℝ)) * hs2
 
 /-- The modified Lagrange formula and the barycentric formula, at a point that is not a node. -/
 @[book "prop:itp-barycentric"]
