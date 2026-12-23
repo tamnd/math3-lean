@@ -205,10 +205,11 @@ largest dimension of a subspace on which `Q` is negative definite, and `n_0 = di
 three numbers do not depend on the orthogonal basis.
 
 In Lean: `Q` is Mathlib's `QuadraticForm ℝ E`, and the basis is orthogonal for the symmetric
-bilinear form `QuadraticMap.associated Q` of `Q`. The radical `rad B` is Mathlib's `Q.radical`.
-The proof uses Mathlib's form of the law, `QuadraticForm.sigPos_of_equiv_weightedSumSquares`. -/
+bilinear form `QuadraticMap.associated Q` of `Q`, which needs `Invertible (2 : ℝ)`. The radical
+`rad B` is Mathlib's `Q.radical`. The proof uses Mathlib's form of the law,
+`QuadraticForm.sigPos_of_equiv_weightedSumSquares`. -/
 @[book "thm:form-sylvester"]
-theorem form_sylvester [FiniteDimensional ℝ E] (Q : QuadraticForm ℝ E)
+theorem form_sylvester [FiniteDimensional ℝ E] [Invertible (2 : ℝ)] (Q : QuadraticForm ℝ E)
     (v : Basis (Fin (finrank ℝ E)) ℝ E)
     (hv : (QuadraticMap.associated (R := ℝ) Q).IsOrthoᵢ v) :
     IsGreatest {r | ∃ U : Submodule ℝ E, finrank ℝ U = r ∧ (Q.restrict U).PosDef}
@@ -216,30 +217,13 @@ theorem form_sylvester [FiniteDimensional ℝ E] (Q : QuadraticForm ℝ E)
       IsGreatest {r | ∃ U : Submodule ℝ E, finrank ℝ U = r ∧ ((-Q).restrict U).PosDef}
         {k | Q (v k) < 0}.ncard ∧
       {k | Q (v k) = 0}.ncard = finrank ℝ Q.radical := by
-  have : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
   have hQ : QuadraticMap.Equivalent Q (QuadraticMap.weightedSumSquares ℝ fun k => Q (v k)) :=
     ⟨Q.isometryEquivWeightedSumSquares v hv⟩
-  have hp := Q.sigPos_of_equiv_weightedSumSquares hQ
-  have hn := Q.sigNeg_of_equiv_weightedSumSquares hQ
-  refine ⟨hp ▸ Q.sigPos_isGreatest, hn ▸ Q.sigNeg_isGreatest, ?_⟩
-  have hs := Q.sigPos_add_sigNeg_add_radical
-  have hc : {k | 0 < Q (v k)}.ncard + {k | Q (v k) < 0}.ncard + {k | Q (v k) = 0}.ncard =
-      finrank ℝ E := by
-    calc {k | 0 < Q (v k)}.ncard + {k | Q (v k) < 0}.ncard + {k | Q (v k) = 0}.ncard
-    _ = {k | 0 < Q (v k)}.ncard + {k | Q (v k) ≤ 0}.ncard := by
-      rw [add_assoc, add_left_cancel_iff, ← Set.ncard_union_eq]
-      · congr 1
-        ext
-        grind
-      · grind [disjoint_iff_ne]
-    _ = (Set.univ : Set (Fin (finrank ℝ E))).ncard := by
-      rw [← Set.ncard_union_eq]
-      · congr 1
-        ext
-        grind [le_iff_lt_or_eq]
-      · grind [disjoint_iff_ne]
-    _ = finrank ℝ E := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
-  omega
+  refine ⟨?_, ?_, (QuadraticForm.finrank_radical_of_equiv_weightedSumSquares hQ).symm⟩
+  · rw [← QuadraticForm.sigPos_of_equiv_weightedSumSquares hQ]
+    exact sigPos_isGreatest Q
+  · rw [← QuadraticForm.sigNeg_of_equiv_weightedSumSquares hQ]
+    exact sigNeg_isGreatest Q
 
 /-! ### Alternating forms -/
 
