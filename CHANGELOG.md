@@ -5,6 +5,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ## Unreleased
 
 ### Added
+
+## v0.2.28 (2026-12-24)
+
+### Added
+
 - The library `T5` (T5 Local Fields), with its root `Math3.T5`, its entry in `volumes.json` and its place in the scripts and in the README.
 - T5 Chapter 1 in `Math3.T5`: valued fields and places, absolute values in characteristic `p` and on finite fields, discs in a nonarchimedean field, the valuation ring and the residue field, discrete and dense subgroups of `ℝ`, weak approximation, the places of `ℚ`, the product formula and the Gauss norm, with 14 ties.
 - T5 Chapter 2 in `Math3.T5`: the extension to the completion, series in a complete nonarchimedean field, double series and products, formal Laurent series, locally compact fields, local fields and the normalized absolute value, open subgroups, global fields and Newton's step for the inverse, with 11 ties.
