@@ -18,7 +18,8 @@ This module states and proves the results of Chapter 10 of the volume N2.
 * Sets of content zero `MultContentZero`, which have measure zero, and Jordan measurable sets
   `MultJordan`.
 * The integrability of continuous functions on a box and the properties of the integral.
-* The integral over a region `multRegionIntegral`, and its additivity over regions.
+* The integral over a region `multRegionIntegral`, the integrability of bounded functions that
+  are continuous inside a Jordan measurable set, and the additivity over regions.
 * Fubini's theorem on a box and on a region between two graphs.
 * The centre of mass `multCentre` and the moment of inertia `multInertia`.
 
@@ -32,8 +33,8 @@ Not stated here: partitions of a box (`def:box-partition`) and their lemmas
 (`lem:mult-volume-sum`, `lem:mult-refinement`), the Riemann integral by lower and upper sums
 (`def:riemann-integral-box`) with Riemann's criterion (`prop:mult-riemann-criterion`), graphs of
 content zero (`prop:content-zero-graph`), integrability with discontinuities of content zero
-(`thm:mult-integrable-content-zero`, `prop:mult-continuous-region`), iterated integrals in `n`
-variables (`cor:mult-iterated`), and the error of the midpoint rule (`prop:mult-midpoint-error`).
+(`thm:mult-integrable-content-zero`), iterated integrals in `n` variables (`cor:mult-iterated`), and
+the error of the midpoint rule (`prop:mult-midpoint-error`).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -211,6 +212,28 @@ theorem volume_additive {D₁ D₂ : Set (Fin n → ℝ)} (h₁ : MultJordan D�
     fun f hf₁ hf₂ => setIntegral_union₀ hd h₂.nullMeasurableSet hf₁ hf₂, ?_⟩
   exact measureReal_union₀ h₂.nullMeasurableSet hd h₁.1.measure_lt_top.ne
     h₂.1.measure_lt_top.ne
+
+/-- Continuous functions on regions: let `D` be Jordan measurable and let `f` be bounded on `D` and
+continuous at each interior point of `D`. Then `f` is integrable on `D`. In particular, `v(D)` is
+defined.
+
+In Lean: integrable in the sense of Lebesgue, and `v(D)` is the finite measure `volume D`. The
+continuity is continuity on the interior of `D`. -/
+@[book "prop:mult-continuous-region"]
+theorem mult_continuous_region {D : Set (Fin n → ℝ)} (hD : MultJordan D)
+    {f : (Fin n → ℝ) → ℝ} {M : ℝ} (hM : ∀ x ∈ D, |f x| ≤ M) (hf : ContinuousOn f (interior D)) :
+    IntegrableOn f D ∧ volume D < ⊤ := by
+  have hfin : volume D < ⊤ := hD.1.measure_lt_top
+  have he : volume.restrict D = volume.restrict (interior D) :=
+    (Measure.restrict_congr_set (interior_ae_eq_of_null_frontier hD.2.volume_eq_zero)).symm
+  refine ⟨?_, hfin⟩
+  change Integrable f (volume.restrict D)
+  rw [he]
+  refine ⟨hf.aestronglyMeasurable isOpen_interior.measurableSet,
+    HasFiniteIntegral.restrict_of_bounded M ((measure_mono interior_subset).trans_lt hfin) ?_⟩
+  refine (ae_restrict_iff' isOpen_interior.measurableSet).2 (Eventually.of_forall fun x hx => ?_)
+  rw [Real.norm_eq_abs]
+  exact hM x (interior_subset hx)
 
 /-! ### Fubini's theorem -/
 

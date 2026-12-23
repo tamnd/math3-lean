@@ -8,6 +8,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Vec
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
 import Mathlib.LinearAlgebra.TensorProduct.Prod
 import Mathlib.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.Trace
@@ -25,15 +26,16 @@ This module states and proves the results of Chapter 11 of the volume A2.
   tensors, the basis `e_i ⊗ f_j` and the dimension, and the rank of a tensor.
 * The isomorphisms of commutativity, associativity, unit and distributivity, and the tensor
   product of two linear maps.
-* The Kronecker product of matrices with its rules, its determinant and the vec identity.
+* The Kronecker product of matrices with its rules, its determinant and the vec identity, and
+  the Kronecker product as the matrix of `S ⊗ T`.
 * Linear maps as tensors, the contraction and the trace as a contraction.
 * The complexification of a real vector space.
 * Strassen's identity for `2 × 2` matrices.
 
 The uniqueness of the tensor product up to isomorphism, the tensor rank as a matrix rank, the
-matrix of `S ⊗ T`, the eigenvalues of a Kronecker product, the Sylvester equation, the vectors
-and bases of a complexification, the plane of a complex eigenvalue, the exponent of matrix
-multiplication and its bound by the rank are not stated here.
+eigenvalues of a Kronecker product, the Sylvester equation, the vectors and bases of a
+complexification, the plane of a complex eigenvalue, the exponent of matrix multiplication and
+its bound by the rank are not stated here.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -227,6 +229,23 @@ In Lean: `Matrix.vec X` stacks the columns of `X`, and is indexed by the pairs (
 theorem tp_vec {m n p q : Type*} [Fintype n] [Fintype p] (A : Matrix m n F) (X : Matrix n p F)
     (B : Matrix p q F) : Matrix.vec (A * X * B) = (B.transpose ⊗ₖ A).mulVec (Matrix.vec X) := by
   rw [Matrix.kronecker_mulVec_vec, Matrix.transpose_transpose]
+
+/-- Let `S : V → V'` have the `m × n` matrix `A` in the bases `e_1, ..., e_n` of `V` and
+`e'_1, ..., e'_m` of `V'`, and let `T : W → W'` have the `p × q` matrix `B` in the bases
+`f_1, ..., f_q` of `W` and `f'_1, ..., f'_p` of `W'`. Order the bases `e_j ⊗ f_l` of `V ⊗ W` and
+`e'_i ⊗ f'_k` of `V' ⊗ W'` lexicographically. Then the matrix of `S ⊗ T` in these bases is
+`A ⊗ B`.
+
+In Lean: the bases `e_j ⊗ f_l` are Mathlib's `Basis.tensorProduct`, indexed by the pairs
+`(j, l)`, and the lexicographic order of the book is the order of these pairs. The statement is
+Mathlib's `TensorProduct.toMatrix_map`. -/
+@[book "thm:tp-kronecker-matrix"]
+theorem tp_kronecker_matrix {ι κ ι' κ' : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [DecidableEq κ] [Finite ι'] [Finite κ'] (e : Basis ι F V) (f : Basis κ F W)
+    (e' : Basis ι' F V') (f' : Basis κ' F W') (S : V →ₗ[F] V') (T : W →ₗ[F] W') :
+    LinearMap.toMatrix (e.tensorProduct f) (e'.tensorProduct f') (TensorProduct.map S T) =
+      LinearMap.toMatrix e e' S ⊗ₖ LinearMap.toMatrix f f' T :=
+  TensorProduct.toMatrix_map e f e' f' S T
 
 /-! ### Linear maps as tensors, and contraction -/
 

@@ -11,6 +11,9 @@ import Math3.T2.Ch05GeometryOfNumbers
 import Math3.T2.Ch06ClassGroup
 import Math3.T2.Ch07Units
 import Math3.T2.Ch08Quadratic
+import Math3.T2.Ch09Cyclotomic
+import Math3.T2.Ch10DedekindZeta
+import Math3.T2.Ch11Padic
 
 /-!
 # T2 Algebraic Number Theory

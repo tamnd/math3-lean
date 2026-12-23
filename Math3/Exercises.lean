@@ -207,6 +207,30 @@ import Math3.Exercises.C5.Ch09SpectralClustering
 import Math3.Exercises.C5.Ch10RandomProjections
 import Math3.Exercises.C5.Ch11KernelMethods
 import Math3.Exercises.C5.Ch12MatrixCompletion
+import Math3.Exercises.C6.Ch01LtiSystems
+import Math3.Exercises.C6.Ch02Sampling
+import Math3.Exercises.C6.Ch03DiscreteFourier
+import Math3.Exercises.C6.Ch04Filters
+import Math3.Exercises.C6.Ch05ZTransform
+import Math3.Exercises.C6.Ch06TimeFrequency
+import Math3.Exercises.C6.Ch07Wavelets
+import Math3.Exercises.C6.Ch08ImageProcessing
+import Math3.Exercises.C6.Ch09Sparse
+import Math3.Exercises.C6.Ch10CompressedSensing
+import Math3.Exercises.F5.Ch01RegisterMachines
+import Math3.Exercises.F5.Ch02TuringMachines
+import Math3.Exercises.F5.Ch03PrimitiveRecursion
+import Math3.Exercises.F5.Ch04PartialRecursive
+import Math3.Exercises.F5.Ch05LambdaCalculus
+import Math3.Exercises.F5.Ch06HaltingProblem
+import Math3.Exercises.F5.Ch07Reductions
+import Math3.Exercises.F5.Ch08ComputablyEnumerable
+import Math3.Exercises.F5.Ch09Incompleteness
+import Math3.Exercises.F5.Ch10ArithmeticalHierarchy
+import Math3.Exercises.F5.Ch11TuringDegrees
+import Math3.Exercises.F5.Ch12KolmogorovComplexity
+import Math3.Exercises.F5.Ch13HilbertsTenth
+import Math3.Exercises.F5.Ch14Time
 
 /-!
 # Exercises

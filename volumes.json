@@ -39,6 +39,9 @@
     { "code": "G7", "title": "Algebraic Varieties", "level": "undergraduate", "year": 4, "requires": ["A7", "G1"] },
     { "code": "T2", "title": "Algebraic Number Theory", "level": "undergraduate", "year": 4, "requires": ["T1", "A7", "N5"] },
     { "code": "P4", "title": "Stochastic Processes", "level": "undergraduate", "year": 4, "requires": ["P3"] },
+    { "code": "C6", "title": "Signal Processing", "level": "undergraduate", "year": 4, "requires": ["N8", "C3", "P1", "C4"] },
+    { "code": "C8", "title": "Classical Mechanics", "level": "undergraduate", "year": 4, "requires": ["N4", "G4"] },
+    { "code": "F5", "title": "Computability", "level": "undergraduate", "year": 3, "requires": ["F2"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }
