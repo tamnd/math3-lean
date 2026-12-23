@@ -267,6 +267,10 @@ import Math3.Exercises.G13.Ch09LineBundles
 import Math3.Exercises.G13.Ch10Smooth
 import Math3.Exercises.G13.Ch11Flat
 import Math3.Exercises.G13.Ch12FunctorOfPoints
+import Math3.Exercises.G12.Ch01LieGroups
+import Math3.Exercises.G12.Ch02ExponentialMap
+import Math3.Exercises.G12.Ch03ClosedSubgroups
+import Math3.Exercises.G12.Ch04LieCorrespondence
 
 /-!
 # Exercises
