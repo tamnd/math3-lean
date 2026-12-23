@@ -11,6 +11,10 @@ import Math3.G2.Ch05AffineGeometry
 import Math3.G2.Ch06ConicsQuadrics
 import Math3.G2.Ch07SphericalGeometry
 import Math3.G2.Ch08ProjectivePlane
+import Math3.G2.Ch09ProjectiveMaps
+import Math3.G2.Ch10Hyperboloid
+import Math3.G2.Ch11DiscHalfPlane
+import Math3.G2.Ch12Erlangen
 
 /-!
 # G2 Classical Geometry
