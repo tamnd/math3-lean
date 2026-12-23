@@ -208,16 +208,16 @@ def jorRealBlock (k : ℕ) (a b : ℝ) : Matrix (Fin k × Fin 2) (Fin k × Fin 2
 
 /-- `N (N^a x) = N^(a+1) x`. -/
 theorem jor_apply_pow (N : Module.End F V) (a : ℕ) (x : V) : N ((N ^ a) x) = (N ^ (a + 1)) x := by
-  rw [pow_succ', Module.End.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 /-- `N^a (N x) = N^(a+1) x`. -/
 theorem jor_pow_apply (N : Module.End F V) (a : ℕ) (x : V) : (N ^ a) (N x) = (N ^ (a + 1)) x := by
-  rw [pow_succ, Module.End.mul_apply]
+  rw [pow_succ, mul_apply_eq_comp]
 
 /-- The powers of a restriction act as the powers of the operator. -/
 theorem jor_pow_restrict_apply (N : Module.End F V) {p : Submodule F V} (h : ∀ x ∈ p, N x ∈ p)
     (m : ℕ) (x : p) : (((N.restrict h) ^ m) x : V) = (N ^ m) x := by
-  rw [Module.End.pow_restrict, LinearMap.restrict_coe_apply]
+  rw [Module.End.pow_restrict, LinearMap.coe_restrict_apply]
 
 /-- The vectors of several chains: the chain of `u i` of length `k i`, for each `i`. -/
 def jorChains {ι : Type*} (N : Module.End F V) (k : ι → ℕ) (u : ι → V) : (Σ i, Fin (k i)) → V :=
@@ -287,7 +287,7 @@ theorem jor_chains_aux (d : ℕ) :
         intro h
         apply hW
         have hs : Function.Surjective (N ^ n) := by
-          rw [Module.End.coe_pow]
+          rw [FunLike.coe_pow_eq_iterate]
           exact (LinearMap.range_eq_top.1 h).iterate n
         refine ⟨fun x y => ?_⟩
         obtain ⟨x', rfl⟩ := hs x
@@ -342,7 +342,7 @@ theorem jor_chains_aux (d : ℕ) :
           ⟨Sum.inr l, ⟨0, Nat.one_pos⟩⟩ = cb l := by
       intro l
       change (N ^ 0) (cb l : W) = _
-      rw [pow_zero, Module.End.one_apply]
+      rw [pow_zero, one_apply_eq_self]
     have hRP : LinearMap.range N ≤ Submodule.span F (Set.range (jorChains N
         (Sum.elim (fun i => k' i + 1) fun _ => 1) (Sum.elim w fun l => (cb l : W)))) := by
       refine (jor_le_span_coe _ hspan').trans
@@ -367,8 +367,8 @@ theorem jor_chains_aux (d : ℕ) :
       exact Submodule.subset_span ⟨_, rfl⟩
     have hKP : LinearMap.ker N ≤ Submodule.span F (Set.range (jorChains N
         (Sum.elim (fun i => k' i + 1) fun _ => 1) (Sum.elim w fun l => (cb l : W)))) := by
-      rw [← hK]
-      refine sup_le (Submodule.span_le.2 (Set.range_subset_iff.2 fun i => hRP ?_)) hCP
+      refine hK.ge.trans <|
+        sup_le (Submodule.span_le.2 (Set.range_subset_iff.2 fun i => hRP ?_)) hCP
       exact (jorChains (N.restrict hRN) k' u' ⟨i, ⟨0, hpos i⟩⟩).2
     refine ⟨ι' ⊕ Fin t, inferInstance, Sum.elim (fun i => k' i + 1) fun _ => 1,
       Sum.elim w fun l => (cb l : W), ?_, ?_, ?_, ?_⟩
@@ -391,9 +391,10 @@ theorem jor_chains_aux (d : ℕ) :
         Fintype.card_fin] at h1
       have h3 := LinearMap.finrank_range_add_finrank_ker N
       rw [Fintype.card_sigma] at hcard' ⊢
+      simp only [Fintype.card_fin] at hcard' ⊢
       rw [Fintype.sum_sum_type]
-      simp only [Sum.elim_inl, Sum.elim_inr, Fintype.card_fin, Finset.sum_add_distrib,
-        Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at hcard' ⊢
+      simp only [Sum.elim_inl, Sum.elim_inr, Finset.sum_add_distrib, Finset.sum_const,
+        Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
       omega
     · refine eq_top_iff.2 fun x _ => ?_
       obtain ⟨y, hy, hyx⟩ := Submodule.mem_map.1 (hRNP (LinearMap.mem_range_self N x))
@@ -432,10 +433,9 @@ theorem jor_repr_zero {ι : Type*} [DecidableEq ι] {k : ι → ℕ} (b : Basis 
   · rw [Matrix.blockDiagonal'_apply_eq]
     rcases a with _ | a
     · simp [jorBlock]
-    · simp [jorBlock, (Nat.succ_ne_zero a).symm,
-        (Nat.succ_ne_zero (a + 1)).symm]
+    · simp [jorBlock]
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hi]
-    simp [Finsupp.single_apply, Ne.symm hi]
+    simp [Ne.symm hi]
 
 /-- The coordinates of `μ i • b⟨i, j+1⟩ + b⟨i, j⟩` are the column of a Jordan matrix. -/
 theorem jor_repr_succ {ι : Type*} [DecidableEq ι] {k : ι → ℕ} (b : Basis (Σ i, Fin (k i)) F V)
@@ -447,13 +447,13 @@ theorem jor_repr_succ {ι : Type*} [DecidableEq ι] {k : ι → ℕ} (b : Basis 
   · rw [Matrix.blockDiagonal'_apply_eq]
     by_cases h1 : a = j + 1
     · subst h1
-      simp [jorBlock, Finsupp.single_apply]
+      simp [jorBlock]
     · by_cases h2 : a = j
       · subst h2
-        simp [jorBlock, Finsupp.single_apply]
-      · simp [jorBlock, Finsupp.single_apply, h1, h2, Ne.symm h1, Ne.symm h2]
+        simp [jorBlock]
+      · simp [jorBlock, h1, h2, Ne.symm h2]
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hi]
-    simp [Finsupp.single_apply, Ne.symm hi]
+    simp [Ne.symm hi]
 
 /-- If `T b⟨i, 0⟩ = μ i • b⟨i, 0⟩` and `T b⟨i, j+1⟩ = μ i • b⟨i, j+1⟩ + b⟨i, j⟩`, then the
 matrix of `T` in the basis `b` is the Jordan matrix with the blocks `J_(k i)(μ i)`. -/
@@ -535,10 +535,10 @@ theorem jor_existence [IsAlgClosed F] [FiniteDimensional F V] (T : Module.End F 
   have hint := DirectSum.isInternal_ne_bot_iff.2
     (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
       (independent_maxGenEigenspace T) (iSup_maxGenEigenspace_eq_top T))
-  letI := (independent_maxGenEigenspace T).fintypeNeBotOfFiniteDimensional
+  let := (independent_maxGenEigenspace T).fintypeNeBotOfFiniteDimensional
   choose ι hι k u b hk hu _ hb using fun μ : {μ // T.maxGenEigenspace μ ≠ ⊥} =>
     jor_nilpotent_structure _ (isNilpotent_restrict_maxGenEigenspace_sub_algebraMap T μ.1)
-  letI := hι
+  let := hι
   refine jorForm_of_chains T (ι := Σ μ, ι μ) (fun p => k p.1 p.2) (fun p => p.1.1)
     (fun p => (u p.1 p.2 : V)) (fun p => hk p.1 p.2) (fun p => ?_) ?_ ?_
   · have h := (jor_pow_restrict_apply _ _ _ _).symm.trans (congrArg Subtype.val (hu p.1 p.2))
@@ -635,11 +635,11 @@ theorem jor_range_pow {ι : Type*} {k : ι → ℕ} (T : Module.End F V)
     induction m' with
     | zero =>
       intro j h
-      simp only [pow_zero, Module.End.one_apply, Nat.add_zero]
+      simp only [pow_zero, one_apply_eq_self, Nat.add_zero]
     | succ m' ih =>
       intro j h
       have e : (⟨i, ⟨j + (m' + 1), h⟩⟩ : Σ i, Fin (k i)) = ⟨i, ⟨j + m' + 1, by omega⟩⟩ := rfl
-      rw [e, pow_succ, Module.End.mul_apply, hNs, hi, sub_self, zero_smul, zero_add, ih]
+      rw [e, pow_succ, mul_apply_eq_comp, hNs, hi, sub_self, zero_smul, zero_add, ih]
   apply le_antisymm
   · induction m with
     | zero =>
@@ -678,7 +678,7 @@ theorem jor_range_pow {ι : Type*} {k : ι → ℕ} (T : Module.End F V)
 
 /-- For a basis of chains with the eigenvalues `lam i`, the rank of `(T - λ)^m` is the rank of
 `(T - λ)^(m+1)` plus the number of blocks with `lam i = λ` and `k i ≥ m + 1`. -/
-theorem jor_count {ι : Type*} [Fintype ι] {k : ι → ℕ} (T : Module.End F V)
+theorem jor_count {ι : Type*} [Finite ι] {k : ι → ℕ} (T : Module.End F V)
     (b : Basis (Σ i, Fin (k i)) F V) (lam : ι → F)
     (hb0 : ∀ i (h : 0 < k i), T (b ⟨i, ⟨0, h⟩⟩) = lam i • b ⟨i, ⟨0, h⟩⟩)
     (hbs : ∀ i (j : ℕ) (h : j + 1 < k i),
@@ -688,6 +688,7 @@ theorem jor_count {ι : Type*} [Fintype ι] {k : ι → ℕ} (T : Module.End F V
       finrank F (LinearMap.range ((T - algebraMap F (Module.End F V) μ) ^ (m + 1))) +
         Nat.card {i // lam i = μ ∧ m + 1 ≤ k i} := by
   classical
+  have : Fintype ι := Fintype.ofFinite ι
   have hc : ∀ m', finrank F (LinearMap.range ((T - algebraMap F (Module.End F V) μ) ^ m')) =
       (Finset.univ.filter fun p : Σ i, Fin (k i) => lam p.1 ≠ μ ∨ (p.2 : ℕ) + m' < k p.1).card := by
     intro m'
@@ -772,6 +773,7 @@ theorem jordan_form_count {T : Module.End F V} {bs : List (ℕ × F)} (h : JorFo
   obtain ⟨b, hb⟩ := h
   exact jor_count T b (fun i => (bs.get i).2) (jorForm_shift hb).1 (jorForm_shift hb).2 μ m
 
+omit [Field F] in
 /-- The blocks of size at least `s` are the blocks of size `s` and the blocks of size at least
 `s + 1`. -/
 theorem jor_card_split (l : List (ℕ × F)) (μ : F) (s : ℕ) :
