@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- C1 Chapters 1, 3, 4 and 5 in `Math3.C1`: more ties, on the cancellation factor and the stable formula for the roots of a quadratic, the barycentric weights of equispaced points, the near-best interpolant in the Chebyshev points, the trigonometric interpolant, spectral derivatives, zero padding and the Chebyshev points as a cosine transform.
+
 ## v0.2.26 (2026-12-23)
 
 ### Added
@@ -51,7 +53,6 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - D5 Chapter 9 in `Math3.D5`: Reed-Muller codes as evaluations of polynomials of low degree, their dimension and duals, the `(u | u + v)` construction and its distance, the zeros of polynomials over a finite field, the Hadamard code, the weights of the first order code, the Walsh-Hadamard transform, nearest affine functions and local decoding.
 - D5 Chapter 10 in `Math3.D5`: the weight distribution and the weight enumerator, the probability of an undetected error, additive characters, their sums over a field and over a code, Krawtchouk polynomials and the first of them, and the distance distribution.
 - D5 Chapter 11 in `Math3.D5`: supports of codewords and the algorithm that lists them, the Fano plane from the Hamming code, `t`-designs and Steiner systems, the numbers `λ_s` of a design, the divisibility conditions, a check that a family is a design, designs from transitive automorphism groups and the designs of the Hamming codes.
-- C1 Chapters 1, 3, 4 and 5 in `Math3.C1`: more ties, on the cancellation factor and the stable formula for the roots of a quadratic, the barycentric weights of equispaced points, the near-best interpolant in the Chebyshev points, the trigonometric interpolant, spectral derivatives, zero padding and the Chebyshev points as a cosine transform.
 - D5 Chapter 5 in `Math3.D5`: primitive polynomials, exponential and logarithm tables, Zech logarithms, cyclotomic cosets, the trace and its fibres, trace functionals and trace-dual bases, the finite Fourier transform, its inverse and convolution, the conjugate spectrum, the division algorithm and the extended Euclidean algorithm for polynomials, and the Chien search, with 26 ties.
 - D5 Chapter 6 in `Math3.D5`: cyclic codes as principal ideals, the generator and check polynomials, encoding by multiples of the generator, burst lengths, defining sets, the Chinese remainder decomposition of the quotient ring, idempotents and quadratic residue codes, with 12 ties.
 - D5 Chapter 7 in `Math3.D5`: evaluation codes, Reed-Solomon and generalized Reed-Solomon codes and their encoding, the MDS property, Vandermonde determinants, the BCH bound and BCH codes, subfield subcodes, concatenated codes and their parameters, and interleaving, with 18 ties.
