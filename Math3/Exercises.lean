@@ -251,6 +251,10 @@ import Math3.Exercises.N13.Ch05LittlewoodPaley
 import Math3.Exercises.N13.Ch06Multipliers
 import Math3.Exercises.N13.Ch07BMO
 import Math3.Exercises.N13.Ch08HardySpaces
+import Math3.Exercises.N13.Ch09Weights
+import Math3.Exercises.N13.Ch10Oscillatory
+import Math3.Exercises.N13.Ch11Restriction
+import Math3.Exercises.N13.Ch12Kakeya
 
 /-!
 # Exercises
