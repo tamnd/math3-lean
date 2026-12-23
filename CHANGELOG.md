@@ -5,6 +5,20 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ## Unreleased
 
 ### Added
+- The library `T5` (T5 Local Fields), with its root `Math3.T5`, its entry in `volumes.json` and its place in the scripts and in the README.
+- T5 Chapter 1 in `Math3.T5`: valued fields and places, absolute values in characteristic `p` and on finite fields, discs in a nonarchimedean field, the valuation ring and the residue field, discrete and dense subgroups of `ℝ`, weak approximation, the places of `ℚ`, the product formula and the Gauss norm, with 14 ties.
+- T5 Chapter 2 in `Math3.T5`: the extension to the completion, series in a complete nonarchimedean field, double series and products, formal Laurent series, locally compact fields, local fields and the normalized absolute value, open subgroups, global fields and Newton's step for the inverse, with 11 ties.
+- T5 Chapter 3 in `Math3.T5`: Newton's method over `ℤ_p`, `m`-th powers near `1`, primitive zeros of forms and henselian local rings, with 4 ties.
+- T5 Chapter 4 in `Math3.T5`: the `p`-th power and congruences, the Teichmüller representatives, the first quotient of the unit filtration and the valuation of `n!`, with 4 ties.
+- T5 Chapter 5 in `Math3.T5`: norms in finite dimension, the extension of an absolute value by the spectral norm, conjugates, the ramification index and the defect, the Newton polygon, Krasner's lemma and the field `ℂ_p`, with 9 ties.
+- T5 Chapter 6 in `Math3.T5`: unramified, totally ramified and tame extensions, towers, Eisenstein polynomials and their irreducibility, and the shifted cyclotomic polynomial of order `p^n`, with 7 ties.
+- T5 Chapter 7 in `Math3.T5`: the lower ramification groups and their order, the wild inertia group, the Herbrand function and the upper numbering, with 5 ties.
+- T5 Chapter 8 in `Math3.T5`: the different and the discriminant, the different in a tower, the derivative of the minimal polynomial, the ramified primes as the divisors of the different and the lower bound `e - 1`, with 5 ties.
+- T5 Chapter 9 in `Math3.T5`: the Witt polynomials, the congruence for `p`-th powers, the polynomials `Φ_n`, Witt vectors and truncated Witt vectors, the Verschiebung and the rules for `F` and `V`, the Witt vectors of `𝔽_p` and of a perfect field, with 10 ties.
+- T5 Chapter 10 in `Math3.T5`: the quadratic symbol for a polynomial, the property `C_r`, the Chevalley-Warning theorem and the zeros of forms over a finite field, with 4 ties.
+- T5 Chapter 11 in `Math3.T5`: isotropic forms, the Hilbert symbol and the Hasse invariant, with 3 ties.
+- T5 Chapter 12 in `Math3.T5`: the numbers `8b + 7` that are not sums of three squares, with 1 tie.
+- T5 exercises in `Math3.Exercises.T5` and `Math3.Solutions.T5`: the 12 Lean exercises of Chapters 1 to 12 (`exr:labs-lean`, `exr:lcmp-lean`, `exr:lhen-lean-simple-root`, `exr:lcdv-lean-dvr`, `exr:lext-lean-spectral`, `exr:lunr-lean-cube-roots`, `exr:lrmg-lean-inertia`, `exr:ldif-lean-gaussian`, `exr:lwit-lean`, `exr:lpos-lean`, `exr:lqfm-lean-three-squares`, `exr:lhmk-lean`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 
