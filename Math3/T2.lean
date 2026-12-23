@@ -7,6 +7,10 @@ import Math3.T2.Ch01NumberFields
 import Math3.T2.Ch02Discriminant
 import Math3.T2.Ch03Ideals
 import Math3.T2.Ch04Ramification
+import Math3.T2.Ch05GeometryOfNumbers
+import Math3.T2.Ch06ClassGroup
+import Math3.T2.Ch07Units
+import Math3.T2.Ch08Quadratic
 
 /-!
 # T2 Algebraic Number Theory
