@@ -34,6 +34,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - N13 exercises in `Math3.Exercises.N13` and `Math3.Solutions.N13`: the 4 Lean exercises of Chapters 1 to 4 (`exr:hmx-lean`, `exr:hip-lean`, `exr:hht-lean`, `exr:hcz-lean`), each with a solution.
 - N13 Chapters 5 to 8 in `Math3.N13`: the modules on Littlewood-Paley theory, Fourier multipliers, BMO and Hardy spaces, which list the statements that they do not state yet, with no tie.
 - N13 exercises of Chapters 5 to 8 in `Math3.Exercises.N13` and `Math3.Solutions.N13`: the fourth moment of a sum with random signs (`exr:hlp-lean`), the product of two Fourier multipliers on Schwartz functions (`exr:hml-lean`), the oscillation about the mean (`exr:hbm-lean`) and finite sums of atoms (`exr:hhs-lean`), each with a solution.
+- N13 Chapters 9 to 12 in `Math3.N13`: the modules on weights, oscillatory integrals, restriction and the Kakeya problem, which list the statements that they do not state yet, with no tie.
+- N13 exercises of Chapters 9 to 12 in `Math3.Exercises.N13` and `Math3.Solutions.N13`: the means of a weight and of its inverse (`exr:hwt-lean`), the 317 integer points in the disc of radius 10 (`exr:hos-lean`), two circles and the count 396 for the circle of radius 5 (`exr:hrs-lean`) and the bound of the tree of Perron (`exr:hkk-lean`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 
