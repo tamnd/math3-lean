@@ -26,6 +26,12 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C8 Chapter 6 in `Math3.C8`: the angular velocity, moving frames and the Coriolis terms, the inertia tensor and the parallel axis theorem, Euler angles, Euler's equations and the stability of the principal axes, Poinsot's rolling ellipsoid, the quadrature of the free body, the heavy top with its integrals and its reduction, and the sleeping top, with 23 ties.
 - C8 Chapter 7 in `Math3.C8`: the Legendre transform and Young's inequality, the Legendre map, Hamilton's equations, the flow and the symplectic form, the theorem of Liouville, Poincaré's recurrence theorem, damped motion, a charge in a magnetic field, and the sphere as the phase space of a spin, with 17 ties.
 - C8 Chapter 8 in `Math3.C8`: canonical transformations and their characterizations, the Poisson bracket with the Jacobi identity and Poisson's theorem, linear canonical maps, the cotangent lift and the momentum map, the brackets of the angular momentum and of the Runge-Lenz vector, canonical coordinates in the plane, and the symplectic Euler and Störmer-Verlet methods, with 21 ties.
+- The library `N13` (N13 Harmonic Analysis), with its root `Math3.N13`, its entry in `volumes.json` and its place in the scripts and in the README.
+- N13 Chapter 1 in `Math3.N13`: dyadic cubes, the dyadic maximal function, the distribution function and the weak `L^p` spaces, the Besicovitch covering theorem, the differentiation theorem for a measure and the Poisson kernel, with 8 ties.
+- N13 Chapter 2 in `Math3.N13`: the three lines lemma, tied through Mathlib's Hadamard three lines theorem, with 1 tie.
+- N13 Chapter 3 in `Math3.N13`: the truncated singular integral, the conjugate function on the circle and the discrete Hilbert transform, with 3 ties.
+- N13 Chapter 4 in `Math3.N13`: a module that lists the statements that it does not state yet, with no tie.
+- N13 exercises in `Math3.Exercises.N13` and `Math3.Solutions.N13`: the 4 Lean exercises of Chapters 1 to 4 (`exr:hmx-lean`, `exr:hip-lean`, `exr:hht-lean`, `exr:hcz-lean`), each with a solution.
 
 ## v0.2.27 (2026-12-23)
 
