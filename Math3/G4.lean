@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Math3.G4.Ch01SmoothManifolds
+import Math3.G4.Ch02TangentSpaces
+import Math3.G4.Ch03SubmersionsImmersions
+import Math3.G4.Ch04PartitionsWhitney
+
+/-!
+# G4 Manifolds
+
+The root of the library `G4`. It imports each module of the volume and nothing else.
+-/

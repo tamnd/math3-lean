@@ -279,6 +279,10 @@ import Math3.Exercises.G12.Ch09WeylFormulas
 import Math3.Exercises.G12.Ch10Classification
 import Math3.Exercises.G12.Ch11NoncompactGroups
 import Math3.Exercises.G12.Ch12Lattices
+import Math3.Exercises.G4.Ch01SmoothManifolds
+import Math3.Exercises.G4.Ch02TangentSpaces
+import Math3.Exercises.G4.Ch03SubmersionsImmersions
+import Math3.Exercises.G4.Ch04PartitionsWhitney
 import Math3.Exercises.A10.Ch01ChainComplexes
 import Math3.Exercises.A10.Ch02LongExactSequences
 import Math3.Exercises.A10.Ch03Resolutions

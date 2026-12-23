@@ -8,6 +8,12 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - G12 Chapter 10 in `Math3.G12`: simple compact Lie groups, through the Lie algebra of a Lie group in Mathlib, with 1 tie.
 - G12 Chapter 12 in `Math3.G12`: Dirichlet's theorem with the factor `1/√3`, from Hurwitz's theorem in Mathlib, with 1 tie.
+- The library `G4` (G4 Manifolds), with its root `Math3.G4`, its entry in `volumes.json` and its place in the scripts and in the README.
+- G4 Chapter 1 in `Math3.G4`: transition maps, smoothly compatible charts, smooth and maximal atlases, smooth structures and manifolds, smooth charts, open subsets and products, the real projective space, the Grassmannian, the closed upper half-space, manifolds with boundary and their boundary, with 15 ties.
+- G4 Chapter 2 in `Math3.G4`: smooth maps and diffeomorphisms, derivations and the tangent space, a bump function, the differential and the chain rule, coordinate vectors, velocities, the tangent bundle, the global differential and the cotangent bundle, with 16 ties.
+- G4 Chapter 3 in `Math3.G4`: the rank, immersions, submersions and smooth embeddings, proper injective immersions, slice charts, embedded and immersed submanifolds, critical points and regular values, with 10 ties.
+- G4 Chapter 4 in `Math3.G4`: the flat function and the smooth step, bump functions, partitions of unity and compact exhaustions, zero sets, measure zero and `C¹` images, null slices, the embedding of compact manifolds, smooth homotopies and transverse maps, with 15 ties.
+- The Lean exercises of G4 Chapters 1 to 4 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
 - CONTRIBUTING.md: the rule for partial ties. A partial tie proves the main claim of its label, and its docstring ends with "Partial:" and the parts that are left out.
 
 ### Changed
