@@ -6,6 +6,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- D5, more ties in `Math3.D5`: the minimum distances of the four Golay codes and the perfect codes `G_23` and `G_11`, the test for primitive polynomials and their number, cyclic codes as ideals with their generator matrix and dimension, the generating idempotent, the MacWilliams identity, the dual weight distribution by Krawtchouk polynomials, the nonnegative transform of a distance distribution, the weights of the extended Golay codes, the blocks of a design that contain some points and avoid others, Fisher's inequality, the Steiner systems `S(5, 8, 24)`, `S(4, 7, 23)` and `S(5, 6, 12)`, and Sudan's algorithm for list decoding, with 23 ties.
+- N5, more ties in `Math3.N5`: the derivatives of all orders of a power series, holomorphic functions from an integral with a holomorphic parameter, and the bound of the cotangent on the squares, with 3 ties.
 - D12 Chapters 4, 8 and 12 in `Math3.D12`: more ties, on the universal family `((ax + b) mod p) mod m`, edit distance as the least cost of an alignment with its recurrence, and the "or" gadget of the reduction to colourings, with 4 ties.
 - The library `T2` (T2 Algebraic Number Theory), with its root `Math3.T2`, its entry in `volumes.json` and its place in the scripts and in the README.
 - T2 Chapter 1 in `Math3.T2`: number fields and their rings of integers, minimal polynomials, the signature, integral and power bases, the rank of an ideal, the house of an algebraic integer, Kronecker's theorem, the finiteness of integers of bounded house, embeddings and roots of unity.
