@@ -6,6 +6,20 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- The library `G7` (G7 Algebraic Varieties), with its root `Math3.G7`, its entry in `volumes.json` and its place in the scripts and in the README.
+- G7 Chapter 1 in `Math3.G7`: affine space and its Zariski topology, irreducible sets, the dictionary between radical ideals and algebraic sets, hypersurfaces, polynomial maps, products, principal open sets and the points of the node, with 9 ties.
+- G7 Chapter 2 in `Math3.G7`: projective space and its standard pieces, the projective Nullstellensatz for radical ideals, projective varieties and their Zariski topology, affine cones, homogenization, the projective closure, the twisted cubic, points in general position and the number of points of a projective space over a finite field, with 11 ties.
+- G7 Chapter 3 in `Math3.G7`: quasi-projective varieties, regular functions, morphisms and the Cremona involution, with 4 ties.
+- G7 Chapter 4 in `Math3.G7`: dimension, constructible sets, determinantal varieties and complete intersections, with 4 ties.
+- G7 Chapter 5 in `Math3.G7`: the tangent space and the differential, smooth points, local parameters, transversal intersections, the projective tangent space and the dual variety, with 7 ties.
+- G7 Chapter 6 in `Math3.G7`: plane curves of degree `d`, the multiplicity of a point, ordinary singular points, equivalent singularities and the type `A_m`, the Hessian, linear systems and the smoothness of plane cubics in Weierstrass form, with 8 ties.
+- G7 Chapter 7 in `Math3.G7`: the intersection number of plane curves at a point and its rules, the Hilbert polynomial, the degree and the multiplicity of a component, with 5 ties.
+- G7 Chapter 8 in `Math3.G7`: curves, orders at a point, divisors and the class group, the spaces `L(D)` and the step of one point, the genus and the index of speciality, répartitions, differentials and residues of Laurent series, with 11 ties.
+- G7 Chapter 9 in `Math3.G7`: the blow-up of the plane at a point and its fibres, strict transforms, the tangent cone and the delta invariant, with 5 ties.
+- G7 Chapter 10 in `Math3.G7`: the Grassmannian in its Plücker embedding, the Plücker relation, the Klein quadric, flags and Schubert cells, with 5 ties.
+- G7 Chapter 11 in `Math3.G7`: cubic surfaces, Eckardt points, tritangent planes, six points in general position, the Clebsch surface, and the configuration of the 27 lines with its meetings and its numbers, a symmetry that is not the identity, the fact that a symmetry is fixed by the images of the six lines `a_i`, and double sixes, with 9 ties.
+- G7 Chapter 12 in `Math3.G7`: spaces with functions, the twisting functions of `O(d)` on projective space and its sections on the standard pieces, with 3 ties.
+
 ## v0.2.26 (2026-12-23)
 
 ### Added

@@ -36,6 +36,7 @@
     { "code": "N9", "title": "Partial Differential Equations", "level": "undergraduate", "year": 4, "requires": ["N4", "N8"] },
     { "code": "G2", "title": "Classical Geometry", "level": "undergraduate", "year": 2, "requires": ["A2", "A3", "G24"] },
     { "code": "G6", "title": "Riemann Surfaces", "level": "undergraduate", "year": 4, "requires": ["N5", "G4", "G5"] },
+    { "code": "G7", "title": "Algebraic Varieties", "level": "undergraduate", "year": 4, "requires": ["A7", "G1"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }
