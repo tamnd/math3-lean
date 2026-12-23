@@ -25,6 +25,9 @@ The identity type `def:idty-identity` lives in `Prop`, not in a universe `Type`.
 contradicts proof irrelevance (`thm:idty-not-lean`), so `UnivalenceIdty` is only a definition
 and is refuted, for the universe `Type`, by `notUnivalenceIdty`.
 
+The search `equivsIdty` of `alg:idty-equivs` is run on the maps
+`Fin n → Fin m`, with a left and a right inverse looked for in the same list of maps.
+
 These statements are not stated here: `thm:idty-hofmann-streicher` and `thm:idty-ua-funext`.
 -/
 
@@ -307,5 +310,128 @@ theorem notUnivalenceBoolIdty (ua : (Bool ≃ Bool) → Bool = Bool)
 /-- The univalence axiom for the universe `Type` is false in Lean. -/
 theorem notUnivalenceIdty : UnivalenceIdty.{0} → False :=
   fun hu => notUnivalenceBoolIdty (hu Bool Bool).2.1 (hu Bool Bool).2.2
+
+
+/-! ### The equivalences of small finite types -/
+
+/-- The map `Fin (n + 1) → Fin m` with the value `a` at `0` and `f i` at `i + 1`. -/
+def consIdty {n m : Nat} (a : Fin m) (f : Fin n → Fin m) : Fin (n + 1) → Fin m :=
+  fun i => if h : (i : Nat) = 0 then a else f ⟨i - 1, by have := i.isLt; omega⟩
+
+/-- The `m ^ n` maps `Fin n → Fin m`. -/
+def allMapsIdty (m : Nat) : (n : Nat) → List (Fin n → Fin m)
+  | 0 => [Fin.elim0]
+  | n + 1 => (allMapsIdty m n).flatMap fun f => (List.finRange m).map fun a => consIdty a f
+
+/-- Whether `f` has a left inverse `g`, with `g (f i) = i` for each `i`, among the `n ^ m` maps
+`Fin m → Fin n`. -/
+def hasLeftIdty {n m : Nat} (f : Fin n → Fin m) : Bool :=
+  (allMapsIdty n m).any fun g => (List.finRange n).all fun i => g (f i) == i
+
+/-- Whether `f` has a right inverse `g`, with `f (g j) = j` for each `j`, among the `n ^ m` maps
+`Fin m → Fin n`. -/
+def hasRightIdty {n m : Nat} (f : Fin n → Fin m) : Bool :=
+  (allMapsIdty n m).any fun g => (List.finRange m).all fun j => f (g j) == j
+
+/-- Step 3 of `alg:idty-equivs`: keep `f` when it has a left and a right inverse. -/
+def keepIdty {n m : Nat} (f : Fin n → Fin m) : Bool :=
+  hasLeftIdty f && hasRightIdty f
+
+/-- **Algorithm (The equivalences of small finite types).** Input: sizes `n` and `m`. Output:
+the bi-invertible maps `Fin n → Fin m`, with their number and the number of all maps. 1. List the
+`m ^ n` maps `Fin n → Fin m` as lists of values. 2. For each map `f`, search the `n ^ m` maps
+`g : Fin m → Fin n` for a left inverse, with `g (f i) = i` for each `i`, and for a right inverse,
+with `f (g j) = j` for each `j`. 3. Keep `f` when it has both.
+
+In Lean: `equivsIdty n m` is the list of the kept maps as lists of values, their number and the
+number of all maps; `equivsIdty_spec` states that the answer is right. -/
+@[book "alg:idty-equivs"]
+def equivsIdty (n m : Nat) : List (List (Fin m)) × Nat × Nat :=
+  (((allMapsIdty m n).filter keepIdty).map List.ofFn,
+    (((allMapsIdty m n).filter keepIdty).map List.ofFn).length, (allMapsIdty m n).length)
+
+theorem consIdty_eta {n m : Nat} (g : Fin (n + 1) → Fin m) :
+    consIdty (g 0) (fun i => g ⟨i + 1, by have := i.isLt; omega⟩) = g := by
+  funext i
+  unfold consIdty
+  by_cases h : (i : Nat) = 0
+  · rw [dite_eq_left h]
+    exact congrArg g (Fin.ext (by simp [h]))
+  · rw [dite_eq_right h]
+    exact congrArg g (Fin.ext (by change (i : Nat) - 1 + 1 = i; omega))
+
+theorem mem_allMapsIdty {m : Nat} : ∀ (n : Nat) (f : Fin n → Fin m), f ∈ allMapsIdty m n
+  | 0, f => by
+    have : f = Fin.elim0 := funext fun i => Fin.elim0 i
+    rw [this]
+    exact List.mem_singleton.2 rfl
+  | n + 1, f => by
+    rw [← consIdty_eta f, allMapsIdty]
+    exact List.mem_flatMap.2
+      ⟨_, mem_allMapsIdty n _, List.mem_map.2 ⟨f 0, List.mem_finRange _, rfl⟩⟩
+
+theorem length_flatMapIdty {α β : Type} (g : α → List β) (k : Nat) :
+    ∀ (l : List α), (∀ a ∈ l, (g a).length = k) → (l.flatMap g).length = l.length * k
+  | [], _ => by simp
+  | a :: l, h => by
+    rw [List.flatMap_cons, List.length_append, h a (List.mem_cons_self ..),
+      length_flatMapIdty g k l fun b hb => h b (List.mem_cons_of_mem a hb), List.length_cons,
+      Nat.add_mul, Nat.one_mul]
+    exact Nat.add_comm _ _
+
+theorem length_allMapsIdty (m : Nat) : ∀ n : Nat, (allMapsIdty m n).length = m ^ n
+  | 0 => rfl
+  | n + 1 => by
+    rw [allMapsIdty, length_flatMapIdty (fun f => (List.finRange m).map fun a => consIdty a f) m
+      (allMapsIdty m n) (fun f _ => by simp), length_allMapsIdty m n, Nat.pow_succ]
+
+theorem hasLeftIdty_iff {n m : Nat} (f : Fin n → Fin m) :
+    hasLeftIdty f = true ↔ ∃ g : Fin m → Fin n, ∀ i, g (f i) = i := by
+  unfold hasLeftIdty
+  constructor
+  · intro h
+    obtain ⟨g, -, hg⟩ := List.any_eq_true.1 h
+    exact ⟨g, fun i => by simpa using List.all_eq_true.1 hg i (List.mem_finRange i)⟩
+  · rintro ⟨g, hg⟩
+    exact List.any_eq_true.2 ⟨g, mem_allMapsIdty m g, List.all_eq_true.2 fun i _ => by simp [hg]⟩
+
+theorem hasRightIdty_iff {n m : Nat} (f : Fin n → Fin m) :
+    hasRightIdty f = true ↔ ∃ g : Fin m → Fin n, ∀ j, f (g j) = j := by
+  unfold hasRightIdty
+  constructor
+  · intro h
+    obtain ⟨g, -, hg⟩ := List.any_eq_true.1 h
+    exact ⟨g, fun j => by simpa using List.all_eq_true.1 hg j (List.mem_finRange j)⟩
+  · rintro ⟨g, hg⟩
+    exact List.any_eq_true.2 ⟨g, mem_allMapsIdty m g, List.all_eq_true.2 fun j _ => by simp [hg]⟩
+
+/-- A map is kept exactly when it is bi-invertible. -/
+theorem keepIdty_iff {n m : Nat} (f : Fin n → Fin m) :
+    keepIdty f = true ↔ Nonempty (BiinvIdty f) := by
+  unfold keepIdty
+  rw [Bool.and_eq_true, hasLeftIdty_iff, hasRightIdty_iff]
+  constructor
+  · rintro ⟨⟨g, hg⟩, ⟨h, hh⟩⟩
+    exact ⟨by unfold BiinvIdty; exact ⟨⟨g, hg⟩, ⟨h, hh⟩⟩⟩
+  · rintro ⟨⟨⟨g, hg⟩, ⟨h, hh⟩⟩⟩
+    exact ⟨⟨g, hg⟩, ⟨h, hh⟩⟩
+
+/-- **Algorithm (The equivalences of small finite types), the answer.** The lists of the output
+are the lists of values of the bi-invertible maps `Fin n → Fin m`, the first number is their
+number, and the second number is `m ^ n`, the number of all maps.
+
+In Lean: `BiinvIdty f` is a type, and `Nonempty (BiinvIdty f)` says that `f` is bi-invertible. -/
+@[book "alg:idty-equivs"]
+theorem equivsIdty_spec (n m : Nat) :
+    (∀ l, l ∈ (equivsIdty n m).1 ↔
+      ∃ f : Fin n → Fin m, Nonempty (BiinvIdty f) ∧ List.ofFn f = l) ∧
+    (equivsIdty n m).2.1 = (equivsIdty n m).1.length ∧ (equivsIdty n m).2.2 = m ^ n := by
+  refine ⟨fun l => ?_, rfl, length_allMapsIdty m n⟩
+  simp only [equivsIdty, List.mem_map, List.mem_filter, keepIdty_iff]
+  constructor
+  · rintro ⟨f, ⟨-, hf⟩, rfl⟩
+    exact ⟨f, hf, rfl⟩
+  · rintro ⟨f, hf, rfl⟩
+    exact ⟨f, ⟨mem_allMapsIdty n f, hf⟩, rfl⟩
 
 end Math3.F7
