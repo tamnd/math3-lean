@@ -11,6 +11,9 @@ import Math3.A6.Ch05TensorModules
 import Math3.A6.Ch06HomAdjunction
 import Math3.A6.Ch07InjectiveFlat
 import Math3.A6.Ch08TensorAlgebras
+import Math3.A6.Ch09LengthKrullSchmidt
+import Math3.A6.Ch10SemisimpleModules
+import Math3.A6.Ch11ArtinWedderburn
 
 /-!
 # A6 Modules
