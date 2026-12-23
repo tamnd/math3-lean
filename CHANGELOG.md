@@ -19,6 +19,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - T5 Chapter 11 in `Math3.T5`: isotropic forms, the Hilbert symbol and the Hasse invariant, with 3 ties.
 - T5 Chapter 12 in `Math3.T5`: the numbers `8b + 7` that are not sums of three squares, with 1 tie.
 - T5 exercises in `Math3.Exercises.T5` and `Math3.Solutions.T5`: the 12 Lean exercises of Chapters 1 to 12 (`exr:labs-lean`, `exr:lcmp-lean`, `exr:lhen-lean-simple-root`, `exr:lcdv-lean-dvr`, `exr:lext-lean-spectral`, `exr:lunr-lean-cube-roots`, `exr:lrmg-lean-inertia`, `exr:ldif-lean-gaussian`, `exr:lwit-lean`, `exr:lpos-lean`, `exr:lqfm-lean-three-squares`, `exr:lhmk-lean`), each with a solution.
+- G2 Chapter 11 in `Math3.G2`: the distance in the half-plane, tied to Mathlib's `UpperHalfPlane.cosh_dist`.
 
 ## v0.2.27 (2026-12-23)
 
