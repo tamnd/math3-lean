@@ -5,10 +5,10 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Algebra.Lie.Basic
 import Mathlib.Algebra.Lie.Classical
-import Mathlib.Data.Matrix.Notation
 import Mathlib.Geometry.Manifold.GroupLieAlgebra
 import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -157,7 +157,7 @@ theorem groupLieAlgebra_isLieAlgebra [CompleteSpace E] [LieGroup I ∞ G]
       VectorField.mlieBracket I (mulInvariantVectorField v) (mulInvariantVectorField w) ∧
     ⁅u + v, w⁆ = ⁅u, w⁆ + ⁅v, w⁆ ∧ ⁅c • v, w⁆ = c • ⁅v, w⁆ ∧ ⁅w, v⁆ = -⁅v, w⁆ ∧
     ⁅u, ⁅v, w⁆⁆ + ⁅v, ⁅w, u⁆⁆ + ⁅w, ⁅u, v⁆⁆ = 0 := by
-  have : LieGroup I (minSmoothness ℝ 3) G := LieGroup.of_le (by simp)
+  have : LieGroup I (minSmoothness ℝ 3) G := LieGroup.of_le (n := ∞) (by simp)
   exact ⟨GroupLieAlgebra.bracket_def v w, mulInvariantVector_mlieBracket v w, add_lie u v w,
     smul_lie c v w, (lie_skew w v).symm, lie_jacobi u v w⟩
 
@@ -202,7 +202,7 @@ theorem hatMap_cross :
       linarith [h1 0 1, h1 0 2, h1 1 2, h2 0, h2 1, h2 2]
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [hatMap, Matrix.mul_apply, Fin.sum_univ_three, cross_apply] <;> ring
+      simp [hatMap, cross_apply] <;> ring
 
 /-! ### Subgroups, homomorphisms and actions -/
 

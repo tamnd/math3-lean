@@ -47,7 +47,7 @@ theorem fundamental_algebra {n : ℕ} (hn : 1 ≤ n) (c : Fin n → ℂ) :
     exact_mod_cast hn
   obtain ⟨z, hz⟩ := Complex.exists_root hdeg
   refine ⟨z, ?_⟩
-  rw [IsRoot.def, eval_add, eval_pow, eval_X, eval_finset_sum] at hz
+  rw [IsRoot.def, eval_add, eval_pow, eval_X, eval_finsetSum] at hz
   simp only [eval_mul, eval_C, eval_pow, eval_X] at hz
   exact hz
 
