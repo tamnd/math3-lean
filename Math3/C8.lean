@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Duc-Tam Nguyen
+-/
+import Math3.C8.Basic
+import Math3.C8.Ch01NewtonTwoBody
+import Math3.C8.Ch02LagrangianMechanics
+import Math3.C8.Ch03VariationalPrinciples
+import Math3.C8.Ch04SmallOscillations
+import Math3.C8.Stability
+
+/-!
+# C8 Classical Mechanics
+
+The root of the library `C8`. It imports each module of the volume and nothing else.
+-/
