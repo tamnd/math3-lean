@@ -16,9 +16,8 @@ space `E`, such as `ℝ^p`, and are indexed by a finite type `ι` with `n` eleme
 `M : Fin k → E`. The mean of the empty cluster is `0`, and it never matters, since `W(∅) = 0`.
 Random choices (the seeding of k-means++) are modelled by their probabilities and by averages.
 
-These statements are not stated here: `thm:kmc-plusplus`, `lem:kmc-uncovered-cluster` and
-`thm:kmc-single-mst`. Of the partial statements, part 3 of `thm:kmc-lloyd-terminates` (the local
-minimum) is left out.
+These statements are not stated here: `thm:kmc-plusplus` and `thm:kmc-single-mst`. Of the
+partial statements, part 3 of `thm:kmc-lloyd-terminates` (the local minimum) is left out.
 -/
 
 namespace Math3.C5
@@ -433,6 +432,76 @@ theorem kmc_first_centre_book (x : ι → E) (A : Finset ι) (hA : A.Nonempty) :
     ← Finset.mul_sum, ← kmcWBook]
   field_simp
   ring
+
+omit [InnerProductSpace ℝ E] in
+/-- `D` is 1-Lipschitz: `D(y) ≤ ‖y - z‖ + D(z)`. -/
+theorem kmc_D_le (M : Finset E) (hM : M.Nonempty) (y z : E) :
+    kmcDBook M hM y ≤ ‖y - z‖ + kmcDBook M hM z := by
+  have hm : ∀ m ∈ M, kmcDBook M hM y - ‖y - z‖ ≤ ‖z - m‖ := fun m hm => by
+    have h1 : kmcDBook M hM y ≤ ‖y - m‖ := Finset.inf'_le (fun m => ‖y - m‖) hm
+    have h2 := norm_sub_le_norm_sub_add_norm_sub y z m
+    linarith
+  have h : kmcDBook M hM y - ‖y - z‖ ≤ kmcDBook M hM z := Finset.le_inf' hM _ hm
+  linarith
+
+omit [InnerProductSpace ℝ E] in
+theorem kmc_D_nonneg (M : Finset E) (hM : M.Nonempty) (z : E) : 0 ≤ kmcDBook M hM z :=
+  Finset.le_inf' hM _ fun _ _ => norm_nonneg _
+
+/-- The arithmetic step of `lem:kmc-uncovered-cluster` for one choice `a`. -/
+theorem kmc_uncovered_aux {n Da S P Ea : ℝ} (hn : 0 < n) (hS : 0 < S) (hP0 : 0 ≤ P)
+    (hE0 : 0 ≤ Ea) (htri : n * Da ≤ 2 * S + 2 * Ea) (hP1 : P ≤ Ea) (hP2 : P ≤ S) :
+    Da / S * P ≤ 4 / n * Ea := by
+  rw [div_mul_eq_mul_div, div_le_iff₀ hS, show 4 / n * Ea * S = 4 * Ea * S / n by ring,
+    le_div_iff₀ hn]
+  nlinarith [mul_le_mul_of_nonneg_right htri hP0, mul_le_mul_of_nonneg_left hP1 hS.le,
+    mul_le_mul_of_nonneg_left hP2 hE0]
+
+/-- A cluster without a centre: let `M` be a set of centres and `A` a set of indices with
+`∑_{i ∈ A} D(x_i)² > 0`. Choose `a ∈ A` with the probability `D(x_a)² / ∑_{i ∈ A} D(x_i)²`.
+Then `E φ_A(M ∪ {x_a}) ≤ 8 W(A)`.
+
+In Lean: `φ_A(M) = ∑_{i ∈ A} D(x_i)²`, and the expectation is the sum over `a ∈ A` weighted by
+the probabilities of `D²` sampling. -/
+@[book "lem:kmc-uncovered-cluster"]
+theorem kmc_uncovered_cluster_book [DecidableEq E] (x : ι → E) (M : Finset E) (hM : M.Nonempty)
+    (A : Finset ι) (hA : 0 < ∑ i ∈ A, kmcDBook M hM (x i) ^ 2) :
+    ∑ a ∈ A, kmcDBook M hM (x a) ^ 2 / (∑ l ∈ A, kmcDBook M hM (x l) ^ 2) *
+        ∑ i ∈ A, kmcDBook (insert (x a) M) (M.insert_nonempty _) (x i) ^ 2 ≤
+      8 * kmcWBook x A := by
+  have hne : A.Nonempty := Finset.nonempty_iff_ne_empty.mpr (by rintro rfl; simp at hA)
+  have hn : (0 : ℝ) < A.card := by exact_mod_cast hne.card_pos
+  have hsing : ∀ a i, kmcDBook {x a} (singleton_nonempty _) (x i) = ‖x i - x a‖ := fun a i => by
+    simp only [kmcDBook, Finset.inf'_singleton]
+  have hterm : ∀ a ∈ A, kmcDBook M hM (x a) ^ 2 / (∑ l ∈ A, kmcDBook M hM (x l) ^ 2) *
+      ∑ i ∈ A, kmcDBook (insert (x a) M) (M.insert_nonempty _) (x i) ^ 2 ≤
+      4 / A.card * ∑ i ∈ A, kmcDBook {x a} (singleton_nonempty _) (x i) ^ 2 := by
+    intro a _
+    refine kmc_uncovered_aux hn hA (Finset.sum_nonneg fun i _ => sq_nonneg _)
+      (Finset.sum_nonneg fun i _ => sq_nonneg _) ?_ ?_ ?_
+    · have h : ∀ i ∈ A, kmcDBook M hM (x a) ^ 2 ≤
+          2 * kmcDBook M hM (x i) ^ 2 + 2 * kmcDBook {x a} (singleton_nonempty _) (x i) ^ 2 :=
+        fun i _ => by
+          have h1 := kmc_D_le M hM (x a) (x i)
+          have h2 := pow_le_pow_left₀ (kmc_D_nonneg M hM (x a)) h1 2
+          rw [hsing, norm_sub_rev (x i)]
+          nlinarith [sq_nonneg (‖x a - x i‖ - kmcDBook M hM (x i))]
+      have := Finset.sum_le_sum h
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.sum_add_distrib, ← Finset.mul_sum,
+        ← Finset.mul_sum] at this
+      exact this
+    · refine Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (kmc_D_nonneg _ _ _) ?_ 2
+      rw [hsing]
+      exact Finset.inf'_le (fun m => ‖x i - m‖) (mem_insert_self _ _)
+    · refine Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (kmc_D_nonneg _ _ _) ?_ 2
+      exact Finset.le_inf' hM (fun m => ‖x i - m‖) fun m hm =>
+        Finset.inf'_le (fun m => ‖x i - m‖) (mem_insert_of_mem hm)
+  calc _ ≤ ∑ a ∈ A, 4 / A.card * ∑ i ∈ A, kmcDBook {x a} (singleton_nonempty _) (x i) ^ 2 :=
+        Finset.sum_le_sum hterm
+    _ = 4 * ((A.card : ℝ)⁻¹ *
+          ∑ a ∈ A, ∑ i ∈ A, kmcDBook {x a} (singleton_nonempty _) (x i) ^ 2) := by
+      rw [← Finset.mul_sum]; ring
+    _ = 8 * kmcWBook x A := by rw [kmc_first_centre_book x A hne]; ring
 
 /-! ### Hierarchical clustering -/
 

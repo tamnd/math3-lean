@@ -3,9 +3,13 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Span.Defs
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.HasLaw
 import Mathlib.Probability.Independence.Basic
@@ -24,8 +28,11 @@ this is the predicate `IsSubGJll`. A normal variable is a variable whose law is
 `ProbabilityTheory.gaussianReal`. Vectors are functions `Fin n → ℝ`, matrices act on them by
 `*ᵥ`, and the squared length `‖v‖²` is `v ⬝ᵥ v`.
 
+The nets of the sphere live in `EuclideanSpace ℝ (Fin d)`, whose norm is the length `‖v‖₂`,
+and the net lemma for the norm is stated for a symmetric operator on a real inner product space.
+
 These statements are not stated here: `thm:jll-chi-squared`, `prop:jll-signs`, `thm:jll-lemma`,
-`prop:jll-lower-bound`, `thm:jll-net`, `lem:jll-net-norm` and `thm:jll-subspace`.
+`prop:jll-lower-bound` and `thm:jll-subspace`.
 -/
 
 namespace Math3.C5
@@ -266,5 +273,158 @@ theorem sarlos_jll {S : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin p) 
     linarith
 
 end Sketch
+
+/-! ### Nets of the sphere -/
+
+section Nets
+
+open Metric Module
+
+variable {d : ℕ}
+
+/-- Points of the unit sphere of `ℝ^d`, `d ≥ 1`, more than `ρ` apart are at most
+`(1 + 2/ρ)^d`: the balls of radius `ρ/2` about them are disjoint and lie in the ball of radius
+`1 + ρ/2`. -/
+theorem jll_sep_card_le (hd : 1 ≤ d) {ρ : ℝ} (hρ : 0 < ρ)
+    (T : Finset (EuclideanSpace ℝ (Fin d))) (hT : ∀ t ∈ T, ‖t‖ = 1)
+    (hsep : ∀ t ∈ T, ∀ s ∈ T, t ≠ s → ρ < ‖t - s‖) :
+    (T.card : ℝ) ≤ (1 + 2 / ρ) ^ d := by
+  have : Nontrivial (EuclideanSpace ℝ (Fin d)) :=
+    Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; omega)
+  have hfin : finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
+  have hr : (0 : ℝ) ≤ ρ / 2 := by positivity
+  have hR : (0 : ℝ) ≤ 1 + ρ / 2 := by positivity
+  have hdisj : (T : Set (EuclideanSpace ℝ (Fin d))).PairwiseDisjoint fun t => ball t (ρ / 2) := by
+    intro t ht s hs hts
+    refine Set.disjoint_left.mpr fun y hyt hys => ?_
+    have h1 := hsep t ht s hs hts
+    rw [mem_ball, dist_eq_norm] at hyt hys
+    have h2 : ‖t - s‖ ≤ ‖y - s‖ + ‖y - t‖ := by
+      calc ‖t - s‖ = ‖(y - s) - (y - t)‖ := by congr 1; abel
+        _ ≤ ‖y - s‖ + ‖y - t‖ := norm_sub_le _ _
+    linarith
+  have hsub : (⋃ t ∈ T, ball t (ρ / 2)) ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) (1 + ρ / 2) := by
+    intro y hy
+    simp only [Set.mem_iUnion, mem_ball, dist_eq_norm] at hy
+    obtain ⟨t, ht, hyt⟩ := hy
+    rw [mem_ball, dist_zero_right]
+    have h1 : ‖y‖ ≤ ‖y - t‖ + ‖t‖ := by
+      calc ‖y‖ = ‖(y - t) + t‖ := by rw [sub_add_cancel]
+        _ ≤ ‖y - t‖ + ‖t‖ := norm_add_le _ _
+    rw [hT t ht] at h1
+    linarith
+  have hmeas := measure_mono (μ := (volume : Measure (EuclideanSpace ℝ (Fin d)))) hsub
+  rw [measure_biUnion_finset hdisj (fun t _ => measurableSet_ball),
+    Finset.sum_congr rfl (fun t _ => Measure.addHaar_ball (μ := volume) t hr),
+    Finset.sum_const, nsmul_eq_mul, Measure.addHaar_ball (μ := volume) 0 hR, hfin] at hmeas
+  have hV0 : (volume : Measure (EuclideanSpace ℝ (Fin d))) (ball 0 1) ≠ 0 :=
+    (measure_ball_pos _ 0 one_pos).ne'
+  have hVt : (volume : Measure (EuclideanSpace ℝ (Fin d))) (ball 0 1) ≠ ⊤ :=
+    measure_ball_lt_top.ne
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVt) hmeas
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_natCast] at h
+  rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)] at h
+  have hv := ENNReal.toReal_pos hV0 hVt
+  have hp : 0 < (ρ / 2) ^ d := by positivity
+  have h2 : (T.card : ℝ) * (ρ / 2) ^ d ≤ (1 + ρ / 2) ^ d := by
+    by_contra hc
+    push Not at hc
+    nlinarith [mul_lt_mul_of_pos_right hc hv]
+  rw [← le_div_iff₀ hp, ← div_pow] at h2
+  calc (T.card : ℝ) ≤ ((1 + ρ / 2) / (ρ / 2)) ^ d := h2
+    _ = (1 + 2 / ρ) ^ d := by congr 1; field_simp; ring
+
+/-- **Theorem (nets of the sphere).** Let `d ≥ 1` and `ρ > 0`. The sphere `S^{d-1}` has a
+`ρ`-net `T ⊆ S^{d-1}` with at most `(1 + 2/ρ)^d` points.
+
+In Lean: a `ρ`-net is a finite set `T` of unit vectors such that every unit vector `x` has a
+`t ∈ T` with `‖x - t‖ ≤ ρ`. -/
+@[book "thm:jll-net"]
+theorem jll_net_book (hd : 1 ≤ d) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ T : Finset (EuclideanSpace ℝ (Fin d)), (∀ t ∈ T, ‖t‖ = 1) ∧
+      (∀ x : EuclideanSpace ℝ (Fin d), ‖x‖ = 1 → ∃ t ∈ T, ‖x - t‖ ≤ ρ) ∧
+      (T.card : ℝ) ≤ (1 + 2 / ρ) ^ d := by
+  classical
+  let P : ℕ → Prop := fun n => ∃ T : Finset (EuclideanSpace ℝ (Fin d)), (∀ t ∈ T, ‖t‖ = 1) ∧
+    (∀ t ∈ T, ∀ s ∈ T, t ≠ s → ρ < ‖t - s‖) ∧ T.card = n
+  have hP0 : P 0 := ⟨∅, by simp, by simp, Finset.card_empty⟩
+  obtain ⟨T, hT, hsep, hcard⟩ :=
+    Nat.findGreatest_spec (P := P) (Nat.zero_le ⌊(1 + 2 / ρ) ^ d⌋₊) hP0
+  refine ⟨T, hT, fun x hx => ?_, jll_sep_card_le hd hρ T hT hsep⟩
+  by_contra hno
+  push Not at hno
+  have hxT : x ∉ T := fun h => by
+    have := hno x h
+    rw [sub_self, norm_zero] at this
+    linarith
+  have hP : P (Nat.findGreatest P ⌊(1 + 2 / ρ) ^ d⌋₊ + 1) := by
+    refine ⟨insert x T, fun t ht => ?_, fun t ht s hs hts => ?_, ?_⟩
+    · rcases Finset.mem_insert.mp ht with h | h
+      · rw [h]; exact hx
+      · exact hT t h
+    · rcases Finset.mem_insert.mp ht with h | h <;> rcases Finset.mem_insert.mp hs with h' | h'
+      · exact absurd (h.trans h'.symm) hts
+      · rw [h]; exact hno s h'
+      · rw [h', norm_sub_rev]; exact hno t h
+      · exact hsep t h s h' hts
+    · rw [Finset.card_insert_of_notMem hxT, hcard]
+  have hle : Nat.findGreatest P ⌊(1 + 2 / ρ) ^ d⌋₊ + 1 ≤ ⌊(1 + 2 / ρ) ^ d⌋₊ := by
+    obtain ⟨T', hT', hsep', hcard'⟩ := hP
+    have := jll_sep_card_le hd hρ T' hT' hsep'
+    rw [hcard'] at this
+    exact Nat.le_floor this
+  have := Nat.le_findGreatest hle hP
+  omega
+
+/-- **Lemma (the norm on a net).** Let `A` be a symmetric `d × d` matrix, and let `T` be a
+`1/4`-net of `S^{d-1}`. Then `‖A‖ ≤ 2 max_{t ∈ T} |tᵀ A t|`.
+
+In Lean: `A` is a symmetric operator on a nontrivial real inner product space `E`, such as
+`ℝ^d`, and `‖A‖` is its operator norm. The net is a finite set `T` of unit vectors such that
+every unit vector is within `1/4` of `T`, and the maximum is any bound `M` of `|⟪A t, t⟫|` on
+`T`. -/
+@[book "lem:jll-net-norm"]
+theorem jll_net_norm_book {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [Nontrivial E] (A : E →L[ℝ] E) (hA : (A : E →ₗ[ℝ] E).IsSymmetric) (T : Finset E)
+    (hT : ∀ t ∈ T, ‖t‖ = 1) (hnet : ∀ x : E, ‖x‖ = 1 → ∃ t ∈ T, ‖x - t‖ ≤ 1 / 4) {M : ℝ}
+    (hM : ∀ t ∈ T, |inner ℝ (A t) t| ≤ M) : ‖A‖ ≤ 2 * M := by
+  have hunit : ∀ x : E, ‖x‖ = 1 → |inner ℝ (A x) x| ≤ M + ‖A‖ / 2 := by
+    intro x hx
+    obtain ⟨t, ht, hxt⟩ := hnet x hx
+    have h1 : inner ℝ (A x) x =
+        inner ℝ (A t) t + inner ℝ (A (x - t)) x + inner ℝ (A t) (x - t) := by
+      simp only [map_sub, inner_sub_left, inner_sub_right]; ring
+    have h4 := mul_le_mul_of_nonneg_left hxt (norm_nonneg A)
+    have h2 : |inner ℝ (A (x - t)) x| ≤ ‖A‖ * ‖x - t‖ * ‖x‖ :=
+      (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (A.le_opNorm _) (norm_nonneg _))
+    have h3 : |inner ℝ (A t) (x - t)| ≤ ‖A‖ * ‖t‖ * ‖x - t‖ :=
+      (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (A.le_opNorm _) (norm_nonneg _))
+    rw [hx, mul_one] at h2
+    rw [hT t ht, mul_one] at h3
+    have h5 := hM t ht
+    have h6 := abs_add_le (inner ℝ (A t) t + inner ℝ (A (x - t)) x) (inner ℝ (A t) (x - t))
+    have h7 := abs_add_le (inner ℝ (A t) t) (inner ℝ (A (x - t)) x)
+    rw [h1]
+    linarith
+  have hM0 : 0 ≤ M := by
+    obtain ⟨x, hx⟩ := exists_ne (0 : E)
+    obtain ⟨t, ht, -⟩ := hnet (‖x‖⁻¹ • x) (norm_smul_inv_norm hx)
+    exact (abs_nonneg _).trans (hM t ht)
+  have hle : (⨆ x, |A.rayleighQuotient x|) ≤ M + ‖A‖ / 2 := by
+    refine ciSup_le fun x => ?_
+    rcases eq_or_ne x 0 with rfl | hx
+    · rw [A.rayleighQuotient_apply_zero, abs_zero]
+      linarith [norm_nonneg A]
+    · have hu : ‖‖x‖⁻¹ • x‖ = 1 := norm_smul_inv_norm hx
+      rw [← A.rayleigh_smul x (inv_ne_zero (norm_ne_zero_iff.mpr hx))]
+      simp only [ContinuousLinearMap.rayleighQuotient, ContinuousLinearMap.reApplyInnerSelf_apply,
+        RCLike.re_to_real, hu, one_pow, div_one]
+      exact hunit _ hu
+  have hsup := A.norm_eq_iSup_rayleighQuotient hA
+  linarith
+
+end Nets
 
 end Math3.C5
