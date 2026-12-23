@@ -8,6 +8,7 @@ import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Sets.Opens
+import Mathlib.Tactic.FieldSimp
 import Math3.Core
 
 /-!
