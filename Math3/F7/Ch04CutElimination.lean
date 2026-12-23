@@ -29,8 +29,8 @@ LJ + Cut it needs the Hauptsatz. The termination of G4ip `thm:cutel-g4ip-termina
 the decrease of the weight for every rule and the absence of an infinite branch; the search
 algorithm and its finiteness by König's lemma are not stated.
 
-These statements are not stated here: `thm:cutel-admissible`, `thm:cutel-hauptsatz`,
-`lem:cutel-cut`, `prop:cutel-growth`, `prop:cutel-decidable`, `thm:cutel-interpolation`,
+These statements are not stated here: `thm:cutel-hauptsatz`, `lem:cutel-cut`,
+`prop:cutel-growth`, `prop:cutel-decidable`, `thm:cutel-interpolation`,
 `prop:cutel-g4ip-equivalent` and `thm:cutel-lk`.
 -/
 
@@ -488,6 +488,148 @@ theorem inversionCutel {wc : Bool} (Γ : Multiset FmCuho) (A B C : FmCuho) :
       (∃ d' : DerivCutel wc Γ A, heightCutel d' ≤ heightCutel d) ∧
         ∃ d' : DerivCutel wc Γ B, heightCutel d' ≤ heightCutel d) :=
   ⟨invAndLCutel, invOrLCutel, invImpLCutel, invImpRCutel, invAndRCutel⟩
+
+/-! ### Admissibility of weakening and contraction -/
+
+/-- Proves an equality of two multisets that have the same elements with the same counts. -/
+local macro "cutel_perm" : tactic =>
+  `(tactic| first | rfl | (simp only [← Multiset.singleton_add]; abel))
+
+theorem heightPosCutel {wc : Bool} {Γ : Multiset FmCuho} {C : FmCuho} (d : DerivCutel wc Γ C) :
+    0 < heightCutel d := by
+  cases d <;> simp [heightCutel]
+
+theorem consEqTwoCutel {F A : FmCuho} {Γ0 Γ : Multiset FmCuho} (e : F ::ₘ Γ0 = A ::ₘ A ::ₘ Γ) :
+    (F = A ∧ Γ0 = A ::ₘ Γ) ∨ ∃ cs, Γ0 = A ::ₘ A ::ₘ cs ∧ Γ = F ::ₘ cs := by
+  rcases Multiset.cons_eq_cons.1 e with ⟨h1, h2⟩ | ⟨hne, cs, h1, h2⟩
+  · exact .inl ⟨h1, h2⟩
+  · rcases Multiset.cons_eq_cons.1 h2 with ⟨h3, -⟩ | ⟨-, cs', h3, h4⟩
+    · exact absurd h3.symm hne
+    · exact .inr ⟨cs', by rw [h1, h4], h3⟩
+
+theorem contractAuxCutel {wc : Bool} (n : ℕ) :
+    ∀ {Γ' : Multiset FmCuho} {C : FmCuho} (d : DerivCutel wc Γ' C), heightCutel d ≤ n →
+      ∀ (A : FmCuho) (Γ : Multiset FmCuho), Γ' = A ::ₘ A ::ₘ Γ →
+        ∃ d' : DerivCutel wc (A ::ₘ Γ) C, heightCutel d' ≤ heightCutel d := by
+  induction n with
+  | zero =>
+    intro Γ' C d hn
+    exact absurd (lt_of_lt_of_le (heightPosCutel d) hn) (Nat.lt_irrefl 0)
+  | succ m ih =>
+    intro Γ' C d hn A Γ e
+    cases d with
+    | ax _ p =>
+      rcases consEqTwoCutel e with ⟨rfl, rfl⟩ | ⟨cs, rfl, rfl⟩
+      · exact ⟨.ax Γ p, Nat.le_refl 1⟩
+      · exact ⟨castCutel (by cutel_perm) (.ax (A ::ₘ cs) p), by
+          rw [heightCutel_cast]; exact Nat.le_refl 1⟩
+    | botL _ _ =>
+      rcases consEqTwoCutel e with ⟨rfl, rfl⟩ | ⟨cs, rfl, rfl⟩
+      · exact ⟨.botL Γ _, Nat.le_refl 1⟩
+      · exact ⟨castCutel (by cutel_perm) (.botL (A ::ₘ cs) _), by
+          rw [heightCutel_cast]; exact Nat.le_refl 1⟩
+    | andR d1 d2 =>
+      simp only [heightCutel] at hn
+      obtain ⟨f1, h1⟩ := ih d1 (by omega) A Γ e
+      obtain ⟨f2, h2⟩ := ih d2 (by omega) A Γ e
+      exact ⟨.andR f1 f2, by simp only [heightCutel]; omega⟩
+    | @andL _ B1 B2 _ d0 =>
+      simp only [heightCutel] at hn
+      rcases consEqTwoCutel e with ⟨rfl, rfl⟩ | ⟨cs, rfl, rfl⟩
+      · obtain ⟨d1, h1⟩ := invAndLCutel (Γ := B1 ::ₘ B2 ::ₘ Γ)
+          (castCutel (Δ := .conj B1 B2 ::ₘ B1 ::ₘ B2 ::ₘ Γ) (by cutel_perm) d0)
+        rw [heightCutel_cast] at h1
+        obtain ⟨d2, h2⟩ := ih (castCutel (Δ := B1 ::ₘ B1 ::ₘ (B2 ::ₘ B2 ::ₘ Γ)) (by cutel_perm) d1)
+          (by rw [heightCutel_cast]; omega) B1 (B2 ::ₘ B2 ::ₘ Γ) rfl
+        rw [heightCutel_cast] at h2
+        obtain ⟨d3, h3⟩ := ih (castCutel (Δ := B2 ::ₘ B2 ::ₘ (B1 ::ₘ Γ)) (by cutel_perm) d2)
+          (by rw [heightCutel_cast]; omega) B2 (B1 ::ₘ Γ) rfl
+        rw [heightCutel_cast] at h3
+        exact ⟨.andL (castCutel (Δ := B1 ::ₘ B2 ::ₘ Γ) (by cutel_perm) d3), by
+          simp only [heightCutel_cast, heightCutel]; omega⟩
+      · obtain ⟨d1, h1⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (B1 ::ₘ B2 ::ₘ cs)) (by cutel_perm) d0)
+          (by rw [heightCutel_cast]; omega) A (B1 ::ₘ B2 ::ₘ cs) rfl
+        rw [heightCutel_cast] at h1
+        exact ⟨castCutel (by cutel_perm)
+          (.andL (castCutel (Δ := B1 ::ₘ B2 ::ₘ A ::ₘ cs) (by cutel_perm) d1)), by
+            simp only [heightCutel_cast, heightCutel]; omega⟩
+    | orR1 d0 =>
+      simp only [heightCutel] at hn
+      obtain ⟨f, h⟩ := ih d0 (by omega) A Γ e
+      exact ⟨.orR1 f, by simp only [heightCutel]; omega⟩
+    | orR2 d0 =>
+      simp only [heightCutel] at hn
+      obtain ⟨f, h⟩ := ih d0 (by omega) A Γ e
+      exact ⟨.orR2 f, by simp only [heightCutel]; omega⟩
+    | @orL _ B1 B2 _ d1 d2 =>
+      simp only [heightCutel] at hn
+      rcases consEqTwoCutel e with ⟨rfl, rfl⟩ | ⟨cs, rfl, rfl⟩
+      · obtain ⟨e1, h1⟩ := (invOrLCutel (Γ := B1 ::ₘ Γ)
+          (castCutel (Δ := .disj B1 B2 ::ₘ B1 ::ₘ Γ) (by cutel_perm) d1)).1
+        obtain ⟨e2, h2⟩ := (invOrLCutel (Γ := B2 ::ₘ Γ)
+          (castCutel (Δ := .disj B1 B2 ::ₘ B2 ::ₘ Γ) (by cutel_perm) d2)).2
+        rw [heightCutel_cast] at h1 h2
+        obtain ⟨f1, k1⟩ := ih e1 (by omega) B1 Γ rfl
+        obtain ⟨f2, k2⟩ := ih e2 (by omega) B2 Γ rfl
+        exact ⟨.orL f1 f2, by simp only [heightCutel]; omega⟩
+      · obtain ⟨f1, k1⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (B1 ::ₘ cs)) (by cutel_perm) d1)
+          (by rw [heightCutel_cast]; omega) A (B1 ::ₘ cs) rfl
+        obtain ⟨f2, k2⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (B2 ::ₘ cs)) (by cutel_perm) d2)
+          (by rw [heightCutel_cast]; omega) A (B2 ::ₘ cs) rfl
+        rw [heightCutel_cast] at k1 k2
+        exact ⟨castCutel (by cutel_perm)
+          (.orL (castCutel (Δ := B1 ::ₘ A ::ₘ cs) (by cutel_perm) f1)
+            (castCutel (Δ := B2 ::ₘ A ::ₘ cs) (by cutel_perm) f2)), by
+              simp only [heightCutel_cast, heightCutel]; omega⟩
+    | @impR _ B1 _ d0 =>
+      simp only [heightCutel] at hn
+      subst e
+      obtain ⟨f, h⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (B1 ::ₘ Γ)) (by cutel_perm) d0)
+        (by rw [heightCutel_cast]; omega) A (B1 ::ₘ Γ) rfl
+      rw [heightCutel_cast] at h
+      exact ⟨.impR (castCutel (Δ := B1 ::ₘ A ::ₘ Γ) (by cutel_perm) f), by
+        simp only [heightCutel_cast, heightCutel]; omega⟩
+    | @impL _ B1 B2 _ d1 d2 =>
+      simp only [heightCutel] at hn
+      rcases consEqTwoCutel e with ⟨rfl, rfl⟩ | ⟨cs, rfl, rfl⟩
+      · obtain ⟨f1, k1⟩ := ih d1 (by omega) (.imp B1 B2) Γ rfl
+        obtain ⟨e2, h2⟩ := invImpLCutel (Γ := B2 ::ₘ Γ)
+          (castCutel (Δ := .imp B1 B2 ::ₘ B2 ::ₘ Γ) (by cutel_perm) d2)
+        rw [heightCutel_cast] at h2
+        obtain ⟨f2, k2⟩ := ih e2 (by omega) B2 Γ rfl
+        exact ⟨.impL f1 f2, by simp only [heightCutel]; omega⟩
+      · obtain ⟨f1, k1⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (.imp B1 B2 ::ₘ cs)) (by cutel_perm) d1)
+          (by rw [heightCutel_cast]; omega) A (.imp B1 B2 ::ₘ cs) rfl
+        obtain ⟨f2, k2⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (B2 ::ₘ cs)) (by cutel_perm) d2)
+          (by rw [heightCutel_cast]; omega) A (B2 ::ₘ cs) rfl
+        rw [heightCutel_cast] at k1 k2
+        exact ⟨castCutel (by cutel_perm)
+          (.impL (castCutel (Δ := .imp B1 B2 ::ₘ A ::ₘ cs) (by cutel_perm) f1)
+            (castCutel (Δ := B2 ::ₘ A ::ₘ cs) (by cutel_perm) f2)), by
+              simp only [heightCutel_cast, heightCutel]; omega⟩
+    | @cut _ D _ hc d1 d2 =>
+      simp only [heightCutel] at hn
+      subst e
+      obtain ⟨f1, k1⟩ := ih d1 (by omega) A Γ rfl
+      obtain ⟨f2, k2⟩ := ih (castCutel (Δ := A ::ₘ A ::ₘ (D ::ₘ Γ)) (by cutel_perm) d2)
+        (by rw [heightCutel_cast]; omega) A (D ::ₘ Γ) rfl
+      rw [heightCutel_cast] at k2
+      exact ⟨.cut hc f1 (castCutel (Δ := D ::ₘ A ::ₘ Γ) (by cutel_perm) f2), by
+        simp only [heightCutel_cast, heightCutel]; omega⟩
+
+/-- **Theorem (Weakening and contraction are admissible).** Weakening and contraction are
+height-preserving admissible in LJ. A derivation of `Γ ⇒ C` of height `h` gives one of
+`Γ, A ⇒ C` of height `h`, and a derivation of `Γ, A, A ⇒ C` of height `h` gives one of
+`Γ, A ⇒ C` of height at most `h`.
+
+In Lean: this holds in LJ and in LJ + Cut. -/
+@[book "thm:cutel-admissible"]
+theorem admissibleCutel {wc : Bool} :
+    (∀ {Γ : Multiset FmCuho} {C : FmCuho} (A : FmCuho) (d : DerivCutel wc Γ C),
+      ∃ d' : DerivCutel wc (A ::ₘ Γ) C, heightCutel d' = heightCutel d) ∧
+    (∀ {Γ : Multiset FmCuho} {C : FmCuho} (A : FmCuho) (d : DerivCutel wc (A ::ₘ A ::ₘ Γ) C),
+      ∃ d' : DerivCutel wc (A ::ₘ Γ) C, heightCutel d' ≤ heightCutel d) :=
+  ⟨fun A d => weakenCutel A d, fun A d => contractAuxCutel _ d le_rfl A _ rfl⟩
 
 /-! ### Natural deduction and LJ -/
 

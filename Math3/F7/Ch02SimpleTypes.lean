@@ -27,8 +27,8 @@ The exercise on Church numerals in Lean uses the numerals `numStlc n` of the typ
 `NumStlc α = (α → α) → α → α`, defined here.
 
 These statements are not stated here: `prop:stlc-equations`, `prop:stlc-unification`,
-`thm:stlc-principal`, `lem:stlc-created`, `lem:stlc-closed-normal`, `thm:stlc-schwichtenberg`,
-`prop:stlc-no-predecessor` and `prop:stlc-no-interpreter`.
+`thm:stlc-principal`, `lem:stlc-created`, `thm:stlc-schwichtenberg` and
+`prop:stlc-no-predecessor`.
 -/
 
 namespace Math3.F7
@@ -561,5 +561,573 @@ def fourStlc {α : Type} : NumStlc α := fun f x => f (f (f (f x)))
 
 /-- The numeral `m` at the type `α → α` applied to the numeral `n` at the type `α`. -/
 def powStlc {α : Type} (m : NumStlc (α → α)) (n : NumStlc α) : NumStlc α := m n
+
+/-! ### Type checking and type inference algorithms -/
+
+/-- **Algorithm (type checking in the style of Church).** Input: a context `Γ` and a term `M` in
+the style of Church. Output: a derivation of `Γ ⊢ M : A` for some `A`, or the rule that fails.
+1. If `M` is a variable `x`, look up `x` in `Γ`. If `x : A` is in `Γ`, the derivation is the rule
+   var with the conclusion `Γ ⊢ x : A`; otherwise fail at var.
+2. If `M = λx:A.P`, find a derivation of `Γ, x : A ⊢ P : B` by this algorithm. Add the rule `→I`
+   below it, with the conclusion `Γ ⊢ M : A → B`.
+3. If `M = P Q`, find derivations of `Γ ⊢ P : C` and `Γ ⊢ Q : A`. If `C` is not an arrow type,
+   or `C = A' → B` with `A' ≠ A`, fail at `→E`. Otherwise put the two derivations above the rule
+   `→E`, with the conclusion `Γ ⊢ P Q : B`.
+
+In Lean: the variables are indices, so step 2 needs no renaming. The output is a type `A` with a
+proof of `Γ ⊢ M : A`, or the name of the rule that fails, `"var"` or `"→E"`. -/
+@[book "alg:stlc-check"]
+def stlcCheckAlg : (Γ : ContextStlc) → (M : TmChStlc) → Except String {A // HasTypeChStlc Γ M A}
+  | Γ, .idx i =>
+    match h : Γ[i]? with
+    | some A => .ok ⟨A, .var h⟩
+    | none => .error "var"
+  | Γ, .lam A P =>
+    match stlcCheckAlg (A :: Γ) P with
+    | .ok ⟨B, hB⟩ => .ok ⟨.arr A B, .lam hB⟩
+    | .error e => .error e
+  | Γ, .app P Q =>
+    match stlcCheckAlg Γ P, stlcCheckAlg Γ Q with
+    | .error e, _ => .error e
+    | _, .error e => .error e
+    | .ok ⟨.arr A' B, hP⟩, .ok ⟨A, hQ⟩ =>
+      if h : A' = A then .ok ⟨B, by subst h; exact .app hP hQ⟩ else .error "→E"
+    | .ok _, .ok _ => .error "→E"
+
+/-- The type `τ(M)` of a pure term with new type variables from `k` on, the list `E(M)` of its
+equations, and the next new type variable, in the context `Γ` of the types of the indices; `none`
+if `M` has a free variable. -/
+def eqnsStlc : ContextStlc → DbUlc → ℕ → Option (TyStlc × List (TyStlc × TyStlc) × ℕ)
+  | Γ, .idx i, k => Γ[i]?.map fun A => (A, [], k)
+  | _, .fv _, _ => none
+  | Γ, .lam M, k =>
+    (eqnsStlc (.tvar k :: Γ) M (k + 1)).map fun r => (.arr (.tvar k) r.1, r.2.1, r.2.2)
+  | Γ, .app M N, k =>
+    match eqnsStlc Γ M k with
+    | none => none
+    | some (A, E₁, k₁) =>
+      match eqnsStlc Γ N k₁ with
+      | none => none
+      | some (B, E₂, k₂) => some (.tvar k₂, E₁ ++ E₂ ++ [(A, .arr B (.tvar k₂))], k₂ + 1)
+
+/-- Whether the type variable `a` occurs in a type. -/
+def occursStlc (a : ℕ) : TyStlc → Bool
+  | .base _ => false
+  | .tvar b => b == a
+  | .arr A B => occursStlc a A || occursStlc a B
+
+/-- The substitution of `C` for the type variable `a`. -/
+def singleTyStlc (a : ℕ) (C : TyStlc) (b : ℕ) : TyStlc :=
+  if b = a then C else .tvar b
+
+/-- The loop of steps 2 to 8 of the algorithm of type inference, at most `n` times: `some (some σ)`
+when `E` is empty at step 2, `some none` when the algorithm fails, and `none` when the bound `n`
+is used up. -/
+def unifyStlc : ℕ → List (TyStlc × TyStlc) → (ℕ → TyStlc) → Option (Option (ℕ → TyStlc))
+  | 0, _, _ => none
+  | _ + 1, [], σ => some (some σ)
+  | n + 1, (A, B) :: E, σ =>
+    if A = B then unifyStlc n E σ else
+    match A, B with
+    | .tvar a, C | C, .tvar a =>
+      if occursStlc a C then some none else
+      unifyStlc n
+        (E.map fun e => (substTyStlc (singleTyStlc a C) e.1, substTyStlc (singleTyStlc a C) e.2))
+        (fun b => if b = a then C else substTyStlc (singleTyStlc a C) (σ b))
+    | .arr A₁ A₂, .arr B₁ B₂ => unifyStlc n ((A₁, B₁) :: (A₂, B₂) :: E) σ
+    | _, _ => some none
+
+/-- The type variables of a type, from left to right. -/
+def tvarsStlc : TyStlc → List ℕ
+  | .base _ => []
+  | .tvar a => [a]
+  | .arr A B => tvarsStlc A ++ tvarsStlc B
+
+/-- A type with its type variables renamed `0, 1, 2, …` in the order in which they first
+occur. -/
+def renameTvarsStlc (A : TyStlc) : TyStlc :=
+  substTyStlc (fun a => .tvar ((tvarsStlc A).eraseDups.idxOf a)) A
+
+/-- **Algorithm (type inference by unification).** Input: a closed pure term `M`. Output: the
+principal type of `M`, or the answer that `M` has no type.
+1. Rename the bound variables of `M` so that they are all different. Compute `τ(M)` and the list
+   `E = E(M)`, and let `σ` be the empty substitution.
+2. If `E` is empty, stop: the output is `σ(τ(M))`, with its variables renamed `α, β, γ, …` in the
+   order in which they first occur.
+3. Take the first equation `A = B` off `E`.
+4. If `A` and `B` are the same type, drop the equation.
+5. Otherwise, if one side is a variable `α` and the other side is a type `C`: if `α` occurs in
+   `C`, fail. If not, put `C` for `α` in every equation of `E` and in every type `σ(β)`, and add
+   `α ↦ C` to `σ`.
+6. Otherwise, if `A = A₁ → A₂` and `B = B₁ → B₂`, put the two equations `A₁ = B₁` and `A₂ = B₂`
+   at the front of `E`.
+7. Otherwise fail: the equation sets a base type equal to another base type or to an arrow.
+8. Go to step 2.
+
+In Lean: the variables are indices, so step 1 needs no renaming; the type variables `α, β, γ, …`
+are `tvar 0, tvar 1, tvar 2, …`. The loop runs at most `fuel` times. The output is
+`some (some A)` for the principal type `A`, `some none` when `M` has no type, and `none` when the
+bound `fuel` is used up. -/
+@[book "alg:stlc-infer"]
+def stlcInferAlg (fuel : ℕ) (M : DbUlc) : Option (Option TyStlc) :=
+  match eqnsStlc [] M 0 with
+  | none => some none
+  | some (A, E, _) =>
+    match unifyStlc fuel E .tvar with
+    | none => none
+    | some none => some none
+    | some (some σ) => some (some (renameTvarsStlc (substTyStlc σ A)))
+
+example : stlcInferAlg 10 (.lam (.lam (.app (.idx 1) (.idx 0)))) =
+    some (some (.arr (.arr (.tvar 0) (.tvar 1)) (.arr (.tvar 0) (.tvar 1)))) := by decide
+
+/-! ### Closed normal terms of the type of numerals -/
+
+/-- The term `f(f(⋯(f x)))` with `k` copies of the index `f`, applied to the index `x`. -/
+def iterUlc (f x : ℕ) : ℕ → DbUlc
+  | 0 => .idx x
+  | k + 1 => .app (.idx f) (iterUlc f x k)
+
+/-- The pure Church numeral `λf.λx.fⁿ x`. -/
+def numUlc (n : ℕ) : DbUlc := .lam (.lam (iterUlc 1 0 n))
+
+/-- The type `N = (o → o) → o → o` of the numerals at the type `o`. -/
+def natTyStlc (o : TyStlc) : TyStlc := .arr (.arr o o) (.arr o o)
+
+/-- The body `fⁿ x` of a Church numeral in the style of Church. -/
+def iterChStlc : ℕ → TmChStlc
+  | 0 => .idx 0
+  | k + 1 => .app (.idx 1) (iterChStlc k)
+
+/-- The Church numeral `λf:o → o.λx:o.fⁿ x` in the style of Church. -/
+def numChStlc (o : TyStlc) (n : ℕ) : TmChStlc := .lam (.arr o o) (.lam o (iterChStlc n))
+
+theorem normalStlc_app {M N : DbUlc} (h : NormalUlc (.app M N)) :
+    NormalUlc M ∧ NormalUlc N ∧ ∀ P, M ≠ .lam P :=
+  ⟨fun _ hM => h _ (.appL N hM), fun _ hN => h _ (.appR M hN), by
+    rintro P rfl
+    exact h _ (.beta P N)⟩
+
+theorem normalStlc_lam {M : DbUlc} (h : NormalUlc (.lam M)) : NormalUlc M :=
+  fun _ hM => h _ (.lam hM)
+
+theorem notLamStlc_of_atom {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B) {Γ : ContextStlc} {Q : DbUlc}
+    (h : HasTypeStlc Γ Q o) : ∀ R, Q ≠ .lam R := by
+  rintro R rfl
+  cases h
+  exact ho _ _ rfl
+
+theorem normalStlc_closed : ∀ (P : DbUlc) (A : TyStlc), HasTypeStlc [] P A → NormalUlc P →
+    (∀ Q, P ≠ .lam Q) → False := by
+  intro P
+  induction P with
+  | idx i =>
+    intro A h _ _
+    cases h with
+    | var h => simp at h
+  | fv x => intro A h; cases h
+  | lam Q _ => intro A _ _ hl; exact hl Q rfl
+  | app P Q ihP _ =>
+    intro A h hn _
+    obtain ⟨hnP, _, hPl⟩ := normalStlc_app hn
+    cases h with
+    | app hP _ => exact ihP _ hP hnP hPl
+
+theorem normalStlc_ctx1 {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B) : ∀ (P : DbUlc) (A : TyStlc),
+    HasTypeStlc [.arr o o] P A → NormalUlc P → (∀ Q, P ≠ .lam Q) → P = .idx 0 ∧ A = .arr o o := by
+  intro P
+  induction P with
+  | idx i =>
+    intro A h _ _
+    cases h with
+    | var h =>
+      rcases i with _ | i
+      · simp at h
+        exact ⟨rfl, h.symm⟩
+      · simp at h
+  | fv x => intro A h; cases h
+  | lam Q _ => intro A _ _ hl; exact (hl Q rfl).elim
+  | app P Q ihP ihQ =>
+    intro A h hn _
+    obtain ⟨hnP, hnQ, hPl⟩ := normalStlc_app hn
+    cases h with
+    | app hP hQ =>
+      obtain ⟨-, he⟩ := ihP _ hP hnP hPl
+      simp only [TyStlc.arr.injEq] at he
+      rw [he.1] at hQ
+      exact (ho _ _ (ihQ _ hQ hnQ (notLamStlc_of_atom ho hQ)).2).elim
+
+theorem normalStlc_ctx2 {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B) : ∀ (P : DbUlc) (A : TyStlc),
+    HasTypeStlc [o, .arr o o] P A → NormalUlc P → (∀ Q, P ≠ .lam Q) →
+      (A = o ∧ ∃ n, P = iterUlc 1 0 n) ∨ (P = .idx 1 ∧ A = .arr o o) := by
+  intro P
+  induction P with
+  | idx i =>
+    intro A h _ _
+    cases h with
+    | var h =>
+      rcases i with _ | _ | i
+      · simp at h
+        exact .inl ⟨h.symm, 0, rfl⟩
+      · simp at h
+        exact .inr ⟨rfl, h.symm⟩
+      · simp at h
+  | fv x => intro A h; cases h
+  | lam Q _ => intro A _ _ hl; exact (hl Q rfl).elim
+  | app P Q ihP ihQ =>
+    intro A h hn _
+    obtain ⟨hnP, hnQ, hPl⟩ := normalStlc_app hn
+    cases h with
+    | app hP hQ =>
+      rcases ihP _ hP hnP hPl with ⟨he, -⟩ | ⟨rfl, he⟩
+      · exact (ho _ _ he.symm).elim
+      · simp only [TyStlc.arr.injEq] at he
+        rw [he.1] at hQ
+        rcases ihQ _ hQ hnQ (notLamStlc_of_atom ho hQ) with ⟨-, n, rfl⟩ | ⟨-, he'⟩
+        · exact .inl ⟨he.2, n + 1, rfl⟩
+        · exact (ho _ _ he').elim
+
+theorem closedNormalUlc {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B) (M : DbUlc)
+    (h : HasTypeStlc [] M (natTyStlc o)) (hn : NormalUlc M) :
+    (∃ n, M = numUlc n) ∨ M = .lam (.idx 0) := by
+  by_cases hl : ∃ M₁, M = .lam M₁
+  · obtain ⟨M₁, rfl⟩ := hl
+    unfold natTyStlc at h
+    cases h with
+    | lam h₁ =>
+      by_cases hl₁ : ∃ M₂, M₁ = .lam M₂
+      · obtain ⟨M₂, rfl⟩ := hl₁
+        cases h₁ with
+        | lam h₂ =>
+          rcases normalStlc_ctx2 ho M₂ _ h₂ (normalStlc_lam (normalStlc_lam hn))
+              (notLamStlc_of_atom ho h₂) with ⟨-, n, rfl⟩ | ⟨-, he⟩
+          · exact .inl ⟨n, rfl⟩
+          · exact (ho _ _ he).elim
+      · simp only [not_exists] at hl₁
+        obtain ⟨rfl, -⟩ := normalStlc_ctx1 ho M₁ _ h₁ (normalStlc_lam hn) hl₁
+        exact .inr rfl
+  · simp only [not_exists] at hl
+    exact (normalStlc_closed M _ h hn hl).elim
+
+theorem iterChStlc_of_erase : ∀ (n : ℕ) (M : TmChStlc), eraseStlc M = iterUlc 1 0 n →
+    M = iterChStlc n := by
+  intro n
+  induction n with
+  | zero =>
+    intro M h
+    cases M with
+    | idx i =>
+      simp only [eraseStlc, iterUlc, DbUlc.idx.injEq] at h
+      subst h
+      rfl
+    | lam _ _ => simp [eraseStlc, iterUlc] at h
+    | app _ _ => simp [eraseStlc, iterUlc] at h
+  | succ n ih =>
+    intro M h
+    cases M with
+    | app P Q =>
+      simp only [eraseStlc, iterUlc, DbUlc.app.injEq] at h
+      rw [ih Q h.2]
+      cases P with
+      | idx j =>
+        have hj := h.1
+        simp only [eraseStlc, DbUlc.idx.injEq] at hj
+        subst hj
+        rfl
+      | lam _ _ => simp [eraseStlc] at h
+      | app _ _ => simp [eraseStlc] at h
+    | idx _ => simp [eraseStlc, iterUlc] at h
+    | lam _ _ => simp [eraseStlc, iterUlc] at h
+
+/-- **Lemma (closed normal terms of type `N`).** The closed normal Church-style terms of the type
+`N = (o → o) → o → o` are the numerals `n̄` for `n ≥ 0` and the term `λf:o → o.f`.
+
+In Lean: `o` is any atom, a base type or a type variable, and a term in the style of Church is
+normal when its pure term has no β-step. -/
+@[book "lem:stlc-closed-normal"]
+theorem stlcClosedNormal {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B) (M : TmChStlc)
+    (h : HasTypeChStlc [] M (natTyStlc o)) (hn : NormalUlc (eraseStlc M)) :
+    (∃ n, M = numChStlc o n) ∨ M = .lam (.arr o o) (.idx 0) := by
+  have hc := closedNormalUlc ho _ (hasTypeStlc_erase h) hn
+  unfold natTyStlc at h
+  cases M with
+  | idx _ =>
+    cases h with
+    | var h => simp at h
+  | app _ _ => rcases hc with ⟨n, hc⟩ | hc <;> simp [eraseStlc, numUlc] at hc
+  | lam A M₁ =>
+    cases h with
+    | lam h₁ =>
+      rcases hc with ⟨n, hc⟩ | hc
+      · simp only [eraseStlc, numUlc, DbUlc.lam.injEq] at hc
+        cases M₁ with
+        | lam B M₂ =>
+          cases h₁ with
+          | lam _ =>
+            simp only [eraseStlc, DbUlc.lam.injEq] at hc
+            exact .inl ⟨n, by rw [iterChStlc_of_erase n M₂ hc]; rfl⟩
+        | idx _ => simp [eraseStlc] at hc
+        | app _ _ => simp [eraseStlc] at hc
+      · simp only [eraseStlc, DbUlc.lam.injEq] at hc
+        cases M₁ with
+        | idx i =>
+          simp only [eraseStlc, DbUlc.idx.injEq] at hc
+          subst hc
+          exact .inr rfl
+        | lam _ _ => simp [eraseStlc] at hc
+        | app _ _ => simp [eraseStlc] at hc
+
+/-! ### No interpreter -/
+
+/-- The successor `λm.λf.λx.f(m f x)` of the numerals, as a pure term. -/
+def succUlc : DbUlc :=
+  .lam (.lam (.lam (.app (.idx 1) (.app (.app (.idx 2) (.idx 1)) (.idx 0)))))
+
+/-- The successor `λm:N.λf:o → o.λx:o.f(m f x)` in the style of Church. -/
+def succChStlc (o : TyStlc) : TmChStlc :=
+  .lam (natTyStlc o) (.lam (.arr o o) (.lam o (.app (.idx 1) (.app (.app (.idx 2) (.idx 1))
+    (.idx 0)))))
+
+/-- The term `(λe:N → N → N.λn:N.succ(e n n)) E` of the proof that there is no interpreter. -/
+def diagChStlc (o : TyStlc) (E : TmChStlc) : TmChStlc :=
+  .app (.lam (.arr (natTyStlc o) (.arr (natTyStlc o) (natTyStlc o)))
+    (.lam (natTyStlc o) (.app (succChStlc o) (.app (.app (.idx 1) (.idx 0)) (.idx 0))))) E
+
+theorem hasTypeChStlc_iter (o : TyStlc) : ∀ n, HasTypeChStlc [o, .arr o o] (iterChStlc n) o
+  | 0 => .var rfl
+  | n + 1 => .app (.var rfl) (hasTypeChStlc_iter o n)
+
+theorem hasTypeChStlc_num (o : TyStlc) (n : ℕ) :
+    HasTypeChStlc [] (numChStlc o n) (natTyStlc o) :=
+  .lam (.lam (hasTypeChStlc_iter o n))
+
+theorem hasTypeChStlc_succ (o : TyStlc) (Γ : ContextStlc) :
+    HasTypeChStlc Γ (succChStlc o) (.arr (natTyStlc o) (natTyStlc o)) :=
+  .lam (.lam (.lam (.app (.var rfl) (.app (.app (.var rfl) (.var rfl)) (.var rfl)))))
+
+theorem hasTypeChStlc_diag {o : TyStlc} {E : TmChStlc}
+    (hE : HasTypeChStlc [] E (.arr (natTyStlc o) (.arr (natTyStlc o) (natTyStlc o)))) :
+    HasTypeChStlc [] (diagChStlc o E) (.arr (natTyStlc o) (natTyStlc o)) :=
+  .app (.lam (.lam (.app (hasTypeChStlc_succ o _) (.app (.app (.var rfl) (.var rfl))
+    (.var rfl))))) hE
+
+theorem sbUlc_closedInStlc : ∀ (M : DbUlc) (k : ℕ) (σ : ℕ → DbUlc), ClosedInUlc k M →
+    (∀ i < k, σ i = .idx i) → sbUlc σ M = M := by
+  intro M
+  induction M with
+  | idx i => intro k σ h hσ; exact hσ i h
+  | fv x => intro k σ _ _; rfl
+  | lam M ih =>
+    intro k σ h hσ
+    change DbUlc.lam (sbUlc (upUlc σ) M) = _
+    rw [ih (k + 1) _ h fun i hi => ?_]
+    cases i with
+    | zero => rfl
+    | succ i =>
+      change renUlc Nat.succ (σ i) = _
+      rw [hσ i (by omega)]
+      rfl
+  | app M N ihM ihN =>
+    intro k σ h hσ
+    change DbUlc.app (sbUlc σ M) (sbUlc σ N) = _
+    rw [ihM k σ h.1 hσ, ihN k σ h.2 hσ]
+
+theorem renUlc_closedInStlc : ∀ (M : DbUlc) (k : ℕ) (ρ : ℕ → ℕ), ClosedInUlc k M →
+    (∀ i < k, ρ i = i) → renUlc ρ M = M := by
+  intro M
+  induction M with
+  | idx i =>
+    intro k ρ h hρ
+    change DbUlc.idx (ρ i) = _
+    rw [hρ i h]
+  | fv x => intro k ρ _ _; rfl
+  | lam M ih =>
+    intro k ρ h hρ
+    change DbUlc.lam (renUlc (upRenUlc ρ) M) = _
+    rw [ih (k + 1) _ h fun i hi => ?_]
+    cases i with
+    | zero => rfl
+    | succ i =>
+      change ρ i + 1 = _
+      rw [hρ i (by omega)]
+  | app M N ihM ihN =>
+    intro k ρ h hρ
+    change DbUlc.app (renUlc ρ M) (renUlc ρ N) = _
+    rw [ihM k ρ h.1 hρ, ihN k ρ h.2 hρ]
+
+theorem renUlc_iterUlc (ρ : ℕ → ℕ) (f x : ℕ) :
+    ∀ k, renUlc ρ (iterUlc f x k) = iterUlc (ρ f) (ρ x) k
+  | 0 => rfl
+  | k + 1 => by
+    change DbUlc.app (.idx (ρ f)) (renUlc ρ (iterUlc f x k)) = _
+    rw [renUlc_iterUlc ρ f x k]
+    rfl
+
+theorem sbUlc_iterUlc (σ : ℕ → DbUlc) (f x f' x' : ℕ) (hf : σ f = .idx f')
+    (hx : σ x = .idx x') : ∀ k, sbUlc σ (iterUlc f x k) = iterUlc f' x' k
+  | 0 => hx
+  | k + 1 => by
+    change DbUlc.app (σ f) (sbUlc σ (iterUlc f x k)) = _
+    rw [hf, sbUlc_iterUlc σ f x f' x' hf hx k]
+    rfl
+
+theorem renUlc_numUlc (ρ : ℕ → ℕ) (k : ℕ) : renUlc ρ (numUlc k) = numUlc k := by
+  change DbUlc.lam (.lam (renUlc (upRenUlc (upRenUlc ρ)) (iterUlc 1 0 k))) = _
+  rw [renUlc_iterUlc]
+  rfl
+
+theorem normalStlc_iterUlc (f x : ℕ) : ∀ k, NormalUlc (iterUlc f x k)
+  | 0 => fun _ h => nomatch h
+  | k + 1 => fun N h => by
+    cases h with
+    | appL _ h => cases h
+    | appR _ h => exact normalStlc_iterUlc f x k _ h
+
+theorem normalStlc_numUlc (k : ℕ) : NormalUlc (numUlc k) := fun N h => by
+  cases h with
+  | lam h =>
+    cases h with
+    | lam h => exact normalStlc_iterUlc 1 0 k _ h
+
+theorem iterUlc_inj : ∀ m n : ℕ, iterUlc 1 0 m = iterUlc 1 0 n → m = n := by
+  intro m
+  induction m with
+  | zero => intro n h; cases n <;> simp [iterUlc] at h ⊢
+  | succ m ih =>
+    intro n h
+    cases n with
+    | zero => simp [iterUlc] at h
+    | succ n =>
+      simp only [iterUlc, DbUlc.app.injEq, true_and] at h
+      rw [ih n h]
+
+theorem succUlc_numUlc (k : ℕ) :
+    ReflTransGen BetaUlc (.app succUlc (numUlc k)) (numUlc (k + 1)) := by
+  have e₁ : betaContrUlc (.lam (.lam (.app (.idx 1) (.app (.app (.idx 2) (.idx 1)) (.idx 0)))))
+      (numUlc k) = .lam (.lam (.app (.idx 1) (.app (.app (numUlc k) (.idx 1)) (.idx 0)))) := by
+    rw [betaContrUlc_eq]
+    change DbUlc.lam (.lam (.app (.idx 1) (.app (.app (renUlc Nat.succ (renUlc Nat.succ (numUlc k)))
+      (.idx 1)) (.idx 0)))) = _
+    rw [renUlc_numUlc, renUlc_numUlc]
+  have e₂ : betaContrUlc (.lam (iterUlc 1 0 k)) (.idx 1) = .lam (iterUlc 2 0 k) := by
+    rw [betaContrUlc_eq]
+    change DbUlc.lam (sbUlc (upUlc (consUlc (.idx 1) .idx)) (iterUlc 1 0 k)) = _
+    rw [sbUlc_iterUlc (upUlc (consUlc (.idx 1) .idx)) 1 0 2 0 rfl rfl]
+  have e₃ : betaContrUlc (iterUlc 2 0 k) (.idx 0) = iterUlc 1 0 k := by
+    rw [betaContrUlc_eq]
+    exact sbUlc_iterUlc (consUlc (.idx 0) .idx) 2 0 1 0 rfl rfl k
+  have b₁ : BetaUlc (.app succUlc (numUlc k))
+      (.lam (.lam (.app (.idx 1) (.app (.app (numUlc k) (.idx 1)) (.idx 0))))) := by
+    have h := BetaUlc.beta
+      (.lam (.lam (.app (.idx 1) (.app (.app (.idx 2) (.idx 1)) (.idx 0))))) (numUlc k)
+    rw [e₁] at h
+    exact h
+  have b₂ : BetaUlc (.app (numUlc k) (.idx 1)) (.lam (iterUlc 2 0 k)) := by
+    have h := BetaUlc.beta (.lam (iterUlc 1 0 k)) (.idx 1)
+    rw [e₂] at h
+    exact h
+  have b₃ : BetaUlc (.app (.lam (iterUlc 2 0 k)) (.idx 0)) (iterUlc 1 0 k) := by
+    have h := BetaUlc.beta (iterUlc 2 0 k) (.idx 0)
+    rw [e₃] at h
+    exact h
+  exact .head b₁ (.head (.lam (.lam (.appR _ (.appL _ b₂)))) (.single (.lam (.lam (.appR _ b₃)))))
+
+theorem succUlc_lamIdx :
+    ReflTransGen BetaUlc (.app succUlc (.lam (.idx 0))) (numUlc 2) := by
+  have e₁ : betaContrUlc (.lam (.lam (.app (.idx 1) (.app (.app (.idx 2) (.idx 1)) (.idx 0)))))
+      (.lam (.idx 0)) =
+        .lam (.lam (.app (.idx 1) (.app (.app (.lam (.idx 0)) (.idx 1)) (.idx 0)))) := by
+    rw [betaContrUlc_eq]
+    rfl
+  have e₂ : betaContrUlc (.idx 0) (.idx 1) = .idx 1 := by
+    rw [betaContrUlc_eq]
+    rfl
+  have b₁ : BetaUlc (.app succUlc (.lam (.idx 0)))
+      (.lam (.lam (.app (.idx 1) (.app (.app (.lam (.idx 0)) (.idx 1)) (.idx 0))))) := by
+    have h := BetaUlc.beta
+      (.lam (.lam (.app (.idx 1) (.app (.app (.idx 2) (.idx 1)) (.idx 0))))) (.lam (.idx 0))
+    rw [e₁] at h
+    exact h
+  have b₂ : BetaUlc (.app (.lam (.idx 0)) (.idx 1)) (.idx 1) := by
+    have h := BetaUlc.beta (.idx 0) (.idx 1)
+    rw [e₂] at h
+    exact h
+  exact .head b₁ (.single (.lam (.lam (.appR _ (.appL _ b₂)))))
+
+theorem diagUlc_red (Es Nn : DbUlc) (hEc : ClosedInUlc 0 Es) :
+    ReflTransGen BetaUlc
+      (.app (.app (.lam (.lam (.app succUlc (.app (.app (.idx 1) (.idx 0)) (.idx 0))))) Es) Nn)
+      (.app succUlc (.app (.app Es Nn) Nn)) := by
+  have hS : ClosedInUlc 0 succUlc := by simp [succUlc, ClosedInUlc]
+  have e₁ : betaContrUlc (.lam (.app succUlc (.app (.app (.idx 1) (.idx 0)) (.idx 0)))) Es =
+      .lam (.app succUlc (.app (.app Es (.idx 0)) (.idx 0))) := by
+    rw [betaContrUlc_eq]
+    change DbUlc.lam (.app (sbUlc (upUlc (consUlc Es .idx)) succUlc)
+      (.app (.app (renUlc Nat.succ Es) (.idx 0)) (.idx 0))) = _
+    rw [sbUlc_closedInStlc succUlc 0 _ hS fun i hi => absurd hi (Nat.not_lt_zero i),
+      renUlc_closedInStlc Es 0 _ hEc fun i hi => absurd hi (Nat.not_lt_zero i)]
+  have e₂ : betaContrUlc (.app succUlc (.app (.app Es (.idx 0)) (.idx 0))) Nn =
+      .app succUlc (.app (.app Es Nn) Nn) := by
+    rw [betaContrUlc_eq]
+    change DbUlc.app (sbUlc (consUlc Nn .idx) succUlc)
+      (.app (.app (sbUlc (consUlc Nn .idx) Es) Nn) Nn) = _
+    rw [sbUlc_closedInStlc succUlc 0 _ hS fun i hi => absurd hi (Nat.not_lt_zero i),
+      sbUlc_closedInStlc Es 0 _ hEc fun i hi => absurd hi (Nat.not_lt_zero i)]
+  have b₁ : BetaUlc
+      (.app (.lam (.lam (.app succUlc (.app (.app (.idx 1) (.idx 0)) (.idx 0))))) Es)
+      (.lam (.app succUlc (.app (.app Es (.idx 0)) (.idx 0)))) := by
+    have h := BetaUlc.beta (.lam (.app succUlc (.app (.app (.idx 1) (.idx 0)) (.idx 0)))) Es
+    rw [e₁] at h
+    exact h
+  have b₂ : BetaUlc (.app (.lam (.app succUlc (.app (.app Es (.idx 0)) (.idx 0)))) Nn)
+      (.app succUlc (.app (.app Es Nn) Nn)) := by
+    have h := BetaUlc.beta (.app succUlc (.app (.app Es (.idx 0)) (.idx 0))) Nn
+    rw [e₂] at h
+    exact h
+  exact .head (.appL _ b₁) (.single b₂)
+
+/-- **Proposition (no interpreter).** Let `M ↦ ⌜M⌝` be any one-to-one map from the closed
+Church-style terms of the type `N → N` to `ℕ`. There is no closed term `E` of the type
+`N → N → N` with `E ⌜M⌝‾ n̄ =_β M n̄` for every closed term `M` of the type `N → N` and every
+`n ∈ ℕ`.
+
+In Lean: `N = (o → o) → o → o` for an atom `o`, and `=_β` is β-conversion of the pure terms. -/
+@[book "prop:stlc-no-interpreter"]
+theorem stlcNoInterpreter {o : TyStlc} (ho : ∀ A B, o ≠ .arr A B)
+    (enc : {M : TmChStlc // HasTypeChStlc [] M (.arr (natTyStlc o) (natTyStlc o))} → ℕ)
+    (_ : Function.Injective enc) :
+    ¬ ∃ E : TmChStlc,
+      HasTypeChStlc [] E (.arr (natTyStlc o) (.arr (natTyStlc o) (natTyStlc o))) ∧
+      ∀ M n, EqvGen BetaUlc (eraseStlc (.app (.app E (numChStlc o (enc M))) (numChStlc o n)))
+        (eraseStlc (.app M.1 (numChStlc o n))) := by
+  rintro ⟨E, hE, hspec⟩
+  obtain ⟨d, hd⟩ : ∃ d, enc ⟨diagChStlc o E, hasTypeChStlc_diag hE⟩ = d := ⟨_, rfl⟩
+  have hD := hspec ⟨diagChStlc o E, hasTypeChStlc_diag hE⟩ d
+  rw [hd] at hD
+  have hEc : ClosedInUlc 0 (eraseStlc E) := (weakeningStlc (hasTypeStlc_erase hE)).1
+  have hred : ReflTransGen BetaUlc (eraseStlc (.app (diagChStlc o E) (numChStlc o d)))
+      (.app succUlc (eraseStlc (.app (.app E (numChStlc o d)) (numChStlc o d)))) :=
+    diagUlc_red _ _ hEc
+  have h₁ := EqvGen.trans _ _ _ hD (eqvGenUlc_of_rtg hred)
+  have hX : HasTypeStlc [] (eraseStlc (.app (.app E (numChStlc o d)) (numChStlc o d)))
+      (natTyStlc o) :=
+    hasTypeStlc_erase (.app (.app hE (hasTypeChStlc_num o d)) (hasTypeChStlc_num o d))
+  obtain ⟨V, hXV, hV⟩ := weakNormalizationStlc hX
+  have hVt := subjectReductionStlc.2 _ _ _ _ hX hXV
+  have h₂ : ReflTransGen BetaUlc
+      (.app succUlc (eraseStlc (.app (.app E (numChStlc o d)) (numChStlc o d))))
+      (.app succUlc V) := hXV.lift (DbUlc.app succUlc) fun _ _ h => .appR _ h
+  have h₃ : EqvGen BetaUlc V (.app succUlc V) :=
+    EqvGen.trans _ _ _ (EqvGen.symm _ _ (eqvGenUlc_of_rtg hXV))
+      (EqvGen.trans _ _ _ h₁ (eqvGenUlc_of_rtg h₂))
+  rcases closedNormalUlc ho V hVt hV with ⟨k, rfl⟩ | rfl
+  · refine uniqueNormalFormUlc.2.2.1 _ _ (normalStlc_numUlc k) (normalStlc_numUlc (k + 1))
+      (fun h => ?_) (EqvGen.trans _ _ _ h₃ (eqvGenUlc_of_rtg (succUlc_numUlc k)))
+    have := iterUlc_inj _ _ (by simpa [numUlc] using h)
+    omega
+  · refine uniqueNormalFormUlc.2.2.1 _ _ (fun N h => ?_) (normalStlc_numUlc 2)
+      (by simp [numUlc, iterUlc]) (EqvGen.trans _ _ _ h₃ (eqvGenUlc_of_rtg succUlc_lamIdx))
+    cases h with
+    | lam h => cases h
 
 end Math3.F7
