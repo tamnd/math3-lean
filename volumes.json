@@ -26,6 +26,7 @@
     { "code": "P2", "title": "Statistics", "level": "undergraduate", "year": 2, "requires": ["P1", "N2", "A2"] },
     { "code": "F6", "title": "Category Theory", "level": "undergraduate", "year": 3, "requires": ["A4", "G1"] },
     { "code": "F7", "title": "Type Theory", "level": "undergraduate", "year": 3, "requires": ["F2", "F4"] },
+    { "code": "G4", "title": "Manifolds", "level": "undergraduate", "year": 3, "requires": ["G1", "A2", "N2"] },
     { "code": "C5", "title": "Data Analysis", "level": "undergraduate", "year": 3, "requires": ["P2", "C3", "C4", "D3"] },
     { "code": "D4", "title": "Probabilistic Method", "level": "undergraduate", "year": 3, "requires": ["D3", "P3"] },
     { "code": "A7", "title": "Commutative Algebra", "level": "undergraduate", "year": 4, "requires": ["A5", "A6"] },
