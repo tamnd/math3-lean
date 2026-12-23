@@ -3,7 +3,9 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.Lie.Semisimple.Defs
 import Mathlib.Algebra.Quaternion
+import Mathlib.Geometry.Manifold.GroupLieAlgebra
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.RootSystem.Reduced
 import Mathlib.Tactic.Ring
@@ -12,8 +14,8 @@ import Math3.G12.Ch01LieGroups
 /-!
 # G12 Lie Groups, Chapter 10: The classification of compact groups
 
-Compact real forms, root data and their duals, and the octonions with the rules for their norm
-and their conjugation.
+Compact real forms, root data and their duals, the octonions with the rules for their norm and
+their conjugation, and simple compact Lie groups.
 
 Not stated here: the groups with the algebra `su(2)`, finitely generated fundamental groups, the
 center and the lattices, Weyl's theorem on the universal covering, the structure of compact
@@ -152,5 +154,21 @@ theorem ccls_octonion_rules (x y : Octonion) :
       simp only [star_star, neg_mul, neg_add_rev]
 
 end Octonion
+
+/-- **Definition (simple compact Lie group).** A simple compact Lie group is a compact connected
+Lie group whose Lie algebra is not abelian and has no ideals except `0` and itself.
+
+In Lean: `G` is a real Lie group modelled on `I`, it is compact and connected, and its Lie
+algebra `GroupLieAlgebra I G` of Mathlib (the tangent space at `1` with the bracket of the left
+invariant vector fields) is simple in the sense of `LieAlgebra.IsSimple`. This class asks exactly
+that the algebra is not abelian and that its only ideals are `0` and itself. Mathlib's Lie
+algebra asks the group to be of class `C³` (`minSmoothness ℝ 3`); each smooth Lie group is of
+this class. -/
+@[book "def:ccls-simple"]
+def IsSimpleCompactLieGroup {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H) (G : Type*)
+    [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I (minSmoothness ℝ 3) G] :
+    Prop :=
+  CompactSpace G ∧ ConnectedSpace G ∧ LieAlgebra.IsSimple ℝ (GroupLieAlgebra I G)
 
 end Math3.G12
