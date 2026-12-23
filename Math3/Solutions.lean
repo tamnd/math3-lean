@@ -247,6 +247,10 @@ import Math3.Solutions.N13.Ch01MaximalFunction
 import Math3.Solutions.N13.Ch02Interpolation
 import Math3.Solutions.N13.Ch03HilbertTransform
 import Math3.Solutions.N13.Ch04SingularIntegrals
+import Math3.Solutions.N13.Ch05LittlewoodPaley
+import Math3.Solutions.N13.Ch06Multipliers
+import Math3.Solutions.N13.Ch07BMO
+import Math3.Solutions.N13.Ch08HardySpaces
 
 /-!
 # Solutions
