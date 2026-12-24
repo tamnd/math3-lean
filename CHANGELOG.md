@@ -21,6 +21,14 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C4 Chapter 8 in `Math3.C4`: the Newton step as a descent direction and the Newton decrement, trust regions, the secant equation, the BFGS update that keeps positive definiteness, the Wolfe conditions, L-BFGS and the Gauss-Newton method.
 - The Lean exercises of C4 Chapters 5 to 8 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
 
+### Changed
+
+- G2: `Math3.G2.isp_rodrigues` (`thm:isp-rodrigues`) now also shows that the map fixes `u` and turns each vector at right angles to `u` by `θ`. The docstrings of `thm:sph-triangle-inequality`, `thm:rpp-counts`, `thm:rpp-duality` and `thm:pdh-distance-half-plane` end with a paragraph "Partial:" that names what is left out.
+
+### Removed
+
+- The tie of `prop:isp-schlafli-inequality` (G2), whose Lean statement takes Euler's formula and the counts of vertices, edges and faces as hypotheses and has no polyhedra. The Lean statement stays.
+
 ## v0.2.29 (2026-12-24)
 
 ### Added
