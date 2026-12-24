@@ -287,6 +287,10 @@ import Math3.Exercises.G4.Ch05VectorFieldsFlows
 import Math3.Exercises.G4.Ch06VectorBundles
 import Math3.Exercises.G4.Ch07TensorsLieDerivative
 import Math3.Exercises.G4.Ch08FormsOnManifolds
+import Math3.Exercises.G4.Ch09IntegrationStokes
+import Math3.Exercises.G4.Ch10DeRham
+import Math3.Exercises.G4.Ch11Frobenius
+import Math3.Exercises.G4.Ch12LieGroups
 import Math3.Exercises.A10.Ch01ChainComplexes
 import Math3.Exercises.A10.Ch02LongExactSequences
 import Math3.Exercises.A10.Ch03Resolutions
@@ -300,6 +304,29 @@ import Math3.Exercises.A10.Ch10GrothendieckSpectralSequence
 import Math3.Exercises.A10.Ch11TriangulatedCategories
 import Math3.Exercises.A10.Ch12DerivedCategories
 import Math3.Exercises.A10.Ch13TotalDerivedFunctors
+import Math3.Exercises.A5.Ch01FieldExtensions
+import Math3.Exercises.A5.Ch02SplittingFields
+import Math3.Exercises.A5.Ch03RulerCompass
+import Math3.Exercises.A5.Ch04SeparabilityNormality
+import Math3.Exercises.A5.Ch05FiniteFields
+import Math3.Exercises.A5.Ch06FundamentalTheorem
+import Math3.Exercises.A5.Ch07Cyclotomic
+import Math3.Exercises.A5.Ch08Radicals
+import Math3.Exercises.A5.Ch09Quintic
+import Math3.Exercises.A5.Ch10ComputingGaloisGroups
+import Math3.Exercises.A5.Ch11AlgebraicClosure
+import Math3.Exercises.A5.Ch12InfiniteGalois
+import Math3.Exercises.A8.Ch01RepresentationsModules
+import Math3.Exercises.A8.Ch02Maschke
+import Math3.Exercises.A8.Ch03CharactersOrthogonality
+import Math3.Exercises.A8.Ch04CharacterTables
+import Math3.Exercises.A8.Ch05InductionReciprocity
+import Math3.Exercises.A8.Ch06MackeyTheory
+import Math3.Exercises.A8.Ch07BurnsidePaqb
+import Math3.Exercises.A8.Ch08SymmetricGroup
+import Math3.Exercises.A8.Ch09YoungTableaux
+import Math3.Exercises.A8.Ch10FrobeniusSchur
+import Math3.Exercises.A8.Ch11ModularRepresentations
 
 /-!
 # Exercises
