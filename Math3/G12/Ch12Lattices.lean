@@ -73,7 +73,7 @@ def siegelSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
 
 In Lean: the quotient of `SL(n, ℝ)` by the image of `SL(n, ℤ)`.
 
-Partial: the length `ℓ(Λ)` of a shortest nonzero vector of `Λ` is not defined here. -/
+Partial: The length `ℓ(Λ)` of a shortest nonzero vector of `Λ` is not defined here. -/
 @[book "def:mahl-space-of-lattices"]
 abbrev SpaceOfLattices (n : ℕ) : Type :=
   Matrix.SpecialLinearGroup (Fin n) ℝ ⧸

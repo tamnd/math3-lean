@@ -79,7 +79,6 @@ In Lean: if `A(m)/m → c` and the series converges for real `s > 1`, then `(s -
 as `s → 1` from the right along the real axis. Partial: the bound on `A(m) - cm` is replaced
 by the weaker `A(m)/m → c`, the convergence for `Re s > 1` is assumed for real `s` and not
 proved, and the holomorphic continuation to `Re s > b` is left out. -/
-@[book "thm:dzet-tauberian-easy"]
 theorem tauberian_easy {a : ℕ → ℂ} {c : ℂ}
     (hlim : Tendsto (fun m : ℕ ↦ (∑ k ∈ Finset.Icc 1 m, a k) / m) atTop (𝓝 c))
     (hS : ∀ s : ℝ, 1 < s → LSeriesSummable a s) :
@@ -128,7 +127,6 @@ In Lean: for a measurable `D` with a Lipschitz boundary and a lattice `L`, the n
 of `D ∩ k⁻¹ L`, which for `k > 0` are in bijection with the points of `L ∩ k D`, divided by
 `kⁿ` tends to `v(D) / covol(L)`. Partial: `t` runs through the natural numbers, only the limit
 is stated and the error term `C tⁿ⁻¹` is left out, and `D` is assumed measurable. -/
-@[book "thm:dzet-lattice-count"]
 theorem lattice_count {n : ℕ} (L : Submodule ℤ (Fin n → ℝ)) [DiscreteTopology L]
     [IsZLattice ℝ L] {D : Set (Fin n → ℝ)} (hD : LipschitzBoundaryBook D)
     (hm : MeasurableSet D) :
@@ -152,10 +150,11 @@ $u \in \mathcal{O}_K^{\times}$.
 boundary, and its volume is
 $$ v(F_1) = 2^{r_1}\pi^{r_2}R_K . $$
 
-In Lean: `F` is Mathlib's `fundamentalCone K` in the mixed space, `𝒩` is
-`mixedEmbedding.norm`, `w_K` is `torsionOrder K`, and `F₁` is `normLeOne K`. Partial: in part
-3 the Lipschitz boundary is replaced by the fact that the boundary of `F₁` has volume `0`,
-which is what the lattice point count uses. -/
+In Lean: `F` is Mathlib's `fundamentalCone K` in the mixed space, `𝒩` is `mixedEmbedding.norm`,
+`w_K` is `torsionOrder K`, and `F₁` is `normLeOne K`.
+
+Partial: The Lipschitz boundary in part 3 is left out. In its place the boundary of `F₁` has
+volume `0`, which is what the count of lattice points uses. -/
 @[book "lem:dzet-cone"]
 theorem cone_units :
     (∀ x : mixedSpace K, mixedEmbedding.norm x ≠ 0 →
@@ -203,7 +202,6 @@ So $\lvert I_K(X) - h_K\kappa_KX \rvert \leq h_KA\,X^{1-1/n}$.
 
 In Lean: `I_C(X)/X → κ_K` for each class `C`, and `I_K(X)/X → h_K κ_K`, as `X → ∞`. Partial:
 only the limits are stated, and the error term `A X^{1 - 1/n}` is left out. -/
-@[book "thm:dzet-ideal-count"]
 theorem ideal_count :
     (∀ C : ClassGroup (𝓞 K),
       Tendsto (fun X : ℝ ↦ (idealClassCountBook K C X : ℝ) / X) atTop (𝓝 (kappaBook K))) ∧
@@ -243,9 +241,11 @@ $$ \lim_{s \to 1}\,(s - 1)\zeta_K(s) =
 \frac{2^{r_1}(2\pi)^{r_2}h_KR_K}{w_K\sqrt{\lvert d_K\rvert}} . $$
 This is the **analytic class number formula**.
 
-In Lean: `(s - 1) ζ_K(s)` tends to the value on the right as `s → 1` from the right along the
-real axis. Partial: the meromorphic continuation to `Re s > 1 - 1/n` and the absence of other
-poles there are left out. -/
+In Lean: `(s - 1) ζ_K(s)` tends to the value on the right as `s → 1` from the right along the real
+axis.
+
+Partial: The meromorphic continuation to `Re s > 1 - 1/n` and the absence of other poles there
+are left out. -/
 @[book "thm:dzet-class-number-formula"]
 theorem class_number_formula :
     Tendsto (fun s : ℝ ↦ (s - 1) * dedekindZetaBook K s) (𝓝[>] 1)
@@ -264,7 +264,9 @@ otherwise.
 $\displaystyle\prod_{\chi \in \hat G}(1 - \chi(g)T) = (1 - T^f)^{N/f}$.
 
 In Lean: `G` is written additively, so `g = 1` becomes `g = 0`, and `Ĝ` is `AddChar G ℂ`, whose
-trivial character is `0`. Parts 1, 2 and 3 are stated. Partial: part 4 is left out. -/
+trivial character is `0`. Parts 1, 2 and 3 are stated.
+
+Partial: Part 4 is left out. -/
 @[book "lem:dzet-characters"]
 theorem characters_finite_abelian (G : Type*) [AddCommGroup G] [Fintype G] :
     Fintype.card (AddChar G ℂ) = Fintype.card G ∧
@@ -303,8 +305,9 @@ $$ \left\lvert \sum_{p \equiv a \, (m)} \frac{1}{p^s} - \frac{1}{\varphi(m)}\log
 \right\rvert \leq C \qquad \text{for } 1 < s < 2 . $$
 So there are infinitely many primes $p \equiv a \pmod m$.
 
-In Lean: the set of primes `p` with `p ≡ a [ZMOD m]` is infinite. Partial: the bound on the sum
-of `p⁻ˢ` is left out. -/
+In Lean: the set of primes `p` with `p ≡ a [ZMOD m]` is infinite.
+
+Partial: The bound on the sum of `p⁻ˢ` is left out. -/
 @[book "thm:dzet-dirichlet"]
 theorem dirichlet_primes {m : ℕ} (hm : 1 ≤ m) {a : ℤ} (ha : Int.gcd a m = 1) :
     {p : ℕ | p.Prime ∧ (p : ℤ) ≡ a [ZMOD m]}.Infinite := by

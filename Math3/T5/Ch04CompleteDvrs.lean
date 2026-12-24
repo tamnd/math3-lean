@@ -56,11 +56,12 @@ $[a] = \lim_{n \to \infty} x_n^{p^n}$. (3) An element $x \in \mathcal{O}_K$ has 
 if and only if $x$ is a $p^n$-th power in $\mathcal{O}_K$ for each $n$. (4) If $K$ has
 characteristic $p$, then also $[a + b] = [a] + [b]$.
 
-In Lean: for a ring `R` that is complete for an ideal `I` with `R ⧸ I` of characteristic `p`,
-from Mathlib's `Perfection.teichmuller₀`, a map from the perfection of `R ⧸ I` to `R`. For a
-perfect field `k` the perfection is `k` itself, and the `n`-th coordinate of `a` is
-$a^{1/p^n}$. Stated: the map lies over the class, is multiplicative, and satisfies the
-congruences of part 2. Partial: the uniqueness, the limit, part 3 and part 4 are left out. -/
+In Lean: for a ring `R` that is complete for an ideal `I` with `R ⧸ I` of characteristic `p`, from
+Mathlib's `Perfection.teichmuller₀`, a map from the perfection of `R ⧸ I` to `R`. For a perfect
+field `k` the perfection is `k` itself, and the `n`-th coordinate of `a` is $a^{1/p^n}$. Stated: the
+map lies over the class, is multiplicative, and satisfies the congruences of part 2.
+
+Partial: The uniqueness, the limit, part 3 and part 4 are left out. -/
 @[book "thm:lcdv-teichmuller"]
 theorem lcdv_teichmuller {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R] {I : Ideal R}
     [CharP (R ⧸ I) p] [IsAdicComplete I R] :
@@ -82,11 +83,11 @@ $u_j \in U_K^{(n_j)}$ with $n_j \to \infty$, then the product $\prod_j u_j$ conv
 (5) If $k$ is perfect of characteristic $p$, then $U_K$ is the product of the group of all
 $[a]$ with $a \in k^\times$ and of $U_K^{(1)}$.
 
-In Lean: part 1 for any valuation ring `A` of a field `K`, with the unit group `A.unitGroup`
-and the principal units `A.principalUnitGroup`, from Mathlib's
-`ValuationSubring.unitsModPrincipalUnitsEquivResidueFieldUnits`. Partial: parts 2 to 5 are
-left out. -/
-@[book "prop:lcdv-filtration"]
+In Lean: part 1 for any valuation ring `A` of a field `K`, with the unit group `A.unitGroup` and the
+principal units `A.principalUnitGroup`, from Mathlib's
+`ValuationSubring.unitsModPrincipalUnitsEquivResidueFieldUnits`.
+
+Partial: Parts 2 to 5 are left out. -/
 theorem lcdv_filtration {K : Type*} [Field K] (A : ValuationSubring K) :
     Nonempty (A.unitGroup ⧸ A.principalUnitGroup.comap A.unitGroup.subtype ≃*
       (IsLocalRing.ResidueField A)ˣ) :=
@@ -100,7 +101,6 @@ digits of $n$ in base $p$, and $\log_p$ is the real logarithm in base $p$.
 In Lean: the formula for $v(n!)$ in the case $e = 1$, where $v$ is the multiplicity of `p`,
 from Mathlib's `Nat.Prime.sub_one_mul_multiplicity_factorial`. Partial: the bounds and the
 general `e` are left out. -/
-@[book "lem:lcdv-denominators"]
 theorem lcdv_denominators {p : ℕ} (hp : p.Prime) (n : ℕ) :
     (p - 1) * multiplicity p n.factorial = n - (p.digits n).sum :=
   hp.sub_one_mul_multiplicity_factorial

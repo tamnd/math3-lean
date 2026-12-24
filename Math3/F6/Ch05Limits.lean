@@ -606,7 +606,7 @@ theorem foldl_joinBook_iff {k m : ℕ} (f g : Fin k → Fin m) (L : List (Fin k)
 /-- Two elements get the same label exactly when they have the same image in Mathlib's
 coequalizer `Function.Coequalizer f g` of the two maps.
 
-Partial: the renumbering of the classes in the order of their least elements is left out. -/
+Partial: The renumbering of the classes in the order of their least elements is left out. -/
 @[book "alg:lim-coeq"]
 theorem coeqLabelsBook_spec {k m : ℕ} (f g : Fin k → Fin m) (y y' : Fin m) :
     coeqLabelsBook f g y = coeqLabelsBook f g y' ↔
@@ -649,8 +649,8 @@ def limitFamiliesBook {J : Type v} [SmallCategory J] [FinCategory J] [DecidableE
 
 /-- The output is the set of sections of `D`, and the limit of `D` is in bijection with it.
 
-Partial: the backtracking order, which drops a partial family as soon as it fails, is left
-out; the output is the same. -/
+Partial: The backtracking order, which drops a partial family as soon as it fails, is left out;
+the output is the same. -/
 @[book "alg:lim-finset"]
 theorem limitFamiliesBook_spec {J : Type v} [SmallCategory J] [FinCategory J] [DecidableEq J]
     (D : J ⥤ Type v) [∀ j, Fintype (D.obj j)] [∀ j, DecidableEq (D.obj j)] :

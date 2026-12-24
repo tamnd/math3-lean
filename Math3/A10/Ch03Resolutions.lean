@@ -72,8 +72,10 @@ abbrev EnoughInjectivesBook (V : Type u) [Category.{v} V] : Prop :=
 resolution of $M$ is a complex $I$ of injective objects with $I^i = 0$ for $i < 0$, and a
 quasi-isomorphism $\eta\colon M \to I$. A projective resolution is defined in the dual way.
 
-In Lean: Mathlib's structures `InjectiveResolution M` and `ProjectiveResolution M`, whose
-complexes are indexed by `ℕ`. Partial: the length of a resolution is left out. -/
+In Lean: Mathlib's structures `InjectiveResolution M` and `ProjectiveResolution M`, whose complexes
+are indexed by `ℕ`.
+
+Partial: The length of a resolution is left out. -/
 @[book "def:resl-resolution"]
 abbrev InjectiveResolutionBook [Abelian V] (M : V) : Type (max u v) :=
   InjectiveResolution M
@@ -111,8 +113,10 @@ Then there is a morphism of complexes $\varphi\colon P \to Q$ with
 $\eta\varphi = f\varepsilon$, and any two such morphisms are homotopic.
 
 In Lean: Mathlib's `ProjectiveResolution.lift`, `ProjectiveResolution.lift_commutes` and
-`ProjectiveResolution.liftHomotopy`. Partial: here $P$ and $Q$ are both projective resolutions,
-and the injective form is left out. -/
+`ProjectiveResolution.liftHomotopy`.
+
+Partial: The injective form is left out, and so is the case where $P$ or $Q$ is not a projective
+resolution. -/
 @[book "thm:resl-comparison"]
 theorem resl_comparison [Abelian V] {M N : V} (f : M ⟶ N) (P : ProjectiveResolution M)
     (Q : ProjectiveResolution N) :
@@ -128,7 +132,8 @@ and it is unique up to homotopy. The same holds for two injective resolutions $I
 $M$.
 
 In Lean: Mathlib's `InjectiveResolution.homotopyEquiv` and `ProjectiveResolution.homotopyEquiv`.
-Partial: the compatibility with $\varepsilon$ and $\eta$ and the uniqueness are left out. -/
+
+Partial: The compatibility with $\varepsilon$ and $\eta$ and the uniqueness are left out. -/
 @[book "cor:resl-unique"]
 theorem resl_unique [Abelian V] {M : V} (I J : InjectiveResolution M) :
     Nonempty (HomotopyEquiv I.cocomplex J.cocomplex) :=

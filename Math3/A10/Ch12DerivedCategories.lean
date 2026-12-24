@@ -45,8 +45,10 @@ namespace Math3.A10
 $F(f) = F(g)$ for homotopic morphisms $f, g\colon A \to B$.
 
 In Lean: Mathlib's `DerivedCategory.Q_map_eq_of_homotopy`, for the functor $Q$ to the derived
-category. Partial: the statement is for $Q$; a functor $F$ as above factors through $Q$ by the
-universal property of the localization, and this step is not stated. -/
+category.
+
+Partial: The step from $Q$ to a general functor $F$, which factors through $Q$ by the universal
+property of the localization, is left out. -/
 @[book "prop:dcat-homotopy"]
 theorem dcat_homotopy {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     {K L : CochainComplex C ℤ} {f g : K ⟶ L} (h : Homotopy f g) :
@@ -62,7 +64,8 @@ consist of the complexes whose cohomology is bounded below, bounded above, and b
 In Lean: Mathlib's `DerivedCategory C`, the localization of the cochain complexes at the
 quasi-isomorphisms, with `DerivedCategory.Q` from complexes and `DerivedCategory.Qh` from the
 homotopy category, which is a localization at the class `trW` of the acyclic complexes.
-Partial: the bounded derived categories are left out. -/
+
+Partial: The bounded derived categories are left out. -/
 @[book "def:dcat-derived-category"]
 abbrev DerivedCategoryBook (C : Type u) [Category.{v} C] [Abelian C]
     [HasDerivedCategory.{w} C] : Type (max u v) :=
@@ -72,8 +75,9 @@ abbrev DerivedCategoryBook (C : Type u) [Category.{v} C] [Abelian C]
 is a left roof $A \leftarrow W \to B$, and it is also a right roof $A \to W' \leftarrow B$, with
 quasi-isomorphisms as the arrows that point back.
 
-In Lean: Mathlib's `DerivedCategory.right_fac` and `DerivedCategory.left_fac`. Partial: the
-second part, on the morphisms that $Q$ sends to $0$, is left out. -/
+In Lean: Mathlib's `DerivedCategory.right_fac` and `DerivedCategory.left_fac`.
+
+Partial: The second part, on the morphisms that $Q$ sends to $0$, is left out. -/
 @[book "prop:dcat-roofs"]
 theorem dcat_roofs {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     {X Y : CochainComplex C ℤ} (f : DerivedCategory.Q.obj X ⟶ DerivedCategory.Q.obj Y) :
@@ -126,7 +130,8 @@ that puts an object in degree $0$ is fully faithful. A complex $X$ is isomorphic
 its image exactly when $H^i(X) = 0$ for all $i \neq 0$, and then $X \cong H^0(X)$.
 
 In Lean: Mathlib's instances that `DerivedCategory.singleFunctor C 0` is full and faithful.
-Partial: the description of the image is left out. -/
+
+Partial: The description of the image is left out. -/
 @[book "thm:dcat-embedding"]
 theorem dcat_embedding (C : Type u) [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C] :
     (DerivedCategory.singleFunctor C 0).Full ∧ (DerivedCategory.singleFunctor C 0).Faithful :=
@@ -136,9 +141,10 @@ theorem dcat_embedding (C : Type u) [Category.{v} C] [Abelian C] [HasDerivedCate
 projectives, and let $A$ and $B$ be objects. For all $n$ there is an isomorphism, natural in $A$
 and $B$, $\operatorname{Ext}^n(A, B) \cong \operatorname{Hom}_{\mathsf{D}(\mathcal{A})}(A, B[n])$.
 
-In Lean: Mathlib's `CategoryTheory.Abelian.Ext.homEquiv`. Mathlib defines `Abelian.Ext` by
-morphisms in a localization, so the bijection holds without enough injectives or projectives.
-Partial: the formulas by resolutions, the Yoneda product and the class of an extension are left
+In Lean: Mathlib's `CategoryTheory.Abelian.Ext.homEquiv`. Mathlib defines `Abelian.Ext` by morphisms
+in a localization, so the bijection holds without enough injectives or projectives.
+
+Partial: The formulas by resolutions, the Yoneda product and the class of an extension are left
 out. -/
 @[book "thm:dcat-ext"]
 theorem dcat_ext {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
@@ -153,8 +159,10 @@ $\operatorname{Hom}_{\mathsf{K}(\mathcal{A})}(X, I) \to
 \operatorname{Hom}_{\mathsf{D}(\mathcal{A})}(X, I)$ is bijective.
 
 In Lean: Mathlib's `CochainComplex.isKInjective_of_injective` with
-`CochainComplex.IsKInjective.Qh_map_bijective`. Partial: the equivalence of
-$\mathsf{K}^+(\operatorname{Inj}\mathcal{A})$ with $\mathsf{D}^+(\mathcal{A})$ is left out. -/
+`CochainComplex.IsKInjective.Qh_map_bijective`.
+
+Partial: The equivalence of $\mathsf{K}^+(\operatorname{Inj}\mathcal{A})$ with
+$\mathsf{D}^+(\mathcal{A})$ is left out. -/
 @[book "thm:dcat-injectives"]
 theorem dcat_injectives {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     (X : HomotopyCategory C (ComplexShape.up ℤ)) (I : CochainComplex C ℤ) (d : ℤ)

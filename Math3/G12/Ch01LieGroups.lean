@@ -164,7 +164,6 @@ In Lean: Mathlib's semidirect product `N ⋊[α] H` of groups for a homomorphism
 
 Partial: only the group is stated; the smoothness of the action and the manifold structure on
 `N × H` are not. -/
-@[book "def:gliea-semidirect"]
 abbrev semidirectProduct (N H : Type*) [Group N] [Group H] (α : H →* MulAut N) : Type _ :=
   N ⋊[α] H
 

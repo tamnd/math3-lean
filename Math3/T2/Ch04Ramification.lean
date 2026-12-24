@@ -115,8 +115,9 @@ theorem absNorm_map_algebraMap (a : Ideal (𝓞 K)) :
 
 /-- 1. $\mathfrak{p}$ is a **prime that splits completely** in $L$ if $g = [L : K]$.
 
-In Lean: the number of primes of `𝓞 L` over `p` is `finrank K L`. Partial: the consequence that
-all `e` and `f` are `1` is left out. -/
+In Lean: the number of primes of `𝓞 L` over `p` is `finrank K L`.
+
+Partial: The consequence that all `e` and `f` are `1` is left out. -/
 @[book "def:ramk-splitting"]
 def SplitsCompletelyBook (p : Ideal (𝓞 K)) : Prop :=
   Nat.card (p.primesOver (𝓞 L)) = finrank K L
@@ -124,8 +125,9 @@ def SplitsCompletelyBook (p : Ideal (𝓞 K)) : Prop :=
 /-- 2. $\mathfrak{p}$ is an **inert prime** in $L$ if $\mathfrak{p}\mathcal{O}_L$ is a prime of
 $L$.
 
-In Lean: the extension of `p` to `𝓞 L` is a prime ideal. Partial: the consequences `g = 1`,
-`e = 1` and `f = [L : K]` are left out. -/
+In Lean: the extension of `p` to `𝓞 L` is a prime ideal.
+
+Partial: The consequences `g = 1`, `e = 1` and `f = [L : K]` are left out. -/
 @[book "def:ramk-splitting"]
 def InertBook (p : Ideal (𝓞 K)) : Prop :=
   (p.map (algebraMap (𝓞 K) (𝓞 L))).IsPrime
@@ -147,7 +149,8 @@ def UnramifiedBook (p : Ideal (𝓞 K)) : Prop :=
 /-- 4. $\mathfrak{p}$ is *totally ramified* in $L$ if $g = 1$ and $e_1 = [L : K]$.
 
 In Lean: there is one prime of `𝓞 L` over `p`, and its ramification index is `finrank K L`.
-Partial: the consequence `f = 1` is left out. -/
+
+Partial: The consequence `f = 1` is left out. -/
 @[book "def:ramk-splitting"]
 def TotallyRamifiedBook (p : Ideal (𝓞 K)) : Prop :=
   Nat.card (p.primesOver (𝓞 L)) = 1 ∧
@@ -202,12 +205,13 @@ they are different. The ramification index of $\mathfrak{p}_i$ is $e_i$, and its
 is the degree of $h_i(x)$. So $p\mathcal{O}_K = \mathfrak{p}_1^{e_1} \cdots
 \mathfrak{p}_r^{e_r}$, $\operatorname{N}\mathfrak{p}_i = p^{\deg h_i}$.
 
-In Lean: if `p` does not divide the index of `ℤ[θ]` in `𝓞 K`, there is a bijection from the
-primes of `𝓞 K` over `p` to the monic irreducible factors of the minimal polynomial of `θ`
-modulo `p`. The prime of a factor that lifts to `Q` is the span of `p` and `Q(θ)`, its
-ramification index is the multiplicity of the factor, its residue degree is the degree of the
-factor, and its norm is `p` to that degree. Partial: the factorization of `p𝒪_K` as a product
-is left out. -/
+In Lean: if `p` does not divide the index of `ℤ[θ]` in `𝓞 K`, there is a bijection from the primes
+of `𝓞 K` over `p` to the monic irreducible factors of the minimal polynomial of `θ` modulo `p`. The
+prime of a factor that lifts to `Q` is the span of `p` and `Q(θ)`, its ramification index is the
+multiplicity of the factor, its residue degree is the degree of the factor, and its norm is `p` to
+that degree.
+
+Partial: The factorization of `p𝒪_K` as a product is left out. -/
 @[book "thm:ramk-kummer-dedekind"]
 theorem kummer_dedekind (θ : 𝓞 K) (p : ℕ) [Fact p.Prime]
     (hp : ¬ p ∣ (Subalgebra.toSubmodule (Algebra.adjoin ℤ {θ})).toAddSubgroup.index) :
@@ -231,9 +235,10 @@ theorem kummer_dedekind (θ : 𝓞 K) (p : ℕ) [Fact p.Prime]
 
 /-- A prime $p$ is ramified in $K$ exactly when $p$ divides $d_K$.
 
-In Lean: the prime number `p` divides the discriminant of `K` if and only if some maximal ideal
-of `𝓞 K` over `p` has ramification index greater than `1`. Partial: the remark that only
-finitely many primes are ramified is left out. -/
+In Lean: the prime number `p` divides the discriminant of `K` if and only if some maximal ideal of
+`𝓞 K` over `p` has ramification index greater than `1`.
+
+Partial: The remark that only finitely many primes are ramified is left out. -/
 @[book "thm:ramk-discriminant"]
 theorem dvd_discr_iff_ramified (p : ℕ) (hp : p.Prime) :
     (p : ℤ) ∣ discr K ↔ ∃ P : Ideal (𝓞 K), P.IsMaximal ∧ P.LiesOver (Ideal.span {(p : ℤ)}) ∧
@@ -335,10 +340,11 @@ attribute [local instance] FractionRing.liftAlgebra in
 /-- Let $\mathfrak{P}$ be a prime of $L$ over the prime $\mathfrak{p}$ of $K$, with
 ramification index $e$. Then $\mathfrak{P}^{e-1}$ divides $\mathfrak{D}_{L/K}$.
 
-In Lean: for a nonzero maximal ideal `p` of `𝓞 K` and a prime `P` of `𝓞 L` over it, `P` to the
-power `e - 1` divides the different of `𝓞 L` over `𝓞 K`. Partial: the statement that the exponent
-is exactly `e - 1` when the characteristic of `𝓞 K ⧸ p` does not divide `e` is left out; it is
-not in Mathlib. -/
+In Lean: for a nonzero maximal ideal `p` of `𝓞 K` and a prime `P` of `𝓞 L` over it, `P` to the power
+`e - 1` divides the different of `𝓞 L` over `𝓞 K`.
+
+Partial: The statement that the exponent is exactly `e - 1` when the characteristic of `𝓞 K ⧸ p`
+does not divide `e` is left out. -/
 @[book "thm:ramk-different-exponent"]
 theorem pow_sub_one_dvd_different (p : Ideal (𝓞 K)) [p.IsMaximal] (hp : p ≠ ⊥)
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.LiesOver p] :
@@ -423,9 +429,11 @@ $\mathfrak{P}$ over $\mathfrak{p}$. 1. The homomorphism $D \to \operatorname{Gal
 surjective. So $\lvert D \rvert = ef$, $\lvert I \rvert = e$, and $D/I$ is cyclic of order $f$.
 
 In Lean: for a maximal ideal `p` of `𝓞 K` and a prime `P` of `𝓞 L` over it, the map from the
-stabilizer of `P` to the automorphisms of `𝓞 L ⧸ P` over `𝓞 K ⧸ p` is surjective, the
-stabilizer has `e * f` elements, and the inertia group has `e` elements. Partial: the cyclic
-quotient `D/I`, and parts 2 and 3 on the fixed fields of `D` and `I`, are left out. -/
+stabilizer of `P` to the automorphisms of `𝓞 L ⧸ P` over `𝓞 K ⧸ p` is surjective, the stabilizer has
+`e * f` elements, and the inertia group has `e` elements.
+
+Partial: The cyclic quotient `D/I`, and parts 2 and 3 on the fixed fields of `D` and `I`, are
+left out. -/
 @[book "prop:ramk-decomposition"]
 theorem decomposition_inertia_card (p : Ideal (𝓞 K)) [p.IsMaximal] (P : Ideal (𝓞 L))
     [P.IsPrime] [P.LiesOver p] :
@@ -443,10 +451,11 @@ $\sigma$ of $D(\mathfrak{P})$ with
 $\sigma(x) \equiv x^{\operatorname{N}\mathfrak{p}} \pmod{\mathfrak{P}}$ for all
 $x \in \mathcal{O}_L$.
 
-In Lean: `σ` is in the stabilizer of `P` and `σ • x - x ^ q` is in `P` for every `x`, where `q`
-is the number of elements of `𝓞 K` modulo the prime below `P`. The theorem
-`exists_isFrobeniusBook` gives such a `σ` for a nonzero prime `P`. Partial: the uniqueness of
-`σ` is left out. -/
+In Lean: `σ` is in the stabilizer of `P` and `σ • x - x ^ q` is in `P` for every `x`, where `q` is
+the number of elements of `𝓞 K` modulo the prime below `P`. The theorem `exists_isFrobeniusBook`
+gives such a `σ` for a nonzero prime `P`.
+
+Partial: The uniqueness of `σ` is left out. -/
 @[book "def:ramk-frobenius"]
 def IsFrobeniusBook (σ : G) (P : Ideal (𝓞 L)) : Prop :=
   σ ∈ MulAction.stabilizer G P ∧ IsArithFrobAt (𝓞 K) σ P
@@ -467,9 +476,11 @@ $g = \varphi(n)/f$ primes over $p$. In particular, $p$ splits completely exactly
 $p \equiv 1 \pmod n$.
 
 In Lean: for `K` a cyclotomic field of level `m` and a prime `p` that does not divide `m`, every
-prime of `𝓞 K` over `p` has ramification index `1` and residue degree the order of `p` in
-`ZMod m`; the number of these primes times that order is `φ m`; and the number is `φ m` exactly
-when `p` is `1` in `ZMod m`. Partial: the equality `Frob_p = σ_p` is left out. -/
+prime of `𝓞 K` over `p` has ramification index `1` and residue degree the order of `p` in `ZMod m`;
+the number of these primes times that order is `φ m`; and the number is `φ m` exactly when `p` is
+`1` in `ZMod m`.
+
+Partial: The equality `Frob_p = σ_p` is left out. -/
 @[book "thm:ramk-cyclotomic"]
 theorem cyclotomic_primes (m p : ℕ) [NeZero m] [Fact p.Prime] [IsCyclotomicExtension {m} ℚ K]
     (hm : ¬ p ∣ m) :
@@ -506,10 +517,11 @@ then $\left(\frac{p}{q}\right)\left(\frac{q}{p}\right) =
 (-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}$. Also, $2$ is a square modulo $q$ exactly when
 $q \equiv \pm 1 \pmod 8$.
 
-In Lean: for distinct odd primes `p` and `q` the product of the two Legendre symbols is `-1` to
-the power `p / 2 * (q / 2)`, which for odd numbers is `(p - 1) / 2 * ((q - 1) / 2)`, and `2` is
-a square in `ZMod q` exactly when `q % 8` is `1` or `7`. Partial: the form
-`(p/q) = (q*/p)` is left out. -/
+In Lean: for distinct odd primes `p` and `q` the product of the two Legendre symbols is `-1` to the
+power `p / 2 * (q / 2)`, which for odd numbers is `(p - 1) / 2 * ((q - 1) / 2)`, and `2` is a square
+in `ZMod q` exactly when `q % 8` is `1` or `7`.
+
+Partial: The form `(p/q) = (q*/p)` is left out. -/
 @[book "thm:ramk-reciprocity"]
 theorem quadratic_reciprocity (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hp : p ≠ 2) (hq : q ≠ 2)
     (hpq : p ≠ q) :

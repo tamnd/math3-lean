@@ -14,7 +14,7 @@ This file states the chapter on the different and the discriminant. It covers:
 
 * the different and the discriminant of an extension;
 * the different in a tower;
-* the derivative of the minimal polynomial lies in the different;
+* the derivative of the minimal polynomial, and when it generates the different;
 * the primes that divide the different are the ramified primes;
 * the lower bound $e - 1$ for the exponent of the different.
 
@@ -62,8 +62,7 @@ $r = \bigl\lfloor \frac{m + d(L/K)}e \bigr\rfloor$.
 In Lean: for Dedekind domains `A`, `B`, `C` in the place of the rings of integers of $K$,
 $L$, $M$. From Mathlib's `differentIdeal_eq_differentIdeal_mul_differentIdeal`.
 
-Partial: only the tower rule for the different in (2). -/
-@[book "prop:ldif-rules"]
+Partial: Parts (1) and (3) and the rule for the discriminants in (2) are left out. -/
 theorem ldif_rules (A B C : Type*) [CommRing A] [CommRing B] [CommRing C]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsDedekindDomain C]
     [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
@@ -79,10 +78,9 @@ be the minimal polynomial of $x$ over $K$. (1) Always $g'(x) \in \mathfrak{D}_{L
 $\mathcal{O}_L = \mathcal{O}_K[x]$.
 
 In Lean: `B` is the integral closure of `A` in `L`, and `A` has the field of fractions `K`.
-The minimal polynomial is taken over `A`, which has the same derivative. From Mathlib's
-`aeval_derivative_mem_differentIdeal`.
-
-Partial: only (1). -/
+The minimal polynomial is taken over `A`, which has the same derivative. Part (1) is Mathlib's
+`aeval_derivative_mem_differentIdeal`. Part (2) follows from `conductor_mul_differentIdeal`,
+since $g'(x) \neq 0$ for a separable extension. -/
 @[book "prop:ldif-derivative"]
 theorem ldif_derivative (A K L B : Type*) [CommRing A] [Field K] [CommRing B] [Field L]
     [Algebra A K] [Algebra B L] [Algebra A B] [Algebra K L] [Algebra A L]
@@ -90,8 +88,30 @@ theorem ldif_derivative (A K L B : Type*) [CommRing A] [Field K] [CommRing B] [F
     [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsIntegrallyClosed A]
     [IsIntegralClosure B A L] [IsDedekindDomain B] [IsTorsionFree A B]
     (x : B) (hx : Algebra.adjoin K {algebraMap B L x} = ⊤) :
-    aeval x (derivative (minpoly A x)) ∈ differentIdeal A B :=
-  aeval_derivative_mem_differentIdeal (A := A) (K := K) (L := L) x hx
+    aeval x (derivative (minpoly A x)) ∈ differentIdeal A B ∧
+      (differentIdeal A B = Ideal.span {aeval x (derivative (minpoly A x))} ↔
+        Algebra.adjoin A {x} = ⊤) := by
+  refine ⟨aeval_derivative_mem_differentIdeal (A := A) (K := K) (L := L) x hx, ?_⟩
+  have hc := conductor_mul_differentIdeal A K L x hx
+  rw [← conductor_eq_top_iff_adjoin_eq_top]
+  constructor
+  · intro h
+    have hne : aeval x (derivative (minpoly A x)) ≠ 0 := by
+      intro h0
+      have hs := (Algebra.IsSeparable.isSeparable K (algebraMap B L x)).aeval_derivative_ne_zero
+        (minpoly.aeval K (algebraMap B L x))
+      apply hs
+      have hi : IsIntegral A (algebraMap B L x) := (IsIntegralClosure.isIntegral A L x).algebraMap
+      rw [minpoly.isIntegrallyClosed_eq_field_fractions' K hi, derivative_map,
+        aeval_map_algebraMap,
+        minpoly.algebraMap_eq (IsIntegralClosure.algebraMap_injective B A L),
+        aeval_algebraMap_apply, h0, map_zero]
+    have hd : differentIdeal A B ≠ 0 := by
+      rw [h]; simpa using hne
+    rw [← h] at hc
+    exact mul_right_cancel₀ hd (by rw [hc, Ideal.top_mul])
+  · intro h
+    rw [← hc, h, Ideal.top_mul]
 
 /-- **Unramified extensions.** For a finite separable extension $L/K$ these statements are
 equivalent: $L/K$ is unramified; $d(L/K) = 0$; $\mathfrak{d}_{L/K} = \mathcal{O}_K$.
@@ -100,7 +120,7 @@ In Lean: for each nonzero prime `P` of a Dedekind domain `B` over `A`, the prime
 divide the different if and only if `B` is unramified over `A` at `P`. From Mathlib's
 `not_dvd_differentIdeal_iff`.
 
-Partial: only the first two statements, and the discriminant is left out. -/
+Partial: The statement on the discriminant is left out. -/
 @[book "thm:ldif-unramified"]
 theorem ldif_unramified (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsTorsionFree A B] [Module.Finite A B]
@@ -117,7 +137,6 @@ $\mathfrak{p}$ of `A`, then $P^{e - 1}$ divides the different. From Mathlib's
 `pow_sub_one_dvd_differentIdeal`.
 
 Partial: only the lower bound $d(L/K) \geq e - 1$, which holds in both cases. -/
-@[book "thm:ldif-exponent"]
 theorem ldif_exponent (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsDedekindDomain A] [IsDedekindDomain B] [IsTorsionFree A B] [Module.Finite A B]
     [Algebra.IsSeparable (FractionRing A) (FractionRing B)] {p : Ideal A} [p.IsMaximal]

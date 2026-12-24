@@ -97,7 +97,9 @@ theorem universal_algebra_book {A : Type*} [Semiring A] [Algebra R A] (f : M →
 `S^k(M) = T^k(M)/I_k`.
 
 In Lean: the Mathlib type `SymmetricAlgebra R M`, the quotient of `TensorAlgebra R M` by the
-relations `xy = yx`. The grading is not stated here. -/
+relations `xy = yx`.
+
+Partial: The grading by the parts `S^k(M)` is left out. -/
 @[book "def:talg-symmetric-algebra"]
 abbrev SymmetricAlgebraBook (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
     [Module R M] : Type _ :=
@@ -107,8 +109,10 @@ abbrev SymmetricAlgebraBook (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M
 is exactly one homomorphism of algebras `S(M) → A` that agrees with `f` on `M`. 2. Let `M` be
 free with the basis `e_1, ..., e_n`. Then `S(M) ≅ R[x_1, ..., x_n]`, with `e_i ↦ x_i`.
 
-In Lean: partial. By `SymmetricAlgebra.lift` and `SymmetricAlgebra.equivMvPolynomial`, for a
-basis with any index type. The rank of `S^k(M)` is not stated. -/
+In Lean: by `SymmetricAlgebra.lift` and `SymmetricAlgebra.equivMvPolynomial`, for a basis with any
+index type.
+
+Partial: The rank of `S^k(M)` is left out. -/
 @[book "thm:talg-polynomials"]
 theorem polynomials_book :
     (∀ {A : Type*} [CommRing A] [Algebra R A] (f : M →ₗ[R] A),
@@ -134,9 +138,10 @@ abbrev ExteriorAlgebraBook (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
 `S = {s_1 < ... < s_k}`, put `e_S = e_{s_1} ∧ ... ∧ e_{s_k}`. Then `Λ^k(M)` is free with the
 basis of the `e_S` with `|S| = k`, and `Λ(M)` has rank `2^n`.
 
-In Lean: partial. `Module.Basis.exteriorPower`, indexed by the finite sets of size `k`, and
-the rank of `Λ(M)` by `Module.Basis.ExteriorAlgebra`. The rank `C(n, k)` of `Λ^k(M)` is not
-stated. -/
+In Lean: the basis is `Module.Basis.exteriorPower`, indexed by the finite sets of size `k`, and the
+rank of `Λ(M)` comes from `Module.Basis.ExteriorAlgebra`.
+
+Partial: The rank `C(n, k)` of `Λ^k(M)` is left out. -/
 @[book "thm:talg-exterior-basis"]
 theorem exterior_basis_book {I : Type*} [LinearOrder I] (b : Basis I R M) :
     (∀ k : ℕ, ∃ B : Basis (Set.powersetCard I k) R (⋀[R]^k M),
@@ -156,7 +161,6 @@ variable {R : Type*} [CommRing R] {n : Type*} [Fintype n] [DecidableEq n]
 `Ae_1 ∧ ... ∧ Ae_n = (det A) e_1 ∧ ... ∧ e_n`. So `det(AB) = det A det B`.
 
 In Lean: partial. Only the product rule, `Matrix.det_mul`. -/
-@[book "prop:talg-det-top"]
 theorem det_top_book (A B : Matrix n n R) : (A * B).det = A.det * B.det :=
   Matrix.det_mul A B
 
@@ -208,10 +212,11 @@ theorem surjective_injective_book [Module.Finite R M] (f : M →ₗ[R] M) (hf : 
 `(n - j) × (n - j)` minors of all the `n × p` matrices whose columns are in `K`, for all `p`.
 For `j ≥ n`, put `Fitt_j(M) = R`.
 
-In Lean: a column `c` is in `K` when `∑ i, c_i m_i = 0`. A minor is the determinant of a
-submatrix; a choice of rows or columns with a repeat gives `0`, which does not change the
-ideal. The chain `Fitt_0(M) ⊆ Fitt_1(M) ⊆ ...` is not stated. Mathlib has no Fitting
-ideals. -/
+In Lean: a column `c` is in `K` when `∑ i, c_i m_i = 0`. A minor is the determinant of a submatrix;
+a choice of rows or columns with a repeat gives `0`, which does not change the ideal. Mathlib has no
+Fitting ideals.
+
+Partial: The chain `Fitt_0(M) ⊆ Fitt_1(M) ⊆ ...` is left out. -/
 @[book "def:talg-fitting-ideal"]
 def FittingIdealBook {n : ℕ} (m : Fin n → M) (j : ℕ) : Ideal R :=
   if n ≤ j then ⊤ else
@@ -254,9 +259,10 @@ theorem clifford_quaternions_book :
 products `e_S` form a basis of `Cl(V, q)`. If `1 + 1 ≠ 0` in `F`, each `(V, q)` has an
 orthogonal basis, so `dim Cl(V, q) = 2^(dim V)`.
 
-In Lean: partial. Only the dimension when `2 ≠ 0`, by the linear isomorphism
-`CliffordAlgebra.equivExterior` with the exterior algebra and its basis
-`Module.Basis.ExteriorAlgebra`. The basis of products `e_S` is not stated. -/
+In Lean: the dimension when `2 ≠ 0`, by the linear isomorphism `CliffordAlgebra.equivExterior` with
+the exterior algebra and its basis `Module.Basis.ExteriorAlgebra`.
+
+Partial: The basis of the products `e_S` is left out. -/
 @[book "thm:talg-clifford-dimension"]
 theorem clifford_dimension_book {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (Q : QuadraticForm F V) (h2 : (2 : F) ≠ 0) :

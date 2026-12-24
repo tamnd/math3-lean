@@ -34,7 +34,6 @@ $4^a(8b + 7)$ with $a, b \geq 0$.
 In Lean: the squares modulo $8$ are $0$, $1$ and $4$, and no sum of three of them is $7$.
 
 Partial: only that $8b + 7$ is not a sum of three squares, the case $a = 0$ of one direction. -/
-@[book "thm:lhmk-three-squares"]
 theorem lhmk_three_squares (b : ℕ) : ¬ ∃ x y z : ℤ, x ^ 2 + y ^ 2 + z ^ 2 = 8 * b + 7 := by
   rintro ⟨x, y, z, h⟩
   have key : ∀ u v w : ZMod 8, u ^ 2 + v ^ 2 + w ^ 2 ≠ 7 := by decide

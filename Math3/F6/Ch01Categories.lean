@@ -492,8 +492,9 @@ def catCheckBook {n m : ℕ} (T : CatTableBook n m) : Bool := decide T.Axioms
 /-- The check of a finite table is `true` exactly when the table satisfies the axioms of a
 category.
 
-In Lean: `catCheckBook T = true ↔ T.Axioms`. Partial: the step that makes a Mathlib `Category`
-from a table that passes the check is left out. -/
+In Lean: `catCheckBook T = true ↔ T.Axioms`.
+
+Partial: The step that makes a Mathlib `Category` from a table that passes the check is left out. -/
 @[book "alg:cat-check"]
 theorem catCheckBook_spec {n m : ℕ} (T : CatTableBook n m) :
     catCheckBook T = true ↔ T.Axioms :=

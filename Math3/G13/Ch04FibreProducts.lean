@@ -84,7 +84,9 @@ theorem fpr_affine (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
 The fibre product $X \times_S Y$ exists. (2) It is covered by the affine open sets
 $\operatorname{Spec}(A \otimes_R B)$ of affine open sets of $X$, $Y$ and $S$.
 
-In Lean: the instance `HasPullbacks Scheme` of Mathlib. Partial: part (2) is left out. -/
+In Lean: the instance `HasPullbacks Scheme` of Mathlib.
+
+Partial: Part (2) is left out. -/
 @[book "thm:fpr-existence"]
 theorem fpr_existence : HasPullbacks Scheme.{u} :=
   inferInstance
@@ -125,7 +127,9 @@ followed by a closed immersion is an immersion.
 
 In Lean: Mathlib's instances `MorphismProperty.IsMultiplicative` (stable under composition and
 holding for identities) or `MorphismProperty.IsStableUnderComposition`, and
-`MorphismProperty.IsStableUnderBaseChange`. Partial: part (3) is left out. -/
+`MorphismProperty.IsStableUnderBaseChange`.
+
+Partial: Part (3) is left out. -/
 @[book "prop:fpr-immersions"]
 theorem fpr_immersions :
     (MorphismProperty.IsMultiplicative @IsClosedImmersion ∧

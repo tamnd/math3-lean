@@ -51,11 +51,14 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 /-- **Lemma (harmonic functions on a compact surface).** A harmonic function on a compact
 Riemann surface is constant.
 
-In Lean: partial, for a real function `u`; the complex case follows by taking the real and
-imaginary parts, and is not stated. The function `u` is harmonic when `u ∘ φ⁻¹` is harmonic at
-`φ(p)` for the chart `φ` at each point `p`. The proof follows the book: `u` attains its maximum,
-the set where `u` equals it is closed, and it is open by N5's maximum principle
-`harmonic_eventually_eq_of_isLocalMax` in a chart. -/
+In Lean: for a real function `u`; the complex case follows by taking the real and imaginary parts,
+and is not stated. The function `u` is harmonic when `u ∘ φ⁻¹` is harmonic at `φ(p)` for the chart
+`φ` at each point `p`. The proof follows the book: `u` attains its maximum, the set where `u` equals
+it is closed, and it is open by N5's maximum principle `harmonic_eventually_eq_of_isLocalMax` in a
+chart.
+
+Partial: Complex harmonic functions are left out. That case follows from the real and imaginary
+parts. -/
 @[book "lem:hodg-harmonic-constant"]
 theorem harmonic_constant_book [RiemannSurfaceBook X] [CompactSpace X] {u : X → ℝ}
     (hu : ∀ p, InnerProductSpace.HarmonicAt (u ∘ (extChartAt 𝓘(ℂ) p).symm)
@@ -164,9 +167,10 @@ the space of discrete harmonic `1`-forms.
 2. Stack `d₁` on `d₀ᵀ` to a matrix `M` with `N₁` columns.
 3. Compute the rank `r` of `M` by elimination with exact fractions. Return `N₁ - r`.
 
-In Lean: partial. The input is the pair of matrices `d₀` and `d₁` over `ℚ`; building them from
-the squares is left out. The output is `none` when `d₁ d₀ ≠ 0`, and the rank is Mathlib's
-`Matrix.rank` in place of the elimination. -/
+In Lean: The input is the pair of matrices `d₀` and `d₁` over `ℚ`. The output is `none` when
+`d₁ d₀ ≠ 0`, and the rank is Mathlib's `Matrix.rank` in place of the elimination.
+
+Partial: Building the two matrices from the squares is left out. -/
 @[book "alg:hodg-discrete-hodge"]
 noncomputable def discreteHodgeBook {N₀ N₁ N₂ : ℕ} (d₀ : Matrix (Fin N₁) (Fin N₀) ℚ)
     (d₁ : Matrix (Fin N₂) (Fin N₁) ℚ) : Option ℕ :=
@@ -205,10 +209,12 @@ theorem discreteHodgeBook_spec {N₀ N₁ N₂ : ℕ} (d₀ : Matrix (Fin N₁) 
 that is, the restriction of a smooth function on a larger disc. Its energy is
 `E(u) = ∫_𝔻 (u_x² + u_y²) dx dy = ∫_𝔻 du ∧ ⋆du`.
 
-In Lean: partial, the first formula. The partial derivatives `u_x` and `u_y` are the derivative
-of `u` at `z` applied to `1` and to `i`, and the integral is over the open unit disc in `ℂ` for
-the Lebesgue measure. The second formula `∫ du ∧ ⋆du` is left out, since Mathlib has no
-differential forms; smoothness is not built into the definition. -/
+In Lean: the first formula. The partial derivatives `u_x` and `u_y` are the derivative of `u` at `z`
+applied to `1` and to `i`, and the integral is over the open unit disc in `ℂ` for the Lebesgue
+measure.
+
+Partial: The second formula `∫ du ∧ ⋆du` is left out, since Mathlib has no differential forms. The
+smoothness of `u` is not built into the definition. -/
 @[book "def:hodg-energy"]
 noncomputable def energyBook (u : ℂ → ℝ) : ℝ :=
   ∫ z in Metric.ball (0 : ℂ) 1, fderiv ℝ u z 1 ^ 2 + fderiv ℝ u z Complex.I ^ 2

@@ -98,9 +98,10 @@ theorem lexh_cone_qis [Abelian V] {A B : CochainComplex V ℤ} (f : A ⟶ B) :
 let $\iota\colon B \to \operatorname{cone}(f)$. The morphism
 $\rho\colon \operatorname{cone}(\iota) \to A[1]$ is a homotopy equivalence.
 
-In Lean: Mathlib's `CochainComplex.mappingCone.rotateHomotopyEquiv`, a homotopy equivalence
-between $A[1]$ and $\operatorname{cone}(\iota)$. Partial: the formulas for $\rho$, $\sigma$ and
-the composites are left out. -/
+In Lean: Mathlib's `CochainComplex.mappingCone.rotateHomotopyEquiv`, a homotopy equivalence between
+$A[1]$ and $\operatorname{cone}(\iota)$.
+
+Partial: The formulas for $\rho$, $\sigma$ and the composites are left out. -/
 @[book "thm:lexh-rotation"]
 theorem lexh_rotation [Preadditive V] [HasBinaryBiproducts V] {A B : CochainComplex V ℤ}
     (f : A ⟶ B) :
@@ -114,8 +115,10 @@ $\cdots \to [X, A[n]] \to [X, B[n]] \to [X, \operatorname{cone}(f)[n]] \to [X, A
 \cdots$ is exact.
 
 In Lean: Mathlib's `Pretriangulated.Triangle.coyoneda_exact₂` for the distinguished triangle
-`HomotopyCategory.mappingCone_triangleh_distinguished`. Partial: only the exactness at
-$[X, B]$ is stated, and the sequence into $X$ is left out. -/
+`HomotopyCategory.mappingCone_triangleh_distinguished`.
+
+Partial: The exactness at the other places, which follows by rotation of the triangle, and the
+sequence into $X$ are left out. The statement is the exactness at $[X, B]$. -/
 @[book "cor:lexh-hom-sequence"]
 theorem lexh_hom_sequence [Preadditive V] [HasZeroObject V] [HasBinaryBiproducts V]
     {A B : CochainComplex V ℤ} (f : A ⟶ B) (X : HomotopyCategory V (ComplexShape.up ℤ))

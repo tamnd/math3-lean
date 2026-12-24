@@ -115,10 +115,10 @@ def rightLimitBook (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) : MeasurableSpace 
 `s ≥ 0`. Then `W_t = B_{s+t} - B_s`, `t ≥ 0`, is a Brownian motion, and it is independent of
 `F_{s+}`.
 
-In Lean: `W` is a Brownian motion, and the path of `W` is independent of the family
-`(B_u)_{u ≤ s}`, which generates `F_s`. This is partial: the independence of `F_{s+}` is not
-proved. -/
-@[book "prop:bpth-markov"]
+In Lean: `W` is a Brownian motion, and the path of `W` is independent of the family `(B_u)_{u ≤ s}`,
+which generates `F_s`.
+
+Partial: The independence of `F_{s+}` is left out. -/
 theorem bpth_markov_book {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) (s : ℝ≥0) :
     IsBrownianReal (fun t ω ↦ B (s + t) ω - B s ω) P ∧
       IndepFun (fun ω t ↦ B (s + t) ω - B s ω) (fun ω (u : Set.Iic s) ↦ B u ω) P :=
@@ -267,10 +267,10 @@ returns `B(t)/√t` at the times `t = e^{kd}`. From `t` to `t'` the value is mul
 The program `Peaks` returns the largest `B(t)/√(2 t log log t)` over the blocks
 `2^j ≤ log t < 2^{j+1}`.
 
-In Lean: for `t' = t e^d` the factor `keep = e^{-d/2}` is `√(t/t')`, and `keep^2 + sd^2 = 1`
-for `sd = √(1 - e^{-d})`. So each step keeps the variance `1`. This is partial: only this
-identity is proved, and not the law of the path or the program `Peaks`. -/
-@[book "alg:bpth-lil"]
+In Lean: for `t' = t e^d` the factor `keep = e^{-d/2}` is `√(t/t')`, and `keep^2 + sd^2 = 1` for
+`sd = √(1 - e^{-d})`. So each step keeps the variance `1`.
+
+Partial: The law of the path and the program `Peaks` are left out. Only this identity is proved. -/
 theorem bpth_lil_book {d : ℝ} (hd : 0 ≤ d) :
     exp (-d / 2) ^ 2 + √(1 - exp (-d)) ^ 2 = 1 ∧
       ∀ t : ℝ, 0 < t → exp (-d / 2) = √(t / (t * exp d)) := by
@@ -351,9 +351,9 @@ theorem increaseStepBook_inv (b : ℕ → ℝ) (m : ℕ) :
 the times `k` with `b_i ≤ b_k` for `i ≤ k` and `b_k ≤ b_j` for `j ≥ k`.
 
 In Lean: each time `k` of the output is a time of the walk with `b_i ≤ b_k` for all `i ≤ k`.
-This is partial: the condition `b_k ≤ b_j` for `j ≥ k`, and that each such time is in the
-output, are not proved. -/
-@[book "alg:bpth-increase"]
+
+Partial: The condition `b_k ≤ b_j` for `j ≥ k`, and that each such time is in the output, are left
+out. -/
 theorem bpth_increase_book (b : ℕ → ℝ) (n : ℕ) :
     ∀ k ∈ pointsOfIncreaseBook b n, k < n ∧ ∀ i ≤ k, b i ≤ b k := fun k hk ↦
   (increaseStepBook_inv b n).2 k (List.mem_reverse.1 hk)
@@ -384,9 +384,10 @@ theorem measure_eval_eq_zero_book {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrowni
 /-- **Proposition (the zero set is closed, unbounded and null).** Almost surely `Z` is closed
 and unbounded, and its Lebesgue measure is `0`.
 
-In Lean: for a Brownian motion `B` whose map `(t, ω) ↦ B_t(ω)` is measurable, almost surely
-`Z` is closed and its image in `ℝ` has the Lebesgue measure `0`. This is partial: the
-unboundedness is not stated, and the joint measurability is a hypothesis. -/
+In Lean: for a Brownian motion `B` whose map `(t, ω) ↦ B_t(ω)` is measurable, almost surely `Z` is
+closed and its image in `ℝ` has the Lebesgue measure `0`. The joint measurability is a hypothesis.
+
+Partial: The unboundedness is left out. -/
 @[book "prop:bpth-zero-set"]
 theorem bpth_zero_set_book [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hmeas : Measurable fun p : ℝ≥0 × Ω ↦ B p.1 p.2) :

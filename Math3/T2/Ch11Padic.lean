@@ -117,8 +117,10 @@ $\lvert x \rvert_2$ on a field $F$ the following are equivalent: (1) they are eq
 (2) a sequence in $F$ converges to $0$ for the first exactly when it converges to $0$ for the
 second; (3) for every $x \in F$ with $\lvert x \rvert_1 < 1$ we have $\lvert x \rvert_2 < 1$.
 
-In Lean: (1) and (3) are equivalent, with (1) in the form `v x = w x ^ s` for some `s > 0`.
-Only `v` needs to be nontrivial. Partial: the form (2) with sequences is left out. -/
+In Lean: (1) and (3) are equivalent, with (1) in the form `v x = w x ^ s` for some `s > 0`. Only `v`
+needs to be nontrivial.
+
+Partial: The form (2) with sequences is left out. -/
 @[book "prop:padl-equivalent"]
 theorem absoluteValue_equivalent_book {F : Type*} [Field F] {v w : AbsoluteValue F ℝ}
     (hv : v.IsNontrivial) :
@@ -276,8 +278,9 @@ of $F$ is nonarchimedean, so is the one of $\hat F$.
 
 In Lean: Mathlib's `v.Completion`, the completion of `F` with the metric of `v` (the type
 `WithAbs v`), is a complete normed field. The map from `WithAbs v` keeps sums, products and the
-absolute value and has dense image, and the norm of the completion is nonarchimedean when `v`
-is. Partial: that the extension is unique is left out. -/
+absolute value and has dense image, and the norm of the completion is nonarchimedean when `v` is.
+
+Partial: That the extension is unique is left out. -/
 @[book "lem:padl-completion"]
 theorem completion_book {F : Type*} [Field F] (v : AbsoluteValue F ℝ) :
     CompleteSpace v.Completion ∧
@@ -367,7 +370,6 @@ product modulo `p^n`. The theorem `padicArithModBook_spec` says that this gives 
 modulo `p^n` of the sum and the product in `ℤ_[p]`, through Mathlib's ring map
 `PadicInt.toZModPow`. Partial: the shift by the valuations `v` and the count of the certain
 digits of a sum or product of numbers with different `v` and `n` are left out. -/
-@[book "alg:padl-arithmetic"]
 def padicArithModBook (p n : ℕ) (a b : ZMod (p ^ n)) : ZMod (p ^ n) × ZMod (p ^ n) :=
   (a + b, a * b)
 
@@ -386,7 +388,9 @@ $a_{n + 1} = a_n - f(a_n)/f'(a_n)$ is defined, and
 $\lvert \xi - a_n \rvert_p \leq \lvert f'(a) \rvert_p\, t^{2^n}$ for all $n$.
 
 In Lean: from Mathlib's `hensels_lemma`, with the distance `‖ξ - a‖` computed from a Taylor
-expansion of `f` at `a`. Partial: the bound for Newton's sequence `a_n` is left out. -/
+expansion of `f` at `a`.
+
+Partial: The bound for Newton's sequence `a_n` is left out. -/
 @[book "thm:padl-hensel"]
 theorem hensel_book {F : Polynomial ℤ_[p]} {a : ℤ_[p]}
     (h : ‖F.eval a‖ < ‖F.derivative.eval a‖ ^ 2) :
@@ -430,9 +434,10 @@ $\bigl\lvert \sum a_n \bigr\rvert_p \leq \max_n \lvert a_n \rvert_p$. If the num
 for $k, j \geq 0$ satisfy $\lvert b_{kj} \rvert_p \leq \varepsilon_{\max(k, j)}$ with
 $\varepsilon_n \to 0$, then $\sum_k\sum_j b_{kj} = \sum_j\sum_k b_{kj}$.
 
-In Lean: the partial sums converge exactly when `a n → 0`, and so does Mathlib's `Summable a`;
-the bound is `‖∑' n, a n‖ ≤ ⨆ n, ‖a n‖`. Partial: the exchange of the order in the double
-series is left out. -/
+In Lean: the partial sums converge exactly when `a n → 0`, and so does Mathlib's `Summable a`; the
+bound is `‖∑' n, a n‖ ≤ ⨆ n, ‖a n‖`.
+
+Partial: The exchange of the order in the double series is left out. -/
 @[book "lem:padl-terms"]
 theorem padic_series_book (a : ℕ → ℚ_[p]) :
     ((∃ s : ℚ_[p], Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop (𝓝 s)) ↔
@@ -457,10 +462,10 @@ $\lvert \sigma(x) \rvert$ for one embedding $\sigma$, which is unique up to conj
 and $\prod_v \lvert x \rvert_v = 1$. Here $v$ runs through the primes and through the
 embeddings up to conjugation.
 
-In Lean: part (2), with the places of `K` given as Mathlib's `InfinitePlace K` and
-`FinitePlace K`; a complex place enters the product with the power `w.mult = 2`. Partial: the
-list of the places in part (1) is left out. -/
-@[book "thm:padl-places"]
+In Lean: part (2), with the places of `K` given as Mathlib's `InfinitePlace K` and `FinitePlace K`;
+a complex place enters the product with the power `w.mult = 2`.
+
+Partial: The list of the places in part (1) is left out. -/
 theorem places_product_formula_book {K : Type*} [Field K] [NumberField K] {x : K}
     (hx : x ≠ 0) :
     (Function.mulSupport fun w : FinitePlace K => w x).Finite ∧

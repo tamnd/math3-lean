@@ -73,8 +73,9 @@ theorem norm_trace_embeddings (L : Type*) [Field L] [NumberField L] [Algebra K L
 /-- Let $\alpha$ be a nonzero element of $\mathcal{O}_K$. 2. $\alpha$ is a unit of
 $\mathcal{O}_K$ exactly when $\operatorname{N}(\alpha)$ is $1$ or $-1$.
 
-In Lean: for every `x : 𝓞 K`, with the norm from `K` to `ℚ`. Partial: part 1, that `α`
-divides `N(α)` in `𝓞 K`, is left out. -/
+In Lean: for every `x : 𝓞 K`, with the norm from `K` to `ℚ`.
+
+Partial: Part 1, that `α` divides `N(α)` in `𝓞 K`, is left out. -/
 @[book "prop:nrmd-units"]
 theorem isUnit_iff_norm_eq (x : 𝓞 K) :
     IsUnit x ↔ Algebra.norm ℚ (x : K) = 1 ∨ Algebra.norm ℚ (x : K) = -1 := by
@@ -104,9 +105,10 @@ theorem discr_eq_det_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ι → K
 $v_i = \sum_j p_{ij} w_j$, and let $P = (p_{ij})$. Then
 $\operatorname{disc}(v_1, \dots, v_n) = \det(P)^2 \operatorname{disc}(w_1, \dots, w_n)$.
 
-In Lean: `v = w ᵥ* Pᵀ`, which is `vᵢ = ∑ⱼ pᵢⱼ wⱼ`, for any families. Partial: the remarks that
-all bases have discriminants of the same sign, and equal ones for the same span, are left
-out. -/
+In Lean: `v = w ᵥ* Pᵀ`, which is `vᵢ = ∑ⱼ pᵢⱼ wⱼ`, for any families.
+
+Partial: The remarks that all bases have discriminants of the same sign, and equal ones for the
+same span, are left out. -/
 @[book "prop:nrmd-change"]
 theorem discr_change {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ι → K)
     (P : Matrix ι ι ℚ) :
@@ -131,9 +133,10 @@ theorem fieldDiscrBook_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis 
 $\operatorname{disc}(1, a, \dots, a^{n-1}) = \prod_{i < j} (a_i - a_j)^2 = \operatorname{disc} f
 = (-1)^{n(n-1)/2} \operatorname{N}(f'(a))$.
 
-In Lean: for a power basis `pb` of `K` over `ℚ`, with the conjugates `e i pb.gen`, the first
-and the last equality. Partial: the middle term `disc f`, the discriminant of the polynomial,
-is left out. -/
+In Lean: for a power basis `pb` of `K` over `ℚ`, with the conjugates `e i pb.gen`, the first and the
+last equality.
+
+Partial: The middle term `disc f`, the discriminant of the polynomial, is left out. -/
 @[book "prop:nrmd-power-basis"]
 theorem discr_powerBasis (pb : PowerBasis ℚ K) (e : Fin pb.dim ≃ (K →ₐ[ℚ] ℂ)) :
     algebraMap ℚ ℂ (discrBook K pb.basis) =
@@ -253,9 +256,11 @@ theorem squarefree_discr {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ι → 
 Eisenstein polynomial at the prime $p$, and let $K = \mathbb{Q}(a)$. Then $p$ does not divide
 $[\mathcal{O}_K : \mathbb{Z}[a]]$.
 
-In Lean: `a` is the generator of a power basis of `K` over `ℚ`, with minimal polynomial over
-`ℤ` Eisenstein at `p`. Partial: the statement is the element form, that an integer `z` with
-`p ^ k z ∈ ℤ[a]` is in `ℤ[a]`, which says that `𝓞 K ⧸ ℤ[a]` has no element of order `p`. -/
+In Lean: `a` is the generator of a power basis of `K` over `ℚ`, with minimal polynomial over `ℤ`
+Eisenstein at `p`.
+
+Partial: The index itself is not in the statement. It says that an integer `z` with
+`p ^ k z ∈ ℤ[a]` is in `ℤ[a]`, which means that `𝓞 K ⧸ ℤ[a]` has no element of order `p`. -/
 @[book "lem:nrmd-eisenstein"]
 theorem eisenstein_index {p : ℤ} (hp : Prime p) (pb : PowerBasis ℚ K)
     (ha : IsIntegral ℤ pb.gen)
@@ -268,8 +273,10 @@ theorem eisenstein_index {p : ℤ} (hp : Prime p) (pb : PowerBasis ℚ K)
 $\operatorname{disc}(w_1, \dots, w_n)$ is $(-1)^{r_2}$. In particular this is the sign of
 $d_K$.
 
-In Lean: the sign of `d_K` is `(-1) ^ r₂`, with `r₂` the number of complex places. Partial:
-only `d_K` is treated, not a general basis. -/
+In Lean: the sign of `d_K` is `(-1) ^ r₂`, with `r₂` the number of complex places.
+
+Partial: The sign for a general basis is left out. The statement is for `d_K`, and the
+discriminant of a basis is `d_K` times a square by the proposition on the change of basis. -/
 @[book "prop:nrmd-sign"]
 theorem sign_fieldDiscr :
     (fieldDiscrBook K).sign = (-1) ^ InfinitePlace.nrComplexPlaces K :=
@@ -283,7 +290,6 @@ $d_{KL} = d_K^{\,l}\, d_L^{\,k}$.
 In Lean: `K₁` and `K₂` are subfields of a number field `M` that is their compositum, and the
 degree condition is linear disjointness. Partial: the integral basis of products is left out,
 and the formula holds for absolute values. -/
-@[book "thm:nrmd-composite"]
 theorem discr_compositum (M : Type*) [Field M] [NumberField M]
     (K₁ K₂ : IntermediateField ℚ M) (h₁ : K₁.LinearDisjoint K₂) (h₂ : K₁ ⊔ K₂ = ⊤)
     (h₃ : IsCoprime (discr K₁) (discr K₂)) :

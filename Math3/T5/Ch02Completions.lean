@@ -51,8 +51,10 @@ $\lvert \sigma(x) \rvert = \lvert x \rvert$ for all $x \in K$. Then there is exa
 continuous map $\hat\sigma \colon \hat K \to L$ that extends $\sigma$.
 
 In Lean: `K` and `L` are normed fields, `K̂` is `UniformSpace.Completion K`, and the map is
-Mathlib's `UniformSpace.Completion.extension`. Partial: that it is an isometric homomorphism
-with the closure of `σ(K)` as its image is left out. -/
+Mathlib's `UniformSpace.Completion.extension`.
+
+Partial: That it is an isometric homomorphism with the closure of `σ(K)` as its image is left
+out. -/
 @[book "prop:lcmp-extension"]
 theorem lcmp_extension {K L : Type*} [NormedField K] [NormedField L] [CompleteSpace L]
     (σ : K →+* L) (hσ : ∀ x, ‖σ x‖ = ‖x‖) :
@@ -68,9 +70,10 @@ value, and let $a_0, a_1, a_2, \ldots \in K$. (1) The series $\sum a_n$ converge
 $a_n \to 0$. (2) If the series converges and $n \mapsto \sigma(n)$ is a bijection of the
 indices, then $\sum a_{\sigma(n)}$ converges to the same sum.
 
-In Lean: convergence is Mathlib's `Summable`, which does not depend on the order of the terms
-and gives the convergence of the partial sums. Partial: the bound
-$\lvert \sum a_n \rvert \leq \max_n \lvert a_n \rvert$ is left out. -/
+In Lean: convergence is Mathlib's `Summable`, which does not depend on the order of the terms and
+gives the convergence of the partial sums.
+
+Partial: The bound $\lvert \sum a_n \rvert \leq \max_n \lvert a_n \rvert$ is left out. -/
 @[book "prop:lcmp-series"]
 theorem lcmp_series {K : Type*} [NormedField K] [IsUltrametricDist K] [CompleteSpace K]
     (a : ℕ → K) :
@@ -86,8 +89,9 @@ $\sum_j b_{ij}$ for each $i$, the series $\sum_i b_{ij}$ for each $j$, and the s
 sums converge, and $\sum_i \sum_j b_{ij} = \sum_j \sum_i b_{ij}$.
 
 In Lean: the hypothesis is that `b` tends to `0` along the cofinite filter of `ℕ × ℕ`.
-Partial: the convergence of the series of the sums is in the sum over all pairs, which is not
-stated separately. -/
+
+Partial: The convergence of the two series of the sums is not stated separately. It follows from
+the sum over all pairs. -/
 @[book "lem:lcmp-double-series"]
 theorem lcmp_double_series {K : Type*} [NormedField K] [IsUltrametricDist K] [CompleteSpace K]
     (b : ℕ → ℕ → K) (h : Tendsto (Function.uncurry b) cofinite (𝓝 0)) :
@@ -121,10 +125,11 @@ valuation. Its ring of integers is $k[[t]]$, its residue field is $k$, and $t$ i
 uniformizer. It is the completion of the field $k(t)$ of rational functions at the place of
 $t$.
 
-In Lean: Mathlib's `LaurentSeries.LaurentSeriesRingEquiv`, a ring isomorphism of `k((t))` with
-the completion `RatFuncAdicCompl k` of `k(t)` at the place of `t`, and the instance that
-`k[[t]]` is a discrete valuation ring. Partial: the residue field and the uniformizer are left
-out. -/
+In Lean: Mathlib's `LaurentSeries.LaurentSeriesRingEquiv`, a ring isomorphism of `k((t))` with the
+completion `RatFuncAdicCompl k` of `k(t)` at the place of `t`, and the instance that `k[[t]]` is a
+discrete valuation ring.
+
+Partial: The residue field and the uniformizer are left out. -/
 @[book "prop:lcmp-laurent-field"]
 theorem lcmp_laurent_field (k : Type*) [Field k] :
     Nonempty (LaurentSeries k ≃+* LaurentSeries.RatFuncAdicCompl k) ∧
@@ -200,8 +205,9 @@ def IsGlobalFieldBook (K : Type*) [Field K] : Prop :=
 /-- **The number of digits doubles.** If $uw \equiv 1 \pmod{\pi^n}$, then
 $w' = w(2 - uw)$ satisfies $uw' \equiv 1 \pmod{\pi^{2n}}$.
 
-In Lean: in any commutative ring, with the congruences as divisibility. Partial: the count of
-the steps of the algorithm is left out. -/
+In Lean: in any commutative ring, with the congruences as divisibility.
+
+Partial: The count of the steps of the algorithm is left out. -/
 @[book "prop:lcmp-inverse"]
 theorem lcmp_inverse {R : Type*} [CommRing R] (π u w : R) (n : ℕ) (h : π ^ n ∣ u * w - 1) :
     π ^ (2 * n) ∣ u * (w * (2 - u * w)) - 1 := by

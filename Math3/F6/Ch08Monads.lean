@@ -367,8 +367,7 @@ def listAlgMonoidBook {X : Type u} (a : List X → X) (h1 : ∀ x, a [x] = x)
 /-- The monoid of a list algebra `a` has the unit `a []` and the product `a [x, y]`, and `a l`
 is the product of the list `l`.
 
-Partial: the statement that the morphisms of algebras are the monoid homomorphisms is left
-out. -/
+Partial: The statement that the morphisms of algebras are the monoid homomorphisms is left out. -/
 @[book "thm:mnd-list-monoids"]
 theorem listAlgMonoidBook_spec {X : Type u} (a : List X → X) (h1 : ∀ x, a [x] = x)
     (h2 : ∀ L : List (List X), a (L.map a) = a L.flatten) :

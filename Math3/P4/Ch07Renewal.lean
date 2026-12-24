@@ -151,9 +151,11 @@ theorem renewalTime_chernoff_book {P : Measure Ω} [IsProbabilityMeasure P]
 for all `t ≥ 0` and `n ≥ 1`, `P(N_t ≥ n) ≤ e^t q^n` and `U(t) ≤ q e^t / (1 - q) < ∞`. So all
 moments of `N_t` are finite. For `s, h ≥ 0`, `U(s + h) - U(s) ≤ 1 + U(h)`.
 
-In Lean: partial. The bound on `P(N_t ≥ n)` is proved for all `n`, and the bound on `U(t)` is
-proved in `ℝ≥0∞`. The finite moments of `N_t` and the window bound
-`U(s + h) - U(s) ≤ 1 + U(h)` are not stated. -/
+In Lean: The bound on `P(N_t ≥ n)` is proved for all `n`, and the bound on `U(t)` is proved in
+`ℝ≥0∞`.
+
+Partial: The finite moments of `N_t` and the window bound `U(s + h) - U(s) ≤ 1 + U(h)` are left
+out. -/
 @[book "prop:renw-finite"]
 theorem renewal_finite_book {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
     (h : IsRenewalProcessBook P X) {t : ℝ} (ht : 0 ≤ t) :
@@ -544,12 +546,13 @@ the customers in the system. The program finds `L` as an area and `W` as an aver
 customers. `MG1` returns the mean number `L` in the system up to the arrival of the customer
 `n`, and the mean time `W` in the system of the `n` customers. The arrivals have the rate `λ`.
 
-In Lean: partial. The gaps `A k` and the service times `B k` are given as sequences, and
-`mg1Book A B n` is the pair `(L, W)`. For gaps `A k ≥ 0` the spec `mg1StateAtBook_spec`
-shows that the program finds the arrival times and the departure times `mg1DepartureBook`,
-whose times in the queue obey the Lindley recursion (`mg1_lindley_book`), and
-`mg1_wait_book` shows that `W` is the mean of `D_k - a_k`. The value `L` is computed as in
-the book, but its relation to the number in the system is not proved. -/
+In Lean: The gaps `A k` and the service times `B k` are given as sequences, and `mg1Book A B n` is
+the pair `(L, W)`. For gaps `A k ≥ 0` the spec `mg1StateAtBook_spec` shows that the program finds
+the arrival times and the departure times `mg1DepartureBook`, whose times in the queue obey the
+Lindley recursion (`mg1_lindley_book`), and `mg1_wait_book` shows that `W` is the mean of
+`D_k - a_k`. The value `L` is computed as in the book.
+
+Partial: The relation of `L` to the number in the system is left out. -/
 @[book "alg:renw-mg1"]
 noncomputable def mg1Book (A B : ℕ → ℝ) (n : ℕ) : ℝ × ℝ :=
   ((mg1StateAtBook A B n).area / (mg1StateAtBook A B n).arrival,

@@ -68,8 +68,9 @@ $Z \subseteq X$ an irreducible closed subset. There is exactly one point $\eta \
 $\overline{\{\eta\}} = Z$. If $U$ is an affine open set that meets $Z$, then $\eta \in U$, and
 $\eta$ is the generic point of $Z \cap U$.
 
-In Lean: the space of a scheme is sober (`QuasiSober`) and $T_0$. Partial: the statement on
-affine open sets is left out. -/
+In Lean: the space of a scheme is sober (`QuasiSober`) and $T_0$.
+
+Partial: The statement on affine open sets is left out. -/
 @[book "prop:schm-generic"]
 theorem schm_generic (X : Scheme.{u}) (Z : Set X) (hc : IsClosed Z) (hi : IsIrreducible Z) :
     ∃! η : X, IsGenericPoint η Z := by
@@ -90,7 +91,8 @@ isomorphism from $X_i$ to an open subscheme of $X$, and the sets $\psi_i(X_i)$ c
 Morphisms from $X$ are the compatible families of morphisms from the $X_i$.
 
 In Lean: Mathlib's `Scheme.GlueData` with the glued scheme `D.glued` and the maps `D.ι i`.
-Partial: the overlaps, the uniqueness and part (2) are left out. -/
+
+Partial: The overlaps, the uniqueness and part (2) are left out. -/
 @[book "thm:schm-glue"]
 theorem schm_glue (D : Scheme.GlueData.{u}) :
     (∀ i, IsOpenImmersion (D.ι i)) ∧ ∀ x : D.glued, ∃ (i : D.J) (y : D.U i), D.ι i y = x :=
@@ -101,8 +103,10 @@ then $A_f$ has $P$; (up) if $f_1, \dots, f_n$ generate the unit ideal of $A$ and
 have $P$, then $A$ has $P$. Let $X$ have an affine open cover $X = \bigcup_i U_i$ such that all
 $\mathcal{O}_X(U_i)$ have $P$. Then $\mathcal{O}_X(V)$ has $P$ for every affine open set $V$.
 
-In Lean: Mathlib's `of_affine_open_cover`. Partial: $P$ is a property of the affine open sets of
-`X`, and the ring $A_f$ is the ring of the basic open set `X.affineBasicOpen f`. -/
+In Lean: Mathlib's `of_affine_open_cover`.
+
+Here $P$ is a property of the affine open sets of `X`, and the ring $A_f$ is the ring of the
+basic open set `X.affineBasicOpen f`. -/
 @[book "lem:schm-communication"]
 theorem schm_communication {X : Scheme.{u}} (P : X.affineOpens → Prop)
     (down : ∀ (U : X.affineOpens) (f : Γ(X, U)), P U → P (X.affineBasicOpen f))
@@ -150,7 +154,6 @@ $\mathcal{O}_X(U) \to K(X)$ is injective.
 In Lean: `X.functionField` carries a `Field` instance, and the map is
 `X.germToFunctionField U`. Partial: the field of fractions and the injectivity of the
 restriction maps are left out. -/
-@[book "prop:schm-function-field"]
 theorem schm_function_field (X : Scheme.{u}) [IsIntegral X] (U : X.Opens) [Nonempty U] :
     Function.Injective (X.germToFunctionField U) :=
   X.germToFunctionField_injective U
@@ -170,9 +173,10 @@ $f^n a = 0$ for some $n$. (2) If $X$ is quasi-compact and quasi-separated and
 $b \in \mathcal{O}_X(X_f)$, then $c|_{X_f} = f^n b$ for some $n$ and $c$. So for such $X$ the map
 $\Gamma(X, \mathcal{O}_X)_f \to \mathcal{O}_X(X_f)$ is an isomorphism.
 
-In Lean: Mathlib's `isLocalization_basicOpen_of_qcqs`, for an open set `U` that is quasi-compact
-and quasi-separated; the book's case is `U = ⊤`. Partial: part (1) alone, without
-quasi-separation, is left out. -/
+In Lean: Mathlib's `isLocalization_basicOpen_of_qcqs`, for an open set `U` that is quasi-compact and
+quasi-separated; the book's case is `U = ⊤`.
+
+Partial: Part (1) alone, without quasi-separation, is left out. -/
 @[book "lem:schm-qcqs"]
 theorem schm_qcqs {X : Scheme.{u}} {U : X.Opens} (hU : IsCompact (U : Set X))
     (hU' : IsQuasiSeparated (U : Set X)) (f : Γ(X, U)) :

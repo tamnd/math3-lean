@@ -49,8 +49,10 @@ variable {R : Type*} [Ring R] {N : Type*} [AddCommGroup N] [Module R N]
 /-- **Proposition.** Let `I` be a left ideal of `R` and `N` a left `R`-module. The map
 `Hom_R(R/I, N) → N[I]`, `f ↦ f(1 + I)`, is an isomorphism of groups.
 
-In Lean: partial. Part 1: the value `f(1 + I)` is killed by `I`, the map is one to one, and
-each element that `I` kills is a value. Part 2, the gcd formula, is not stated. -/
+In Lean: part 1: the value `f(1 + I)` is killed by `I`, the map is one to one, and each element that
+`I` kills is a value.
+
+Partial: Part 2, the gcd formula, is left out. -/
 @[book "prop:hadj-cyclic-hom"]
 theorem cyclic_hom_book (I : Submodule R R) :
     (∀ f : (R ⧸ I) →ₗ[R] N, ∀ a ∈ I, a • f (I.mkQ 1) = 0) ∧
@@ -152,8 +154,9 @@ variable {R : Type*} [CommRing R] {M N P : Type*} [AddCommGroup M] [Module R M]
 /-- **Proposition.** `Hom(M_1 ⊕ M_2, N) ≅ Hom(M_1, N) × Hom(M_2, N)` and
 `Hom(M, N_1 × N_2) ≅ Hom(M, N_1) × Hom(M, N_2)`.
 
-In Lean: partial. Two summands, by `LinearMap.coprodEquiv` and `LinearMap.prodEquiv`, not any
-family, and not the matrices of part 3. -/
+In Lean: two summands, by `LinearMap.coprodEquiv` and `LinearMap.prodEquiv`.
+
+Partial: Sums and products of any family and the matrices of part 3 are left out. -/
 @[book "prop:hadj-sums-products"]
 theorem sums_products_book {M₁ M₂ N₁ N₂ : Type*} [AddCommGroup M₁] [Module R M₁]
     [AddCommGroup M₂] [Module R M₂] [AddCommGroup N₁] [Module R N₁] [AddCommGroup N₂]
@@ -173,8 +176,9 @@ abbrev DualBook : Type _ := Module.Dual R M
 /-- **Proposition.** 1. `ev_M` is linear, and `f** ev_M = ev_N f`. 2. If `M` is finitely
 generated and projective, `ev_M` is an isomorphism.
 
-In Lean: partial. Parts 1 and 2, with `Module.Dual.eval`. Part 3, on finitely generated
-abelian groups, is not stated. -/
+In Lean: parts 1 and 2, with `Module.Dual.eval`.
+
+Partial: Part 3, on finitely generated abelian groups, is left out. -/
 @[book "prop:hadj-double-dual"]
 theorem double_dual_book (f : M →ₗ[R] N) :
     f.dualMap.dualMap ∘ₗ Module.Dual.eval R M = Module.Dual.eval R N ∘ₗ f ∧
@@ -199,9 +203,10 @@ theorem dual_tensor_book :
 /-- **Theorem (tensor-hom adjunction).** The map
 `Φ : Hom(M ⊗ N, P) → Hom(N, Hom(M, P))`, `Φ(f)(n)(m) = f(m ⊗ n)`, is an isomorphism.
 
-In Lean: partial. Over a commutative ring `R`, by `TensorProduct.lift.equiv` and the swap
-`TensorProduct.comm`. The bimodule form over two rings and the naturality of part 3 are not
-stated. -/
+In Lean: over a commutative ring `R`, by `TensorProduct.lift.equiv` and the swap
+`TensorProduct.comm`.
+
+Partial: The form for bimodules over two rings and the naturality of part 3 are left out. -/
 @[book "thm:hadj-adjunction"]
 theorem adjunction_book :
     ∃ Φ : (M ⊗[R] N →ₗ[R] P) ≃ₗ[R] (N →ₗ[R] M →ₗ[R] P), ∀ f n m, Φ f n m = f (m ⊗ₜ n) :=
@@ -212,7 +217,9 @@ theorem adjunction_book :
 `f ↦ f ι`, is an isomorphism, with inverse `g ↦ (s ⊗ m ↦ s g(m))`. So each `R`-linear map
 `M → N` extends to exactly one `S`-linear map `S ⊗_R M → N`.
 
-In Lean: partial. For commutative rings, by `LinearMap.liftBaseChange`. -/
+In Lean: for commutative rings, by `LinearMap.liftBaseChange`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "thm:hadj-scalars"]
 theorem scalars_book {S : Type*} [CommRing S] [Algebra R S] [Module S N] [IsScalarTower R S N]
     (g : M →ₗ[R] N) : ∃! h : S ⊗[R] M →ₗ[S] N, ∀ m, h (1 ⊗ₜ m) = g m := by
@@ -224,8 +231,10 @@ theorem scalars_book {S : Type*} [CommRing S] [Algebra R S] [Module S N] [IsScal
 /-- **Proposition.** Tensoring with `M` keeps exact sequences `N' → N → N'' → 0`, and the
 map `⨁ (M ⊗ N_i) → M ⊗ ⨁ N_i` is an isomorphism.
 
-In Lean: partial. Parts 3 and 4 over a commutative ring, by `lTensor_exact` and
-`TensorProduct.directSumRight`. Parts 1 and 2, the tests by Hom, are not stated. -/
+In Lean: parts 3 and 4 over a commutative ring, by `lTensor_exact` and
+`TensorProduct.directSumRight`.
+
+Partial: Rings that are not commutative and parts 1 and 2, the tests by Hom, are left out. -/
 @[book "prop:hadj-left-adjoint"]
 theorem left_adjoint_book {N' N'' : Type*} [AddCommGroup N'] [Module R N'] [AddCommGroup N'']
     [Module R N''] {f : N' →ₗ[R] N} {g : N →ₗ[R] N''} (hfg : Exact f g) (hg : Surjective g)

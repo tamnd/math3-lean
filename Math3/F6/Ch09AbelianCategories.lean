@@ -365,7 +365,7 @@ abbrev FreeFinRankBook : Type 1 :=
 and an epimorphism of `𝓕`, but it is not an isomorphism, while an abelian category is
 balanced.
 
-Partial: the additive structure of `𝓕` and its kernels and cokernels are left out. -/
+Partial: The additive structure of `𝓕` and its kernels and cokernels are left out. -/
 @[book "prop:abc-free-not-abelian"]
 theorem freeFinRankBook_not_abelian : IsEmpty (Abelian FreeFinRankBook) := by
   refine ⟨fun hA => ?_⟩
@@ -459,7 +459,7 @@ noncomputable def snakeBook {A B C A' B' : Type u} [AddCommGroup A] [AddCommGrou
 commuting squares, the algorithm does not fail at `z ∈ ker c`, and its output is the class of
 any `x` with `i' x = b y` for a `y` with `p y = z`.
 
-Partial: the link to Mathlib's connecting map `ShortComplex.SnakeInput.δ` is left out. -/
+Partial: The link to Mathlib's connecting map `ShortComplex.SnakeInput.δ` is left out. -/
 @[book "alg:abc-snake"]
 theorem snakeBook_spec {A B C A' B' C' : Type u} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] [AddCommGroup A'] [AddCommGroup B'] [AddCommGroup C'] [Fintype B]

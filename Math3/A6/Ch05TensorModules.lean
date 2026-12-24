@@ -77,7 +77,9 @@ variable (R : Type*) [CommRing R] (M N P : Type*) [AddCommGroup M] [Module R M]
 abelian group on `M × N` modulo the relations of a balanced map. The class of `(m, n)` is
 `m ⊗ n`.
 
-In Lean: partial. The Mathlib type `M ⊗[R] N`, over a commutative ring `R` only. -/
+In Lean: the Mathlib type `M ⊗[R] N`, over a commutative ring `R`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "def:tnsm-tensor-product"]
 abbrev TensorProductBook : Type _ := M ⊗[R] N
 
@@ -86,9 +88,11 @@ variable {R M N P}
 /-- **Theorem (universal property).** For each balanced map `β : M × N → A` there is exactly one
 homomorphism `β' : M ⊗_R N → A` with `β'(m ⊗ n) = β(m, n)`.
 
-In Lean: partial. Over a commutative ring and for bilinear maps: `TensorProduct.lift` and
-`TensorProduct.ext'`. Item 2, the uniqueness of the tensor product up to isomorphism, is not
-stated. -/
+In Lean: over a commutative ring and for bilinear maps: `TensorProduct.lift` and
+`TensorProduct.ext'`.
+
+Partial: Rings that are not commutative are left out, and so is item 2, the uniqueness of the
+tensor product up to isomorphism. -/
 @[book "thm:tnsm-universal"]
 theorem universal_book (f : M →ₗ[R] N →ₗ[R] P) :
     ∃! g : M ⊗[R] N →ₗ[R] P, ∀ m n, g (m ⊗ₜ n) = f m n :=
@@ -113,8 +117,9 @@ theorem commutative_book :
 /-- **Proposition.** Let `M` be an `(S, R)`-bimodule and `N` a left `R`-module. Then
 `M ⊗_R N` is a left `S`-module with `s(m ⊗ n) = (s m) ⊗ n`.
 
-In Lean: partial. Over a commutative ring `R`, by the Mathlib instance
-`TensorProduct.leftModule`. Item 2, the right module, is not stated. -/
+In Lean: over a commutative ring `R`, by the Mathlib instance `TensorProduct.leftModule`.
+
+Partial: Rings `R` that are not commutative and item 2, the right module, are left out. -/
 @[book "prop:tnsm-bimodule"]
 theorem bimodule_book {S : Type*} [Semiring S] [Module S M] [SMulCommClass R S M] (s : S)
     (m : M) (n : N) : s • (m ⊗ₜ[R] n) = (s • m) ⊗ₜ[R] n :=
@@ -123,7 +128,9 @@ theorem bimodule_book {S : Type*} [Semiring S] [Module S M] [SMulCommClass R S M
 /-- **Proposition.** The map `r ⊗ n ↦ r n` is an isomorphism `R ⊗_R N ≅ N`, with inverse
 `n ↦ 1 ⊗ n`. In the same way `M ⊗_R R ≅ M`.
 
-In Lean: partial. Over a commutative ring `R`: `TensorProduct.lid` and `TensorProduct.rid`. -/
+In Lean: over a commutative ring `R`, by `TensorProduct.lid` and `TensorProduct.rid`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "prop:tnsm-unit"]
 theorem unit_book :
     (∀ (r : R) (n : N), TensorProduct.lid R N (r ⊗ₜ n) = r • n) ∧
@@ -219,7 +226,6 @@ factors of `A ⊗ B`.
 
 In Lean: partial. Only the gcd step `Z/a ⊗ Z/b ≅ Z/gcd(a, b)`, not the merge into invariant
 factors. -/
-@[book "alg:tnsm-groups"]
 theorem groups_step_book (a b : ℕ) :
     Nonempty (ZMod a ⊗[ℤ] ZMod b ≃+ ZMod (Nat.gcd a b)) :=
   ⟨gcdEquivBook a b⟩
@@ -249,7 +255,9 @@ variable {R : Type*} [CommRing R] {M N : Type*} [AddCommGroup M] [Module R M]
 /-- **Theorem.** Let `I` be an ideal and `M` a left `R`-module. Then `R/I ⊗_R M ≅ M/IM` by
 `(r + I) ⊗ m ↦ r m + IM`.
 
-In Lean: partial. Over a commutative ring `R`: `quotTensorEquivQuotSMul`. -/
+In Lean: over a commutative ring `R`, by `quotTensorEquivQuotSMul`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "thm:tnsm-quotient"]
 theorem quotient_book (I : Ideal R) :
     ∃ e : (R ⧸ I) ⊗[R] M ≃ₗ[R] M ⧸ (I • ⊤ : Submodule R M), ∀ (r : R) (x : M),
@@ -259,8 +267,9 @@ theorem quotient_book (I : Ideal R) :
 /-- **Theorem (right exactness).** If `M' → M → M'' → 0` is exact, then
 `M' ⊗ N → M ⊗ N → M'' ⊗ N → 0` is exact.
 
-In Lean: partial. Over a commutative ring `R`: `rTensor_exact` and
-`LinearMap.rTensor_surjective`. -/
+In Lean: over a commutative ring `R`, by `rTensor_exact` and `LinearMap.rTensor_surjective`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "thm:tnsm-right-exact"]
 theorem right_exact_book {M' M'' : Type*} [AddCommGroup M'] [Module R M'] [AddCommGroup M'']
     [Module R M''] {f : M' →ₗ[R] M} {g : M →ₗ[R] M''} (hfg : Exact f g) (hg : Surjective g) :
@@ -269,7 +278,9 @@ theorem right_exact_book {M' M'' : Type*} [AddCommGroup M'] [Module R M'] [AddCo
 
 /-- **Proposition.** `(⨁ M_i) ⊗_R N ≅ ⨁ (M_i ⊗_R N)` by `(m_i) ⊗ n ↦ (m_i ⊗ n)`.
 
-In Lean: partial. Over a commutative ring `R`: `TensorProduct.directSumLeft`. -/
+In Lean: over a commutative ring `R`, by `TensorProduct.directSumLeft`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "prop:tnsm-direct-sums"]
 theorem direct_sums_book {ι : Type*} [DecidableEq ι] (A : ι → Type*) [∀ i, AddCommGroup (A i)]
     [∀ i, Module R (A i)] :
@@ -281,9 +292,10 @@ theorem direct_sums_book {ι : Type*} [DecidableEq ι] (A : ι → Type*) [∀ i
 /-- **Theorem.** `R^n ⊗_R M ≅ M^n`. For free `E` and `F` with bases `(e_i)` and `(f_j)`, the
 tensors `e_i ⊗ f_j` are a basis of `E ⊗_R F`.
 
-In Lean: partial. Over a commutative ring `R`. Mathlib puts `R^n` on the right:
-`M ⊗[R] R^n ≅ M^n` by `TensorProduct.piScalarRight`, and the basis is
-`Module.Basis.tensorProduct`. -/
+In Lean: over a commutative ring `R`. Mathlib puts `R^n` on the right: `M ⊗[R] R^n ≅ M^n` by
+`TensorProduct.piScalarRight`, and the basis is `Module.Basis.tensorProduct`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "thm:tnsm-free"]
 theorem free_book (n : ℕ) {ι κ E F : Type*} [AddCommGroup E] [Module R E] [AddCommGroup F]
     [Module R F] (b : Module.Basis ι R E) (c : Module.Basis κ R F) :

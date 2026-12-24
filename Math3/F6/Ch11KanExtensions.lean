@@ -204,8 +204,7 @@ def starCoconeBook {F : C ⥤ E} (L : Discrete PUnit.{w + 1} ⥤ E)
 left Kan extension of `F` along `! : C ⥤ 1` exactly when the morphisms `η_c : F(c) ⟶ T` form a
 colimit of `F`.
 
-Partial: the dual statement, that the right Kan extensions along `!` are the limits, is left
-out. -/
+Partial: The dual statement, that the right Kan extensions along `!` are the limits, is left out. -/
 @[book "prop:kan-limits"]
 theorem isLeftKanExtension_star_iff_book {F : C ⥤ E} (L : Discrete PUnit.{w + 1} ⥤ E)
     (η : F ⟶ Functor.star C ⋙ L) :
@@ -237,7 +236,7 @@ def adjUnitWhiskerBook {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (A : C ⥤ E)
 `(A G, A η)` is a left Kan extension of `A` along `F`. The maps `A G ⟶ S` match the maps
 `A ⟶ S F` by the adjunction of whiskering with `G` and with `F`.
 
-Partial: the isomorphisms `G ≅ Lan_F 1` and `F ≅ Ran_G 1` are left out. -/
+Partial: The isomorphisms `G ≅ Lan_F 1` and `F ≅ Ran_G 1` are left out. -/
 @[book "thm:kan-adjoints"]
 theorem adjoint_isLeftKanExtension_book {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (A : C ⥤ E) :
     (G ⋙ A).IsLeftKanExtension (adjUnitWhiskerBook adj A) := by
@@ -298,7 +297,7 @@ abbrev lanValueBook (K : C ⥤ D) (F : C ⥤ Type w) (d : D) : Type _ :=
 
 /-- The value `L(d)` of `alg:kan-lan` is the value at `d` of the pointwise left Kan extension.
 
-Partial: the action of `L` on morphisms and the unit `η` are left out. -/
+Partial: The action of `L` on morphisms and the unit `η` are left out. -/
 @[book "alg:kan-lan"]
 theorem lanValueBook_spec (K : C ⥤ D) (F : C ⥤ Type w) [K.HasPointwiseLeftKanExtension F]
     (d : D) : Nonempty ((K.pointwiseLeftKanExtension F).obj d ≃ lanValueBook K F d) :=
@@ -315,7 +314,7 @@ abbrev ranValueBook (K : C ⥤ D) (F : C ⥤ Type w) (d : D) : Type _ :=
 
 /-- The value `R(d)` of `alg:kan-ran` is the value at `d` of the pointwise right Kan extension.
 
-Partial: the action of `R` on morphisms and the counit `ε` are left out. -/
+Partial: The action of `R` on morphisms and the counit `ε` are left out. -/
 @[book "alg:kan-ran"]
 theorem ranValueBook_spec (K : C ⥤ D) (F : C ⥤ Type w) [K.HasPointwiseRightKanExtension F]
     (d : D) : Nonempty ((K.pointwiseRightKanExtension F).obj d ≃ ranValueBook K F d) :=

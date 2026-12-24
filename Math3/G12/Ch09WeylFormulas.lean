@@ -50,7 +50,7 @@ def cocharacterLattice (t : Submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :
 In Lean: for a torus of matrices as in `cocharacterLattice`; a weight is a real linear form on
 the space `it`.
 
-Partial: the dominant weights, with `λ(α^∨) ≥ 0` for all positive roots `α`, are not defined
+Partial: The dominant weights, with `λ(α^∨) ≥ 0` for all positive roots `α`, are not defined
 here. -/
 @[book "def:wint-integral-weights"]
 def integralWeights (t : Submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :

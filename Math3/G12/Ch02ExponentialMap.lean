@@ -109,7 +109,6 @@ In Lean: for real or complex `n × n` matrices, where `[X, Y] = XY - YX` and `ex
 exponential of matrices. Mathlib has the first equation as `Matrix.exp_add_of_commute`.
 
 Partial: the lemma for the exponential map of a general Lie group is not stated. -/
-@[book "lem:gexp-commuting"]
 theorem gexp_commuting {𝕂 : Type*} [RCLike 𝕂] {n : ℕ} (X Y : Matrix (Fin n) (Fin n) 𝕂)
     (h : X * Y - Y * X = 0) :
     NormedSpace.exp X * NormedSpace.exp Y = NormedSpace.exp (X + Y) ∧

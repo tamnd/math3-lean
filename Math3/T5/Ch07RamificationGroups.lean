@@ -62,7 +62,6 @@ $\sigma \in G_i$ if and only if $\frac{\sigma(\Pi)}\Pi \in U_L^{(i)}$.
 
 In Lean: the chain of part 3, $G_{-1} = G$ and $G_w \subseteq G_u$ for $u \leq w$. Partial:
 the other parts, the normality and the end of the chain are left out. -/
-@[book "prop:lrmg-lower"]
 theorem lrmg_lower (G B : Type*) [Group G] [CommRing B] [IsLocalRing B]
     [MulSemiringAction G B] :
     ramificationGroupBook G B (-1) = Set.univ ∧
@@ -111,8 +110,9 @@ $G^v = G_{\psi_{L/K}(v)}$ for $v \geq -1$, so $G^{\varphi_{L/K}(u)} = G_u$. A nu
 break in the upper numbering if $G^v \neq G^{v + \varepsilon}$ for all $\varepsilon > 0$.
 
 In Lean: $\psi_{L/K}$ is the inverse of the increasing function $\varphi_{L/K}$, here
-$\psi_{L/K}(v)$ is the least `u` with $v \leq \varphi_{L/K}(u)$. Partial: the breaks in the
-upper numbering are left out. -/
+$\psi_{L/K}(v)$ is the least `u` with $v \leq \varphi_{L/K}(u)$.
+
+Partial: The breaks in the upper numbering are left out. -/
 @[book "def:lrmg-upper"]
 noncomputable def upperRamificationGroupBook (G B : Type*) [Group G] [CommRing B]
     [IsLocalRing B] [MulSemiringAction G B] (v : ℝ) : Set G :=

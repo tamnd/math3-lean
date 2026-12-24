@@ -89,7 +89,6 @@ subgroups that span $\mathbb{R}^n$.
 
 In Lean: a discrete subgroup `L` that spans `E` (the class `IsZLattice`) is the `ℤ` span of a
 basis of `E`. Partial: the subgroups of rank `r < n` and the converse are left out. -/
-@[book "thm:geon-discrete"]
 theorem exists_basis_of_isZLattice (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ b : Basis (Fin (finrank ℝ E)) ℝ E, L = Submodule.span ℤ (Set.range b) := by
   let bz : Basis (Fin (finrank ℝ E)) ℤ L := Module.finBasisOfFinrankEq ℤ L (ZLattice.rank ℝ L)
@@ -117,8 +116,9 @@ $S \subseteq \mathbb{R}^n$ be a set that has a volume. Suppose that
 
 Then $S$ contains two different points $x$ and $y$ with $x - y \in \Lambda$.
 
-In Lean: case 1, for a null measurable set `S` of measure larger than the covolume. Partial:
-the compact case 2 is left out. -/
+In Lean: case 1, for a null measurable set `S` of measure larger than the covolume.
+
+Partial: The compact case 2 is left out. -/
 @[book "lem:geon-blichfeldt"]
 theorem blichfeldt (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] (μ : Measure E)
     [μ.IsAddHaarMeasure] {S : Set E} (hS : NullMeasurableSet S μ)
@@ -204,9 +204,11 @@ $j_K(\alpha) = ( \sigma_1(\alpha), \dots, \sigma_{r_1}(\alpha), \operatorname{Re
 \sigma_{r_1+1}(\alpha), \operatorname{Im}\sigma_{r_1+1}(\alpha), \dots,
 \operatorname{Re}\sigma_{r_1+r_2}(\alpha), \operatorname{Im}\sigma_{r_1+r_2}(\alpha))$.
 
-In Lean: `mixedEmbedding K`, with values in the mixed space `ℝ^{r₁} × ℂ^{r₂}`, indexed by the
-real and the complex places. Partial: each complex place keeps one coordinate in `ℂ` in place
-of its real and imaginary parts in `ℝ²`. -/
+In Lean: `mixedEmbedding K`, with values in the mixed space `ℝ^{r₁} × ℂ^{r₂}`, indexed by the real
+and the complex places.
+
+Partial: The split of a complex coordinate into its real and imaginary parts is left out. Each
+complex place keeps one coordinate in `ℂ` in place of two in `ℝ²`. -/
 @[book "def:geon-embedding"]
 noncomputable abbrev canonicalEmbeddingBook : K →+* mixedSpace K :=
   mixedEmbedding K
@@ -242,9 +244,12 @@ $\alpha \in \mathfrak{a}$, $\alpha \neq 0$, with $\lvert\sigma_i(\alpha)\rvert \
 $i = 1, \dots, r_1 + r_2$.
 
 In Lean: the bounds are a function `f` on the infinite places, and the hypothesis says that the
-volume of the box `convexBodyLT K f` exceeds `minkowskiBound K I`, which is `2^n` times the
-covolume of the ideal. Partial: Mathlib's form with strict inequalities in the hypothesis and
-in the conclusion, in place of the product condition with `≥` and the bounds `≤ cᵢ`. -/
+volume of the box `convexBodyLT K f` exceeds `minkowskiBound K I`, which is `2^n` times the covolume
+of the ideal.
+
+Partial: The case of equality in the hypothesis is left out. The hypothesis has the volume of the
+box in place of the product of the `cᵢ`, and with a strict hypothesis the bounds in the
+conclusion are strict. -/
 @[book "prop:geon-box"]
 theorem exists_mem_ideal_lt (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) {f : InfinitePlace K → NNReal}
     (h : minkowskiBound K I < volume (convexBodyLT K f)) :
@@ -260,9 +265,10 @@ $v(B_{r_1,r_2}(t)) = 2^{r_1}(\pi/2)^{r_2} t^n / n!$.
 $\lvert x_1 \cdots x_{r_1} \rvert \, \lvert z_1 \rvert^2 \cdots \lvert z_{r_2} \rvert^2 \leq
 (t/n)^n$.
 
-In Lean: `convexBodySum K t`, the points of the mixed space with
-`∑ |x_w| + 2 ∑ |z_w| ≤ t`, so `r₁` and `r₂` are those of the number field `K`. Partial: part 2
-is left out. -/
+In Lean: `convexBodySum K t`, the points of the mixed space with `∑ |x_w| + 2 ∑ |z_w| ≤ t`, so `r₁`
+and `r₂` are those of the number field `K`.
+
+Partial: Part 2 is left out. -/
 @[book "lem:geon-volume"]
 theorem convexBodySum_spec (t : ℝ) :
     IsCompact (convexBodySum K t) ∧ Convex ℝ (convexBodySum K t) ∧
@@ -291,9 +297,10 @@ theorem exists_small_element (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
 $d_K$. Output: $M_K$, computed as $\sqrt{\lvert d_K \rvert}$ times $i/n$ for
 $i = 1, \dots, n$ (together $n!/n^n$) times $4/\pi$ for each of the $r_2$ complex pairs.
 
-In Lean: the output as an exact real number. The theorem `minkowskiBoundBook_spec` gives the
-bound of `exists_small_element` with this constant. Partial: the floating point evaluation is
-left out. -/
+In Lean: the output as an exact real number. The theorem `minkowskiBoundBook_spec` gives the bound
+of `exists_small_element` with this constant.
+
+Partial: The floating point evaluation is left out. -/
 @[book "alg:geon-bound"]
 noncomputable def minkowskiBoundBook (n r₂ : ℕ) (d : ℤ) : ℝ :=
   Real.sqrt |(d : ℝ)| * (n.factorial / n ^ n) * (4 / π) ^ r₂
@@ -314,7 +321,8 @@ $\lvert d_K \rvert > 1$, and at least one prime is ramified in $K$.
 
 In Lean: the first bound in the form `n^{2n} / ((4/π)^{2r₂} (n!)²) ≤ |d_K|`; `K ≠ ℚ` is
 `1 < [K : ℚ]`, and a ramified prime `p` has a maximal ideal `P` above it with `e(P | p) > 1`.
-Partial: the second bound `π^n / 4` is left out. -/
+
+Partial: The second bound `π^n / 4` is left out. -/
 @[book "thm:geon-ramified-prime"]
 theorem abs_discr_bounds :
     (finrank ℚ K) ^ (2 * finrank ℚ K) / ((4 / π) ^ (2 * nrComplexPlaces K) *

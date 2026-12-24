@@ -468,7 +468,7 @@ def presheafElementsHomBook {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type 
 `g ≫ f`, and the morphisms `(y, j) → (x, i)` are the morphisms `f : y ⟶ x` with
 `F(f)(i) = j`.
 
-Partial: the numbering of the objects and of the morphisms is left out. -/
+Partial: The numbering of the objects and of the morphisms is left out. -/
 @[book "alg:yon-elements"]
 theorem presheafElementsHomBook_spec {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Type w) :
     (∀ {X Y : C} (f : Y ⟶ X) (i : F.obj (op X)),

@@ -50,11 +50,12 @@ open Filter Set
 a differential on `ℂ/Λ` with no zero and no pole. Each differential on `ℂ/Λ` without poles is
 `c dz` for a constant `c ∈ ℂ`.
 
-In Lean: partial. A differential without poles on `ℂ/Λ` is `g dz` with `g` entire on `ℂ` and
-periodic for the lattice `Λ`, and the theorem says that such a `g` is constant. This is the
-second statement, by N5's `elliptic_entire_const`. The torus itself is left out, since Mathlib
-has no complex manifold structure on `ℂ/Λ`; so is the first statement, that `dz` descends. -/
-@[book "prop:sdf-torus-dz"]
+In Lean: A differential without poles on `ℂ/Λ` is `g dz` with `g` entire on `ℂ` and periodic for the
+lattice `Λ`, and the theorem says that such a `g` is constant. This is the second statement, by N5's
+`elliptic_entire_const`.
+
+Partial: The torus itself is left out, since Mathlib has no complex manifold structure on `ℂ/Λ`. The
+first statement, that `dz` descends, is left out too. -/
 theorem torus_dz_book (L : PeriodPair) {g : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hp : ∀ z, ∀ l ∈ L.lattice, g (z + l) = g z) : ∃ c, ∀ z, g z = c :=
   Math3.N5.elliptic_entire_const L hg hp
@@ -64,11 +65,13 @@ to a differential on `ℙ¹`. In the chart `w = 1/z` at `∞` it is `dz = - dw /
 zero, and its one pole is a double pole at `∞`. The only differential on `ℙ¹` without poles is
 `0`.
 
-In Lean: partial, in the two charts `z` and `w = 1/z` of `ℙ¹`. The coefficient `-1/w²` of `dz`
-in the chart `w` has order `-2` at `0`. A differential without poles is `f dz` on `ℂ` with `f`
-entire, and `h dw` near `∞` with `h` holomorphic at `0` and `h w = -f(1/w)/w²` for `w ≠ 0`; then
-`f = 0` and `h = 0`. The proof shows that `f` tends to `0` at `∞` and uses Liouville's theorem.
-The sphere itself is left out, since Mathlib has no complex charts on `OnePoint ℂ`. -/
+In Lean: in the two charts `z` and `w = 1/z` of `ℙ¹`. The coefficient `-1/w²` of `dz` in the chart
+`w` has order `-2` at `0`. A differential without poles is `f dz` on `ℂ` with `f` entire, and `h dw`
+near `∞` with `h` holomorphic at `0` and `h w = -f(1/w)/w²` for `w ≠ 0`; then `f = 0` and `h = 0`.
+The proof shows that `f` tends to `0` at `∞` and uses Liouville's theorem.
+
+Partial: The sphere itself is left out, since Mathlib has no complex charts on `OnePoint ℂ`. The
+statement is about the two charts. -/
 @[book "prop:sdf-sphere-dz"]
 theorem sphere_dz_book :
     meromorphicOrderAt (fun w : ℂ => -1 / w ^ 2) 0 = ((-2 : ℤ) : WithTop ℤ) ∧
@@ -133,10 +136,10 @@ holomorphic differential `ω` on `X \ P`, where `P ⊆ X` is a set without limit
 with this property. In a chart `z` at each `p ∈ P` the coefficient `f` of `ω = f dz` has a pole
 at `p`. The points of `P` are the poles of `ω`.
 
-In Lean: partial. A differential `η` is defined at every point of `X`, and it is meromorphic if
-in the chart at each point `p` its coefficient is meromorphic at the image of `p`. The values of
-`η` at the poles are junk values, which replace the domain `X \ P`. The poles are the points
-where the order is negative. That they have no limit points is not proved here. -/
+In Lean: A differential `η` is defined at every point of `X`, and it is meromorphic if in the chart
+at each point `p` its coefficient is meromorphic at the image of `p`. The values of `η` at the poles
+are junk values, which replace the domain `X \ P`. The poles are the points where the order is
+negative. That they have no limit points is not proved here. -/
 @[book "def:sdf-meromorphic-differential"]
 def IsMeromorphicDiffBook (η : (x : X) → TangentSpace 𝓘(ℂ) x →L[ℂ] ℂ) : Prop :=
   ∀ p, MeromorphicAt (diffCoeffBook η p) (extChartAt 𝓘(ℂ) p p)

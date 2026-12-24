@@ -36,9 +36,11 @@ $p \in \mathbb{Z}$ such that $F^pC \supseteq F^{p+1}C$ for all $p$. The quotient
 $F^pC/F^{p+1}C$ is its layer $p$.
 
 In Lean: a structure of this file, for complexes of modules over a ring $R$ in Mathlib's
-`CochainComplex (ModuleCat R) ℤ`, with $F^pC^n$ a submodule of $C^n$ that the differential maps
-into $F^pC^{n+1}$. Partial: the layers, the bounded, bounded below and exhaustive filtrations,
-and the morphisms of filtered complexes are left out. -/
+`CochainComplex (ModuleCat R) ℤ`, with $F^pC^n$ a submodule of $C^n$ that the differential maps into
+$F^pC^{n+1}$.
+
+Partial: The layers, the bounded, bounded below and exhaustive filtrations, and the morphisms of
+filtered complexes are left out. -/
 @[book "def:dbcx-filtered"]
 structure FilteredComplexBook (R : Type u) [Ring R] where
   /-- The complex $C$. -/

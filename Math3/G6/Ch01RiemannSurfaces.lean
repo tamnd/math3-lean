@@ -359,12 +359,13 @@ and let `p ∈ X`. There are a unique integer `k ≥ 1`, a chart `z` centred at 
 centred at `F(p)` such that `F` reads `w = z^k` in these charts. Each point near `F(p)`, other
 than `F(p)`, has exactly `k` preimages near `p`.
 
-In Lean: partial. Let `φ` be the chart at `p` and `ψ` the chart at `F p`, and let `g` be the
-expression `ψ ∘ F ∘ φ⁻¹`. The statement gives `k ≥ 1` and a holomorphic `h` on a disc around
-`φ(p)` with `h(φ(p)) = 0` and `h'(φ(p)) ≠ 0` such that `g = g(φ(p)) + h^k` on the disc. So with
-`z = h ∘ φ` and `w = ψ - ψ(F p)` the map reads `w = z^k`. The fact that `z` is a chart (by the
-inverse function theorem), the uniqueness of `k` and the count of the preimages are not stated
-here. -/
+In Lean: Let `φ` be the chart at `p` and `ψ` the chart at `F p`, and let `g` be the expression
+`ψ ∘ F ∘ φ⁻¹`. The statement gives `k ≥ 1` and a holomorphic `h` on a disc around `φ(p)` with
+`h(φ(p)) = 0` and `h'(φ(p)) ≠ 0` such that `g = g(φ(p)) + h^k` on the disc. So with `z = h ∘ φ` and
+`w = ψ - ψ(F p)` the map reads `w = z^k`.
+
+Partial: That `z` is a chart (by the inverse function theorem), the uniqueness of `k` and the count
+of the preimages are left out. -/
 @[book "thm:rsurf-local-normal-form"]
 theorem rsurf_local_normal_form_book [RiemannSurfaceBook X] [RiemannSurfaceBook Y] {F : X → Y}
     (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F) (hnc : ∃ a b, F a ≠ F b) (p : X) :

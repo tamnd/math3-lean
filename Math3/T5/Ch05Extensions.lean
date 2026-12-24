@@ -60,13 +60,14 @@ $\lvert a \rvert = \lvert N_{L/K}(a) \rvert^{1/n}$ for $a \in L$ is the only abs
 on $L$ that extends the one of $K$. It is nonarchimedean, and $L$ is complete. The valuation
 ring $\mathcal{O}_L$ is the integral closure of $\mathcal{O}_K$ in $L$.
 
-In Lean: for an algebraic extension `L`, the absolute value is Mathlib's `spectralNorm K L`.
-Stated: each absolute value on `L` that extends the one of `K` is the spectral norm, the
-spectral norm extends the one of `K`, it is multiplicative and nonarchimedean, and it is the
-root of the norm of the constant coefficient of the minimal polynomial. From Mathlib's
+In Lean: for an algebraic extension `L`, the absolute value is Mathlib's `spectralNorm K L`. Stated:
+each absolute value on `L` that extends the one of `K` is the spectral norm, the spectral norm
+extends the one of `K`, it is multiplicative and nonarchimedean, and it is the root of the norm of
+the constant coefficient of the minimal polynomial. From Mathlib's
 `spectralNorm_unique_field_norm_ext`, `spectralNorm_extends`, `spectralAlgNorm_mul`,
 `isNonarchimedean_spectralNorm` and `spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow`.
-Partial: the completeness of `L` and the integral closure are left out. -/
+
+Partial: The completeness of `L` and the integral closure are left out. -/
 @[book "thm:lext-extension"]
 theorem lext_extension {K L : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
     [CompleteSpace K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] :
@@ -90,8 +91,9 @@ elements over $K$ have the same absolute value. (3) If the valuation of $K$ is d
 $v = v_K$ on $K$, then $v(\bar K^\times) = \mathbb{Q}$.
 
 In Lean: for algebraic extensions `L` and `L'` with the spectral norms. Part 1 from Mathlib's
-`spectralNorm_unique_field_norm_ext`, part 2 from `minpoly.algHom_eq`. Partial: part 3 is left
-out. -/
+`spectralNorm_unique_field_norm_ext`, part 2 from `minpoly.algHom_eq`.
+
+Partial: Part 3 is left out. -/
 @[book "cor:lext-conjugates"]
 theorem lext_conjugates {K L L' : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
     [CompleteSpace K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] [Field L']
@@ -118,7 +120,9 @@ in $\lvert L^\times \rvert$. The **residue degree of an extension** $L/K$ is
 $f = f(L/K) = [\ell : k]$, the degree of the residue fields.
 
 In Lean: the index of the image of `Kˣ` in the image of `Lˣ` under `v`, as a relative index of
-subgroups of `ℝˣ`. Partial: the residue degree is left out. -/
+subgroups of `ℝˣ`.
+
+Partial: The residue degree is left out. -/
 @[book "def:lext-ef"]
 noncomputable def ramificationIndexBook (K : Type*) {L : Type*} [Field K] [Field L]
     [Algebra K L] (v : AbsoluteValue L ℝ) : ℕ :=
@@ -141,9 +145,11 @@ function $h$ on $[0, n]$ with $h(i) \leq v(a_i)$ for all $i$. Its *sides* are th
 segments of the graph. A side has a *slope* and a *length*, which is the length of its
 projection to the horizontal axis.
 
-In Lean: the function `h`, for a valuation `v : K → ℝ`. A point of the convex hull over `t` is
-on a segment between two of the points, so `h t` is the infimum of the heights over `t` of
-these segments. Partial: the sides, the slopes and the lengths are left out. -/
+In Lean: the function `h`, for a valuation `v : K → ℝ`. A point of the convex hull over `t` is on a
+segment between two of the points, so `h t` is the infimum of the heights over `t` of these
+segments.
+
+Partial: The sides, the slopes and the lengths are left out. -/
 @[book "def:lext-newton-polygon"]
 noncomputable def newtonPolygonBook {K : Type*} [Field K] (v : K → ℝ) (g : K[X]) (t : ℝ) : ℝ :=
   sInf {y | ∃ i ∈ g.support, ∃ j ∈ g.support, ∃ s ∈ Set.Icc (0 : ℝ) 1,
@@ -169,7 +175,6 @@ with a nonarchimedean absolute value. Then its completion $\hat M$ is algebraica
 In Lean: for a complete field `L` with an ultrametric norm and a dense algebraically closed
 subfield `M`, from Mathlib's `IsAlgClosed.of_denseRange`. Partial: only in characteristic
 `0`. -/
-@[book "thm:lext-complex"]
 theorem lext_complex {M L : Type*} [Field M] [IsAlgClosed M] [NontriviallyNormedField L]
     [CompleteSpace L] [CharZero L] [IsUltrametricDist L] [Algebra M L]
     (h : DenseRange (algebraMap M L)) : IsAlgClosed L :=

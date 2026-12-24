@@ -107,7 +107,10 @@ $1 \leq t \leq T$ and a $w \in \mathcal{O}_K$ with
 $\lvert\operatorname{N}(ta - wb)\rvert < \lvert\operatorname{N}(b)\rvert$.
 
 In Lean: `T` comes from Mathlib's finite set of multipliers for the admissible absolute value on
-`ℤ`. Partial: `t` is a nonzero integer with `|t| ≤ T`, so its sign is not fixed. -/
+`ℤ`.
+
+Partial: That `t` is positive is left out. The statement gives a nonzero integer `t` with
+`|t| ≤ T`. -/
 @[book "lem:fcls-hurwitz"]
 theorem hurwitz :
     ∃ T : ℤ, 0 < T ∧ ∀ a b : 𝓞 K, b ≠ 0 → ∃ t : ℤ, t ≠ 0 ∧ |t| ≤ T ∧
@@ -126,8 +129,9 @@ theorem hurwitz :
 Then every class of $\operatorname{Cl}(K)$ contains an ideal of $\mathcal{O}_K$ that divides the
 ideal $(T!)$. So $\operatorname{Cl}(K)$ is finite.
 
-In Lean: the integer `M` is the product of Mathlib's finite set of multipliers. Partial: the
-ideal `(M)` stands in place of `(T!)`. -/
+In Lean: the integer `M` is the product of Mathlib's finite set of multipliers.
+
+Partial: The number `T!` is left out. The ideal `(M)` stands in place of `(T!)`. -/
 @[book "prop:fcls-divisors"]
 theorem exists_dvd_in_class :
     ∃ M : ℤ, algebraMap ℤ (𝓞 K) M ≠ 0 ∧

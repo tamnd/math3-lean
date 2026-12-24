@@ -60,7 +60,6 @@ $\sum_i \frac{\partial f_j}{\partial x_i}\,dx_i = 0$.
 
 In Lean: Mathlib's basis `KaehlerDifferential.mvPolynomialBasis` and
 `KaehlerDifferential.mvPolynomialBasis_apply`. Partial: the quotient `B` is left out. -/
-@[book "prop:smo-jacobian"]
 theorem smo_jacobian (A : Type u) [CommRing A] (I : Type u) :
     ∃ b : Module.Basis I (MvPolynomial I A) Ω[MvPolynomial I A⁄A],
       ∀ i, b i = KaehlerDifferential.D A (MvPolynomial I A) (MvPolynomial.X i) :=
@@ -87,9 +86,9 @@ $J/J^2 \to C \otimes_B \Omega_{B/A} \to \Omega_{C/A} \to 0$ is exact, with a cri
 first map.
 
 In Lean: Mathlib's `KaehlerDifferential.exact_mapBaseChange_map` and
-`KaehlerDifferential.map_surjective`. Partial: the exactness in part (1); the criterion and part
-(2) are left out. -/
-@[book "thm:smo-sequences"]
+`KaehlerDifferential.map_surjective`.
+
+Partial: Part (2) and the criterion in part (1) for the first map are left out. -/
 theorem smo_sequences (A B C : Type u) [CommRing A] [CommRing B] [CommRing C] [Algebra A B]
     [Algebra B C] [Algebra A C] [IsScalarTower A B C] :
     Function.Exact (KaehlerDifferential.mapBaseChange A B C)
@@ -104,8 +103,9 @@ $\Omega_{B/A} = \Omega_{B/A_1}$. (3) Let $A \to A'$ be any homomorphism and
 $B' = A' \otimes_A B$. Then $A' \otimes_A \Omega_{B/A} \to \Omega_{B'/A'}$ is an isomorphism.
 
 In Lean: Mathlib's `KaehlerDifferential.tensorKaehlerEquiv` for a pushout square, in the form
-`B' ⊗[B] Ω[B⁄A] ≃ Ω[B'⁄A']`. Partial: only part (3). -/
-@[book "prop:smo-base-change"]
+`B' ⊗[B] Ω[B⁄A] ≃ Ω[B'⁄A']`.
+
+Partial: Parts (1) and (2) are left out. -/
 theorem smo_base_change (A A' B B' : Type u) [CommRing A] [CommRing A'] [Algebra A A']
     [CommRing B] [CommRing B'] [Algebra A B] [Algebra A B'] [Algebra B B'] [Algebra A' B']
     [IsScalarTower A B B'] [IsScalarTower A A' B'] [Algebra.IsPushout A A' B B'] :
@@ -134,8 +134,10 @@ relative dimension at $x$. (2) For a smooth morphism $f : X \to Y$ over $S$ the 
 $0 \to f^\ast\Omega_{Y/S} \to \Omega_{X/S} \to \Omega_{X/Y} \to 0$ is exact.
 
 In Lean: Mathlib's instance `Algebra.IsStandardSmooth.free_kaehlerDifferential` and
-`Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential`. Partial: the free rank
-of part (1) for algebras; the basis, the sheaves and part (2) are left out. -/
+`Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential`.
+
+Partial: The basis of the $dx_i$, the form with sheaves and part (2) are left out. The statement
+gives the rank of part (1) for algebras. -/
 @[book "prop:smo-locally-free"]
 theorem smo_locally_free (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] [Nontrivial B]
     (n : ℕ) [Algebra.IsStandardSmoothOfRelativeDimension n A B] :
@@ -149,8 +151,9 @@ $S' \to S$ is any morphism, then $X \times_S S' \to S'$ is smooth of relative di
 In particular the fibres are smooth. (2) If $f : X \to Y$ is smooth at $x$ and $g : Y \to S$
 is smooth at $f(x)$, then $g \circ f$ is smooth at $x$. The relative dimensions add up.
 
-In Lean: Mathlib's instances for `Smooth` and `SmoothOfRelativeDimension`. Partial: for
-morphisms that are smooth at each point; the sum of the relative dimensions is left out. -/
+In Lean: Mathlib's instances for `Smooth` and `SmoothOfRelativeDimension`.
+
+Partial: The version at one point and the sum of the relative dimensions are left out. -/
 @[book "prop:smo-permanence"]
 theorem smo_permanence :
     (∀ n : ℕ, MorphismProperty.IsStableUnderBaseChange (@SmoothOfRelativeDimension.{u} n)) ∧
@@ -173,7 +176,9 @@ and $(\Omega_{X/S})_x = 0$. It is an **étale morphism** or an **unramified morp
 if it is so at each point.
 
 In Lean: Mathlib's class `Etale`, which asks that the rings of all affine open sets are étale
-algebras. Partial: the unramified morphisms are left out. -/
+algebras.
+
+Partial: The unramified morphisms are left out. -/
 @[book "def:smo-etale"]
 abbrev EtaleBook {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop :=
   Etale f

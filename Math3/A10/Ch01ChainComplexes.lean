@@ -71,8 +71,9 @@ noncomputable abbrev CohomologyBook [Abelian V] (C : CochainComplex V ℤ) (i : 
 $\mathsf{Ch}(\mathcal{A})$ is abelian. Kernels, cokernels and biproducts are taken in each
 degree. A sequence of complexes is exact exactly when it is exact in every degree.
 
-In Lean: Mathlib's instance `Abelian (HomologicalComplex V c)`. Partial: the statements on
-kernels, cokernels and exactness in each degree are left out. -/
+In Lean: Mathlib's instance `Abelian (HomologicalComplex V c)`.
+
+Partial: The statements on kernels, cokernels and exactness in each degree are left out. -/
 @[book "prop:chcx-abelian"]
 theorem chcx_abelian [Abelian V] : Nonempty (Abelian (CochainComplex V ℤ)) :=
   ⟨inferInstance⟩
@@ -105,7 +106,9 @@ rows. (3) If $a_1$ is epi, $a_2$ and $a_4$ are isomorphisms and $a_5$ is mono, t
 isomorphism.
 
 In Lean: Mathlib's `Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono` for exact rows of
-`ComposableArrows`. Partial: parts (1) and (2) are left out. -/
+`ComposableArrows`.
+
+Partial: Parts (1) and (2) are left out. -/
 @[book "thm:chcx-five"]
 theorem chcx_five [Abelian V] {R₁ R₂ : ComposableArrows V 4} (hR₁ : R₁.Exact)
     (hR₂ : R₂.Exact) (φ : R₁ ⟶ R₂) (h₀ : Epi (ComposableArrows.app' φ 0))
@@ -119,9 +122,10 @@ $\delta\colon \ker c \to \operatorname{coker} a$, and the sequence
 $\ker a \to \ker b \to \ker c \to \operatorname{coker} a \to \operatorname{coker} b \to
 \operatorname{coker} c$ is exact.
 
-In Lean: Mathlib's `ShortComplex.SnakeInput.snake_lemma`, which says that the six terms form
-an exact sequence. Partial: the rule for $\delta$ by covers, its uniqueness and its naturality
-are left out. -/
+In Lean: Mathlib's `ShortComplex.SnakeInput.snake_lemma`, which says that the six terms form an
+exact sequence.
+
+Partial: The rule for $\delta$ by covers, its uniqueness and its naturality are left out. -/
 @[book "thm:chcx-snake"]
 theorem chcx_snake [Abelian V] (S : ShortComplex.SnakeInput V) :
     S.composableArrows.Exact :=
@@ -150,9 +154,10 @@ theorem chcx_homotopy_cohomology [Abelian V] {A B : CochainComplex V ℤ} {f g :
 $A \to B$. If $f$ and $g$ are homotopic, then $hfe$ and $hge$ are homotopic, for all
 morphisms of complexes $e\colon A' \to A$ and $h\colon B \to B'$.
 
-In Lean: Mathlib's `Homotopy.refl`, `Homotopy.symm`, `Homotopy.trans`, `Homotopy.compLeft`
-and `Homotopy.compRight`. Partial: the subgroup of the morphisms homotopic to $0$ is left
-out. -/
+In Lean: Mathlib's `Homotopy.refl`, `Homotopy.symm`, `Homotopy.trans`, `Homotopy.compLeft` and
+`Homotopy.compRight`.
+
+Partial: The subgroup of the morphisms homotopic to $0$ is left out. -/
 @[book "prop:chcx-homotopy-ideal"]
 theorem chcx_homotopy_ideal [Preadditive V] {A B : CochainComplex V ℤ} :
     Equivalence (fun f g : A ⟶ B => Nonempty (Homotopy f g)) ∧
@@ -168,8 +173,9 @@ as objects, and its morphisms are the morphisms of complexes modulo the morphism
 $0$. A *homotopy equivalence* is a morphism that is an isomorphism in $\mathsf{K}(\mathcal{A})$.
 A complex is *contractible* when its identity is homotopic to $0$.
 
-In Lean: Mathlib's `HomotopyCategory V (ComplexShape.up ℤ)`. Partial: homotopy equivalences
-and contractible complexes are left out. -/
+In Lean: Mathlib's `HomotopyCategory V (ComplexShape.up ℤ)`.
+
+Partial: Homotopy equivalences and contractible complexes are left out. -/
 @[book "def:chcx-homotopy-category"]
 abbrev HomotopyCategoryBook (V : Type u) [Category.{v} V] [Preadditive V] : Type (max u v) :=
   HomotopyCategory V (ComplexShape.up ℤ)
@@ -178,8 +184,10 @@ abbrev HomotopyCategoryBook (V : Type u) [Category.{v} V] [Preadditive V] : Type
 additive. If $f$ and $g$ are homotopic by $s$, then $F(f)$ and $F(g)$ are homotopic by $F(s)$.
 So $F$ induces a functor $\mathsf{K}(\mathcal{A}) \to \mathsf{K}(\mathcal{B})$.
 
-In Lean: Mathlib's `Functor.mapHomotopy`. Partial: the functor on homotopy categories, and
-that it keeps homotopy equivalences and contractible complexes, are left out. -/
+In Lean: Mathlib's `Functor.mapHomotopy`.
+
+Partial: The functor on homotopy categories, and that it keeps homotopy equivalences and
+contractible complexes, are left out. -/
 @[book "prop:chcx-additive-homotopy"]
 theorem chcx_additive_homotopy [Preadditive V] {W : Type*} [Category W] [Preadditive W]
     (F : V ⥤ W) [F.Additive] {A B : CochainComplex V ℤ} {f g : A ⟶ B} (h : Homotopy f g) :

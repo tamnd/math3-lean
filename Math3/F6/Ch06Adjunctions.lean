@@ -578,8 +578,8 @@ theorem lowerAdjointBook_eq_some_iff {P : Type u} {Q : Type w'} [PartialOrder P]
 /-- For monotone `G`, the output at `x` is the least element of `T_x`, `G` has a lower adjoint
 exactly when there is an output at each `x`, and the outputs then form a lower adjoint.
 
-Partial: the scan that keeps the least element seen so far is left out; the search here gives
-the same output. -/
+Partial: The scan that keeps the least element seen so far is left out; the search here gives the
+same output. -/
 @[book "alg:adj-galois"]
 theorem lowerAdjointBook_spec {P : Type u} {Q : Type w'} [PartialOrder P] [PartialOrder Q]
     [∀ a b : P, Decidable (a ≤ b)] [∀ a b : Q, Decidable (a ≤ b)] {L : List Q}

@@ -43,7 +43,7 @@ homomorphism from `G` to `GL(V)`.
 In Lean: a continuous monoid homomorphism from `G` to the units of `V →L[𝕜] V`, for a normed
 space `V` over `𝕜 = ℝ` or `ℂ`. In finite dimension this is the definition of the book.
 
-Partial: the case of a Hilbert space of infinite dimension, where only `g ↦ gv` must be
+Partial: The case of a Hilbert space of infinite dimension, where only `g ↦ gv` must be
 continuous for each `v`, is not stated. -/
 @[book "def:sutw-representation"]
 abbrev ContinuousRepresentation (𝕜 G V : Type*) [RCLike 𝕜] [Group G] [TopologicalSpace G]

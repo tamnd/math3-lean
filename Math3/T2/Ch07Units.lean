@@ -80,7 +80,6 @@ $\sigma_i$ and $e_i = 2$ for a complex one.
 In Lean: `NumberField.Units.logEmbedding K`, with the coordinate `mult w * log (w u)` at an
 infinite place `w`, as `logEmbeddingBook_apply` shows. Partial: the map is defined on the units
 of `𝓞 K` and not on all of `K^×`, and the coordinate of the place `w₀` is dropped. -/
-@[book "def:unth-log"]
 noncomputable abbrev logEmbeddingBook : Additive (𝓞 K)ˣ →+ logSpace K :=
   logEmbedding K
 
@@ -99,10 +98,12 @@ of $\mu_K$.
 $\Lambda_K = \mathbb{Z}v_1 + \dots + \mathbb{Z}v_s$ with linearly independent vectors
 $v_1, \dots, v_s$ of $H$, and $s \leq r$.
 
-In Lean: `Λ_K` is `unitLattice K` in `logSpace K`, whose norm is the largest absolute value of
-a coordinate, and `μ_K` is `torsion K`. Part 3 is stated as discreteness together with the bound
-on the rank. Partial: part 1 says that the closed ball of radius `B` holds finitely many vectors
-of `Λ_K`, and not that it holds the images of finitely many units. -/
+In Lean: `Λ_K` is `unitLattice K` in `logSpace K`, whose norm is the largest absolute value of a
+coordinate, and `μ_K` is `torsion K`. Part 3 is stated as discreteness together with the bound on
+the rank.
+
+Partial: Part 1 says that the closed ball of radius `B` holds finitely many vectors of `Λ_K`.
+That it holds the images of finitely many units is left out. -/
 @[book "prop:unth-discrete"]
 theorem unitLattice_discrete :
     (∀ B : ℝ, ((unitLattice K : Set (logSpace K)) ∩ Metric.closedBall 0 B).Finite) ∧
@@ -192,8 +193,9 @@ $k_1, \dots, k_r \in \mathbb{Z}$. Units $\varepsilon_1, \dots, \varepsilon_r$ ha
 property exactly when $\operatorname{Log}_K(\varepsilon_1), \dots,
 \operatorname{Log}_K(\varepsilon_r)$ generate $\Lambda_K$.
 
-In Lean: the units are Mathlib's `fundSystem K`. Partial: the second sentence, which
-characterizes the systems of fundamental units, is left out. -/
+In Lean: the units are Mathlib's `fundSystem K`.
+
+Partial: The second sentence, which characterizes the systems of fundamental units, is left out. -/
 @[book "cor:unth-fundamental"]
 theorem exists_fundamental_units :
     ∃ ε : Fin (Units.rank K) → (𝓞 K)ˣ, ∀ u : (𝓞 K)ˣ,
@@ -212,10 +214,11 @@ systems.
 \dots, \operatorname{Log}_K(\varepsilon_r)$ in the Euclidean space $H$.
 
 In Lean: deleting the column of the place `w'` leaves a square matrix indexed by the places
-`w ≠ w'`, with the rows indexed through a bijection `e`. Part 2 says that `regulator K` is
-positive and equals `regOfFamily u` for every family `u` that generates the units together with
-`μ_K`, and `regOfFamily u` is the number of part 1 by `regOfFamily_eq_det`. Partial: part 3 is
-left out. -/
+`w ≠ w'`, with the rows indexed through a bijection `e`. Part 2 says that `regulator K` is positive
+and equals `regOfFamily u` for every family `u` that generates the units together with `μ_K`, and
+`regOfFamily u` is the number of part 1 by `regOfFamily_eq_det`.
+
+Partial: Part 3 is left out. -/
 @[book "prop:unth-regulator"]
 theorem regulator_independent (u : Fin (Units.rank K) → (𝓞 K)ˣ) :
     (∀ (w₁ w₂ : InfinitePlace K) (e₁ : {w // w ≠ w₁} ≃ Fin (Units.rank K))
@@ -238,7 +241,8 @@ $R_K = 1$.
 
 In Lean: `NumberField.Units.regulator K`, the covolume of `unitLattice K`. The theorem
 `regulatorBook_eq` shows that it is the number for the fundamental system `fundSystem K`.
-Partial: the convention `R_K = 1` for `r = 0` is not checked here. -/
+
+Partial: The convention `R_K = 1` for `r = 0` is left out. -/
 @[book "def:unth-regulator"]
 noncomputable abbrev regulatorBook : ℝ :=
   regulator K
@@ -253,11 +257,12 @@ the absolute value of the determinant of the proposition on the regulator as a f
 number. It is $R_K$ when the units are fundamental, and $0$ up to rounding when they are
 dependent.
 
-In Lean: the units are given as units of `𝓞 K`, the deleted column is the one of the place
-`w'`, and the value is an exact real number. The theorem `regulatorOfUnitsBook_spec` shows that
-it is `regOfFamily u`, that it is `R_K` for a system that generates the units together with
-`μ_K`, and that it is `0` when the vectors `Log_K(ε_i)` are dependent. Partial: the floating
-point evaluation is left out. -/
+In Lean: the units are given as units of `𝓞 K`, the deleted column is the one of the place `w'`, and
+the value is an exact real number. The theorem `regulatorOfUnitsBook_spec` shows that it is
+`regOfFamily u`, that it is `R_K` for a system that generates the units together with `μ_K`, and
+that it is `0` when the vectors `Log_K(ε_i)` are dependent.
+
+Partial: The floating point evaluation is left out. -/
 @[book "alg:unth-regulator"]
 noncomputable def regulatorOfUnitsBook (u : Fin (Units.rank K) → (𝓞 K)ˣ) (w' : InfinitePlace K)
     (e : {w // w ≠ w'} ≃ Fin (Units.rank K)) : ℝ :=
@@ -306,9 +311,10 @@ $E^+ = \mathcal{O}_{K^+}^{\times}$.
 in $\mu_K$ for some $u \in E$.
 
 In Lean: `ū` is `IsCMField.unitsComplexConj K u`, and the index `[E : μ_K E⁺]` is
-`IsCMField.indexRealUnits K`, the index of `realUnits K ⊔ torsion K`. Partial: the criterion
-for the index `2` is Mathlib's form, that `u/ū` generates `μ_K` for some `u`, and not the form
-with squares. -/
+`IsCMField.indexRealUnits K`, the index of `realUnits K ⊔ torsion K`.
+
+Partial: The form of the index criterion with squares is left out. The Lean form says that `u/ū`
+generates `μ_K` for some `u`. -/
 @[book "prop:unth-cm"]
 theorem units_of_isCMField [IsCMField K] :
     (∀ u : (𝓞 K)ˣ, u * (IsCMField.unitsComplexConj K u)⁻¹ ∈ torsion K) ∧

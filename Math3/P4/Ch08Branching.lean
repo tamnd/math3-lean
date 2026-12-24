@@ -277,10 +277,10 @@ noncomputable def extinctionLoopBook (f : ℝ → ℝ) (tol : ℝ) : ℕ → ℝ
 `s = f(s)` from `0` until a step is below `tol`. It returns the last value and the number of
 steps.
 
-In Lean: the loop has at most `fuel` steps. The spec `extinctionBook_spec` shows that the
-value is the pair `(f^n(0), n)` for some `n ≤ fuel`, and `extinctionLimitBook_spec` shows that
-the iterates `f^n(0)` increase to the least root `q` of `f(s) = s` in `[0, 1]`. This is
-partial: the error of the value at the stop is not bounded here. -/
+In Lean: the loop has at most `fuel` steps. The spec `extinctionBook_spec` shows that the value is
+the pair `(f^n(0), n)` for some `n ≤ fuel`, and `extinctionLimitBook_spec` shows that the iterates
+`f^n(0)` increase to the least root `q` of `f(s) = s` in `[0, 1]`. The error of the value at the
+stop is not bounded here. -/
 @[book "alg:brp-extinction"]
 noncomputable def extinctionBook (p : PMF ℕ) (tol : ℝ) (fuel : ℕ) : ℝ × ℕ :=
   extinctionLoopBook (offspringGFBook p) tol fuel 0 0
@@ -343,12 +343,12 @@ theorem exists_lt_of_one_lt_mean_book (p : PMF ℕ) (hm : 1 < offspringMeanBook 
 `Z_n = 0` for all large `n`, or `Z_n → ∞`. The first case has the probability `q`. In the
 subcritical and in the critical case `q = 1`. In the supercritical case `q < 1`.
 
-In Lean: `q` is `extinctionLimitBook p`, the limit of the iterates `f^n(0)`, which is the
-least root of `f(s) = s` in `[0, 1]` by `extinctionLimitBook_spec`. The theorem shows that
-`q < 1` if and only if `m > 1`, which gives the last two sentences. This is partial: the
-process `Z_n`, the almost sure dichotomy and the fact that `q` is the probability of
-extinction are not stated. -/
-@[book "thm:brp-criticality"]
+In Lean: `q` is `extinctionLimitBook p`, the limit of the iterates `f^n(0)`, which is the least root
+of `f(s) = s` in `[0, 1]` by `extinctionLimitBook_spec`. The theorem shows that `q < 1` if and only
+if `m > 1`, which gives the last two sentences.
+
+Partial: The process `Z_n`, the almost sure dichotomy and the fact that `q` is the probability of
+extinction are left out. -/
 theorem brp_criticality_book (p : PMF ℕ) (hp1 : p 1 < 1) :
     extinctionLimitBook p < 1 ↔ 1 < offspringMeanBook p := by
   obtain ⟨-, -, hq, hfq, hleast⟩ := extinctionLimitBook_spec p
@@ -644,9 +644,10 @@ noncomputable def reedFrostLoopBook (p : ℝ) (u : ℕ → ℕ → ℝ) : ℕ �
 infective and `n` susceptibles. It returns the final size, which counts the first infective.
 
 In Lean: the uniform numbers of `rng` are given as `u g k`, for the generation `g` and the
-susceptible person `k`. The loop runs for at most `n + 1` generations. `reedFrostBook_spec`
-shows that the final size is between `1` and `n + 1`. This is partial: the fact that `n + 1`
-generations are enough for the loop to end is not proved. -/
+susceptible person `k`. The loop runs for at most `n + 1` generations. `reedFrostBook_spec` shows
+that the final size is between `1` and `n + 1`.
+
+Partial: That `n + 1` generations are enough for the loop to end is left out. -/
 @[book "alg:brp-reed-frost"]
 noncomputable def reedFrostBook (n : ℕ) (p : ℝ) (u : ℕ → ℕ → ℝ) : ℕ :=
   n + 1 - reedFrostLoopBook p u (n + 1) 0 n 1
@@ -670,9 +671,10 @@ theorem reedFrostBook_spec (n : ℕ) (p : ℝ) (u : ℕ → ℕ → ℝ) :
 mean number of people that one infective person infects when all others are susceptible. In
 the Reed-Frost model `R_0 = n p`.
 
-In Lean: the value is `n p`. This is partial: the fact that `n p` is the mean of the binomial
-law of the number of people that the first person infects is not proved. -/
-@[book "def:brp-reproduction"]
+In Lean: the value is `n p`.
+
+Partial: That `n p` is the mean of the binomial law of the number of people that the first person
+infects is left out. -/
 noncomputable def reproductionNumberBook (n : ℕ) (p : ℝ) : ℝ := n * p
 
 end ReedFrost

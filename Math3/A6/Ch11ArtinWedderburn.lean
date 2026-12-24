@@ -67,9 +67,10 @@ abbrev IsSimpleRingBook : Prop :=
 left and right Artinian, and it is semisimple. Its only simple left module, up to
 isomorphism, is the column module `D^n`, and `End_{M_n(D)}(D^n) ≅ D^op`.
 
-In Lean: partial. `M_n(D)` is simple, left Artinian and semisimple, by the Mathlib instances,
-for a nonempty finite index type. Right Artinian, the column module and its endomorphisms are
-not stated. -/
+In Lean: `M_n(D)` is simple, left Artinian and semisimple, by the Mathlib instances, for a nonempty
+finite index type.
+
+Partial: That the ring is right Artinian, the column module and its endomorphisms are left out. -/
 @[book "thm:artw-matrix-simple"]
 theorem matrix_simple_ring_book (D : Type*) [DivisionRing D] {ι : Type*} [Fintype ι]
     [DecidableEq ι] [Nonempty ι] :
@@ -103,9 +104,10 @@ variable {R : Type u} [Ring R]
 semisimple ring, `_R R ≅ L^n` for some `n ≥ 1`, and each simple left `R`-module is
 isomorphic to `L`.
 
-In Lean: partial. `IsSimpleRing.tfae` gives that `R` is semisimple and Artinian, and
+In Lean: `IsSimpleRing.tfae` gives that `R` is semisimple and Artinian, and
 `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule` gives `M ≅ L` for each simple `M`.
-`R ≅ L^n` is not stated. -/
+
+Partial: The isomorphism `R ≅ L^n` is left out. -/
 @[book "lem:artw-minimal-semisimple"]
 theorem minimal_semisimple_book [IsSimpleRing R] (L : Ideal R) (hL : IsAtom L) :
     IsSemisimpleRing R ∧ ∀ (M : Type*) [AddCommGroup M] [Module R M] [IsSimpleModule R M],
@@ -120,8 +122,9 @@ theorem minimal_semisimple_book [IsSimpleRing R] (L : Ideal R) (hL : IsAtom L) :
 `R ≅ M_n(D)` for a division ring `D` and an integer `n ≥ 1`. The integer `n` is unique, and
 `D` is unique up to isomorphism.
 
-In Lean: partial. The existence, by `IsSimpleRing.exists_ringEquiv_matrix_divisionRing`. The
-uniqueness is not stated. -/
+In Lean: the existence, by `IsSimpleRing.exists_ringEquiv_matrix_divisionRing`.
+
+Partial: The uniqueness is left out. -/
 @[book "thm:artw-wedderburn"]
 theorem wedderburn_book [IsSimpleRing R] [IsArtinianRing R] :
     ∃ (n : ℕ) (_ : NeZero n) (D : Type u) (_ : DivisionRing D),
@@ -134,9 +137,10 @@ theorem wedderburn_book [IsSimpleRing R] [IsArtinianRing R] :
 `(n_i, D_i)` are unique up to order and isomorphism of the `D_i`. Conversely, each such
 product is a semisimple ring.
 
-In Lean: partial. The existence, by `IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing`,
-and the converse, by the Mathlib instances. The count `r` and the uniqueness are not
-stated. -/
+In Lean: the existence, by `IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing`, and the
+converse, by the Mathlib instances.
+
+Partial: The count `r` and the uniqueness are left out. -/
 @[book "thm:artw-artin-wedderburn"]
 theorem artin_wedderburn_book :
     (IsSemisimpleRing R → ∃ (r : ℕ) (D : Fin r → Type u) (d : Fin r → ℕ)
@@ -169,9 +173,11 @@ theorem closed_book (k R : Type*) [Field k] [IsAlgClosed k] [Ring R] [Algebra k 
 semisimple. So a left Artinian ring is semisimple exactly when it has no nonzero nilpotent
 left ideal.
 
-In Lean: partial. The Jacobson radical of an Artinian ring is nilpotent, by
+In Lean: the Jacobson radical of an Artinian ring is nilpotent, by
 `IsArtinianRing.isNilpotent_jacobson`, so it is `0`, and
-`IsArtinianRing.isSemisimpleRing_iff_jacobson` applies. The converse is not stated. -/
+`IsArtinianRing.isSemisimpleRing_iff_jacobson` applies.
+
+Partial: The converse in the last sentence is left out. -/
 @[book "thm:artw-no-nilpotent"]
 theorem no_nilpotent_book {R : Type*} [Ring R] [IsArtinianRing R]
     (h : ∀ I : Ideal R, IsNilpotent I → I = ⊥) : IsSemisimpleRing R :=
@@ -182,10 +188,10 @@ theorem no_nilpotent_book {R : Type*} [Ring R] [IsArtinianRing R]
 and `|G| = n_1^2 + ... + n_r^2`. The class sums `z_C = ∑_{g ∈ C} g`, one for each class `C`,
 form a basis of the center of `ℂ[G]`.
 
-In Lean: partial. Maschke's theorem makes `ℂ[G]` semisimple, and
-`IsSemisimpleRing.exists_algEquiv_pi_matrix_of_isAlgClosed` gives the product and
-`|G| = ∑ n_i^2`. That `r` is the number of conjugacy classes, and the class sums, are not
-stated. -/
+In Lean: Maschke's theorem makes `ℂ[G]` semisimple, and
+`IsSemisimpleRing.exists_algEquiv_pi_matrix_of_isAlgClosed` gives the product and `|G| = ∑ n_i^2`.
+
+Partial: That `r` is the number of conjugacy classes, and the class sums, are left out. -/
 @[book "thm:artw-sum-of-squares"]
 theorem sum_of_squares_book (G : Type*) [Group G] [Fintype G] :
     ∃ (r : ℕ) (d : Fin r → ℕ), (∀ i, NeZero (d i)) ∧
@@ -208,9 +214,11 @@ order and isomorphism. 2. A commutative Artinian ring with no nilpotent element 
 `f = c p_1 ... p_m` with distinct monic irreducible `p_i` and `c ∈ kˣ`, then
 `k[x]/(f) ≅ ∏_{i=1}^m k[x]/(p_i)`.
 
-In Lean: partial. Part 2, by `IsArtinianRing.equivPi` onto the product of the fields `R/m`
-over the finitely many maximal ideals `m`, and the existence in part 1, since a commutative
-semisimple ring is Artinian and reduced. The uniqueness and part 3 are not stated. -/
+In Lean: part 2, by `IsArtinianRing.equivPi` onto the product of the fields `R/m` over the finitely
+many maximal ideals `m`, and the existence in part 1, since a commutative semisimple ring is
+Artinian and reduced.
+
+Partial: The uniqueness and part 3 are left out. -/
 @[book "thm:artw-commutative"]
 theorem artw_commutative_book (R : Type u) [CommRing R] :
     (IsArtinianRing R → IsReduced R → ∃ (ι : Type u) (_ : Finite ι) (K : ι → Type u)

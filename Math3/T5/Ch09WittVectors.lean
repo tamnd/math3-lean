@@ -160,8 +160,7 @@ $px = (0, x_0^p, x_1^p, x_2^p, \ldots)$.
 In Lean: from Mathlib's `WittVector.frobenius_verschiebung` and
 `WittVector.verschiebung_mul_frobenius`.
 
-Partial: only the first two rules of (2). -/
-@[book "prop:lwit-frobenius"]
+Partial: Parts (1), (3), (4) and (5) and the rule $V(x)V(y) = p\,V(xy)$ are left out. -/
 theorem lwit_frobenius (p : ℕ) [Fact p.Prime] (A : Type*) [CommRing A]
     (x y : WittVector p A) :
     WittVector.frobenius (WittVector.verschiebung x) = x * (p : WittVector p A) ∧
@@ -177,8 +176,7 @@ $\varphi$ of $\operatorname{Gal}(K_f/\mathbb{Q}_p)$.
 
 In Lean: from Mathlib's `WittVector.equiv` and `TruncatedWittVector.zmodEquivTrunc`.
 
-Partial: only (1). -/
-@[book "cor:lwit-unramified"]
+Partial: Part (2), on the other finite fields, is left out. -/
 theorem lwit_unramified (p : ℕ) [Fact p.Prime] :
     Nonempty (WittVector p (ZMod p) ≃+* ℤ_[p]) ∧
       ∀ n : ℕ, Nonempty (ZMod (p ^ n) ≃+* TruncatedWittVector p n (ZMod p)) :=
@@ -192,8 +190,8 @@ that induces the identity on $k$.
 In Lean: from Mathlib's instance `WittVector.isDiscreteValuationRing` and
 `WittVector.irreducible`.
 
-Partial: only that $W(k)$ is a discrete valuation ring with the uniformizer $p$. -/
-@[book "cor:lwit-dvr"]
+Partial: The completeness, the characteristic, the residue field and the uniqueness of $W(k)$ are
+left out. -/
 theorem lwit_dvr (p : ℕ) [Fact p.Prime] (k : Type*) [Field k] [CharP k p] [PerfectRing k p] :
     IsDiscreteValuationRing (WittVector p k) ∧ Irreducible (p : WittVector p k) :=
   ⟨inferInstance, WittVector.irreducible p⟩

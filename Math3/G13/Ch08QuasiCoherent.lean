@@ -44,8 +44,10 @@ structure of an $\mathcal{O}_X(U)$-module on $\mathcal{F}(U)$ for each open set 
 $(as)|_V = a|_V \, s|_V$. A *morphism* of $\mathcal{O}_X$-modules is a morphism of sheaves such
 that each $\varphi_U$ is $\mathcal{O}_X(U)$-linear.
 
-In Lean: Mathlib's category `X.Modules` of sheaves of modules over the sheaf of rings of a
-scheme `X`. Partial: only for schemes, and submodules are left out. -/
+In Lean: Mathlib's category `X.Modules` of sheaves of modules over the sheaf of rings of a scheme
+`X`.
+
+Partial: Ringed spaces that are not schemes and the submodules are left out. -/
 @[book "def:qcoh-module"]
 abbrev ModulesBook (X : Scheme.{u}) : Type (u + 1) := X.Modules
 
@@ -54,8 +56,9 @@ and the cokernel of a morphism of $\mathcal{O}_X$-modules are $\mathcal{O}_X$-mo
 $\mathcal{O}_X$-modules form an abelian category. A sequence of $\mathcal{O}_X$-modules is
 exact exactly when the sequences of the stalks at all points are exact.
 
-In Lean: Mathlib's instance `Abelian X.Modules`. Partial: only for schemes, and the test with
-the stalks is left out. -/
+In Lean: Mathlib's instance `Abelian X.Modules`.
+
+Partial: Ringed spaces that are not schemes and the test with the stalks are left out. -/
 @[book "prop:qcoh-abelian"]
 theorem qcoh_abelian (X : Scheme.{u}) : Nonempty (Abelian X.Modules) :=
   ⟨inferInstance⟩
@@ -77,8 +80,9 @@ $\operatorname{Hom}_{\mathcal{O}_X}(f^\ast \mathcal{G}, \mathcal{F}) \cong
 \operatorname{Hom}_{\mathcal{O}_Y}(\mathcal{G}, f_\ast \mathcal{F})$. It sends $\varphi$ to the
 morphism $t \mapsto \varphi(f^\ast t)$.
 
-In Lean: Mathlib's adjunction `Scheme.Modules.pullbackPushforwardAdjunction`. Partial: only for
-schemes, and the formula for the bijection is left out. -/
+In Lean: Mathlib's adjunction `Scheme.Modules.pullbackPushforwardAdjunction`.
+
+Partial: Ringed spaces that are not schemes and the formula for the bijection are left out. -/
 @[book "prop:qcoh-adjunction"]
 theorem qcoh_adjunction {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Nonempty (Scheme.Modules.pullback f ⊣ Scheme.Modules.pushforward f) :=
@@ -91,7 +95,9 @@ f^\ast\mathcal{G}'$, and $(g \circ f)^\ast \cong f^\ast g^\ast$ for $g : Y \to Z
 $\mathcal{G}$ is locally free of rank $r$, then so is $f^\ast\mathcal{G}$.
 
 In Lean: Mathlib's `Scheme.Modules.pullbackComp`, and the colimits that a left adjoint keeps.
-Partial: only the composite in part (2), and the cokernels and direct sums of part (1). -/
+
+Partial: The equality $f^\ast {O}_Y = {O}_X$, the tensor product in part (2) and part (3) are
+left out. The statement is for schemes. -/
 @[book "prop:qcoh-pullback-rules"]
 theorem qcoh_pullback_rules {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     Nonempty (Scheme.Modules.pullback g ⋙ Scheme.Modules.pullback f ≅
@@ -110,8 +116,10 @@ $\widetilde{M}(D(f)) = M_f$ for each $f \in A$. For $D(g) \subseteq D(f)$ the re
 the canonical map $M_f \to M_g$. (2) It is unique up to a unique isomorphism. (3)
 $\Gamma(X, \widetilde{M}) = M$, and the stalk at a point $\mathfrak{p}$ is $M_{\mathfrak{p}}$.
 
-In Lean: Mathlib's `tilde M`, the instance that the map `tilde.toOpen M (D(f))` is a
-localization at `f`, and `tilde.isoTop`. Partial: the uniqueness and the stalks are left out. -/
+In Lean: Mathlib's `tilde M`, the instance that the map `tilde.toOpen M (D(f))` is a localization at
+`f`, and `tilde.isoTop`.
+
+Partial: The uniqueness and the stalks are left out. -/
 @[book "thm:qcoh-tilde"]
 theorem qcoh_tilde (M : ModuleCat.{u} R) :
     (∀ f : R, IsLocalizedModule.Away f (tilde.toOpen M (PrimeSpectrum.basicOpen f)).hom) ∧
@@ -153,8 +161,9 @@ $\operatorname{Spec} A$. (3) An $\mathcal{O}_X$-module $\mathcal{F}$ on a scheme
 quasi-coherent exactly when for each affine open set $U$ and each $f \in \mathcal{O}_X(U)$ the
 canonical map $\Gamma(U, \mathcal{F})_f \to \Gamma(U_f, \mathcal{F})$ is bijective.
 
-In Lean: Mathlib's `isQuasicoherent_iff_isIso_fromTildeΓ` and `tildeEquiv`. Partial: part (3)
-is left out. -/
+In Lean: Mathlib's `isQuasicoherent_iff_isIso_fromTildeΓ` and `tildeEquiv`.
+
+Partial: Part (3) is left out. -/
 @[book "thm:qcoh-affine"]
 theorem qcoh_affine (R : CommRingCat.{u}) :
     (∀ M : (Spec R).Modules, M.IsQuasicoherent ↔ IsIso M.fromTildeΓ) ∧
@@ -171,7 +180,6 @@ Moreover $Z \subseteq Z'$ as subschemes exactly when $\mathcal{I}_{Z'} \subseteq
 In Lean: Mathlib's quasi-coherent sheaves of ideals `X.IdealSheafData`, the closed immersion
 `I.subschemeι`, its kernel `ker_subschemeι` and its image `range_subschemeι`. Partial: one
 direction of the bijection, with the support as the image; the order is left out. -/
-@[book "thm:qcoh-closed"]
 theorem qcoh_closed {X : Scheme.{u}} (I : X.IdealSheafData) :
     IsClosedImmersion I.subschemeι ∧ I.subschemeι.ker = I ∧
       Set.range I.subschemeι = (I.support : Set X) :=

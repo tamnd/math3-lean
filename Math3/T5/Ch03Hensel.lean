@@ -41,7 +41,6 @@ $\lvert f'(\xi) \rvert = \lvert f'(a) \rvert$.
 In Lean: for `K = ℚ_p` and `𝒪 = ℤ_[p]`, from Mathlib's `hensels_lemma`. Partial: the value of
 $\lvert \xi - a \rvert$, the general complete field and the bound for Newton's sequence are
 left out. -/
-@[book "prop:lhen-newton"]
 theorem lhen_newton {p : ℕ} [Fact p.Prime] (f : ℤ_[p][X]) (a : ℤ_[p])
     (h : ‖f.eval a‖ < ‖f.derivative.eval a‖ ^ 2) :
     ∃ ξ : ℤ_[p], f.eval ξ = 0 ∧ ‖ξ - a‖ < ‖f.derivative.eval a‖ ∧
@@ -57,7 +56,6 @@ one $v \in K$ with $v^m = u$ and $\lvert v - 1 \rvert < \lvert m \rvert$.
 In Lean: for `u` in `ℤ_[p]`, with `v` in `ℤ_[p]`, from `hensels_lemma` for `x^m - u` at `1`.
 Partial: the value of $\lvert v - 1 \rvert$ and the openness of the group of `m`-th powers
 are left out. -/
-@[book "prop:lhen-powers"]
 theorem lhen_powers {p : ℕ} [Fact p.Prime] (m : ℕ) (u : ℤ_[p])
     (h : ‖u - 1‖ < ‖(m : ℤ_[p])‖ ^ 2) :
     ∃ v : ℤ_[p], v ^ m = u ∧ ‖v - 1‖ < ‖(m : ℤ_[p])‖ ∧
@@ -84,9 +82,11 @@ def IsPrimitiveZeroBook {A : Type*} [CommRing A] {n : ℕ} (f : MvPolynomial (Fi
 and residue field $k$. It is a **henselian ring** if for every monic $f \in A[x]$ each simple
 root of $\bar f$ in $k$ is the reduction of a root of $f$ in $A$.
 
-In Lean: Mathlib's `HenselianLocalRing A`, which asks this for a root `a₀` of `f` modulo
-`𝔪` with `f'(a₀)` a unit. By `HenselianLocalRing.TFAE` this is the form of the book with roots
-in the residue field. Partial: the henselian absolute values are left out. -/
+In Lean: Mathlib's `HenselianLocalRing A`, which asks this for a root `a₀` of `f` modulo `𝔪` with
+`f'(a₀)` a unit. By `HenselianLocalRing.TFAE` this is the form of the book with roots in the residue
+field.
+
+Partial: The henselian absolute values are left out. -/
 @[book "def:lhen-henselian"]
 abbrev IsHenselianBook (A : Type*) [CommRing A] : Prop :=
   HenselianLocalRing A

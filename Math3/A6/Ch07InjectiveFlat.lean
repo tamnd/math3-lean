@@ -84,7 +84,6 @@ injective `R`-linear map `j : E → B` splits: there is `r : B → E` with `rj =
 
 In Lean: partial. Only 1 implies 3, for `B` in the universe of `E`, by the field of
 `Module.Injective` applied to the identity of `E`. -/
-@[book "prop:injf-injective-forms"]
 theorem injective_forms_book [Module.Injective R E] {B : Type v} [AddCommGroup B] [Module R B]
     (j : E →ₗ[R] B) (hj : Injective j) : ∃ r : B →ₗ[R] E, r ∘ₗ j = LinearMap.id := by
   obtain ⟨r, hr⟩ := Module.Injective.out j hj LinearMap.id
@@ -160,8 +159,9 @@ theorem pid_divisible_book [IsDomain R] {E : Type u} [AddCommGroup E] [Module R 
 of the elements whose order is a power of `p`:
 `ℤ(p^∞) = { a/p^k + ℤ : a ∈ ℤ, k ≥ 0 }`.
 
-In Lean: the subgroup of the classes `a/p^k` in `AddCircle (1 : ℚ)`, which is `ℚ/ℤ`. The
-subgroups `H_k` are not defined here. -/
+In Lean: the subgroup of the classes `a/p^k` in `AddCircle (1 : ℚ)`, which is `ℚ/ℤ`.
+
+Partial: The subgroups `H_k` are left out. -/
 @[book "def:injf-prufer-group"]
 def PruferBook (p : ℕ) [hp : Fact p.Prime] : AddSubgroup (AddCircle (1 : ℚ)) where
   carrier := {x | ∃ (a : ℤ) (k : ℕ), x = (((a : ℚ) / (p : ℚ) ^ k : ℚ) : AddCircle (1 : ℚ))}
@@ -193,10 +193,10 @@ theorem addCircle_coe_eq_of_sub_int {q₁ q₂ : ℚ} (z : ℤ) (h : q₁ = q₂
 /-- **Proposition.** Let `p` be a prime. 1. `ℤ(p^∞)` is divisible, so it is an injective
 `ℤ`-module.
 
-In Lean: partial. Part 1, the divisibility: for `n = p^e m` with `p ∤ m` and
-`um + vp^(k+e) = 1`, the class of `au/p^(k+e)` times `n` is `a/p^k`. Parts 2 and 3 are not
-stated. -/
-@[book "prop:injf-prufer"]
+In Lean: part 1, the divisibility: for `n = p^e m` with `p ∤ m` and `um + vp^(k+e) = 1`, the class
+of `au/p^(k+e)` times `n` is `a/p^k`.
+
+Partial: Parts 2 and 3 are left out. -/
 theorem prufer_book (p : ℕ) [hp : Fact p.Prime] : IsDivisibleBook ℤ (PruferBook p) := by
   have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.out.ne_zero
   have key : ∀ n : ℕ, n ≠ 0 → ∀ d : PruferBook p, ∃ x : PruferBook p, (n : ℤ) • x = d := by
@@ -236,9 +236,10 @@ variable {R : Type u} [CommRing R]
 is the abelian group `M⁺ = Hom_ℤ(M, ℚ/ℤ)`, which is a right `R`-module by
 `(φ r)(m) = φ(rm)`. For a linear map `u : M → N`, the map `u⁺ : N⁺ → M⁺` is `φ ↦ φ u`.
 
-In Lean: partial. The Mathlib type `CharacterModule M`, the maps from `M` to
-`AddCircle (1 : ℚ)`; over a commutative ring it is an `R`-module, and `u⁺` is
-`CharacterModule.dual u`. -/
+In Lean: the Mathlib type `CharacterModule M`, the maps from `M` to `AddCircle (1 : ℚ)`; over a
+commutative ring it is an `R`-module, and `u⁺` is `CharacterModule.dual u`.
+
+Partial: The right module structure over a ring that is not commutative is left out. -/
 @[book "def:injf-character-module"]
 abbrev CharacterModuleBook (M : Type*) [AddCommGroup M] : Type _ := CharacterModule M
 
@@ -246,9 +247,10 @@ abbrev CharacterModuleBook (M : Type*) [AddCommGroup M] : Type _ := CharacterMod
 `φ ∈ M⁺` with `φ(m) ≠ 0`. 2. A linear map `u : M → N` is injective exactly when
 `u⁺ : N⁺ → M⁺` is onto.
 
-In Lean: partial. Part 2 over a commutative ring. By
-`CharacterModule.exists_character_apply_ne_zero_of_ne_zero` and
-`CharacterModule.dual_surjective_iff_injective`. -/
+In Lean: part 1, by `CharacterModule.exists_character_apply_ne_zero_of_ne_zero`, and part 2 over a
+commutative ring, by `CharacterModule.dual_surjective_iff_injective`.
+
+Partial: Part 2 for rings that are not commutative is left out. -/
 @[book "prop:injf-character"]
 theorem character_book {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N]
     [Module R N] :
@@ -262,8 +264,10 @@ end Character
 /-- **Theorem.** Let `R` be a ring. 2. Each left `R`-module `M` is a submodule of an
 injective left `R`-module.
 
-In Lean: partial. Only part 2, for `R` small in the universe of `M`, by the Mathlib instance
-`EnoughInjectives (ModuleCat R)`. Part 1, the module `Hom_ℤ(R, D)`, is not stated. -/
+In Lean: part 2, for `R` small in the universe of `M`, by the Mathlib instance
+`EnoughInjectives (ModuleCat R)`.
+
+Partial: Part 1, the module `Hom_ℤ(R, D)`, is left out. -/
 @[book "thm:injf-enough-injectives"]
 theorem enough_injectives_book {R : Type u} [Ring R] [Small.{v} R] (M : Type v)
     [AddCommGroup M] [Module R M] :
@@ -285,8 +289,10 @@ variable {R : Type u} [CommRing R]
 injective linear map `f : A → B` of right `R`-modules, the map `f ⊗ 1 : A ⊗_R N → B ⊗_R N`
 is injective.
 
-In Lean: partial. The Mathlib class `Module.Flat R N`, over a commutative ring;
-`flatBook_iff` gives the form with `f ⊗ 1`. -/
+In Lean: the Mathlib class `Module.Flat R N`, over a commutative ring; `flatBook_iff` gives the form
+with `f ⊗ 1`.
+
+Partial: Rings that are not commutative are left out. -/
 @[book "def:injf-flat"]
 abbrev FlatBook (R : Type u) [CommRing R] (N : Type v) [AddCommGroup N] [Module R N] : Prop :=
   Module.Flat R N
@@ -381,9 +387,10 @@ an `R`-module. On `M × S` put `(m, s) ∼ (m', s')` when `u(s'm - sm') = 0` for
 `u ∈ S`. The localized module `S⁻¹M` is the set of classes `m/s` of the pairs, with
 `m/s + m'/s' = (s'm + sm')/(ss')` and `(r/t)(m/s) = rm/(ts)`.
 
-In Lean: the Mathlib type `LocalizedModule S M`, with the sum `LocalizedModule.mk_add_mk`
-and the product `LocalizedModule.mk_smul_mk`. The names `M_p` and `M_(p)` are not defined
-here. -/
+In Lean: the Mathlib type `LocalizedModule S M`, with the sum `LocalizedModule.mk_add_mk` and the
+product `LocalizedModule.mk_smul_mk`.
+
+Partial: The names `M_p` and `M_(p)` are left out. -/
 @[book "def:injf-localized-module"]
 abbrev LocalizedModuleBook (S : Submonoid R) (M : Type*) [AddCommGroup M] [Module R M] :
     Type _ :=

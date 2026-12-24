@@ -59,9 +59,11 @@ noncomputable def distanceBook (P : Matrix S S ℝ) (π : S → ℝ) (t : ℕ) :
 in each step and takes the row that is farthest from `π`. For a chain with `N` states one step
 costs `N^3` multiplications, so it serves for some hundred states.
 
-In Lean: the list `d(0), …, d(T)` of the distances `distanceBook`, with the total variation
-distance `tvBook`. This is a partial tie: the step by step product of the matrices and its cost
-are not given, only the values that the function returns. -/
+In Lean: the list `d(0), …, d(T)` of the distances `distanceBook`, with the total variation distance
+`tvBook`.
+
+Partial: The step by step product of the matrices and its cost are left out. Only the values that
+the function returns are given. -/
 @[book "alg:mixt-tv"]
 noncomputable def distanceListBook (P : Matrix S S ℝ) (π : S → ℝ) (T : ℕ) : List ℝ :=
   (List.range (T + 1)).map (distanceBook P π)
@@ -94,11 +96,11 @@ theorem tvBook_row_succ_le (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x
 /-- **Proposition (two distances).** For all `s, t ≥ 0`: 1. `d(t) ≤ d̄(t) ≤ 2 d(t)`;
 2. `d̄(s + t) ≤ d̄(s) d̄(t)`; 3. `d(t + 1) ≤ d(t)` and `d(s + t) ≤ d(s) d̄(t)`.
 
-In Lean: `P` is a stochastic matrix (nonnegative entries, rows of sum `1`) on a nonempty finite
-set, `π` is any function, and `d` is `distanceBook`. This is a partial tie: only the first claim
-of part 3, `d(t + 1) ≤ d(t)`, is proved, in the form that `d` is antitone. The distance `d̄` and
-parts 1 and 2 are not stated. -/
-@[book "prop:mixt-submultiplicative"]
+In Lean: `P` is a stochastic matrix (nonnegative entries, rows of sum `1`) on a nonempty finite set,
+`π` is any function, and `d` is `distanceBook`. Only the first claim of part 3, `d(t + 1) ≤ d(t)`,
+is proved, in the form that `d` is antitone.
+
+Partial: The distance `d̄` and parts 1 and 2 are left out. -/
 theorem distance_antitone_book [Nonempty S] (hP0 : ∀ x y, 0 ≤ P x y)
     (hP1 : ∀ x, ∑ y, P x y = 1) : Antitone (distanceBook P π) := by
   refine antitone_nat_of_succ_le fun t ↦ ciSup_le fun x ↦ ?_
@@ -192,10 +194,11 @@ theorem tvBook_le_separation [Nonempty S] {p q : S → ℝ} (hq : ∀ y, 0 < q y
 /-- **Theorem (bound by a strong stationary time).** Suppose that for each start `x` there is a
 strong stationary time `τ_x`. Then for each `t ≥ 0`, `d(t) ≤ s(t) ≤ max_{x ∈ S} P_x(τ_x > t)`.
 
-In Lean: partial. Only the first inequality `d(t) ≤ s(t)` is proved, for a matrix `P` whose rows
-sum to `1` and a positive law `π`, with `d` the distance `distanceBook` and `s` the separation
-distance `separationBook`. The bound of `s(t)` by the strong stationary times is not stated. -/
-@[book "thm:mixt-sst-bound"]
+In Lean: Only the first inequality `d(t) ≤ s(t)` is proved, for a matrix `P` whose rows sum to `1`
+and a positive law `π`, with `d` the distance `distanceBook` and `s` the separation distance
+`separationBook`.
+
+Partial: The bound of `s(t)` by the strong stationary times is left out. -/
 theorem distance_le_separation_book [Nonempty S] (hP1 : ∀ x, ∑ y, P x y = 1)
     (hπ : ∀ y, 0 < π y) (hπ1 : ∑ y, π y = 1) (t : ℕ) :
     distanceBook P π t ≤ separationBook P π t := by
@@ -229,12 +232,12 @@ omit [DecidableEq S] in
 /-- **Theorem (the coupling bound).** Suppose that for each pair `x, y` of states there is a
 coupling of the chain from `x` and `y`. Then `d(t) ≤ d̄(t) ≤ max_{x, y ∈ S} P(T_{x,y} > t)`.
 
-In Lean: partial. The coupling inequality behind the bound is proved: for two random elements
-`X` and `Y` of the finite set `S` on one space with a finite measure `μ`, the total variation
-distance of their laws is at most `μ(X ≠ Y)`. The laws are the vectors `x ↦ μ(X = x)` and
-`x ↦ μ(Y = x)` in `ℝ`. The coupling of the chain, the distance `d̄` and the coupling time
-`T_{x,y}` are not stated. -/
-@[book "thm:mixt-coupling-bound"]
+In Lean: The coupling inequality behind the bound is proved: for two random elements `X` and `Y` of
+the finite set `S` on one space with a finite measure `μ`, the total variation distance of their
+laws is at most `μ(X ≠ Y)`. The laws are the vectors `x ↦ μ(X = x)` and `x ↦ μ(Y = x)` in `ℝ`.
+
+Partial: The coupling of the chain, the distance `d̄` and the coupling time `T_{x,y}` are left
+out. -/
 theorem coupling_book {Ω : Type*} {m : MeasurableSpace Ω} [MeasurableSpace S]
     [MeasurableSingletonClass S] (μ : Measure Ω) [IsFiniteMeasure μ] {X Y : Ω → S}
     (hX : Measurable X) (hY : Measurable Y) :
@@ -407,11 +410,12 @@ theorem conductanceBook_le {P : Matrix S S ℝ} {π : S → ℝ} {A : Finset S}
 given by the bits of a number. The work doubles with each further state, so this serves for
 about 20 states.
 
-In Lean: partial. The minimum of `Φ(A) = Q(A, Aᶜ) / π(A)` over the finite set of all sets `A`
-with `0 < π(A) ≤ ½`, as `Finset.inf'` over a filter of all the sets, when there is such a set.
-It is equal to the conductance `conductanceBook` (`conductanceSearchBook_eq`). The bits of a
-number that give a set, the tolerance of the program and the set that it returns are not
-given. -/
+In Lean: The minimum of `Φ(A) = Q(A, Aᶜ) / π(A)` over the finite set of all sets `A` with
+`0 < π(A) ≤ ½`, as `Finset.inf'` over a filter of all the sets, when there is such a set. It is
+equal to the conductance `conductanceBook` (`conductanceSearchBook_eq`).
+
+Partial: The bits of a number that give a set, the tolerance of the program and the set that it
+returns are left out. -/
 @[book "alg:mixt-conductance"]
 noncomputable def conductanceSearchBook (P : Matrix S S ℝ) (π : S → ℝ)
     (h : (univ.filter fun A : Finset S ↦ 0 < ∑ x ∈ A, π x ∧ ∑ x ∈ A, π x ≤ 1 / 2).Nonempty) :
@@ -543,10 +547,12 @@ theorem half_sub_le_distance_book (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑
 `A` with `0 < π(A) ≤ ½` and each `t ≥ 0` we have `d(t) ≥ ½ - t Φ(A)`. So
 `t_mix(¼) ≥ 1 / (4 Φ(A))`, and in particular `t_mix(¼) ≥ 1 / (4 Φ_*)`.
 
-In Lean: partial. The matrix `P` has entries `≥ 0` and rows that sum to `1`, and `π` is a
-stationary law of `P`; irreducibility is not needed. Part 1 is `d(t) ≥ ½ - t Φ(A)` with the
-ratio `Φ(A)` of `ratioBook`. Part 2 is the bound `t_mix(¼) Φ(A) ≥ ¼` (the form without the
-division), when some `d(t)` is at most `¼`. The step to `Φ_*` is not stated. -/
+In Lean: The matrix `P` has entries `≥ 0` and rows that sum to `1`, and `π` is a stationary law of
+`P`; irreducibility is not needed. Part 1 is `d(t) ≥ ½ - t Φ(A)` with the ratio `Φ(A)` of
+`ratioBook`. Part 2 is the bound `t_mix(¼) Φ(A) ≥ ¼` (the form without the division), when some
+`d(t)` is at most `¼`.
+
+Partial: The step to `Φ_*` is left out. -/
 @[book "prop:mixt-bottleneck"]
 theorem bottleneck_book (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1)
     (hst : ∀ y, ∑ x, π x * P x y = π y) (hπ0 : ∀ x, 0 ≤ π x) (hπ1 : ∑ x, π x = 1)
@@ -646,11 +652,12 @@ deck a fair bit, independently. If `M` of the bits are `0`, the top `M` cards of
 are the first packet. They go to the places with the bit `0`, and the other `n - M` cards go to
 the places with the bit `1`. Inside each packet the order does not change.
 
-In Lean: partial. For each word `b` of `n` bits (the bit `0` is `false`), `riffleBook b` is the
-permutation that sends the place `i` of the new deck to the place in the old deck of the card
-that goes there (`riffleBook_apply`): the place `#{j < i : b j = 0}` if `b i = 0`, and the
-place `M + #{j < i : b j = 1}` if `b i = 1`. The law of the fair bits, and so the law of the
-random permutation, is not stated. -/
+In Lean: For each word `b` of `n` bits (the bit `0` is `false`), `riffleBook b` is the permutation
+that sends the place `i` of the new deck to the place in the old deck of the card that goes there
+(`riffleBook_apply`): the place `#{j < i : b j = 0}` if `b i = 0`, and the place
+`M + #{j < i : b j = 1}` if `b i = 1`.
+
+Partial: The law of the fair bits, and so the law of the random permutation, is left out. -/
 @[book "def:mixt-riffle"]
 noncomputable def riffleBook (b : Fin n → Bool) : Equiv.Perm (Fin n) :=
   Equiv.ofBijective (fun i ↦ ⟨riffleIndexBook b i, riffleIndexBook_lt b i⟩)
@@ -676,11 +683,12 @@ def eulerianBook : ℕ → ℕ → ℕ
 Its terms are products of huge and tiny numbers, so the program uses exact fractions, and it
 rounds only the final result.
 
-In Lean: partial. `riffleTVBook n k` is the value that the program returns, in exact fractions:
+In Lean: `riffleTVBook n k` is the value that the program returns, in exact fractions:
 `½ ∑_{r=1}^{n} A(n, r) |C(2^k + n - r, n) / 2^{nk} - 1 / n!|`, with the numbers `A(n, r)` of
-`eulerianBook`. The fact that this value is the distance after `k` riffle shuffles is the
-theorem of Bayer and Diaconis, and it is not stated. Two values are checked:
-`eulerianBook_four_two` and `riffleTVBook_two_one`. -/
+`eulerianBook`. Two values are checked: `eulerianBook_four_two` and `riffleTVBook_two_one`.
+
+Partial: That this value is the distance after `k` riffle shuffles is left out. It is the theorem of
+Bayer and Diaconis. -/
 @[book "alg:mixt-riffle"]
 def riffleTVBook (n k : ℕ) : ℚ :=
   (1 / 2) * ((List.range n).map fun i ↦ (eulerianBook n (i + 1) : ℚ) *
@@ -701,12 +709,13 @@ with the same law. Then for each `t` the products `g_1 g_2 ⋯ g_t` and
 `g_1⁻¹ g_2⁻¹ ⋯ g_t⁻¹` have the same total variation distance to the uniform law on the
 permutations, and the same separation distance.
 
-In Lean: partial. For a finite group `G` (for example `Equiv.Perm (Fin n)`), a law `μ` on `G`
-and the constant `u` of the uniform law, the law `g ↦ μ(g⁻¹)` of the inverse has the same total
-variation distance `tvBook` to the uniform law as `μ`, and the same separation distance
-`max_g (1 - μ(g) / u)`. The step that the law of `g_1⁻¹ ⋯ g_t⁻¹` is the law of the inverse of a
-product with the law of `g_1 ⋯ g_t` is not stated. -/
-@[book "lem:mixt-inverse"]
+In Lean: For a finite group `G` (for example `Equiv.Perm (Fin n)`), a law `μ` on `G` and the
+constant `u` of the uniform law, the law `g ↦ μ(g⁻¹)` of the inverse has the same total variation
+distance `tvBook` to the uniform law as `μ`, and the same separation distance
+`max_g (1 - μ(g) / u)`.
+
+Partial: The step that the law of `g_1⁻¹ ⋯ g_t⁻¹` is the law of the inverse of a product with the
+law of `g_1 ⋯ g_t` is left out. -/
 theorem tvBook_inv_book (μ : G → ℝ) (u : ℝ) :
     tvBook (fun g ↦ μ g⁻¹) (fun _ ↦ u) = tvBook μ (fun _ ↦ u) ∧
       (⨆ g, (1 - μ g⁻¹ / u)) = ⨆ g, (1 - μ g / u) := by
