@@ -291,6 +291,10 @@ import Math3.Exercises.G4.Ch09IntegrationStokes
 import Math3.Exercises.G4.Ch10DeRham
 import Math3.Exercises.G4.Ch11Frobenius
 import Math3.Exercises.G4.Ch12LieGroups
+import Math3.Exercises.C4.Ch01ConvexSets
+import Math3.Exercises.C4.Ch02ConvexFunctions
+import Math3.Exercises.C4.Ch03OptimalityKkt
+import Math3.Exercises.C4.Ch04LagrangeDuality
 import Math3.Exercises.A10.Ch01ChainComplexes
 import Math3.Exercises.A10.Ch02LongExactSequences
 import Math3.Exercises.A10.Ch03Resolutions
