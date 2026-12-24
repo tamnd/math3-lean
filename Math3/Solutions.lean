@@ -295,6 +295,10 @@ import Math3.Solutions.C4.Ch01ConvexSets
 import Math3.Solutions.C4.Ch02ConvexFunctions
 import Math3.Solutions.C4.Ch03OptimalityKkt
 import Math3.Solutions.C4.Ch04LagrangeDuality
+import Math3.Solutions.C4.Ch05LinearProgramming
+import Math3.Solutions.C4.Ch06GradientDescent
+import Math3.Solutions.C4.Ch07Acceleration
+import Math3.Solutions.C4.Ch08NewtonQuasiNewton
 import Math3.Solutions.A10.Ch01ChainComplexes
 import Math3.Solutions.A10.Ch02LongExactSequences
 import Math3.Solutions.A10.Ch03Resolutions

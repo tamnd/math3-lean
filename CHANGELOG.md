@@ -15,6 +15,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C8 Chapter 9 in `Math3.C8`: the four types of generating functions, the Hamilton-Jacobi equation, the principal function and the characteristic function, Jacobi's theorem, the time on an orbit, separation of variables, integrals from a turning point, elliptic coordinates with the two fixed centers, and the fronts of the action, with 15 ties.
 - C8 Chapter 10 in `Math3.C8`: integrals in involution, regular components, discrete subgroups of a space, the theorem of Liouville and Arnold, quasi-periodic motion with Weyl's theorem on means, resonant tori, the action integrals, the pendulum, the Kepler problem in action variables, and generating functions of the angles, with 24 ties.
 - C8 Chapter 11 in `Math3.C8`: the averaging principle and its error bound, Lindstedt series for the Duffing oscillator, Kapitza's pendulum, Dirichlet's theorem and Diophantine vectors with the measure of the rest, the homological equation, the area on a section, the kicked rotor, adiabatic invariants, and the resonance as a pendulum, with 15 ties.
+- C4 Chapter 5 in `Math3.C4`: linear programs in standard form, bases and basic feasible solutions, reduced costs with the test of optimality and of unboundedness, the tableau, degeneracy and Bland's rule, the dual program with weak duality, and matrix games with the minimax theorem.
+- C4 Chapter 6 in `Math3.C4`: descent directions and step sizes, one step with a fixed step size, the rates of gradient descent for nonconvex and for strongly convex functions, the best fixed step (1 partial tie), the Armijo condition and backtracking, the projected gradient method and the gradient mapping.
+- C4 Chapter 7 in `Math3.C4`: the heavy ball method, first order methods, the accelerated gradient method with the sequence of Nesterov's method, and adaptive restart.
+- C4 Chapter 8 in `Math3.C4`: the Newton step as a descent direction and the Newton decrement, trust regions, the secant equation, the BFGS update that keeps positive definiteness, the Wolfe conditions, L-BFGS and the Gauss-Newton method.
+- The Lean exercises of C4 Chapters 5 to 8 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
 
 ## v0.2.29 (2026-12-24)
 
