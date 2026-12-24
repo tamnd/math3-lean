@@ -206,7 +206,8 @@ homomorphism to `ℂˣ`; its values have absolute value `1`, since `(ℤ/qℤ)ˣ
 noncomputable def fagrDirichletCharacter {q : ℕ} (χ : (ZMod q)ˣ →* ℂˣ) (n : ℤ) : ℂ :=
   if h : IsUnit (n : ZMod q) then (χ h.unit : ℂ) else 0
 
-/-- A residue class as a sum of characters: for `a` prime to `q`,
+/-- The indicator function of a residue class as a linear combination of characters: for `a` prime
+to `q`,
 `(1/φ(q)) ∑_χ conj(χ(a)) χ(n)` is `1` if `n ≡ a (mod q)` and `0` otherwise. The sum runs over
 Mathlib's `DirichletCharacter ℂ q`, and `conj(χ(a))` is written `χ(a⁻¹)`, its value for a
 unit `a`. -/
