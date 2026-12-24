@@ -48,18 +48,10 @@ section Surface
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
-/-- **Lemma (harmonic functions on a compact surface).** A harmonic function on a compact
-Riemann surface is constant.
-
-In Lean: for a real function `u`; the complex case follows by taking the real and imaginary parts,
-and is not stated. The function `u` is harmonic when `u ∘ φ⁻¹` is harmonic at `φ(p)` for the chart
-`φ` at each point `p`. The proof follows the book: `u` attains its maximum, the set where `u` equals
-it is closed, and it is open by N5's maximum principle `harmonic_eventually_eq_of_isLocalMax` in a
-chart.
-
-Partial: Complex harmonic functions are left out. That case follows from the real and imaginary
-parts. -/
-@[book "lem:hodg-harmonic-constant"]
+/-- A real harmonic function on a compact Riemann surface is constant. The function `u` is
+harmonic when `u ∘ φ⁻¹` is harmonic at `φ(p)` for the chart `φ` at each point `p`. The proof
+follows the book: `u` attains its maximum, the set where `u` equals it is closed, and it is open
+by N5's maximum principle `harmonic_eventually_eq_of_isLocalMax` in a chart. -/
 theorem harmonic_constant_book [RiemannSurfaceBook X] [CompactSpace X] {u : X → ℝ}
     (hu : ∀ p, InnerProductSpace.HarmonicAt (u ∘ (extChartAt 𝓘(ℂ) p).symm)
       (extChartAt 𝓘(ℂ) p p)) :
@@ -94,6 +86,23 @@ theorem harmonic_constant_book [RiemannSurfaceBook X] [CompactSpace X] {u : X �
   refine ⟨u p, fun x => ?_⟩
   have hx : x ∈ {x | u x = u p} := by rw [hU]; exact mem_univ x
   exact hx
+
+/-- **Lemma (harmonic functions on a compact surface).** A harmonic function on a compact
+Riemann surface is constant.
+
+In Lean: `u` has complex values, and it is harmonic when `u ∘ φ⁻¹` is harmonic at `φ(p)` for the
+chart `φ` at each point `p`. As in the book, the real and imaginary parts are harmonic, and they
+are constant by `harmonic_constant_book`. -/
+@[book "lem:hodg-harmonic-constant"]
+theorem harmonic_constant_complex_book [RiemannSurfaceBook X] [CompactSpace X] {u : X → ℂ}
+    (hu : ∀ p, InnerProductSpace.HarmonicAt (u ∘ (extChartAt 𝓘(ℂ) p).symm)
+      (extChartAt 𝓘(ℂ) p p)) :
+    ∃ c, ∀ x, u x = c := by
+  obtain ⟨a, ha⟩ := harmonic_constant_book (X := X) (u := fun x => (u x).re) fun p =>
+    (hu p).comp_CLM Complex.reCLM
+  obtain ⟨b, hb⟩ := harmonic_constant_book (X := X) (u := fun x => (u x).im) fun p =>
+    (hu p).comp_CLM Complex.imCLM
+  exact ⟨⟨a, b⟩, fun x => Complex.ext (ha x) (hb x)⟩
 
 /-- **Definition (differential of the second kind).** A differential of the second kind on a
 Riemann surface is a meromorphic differential that has at least one pole and whose residues are

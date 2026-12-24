@@ -69,7 +69,10 @@ theorem inner_bounds {x y : 𝔼³} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : -1 �
 theorem sphDist_eq_angle {x y : 𝔼³} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : sphDist x y = angle x y := by
   rw [sphDist, angle, hx, hy, mul_one, div_one]
 
-/-- The triangle inequality `d(x, z) ≤ d(x, y) + d(y, z)` on the sphere. -/
+/-- The triangle inequality `d(x, z) ≤ d(x, y) + d(y, z)` on the sphere.
+
+Partial: The case of equality is left out: when `d(x, y) + d(y, z) ≤ π`, equality holds exactly
+when `y` lies on the arc `xz`. -/
 @[book "thm:sph-triangle-inequality"]
 theorem sphDist_triangle {x y z : 𝔼³} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hz : ‖z‖ = 1) :
     sphDist x z ≤ sphDist x y + sphDist y z := by

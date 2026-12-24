@@ -87,7 +87,10 @@ variable (P L : Type*) [Membership P L]
 abbrev ProjPlane : Type _ := ProjectivePlane P L
 
 /-- In a finite projective plane of order `n`, each line has `n + 1` points, each point lies on
-`n + 1` lines, `n ≥ 2`, and there are `n² + n + 1` points and `n² + n + 1` lines. -/
+`n + 1` lines, `n ≥ 2`, and there are `n² + n + 1` points and `n² + n + 1` lines.
+
+Partial: The plane is finite here. That all lines of an infinite projective plane have the same
+number of points is left out. -/
 @[book "thm:rpp-counts"]
 theorem counts [ProjectivePlane P L] [Fintype P] [Fintype L] :
     (∀ l : L, pointCount P l = order P L + 1) ∧ (∀ p : P, lineCount L p = order P L + 1) ∧
@@ -103,7 +106,10 @@ noncomputable abbrev projOrder [ProjectivePlane P L] : ℕ := order P L
 @[book "def:rpp-dual-plane"]
 abbrev DualPlane (Q : Type*) : Type _ := Dual Q
 
-/-- The dual of a projective plane is a projective plane. -/
+/-- The dual of a projective plane is a projective plane.
+
+Partial: The principle that the dual of each statement that follows from P1, P2 and P3 also
+follows from them is a statement about proofs, and it is left out. -/
 @[book "thm:rpp-duality"]
 theorem duality [ProjectivePlane P L] : Nonempty (ProjectivePlane (Dual L) (Dual P)) :=
   ⟨inferInstance⟩

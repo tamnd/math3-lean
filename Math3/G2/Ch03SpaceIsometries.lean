@@ -116,12 +116,14 @@ theorem rotAbout_perp (u : 𝔼³) (θ : ℝ) {v : 𝔼³} (hv : ⟪u, v⟫_ℝ 
 `R_{u, θ} x = cos θ x + sin θ (u × x) + (1 - cos θ)(u · x) u`, and its matrix is
 `I + sin θ K + (1 - cos θ) K²`. The rotation fixes `u`.
 
-In Lean: `rotAbout u θ` is the map of the formula, and `rotAbout_perp` shows that it turns the
-plane at right angles to `u` by `θ`. The theorem gives its matrix. -/
+In Lean: `rotAbout u θ` is the map of the formula. The theorem gives its matrix, shows that it
+fixes `u`, and shows that it turns each vector `v` at right angles to `u` by `θ`, in the plane
+of `v` and `u × v`. So it is the rotation by `θ` about `u`. -/
 @[book "thm:isp-rodrigues"]
 theorem isp_rodrigues {u : 𝔼³} (hu : ‖u‖ = 1) (θ : ℝ) :
-    (∀ x, (rodMatrix u θ).toEuclideanLin x = rotAbout u θ x) ∧ rotAbout u θ u = u := by
-  refine ⟨fun x => ?_, rotAbout_self hu θ⟩
+    (∀ x, (rodMatrix u θ).toEuclideanLin x = rotAbout u θ x) ∧ rotAbout u θ u = u ∧
+      ∀ v, ⟪u, v⟫_ℝ = 0 → rotAbout u θ v = cos θ • v + sin θ • cross3 u v := by
+  refine ⟨fun x => ?_, rotAbout_self hu θ, fun v hv => rotAbout_perp u θ hv⟩
   have hU := norm3 hu
   ext i
   fin_cases i
@@ -308,7 +310,6 @@ theorem isp_index_two (G : Subgroup (Matrix.orthogonalGroup (Fin 3) ℝ)) :
 In Lean: the polyhedron enters through the counts that the proof uses: Euler's formula
 `V - E + F = 2`, `qV = 2E` (each vertex is on `q` edges) and `pF = 2E` (each face has `p`
 edges), with `p, q ≥ 3`. -/
-@[book "prop:isp-schlafli-inequality"]
 theorem isp_schlafli_inequality {p q V E F : ℕ} (hp : 3 ≤ p) (hq : 3 ≤ q)
     (hEuler : V + F = E + 2) (hV : q * V = 2 * E) (hF : p * F = 2 * E) :
     (1 / p + 1 / q : ℝ) = 1 / 2 + 1 / E ∧ (V : ℝ) = 2 * E / q ∧ (F : ℝ) = 2 * E / p ∧

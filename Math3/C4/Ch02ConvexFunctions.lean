@@ -229,7 +229,6 @@ theorem affine_comp {F : Type*} [AddCommGroup F] [Module ℝ F] (g : E →ᵃ[�
 `i` in a set `I`, which may be infinite. Then `f(x) = sup_i f_i(x)` is convex.
 
 In Lean: the values `f_i(x)` are bounded above, so that the supremum is a real number. -/
-@[book "prop:cvxf-supremum"]
 theorem iSup_convex {ι : Type*} [Nonempty ι] {s : Set E} (hs : Convex ℝ s) {f : ι → E → ℝ}
     (hf : ∀ i, ConvexOn ℝ s (f i)) (hb : ∀ x ∈ s, BddAbove (range fun i => f i x)) :
     ConvexOn ℝ s (fun x => ⨆ i, f i x) := by
@@ -262,7 +261,6 @@ theorem partial_min {F : Type*} [AddCommGroup F] [Module ℝ F] [Nonempty F] {f 
 
 /-- **Proposition (the perspective of a convex function).** Let `f` be convex. Then its
 perspective `g(x, s) = s f(x / s)`, for `s > 0`, is convex on `ℝ^n × (0, ∞)`. -/
-@[book "prop:cvxf-perspective"]
 theorem perspective {f : E → ℝ} (hf : ConvexOn ℝ univ f) :
     ConvexOn ℝ (univ ×ˢ Ioi 0) (fun p : E × ℝ => p.2 * f (p.2⁻¹ • p.1)) := by
   refine ⟨convex_univ.prod (convex_Ioi 0), ?_⟩
