@@ -12,6 +12,9 @@ import Math3.C8.Ch05SymmetryNoether
 import Math3.C8.Ch06RigidBodies
 import Math3.C8.Ch07HamiltonianMechanics
 import Math3.C8.Ch08CanonicalTransformations
+import Math3.C8.Ch09HamiltonJacobi
+import Math3.C8.Ch10LiouvilleArnold
+import Math3.C8.Ch11PerturbationKam
 import Math3.C8.Flow
 import Math3.C8.Rotations
 import Math3.C8.Stability
