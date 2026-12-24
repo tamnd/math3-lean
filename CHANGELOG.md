@@ -4,6 +4,15 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- The library `C4` (C4 Optimization), with its root `Math3.C4`, its entry in `volumes.json`, the lakefile, CI and the script roots.
+- C4 Chapter 1 in `Math3.C4`: convex sets and hulls, Carathéodory's theorem, the projection onto a closed convex set, separation and supporting hyperplanes, and the bidual cone.
+- C4 Chapter 2 in `Math3.C4`: convex functions and epigraphs, the operations that keep convexity, the first order condition and the descent lemma, continuity on the interior, subgradients and Fenchel-Young, and the convexity of log-sum-exp (2 partial ties).
+- C4 Chapter 3 in `Math3.C4`: existence of minimizers, local and global minima, the variational inequality, and the sufficiency of the KKT conditions.
+- C4 Chapter 4 in `Math3.C4`: the Lagrange dual, weak duality, the minimax inequality, saddle points, von Neumann's minimax theorem through Sion's theorem, and the sensitivity bound (1 partial tie).
+- The Lean exercises of C4 Chapters 1 to 4 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
+
 ## v0.2.29 (2026-12-24)
 
 ### Added

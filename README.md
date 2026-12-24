@@ -66,6 +66,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `G13` | `Math3.G13`, `Math3/G13/` | `Math3.G13` | G13 Schemes |
 | `G12` | `Math3.G12`, `Math3/G12/` | `Math3.G12` | G12 Lie Groups |
 | `G4` | `Math3.G4`, `Math3/G4/` | `Math3.G4` | G4 Manifolds |
+| `C4` | `Math3.C4`, `Math3/C4/` | `Math3.C4` | C4 Optimization |
 | `A10` | `Math3.A10`, `Math3/A10/` | `Math3.A10` | A10 Homological Algebra |
 | `A5` | `Math3.A5`, `Math3/A5/` | `Math3.A5` | A5 Galois Theory |
 | `A8` | `Math3.A8`, `Math3/A8/` | `Math3.A8` | A8 Representations of Finite Groups |
