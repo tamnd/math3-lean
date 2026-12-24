@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.29 (2026-12-24)
+
 ### Added
 
 - G12 Chapter 10 in `Math3.G12`: simple compact Lie groups, through the Lie algebra of a Lie group in Mathlib, with 1 tie.
