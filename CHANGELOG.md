@@ -41,6 +41,19 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - A5 Chapter 11 in `Math3.A5`: algebraically closed fields, the existence and the uniqueness of the algebraic closure, the subfields of the algebraic closure of `𝔽_p`, the countability of the algebraic numbers, Liouville's theorem, transcendence bases and degree, the classification of algebraically closed fields, and Lüroth's theorem, with 22 ties.
 - A5 Chapter 12 in `Math3.A5`: the profinite integers, inverse limits and profinite groups, the Galois group as an inverse limit, the extension of embeddings, the Krull topology with its open and closed subgroups, and the fundamental theorem of infinite Galois theory, with 9 ties.
 - The Lean exercises of A5 Chapters 1 to 12 in `Math3.Exercises.A5`, with their solutions in `Math3.Solutions.A5`.
+- The library `A8` (A8 Representations of Finite Groups), with its root `Math3.A8`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A8 Chapter 1 in `Math3.A8`: representations, permutation and regular representations, intertwining maps, subrepresentations, kernels and images, irreducible representations, modules over the group algebra, the dual and the tensor product, invariant vectors, linear characters and the sign and standard representations, with 18 ties.
+- A8 Chapter 2 in `Math3.A8`: completely reducible representations and Maschke's theorem, the semisimple group algebra, the averaging element, invariant inner products and unitary representations, and the Fourier transform on a finite group, with 10 ties.
+- A8 Chapter 3 in `Math3.A8`: characters and their basic properties, the characters of sums, duals and tensor products, class functions and their inner product, the orthogonality relations, the irreducibility test, the regular character, central characters and virtual characters, with 11 ties.
+- A8 Chapter 4 in `Math3.A8`: the character table, the kernel of a character, the lift of a character from a quotient, class algebra constants and the count of commuting pairs, with 6 ties.
+- A8 Chapter 5 in `Math3.A8`: restriction and the induced class function, Frobenius reciprocity, permutation characters, the rank of an action, doubly transitive actions and induced representations as spaces of functions, with 9 ties.
+- A8 Chapter 6 in `Math3.A8`: double cosets, conjugate representations, the inertia group, the Steinberg character, the principal series and cuspidal representations of `GL₂`, with 6 ties.
+- A8 Chapter 7 in `Math3.A8`: algebraic integers, the module test, the ring of algebraic integers, rational algebraic integers, the integrality of character values, groups of order `p ^ 2` and Frobenius groups, with 7 ties.
+- A8 Chapter 8 in `Math3.A8`: the order of a centralizer in `S_n`, Young diagrams, Young subgroups, tabloids, the Young permutation modules and the dominance order, with 6 ties.
+- A8 Chapter 9 in `Math3.A8`: Young tableaux, standard tableaux, row and column groups, polytabloids, Specht modules, Kostka numbers, hook lengths and border strips, with 8 ties.
+- A8 Chapter 10 in `Math3.A8`: the real, complex and quaternionic types, the Frobenius-Schur indicator, real elements and classes, and the Schur index, with 4 ties.
+- A8 Chapter 11 in `Math3.A8`: `p`-regular elements and classes, Brauer characters, the reduction of a representation modulo `p` and blocks, with 4 ties.
+- The Lean exercises of A8 Chapters 1 to 11 in `Math3.Exercises.A8`, with their solutions in `Math3.Solutions.A8`.
 
 ## v0.2.28 (2026-12-24)
 
