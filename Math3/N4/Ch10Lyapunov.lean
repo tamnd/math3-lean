@@ -147,7 +147,6 @@ In Lean: the case `m = 1` on `ℝ × ℝ`, with `x = (u, v)`. The partial deriva
 `fderiv ℝ H x` on `(1, 0)` and `(0, 1)`. The conditions on `H` are not part of the definition.
 
 Partial: The case of a general `m`, on `ℝ^(2m)`, is left out. -/
-@[book "def:lyap-hamiltonian"]
 noncomputable def hamiltonianFieldBook (H : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (fderiv ℝ H x (0, 1), -fderiv ℝ H x (1, 0))
 

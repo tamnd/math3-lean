@@ -188,7 +188,6 @@ bounded there by `M`, then `|v'| ≤ M / ε` on the disc of radius `r - ε`.
 In Lean: one complex variable, with values in a complex normed space.
 
 Partial: The case of several variables, on a polydisc of `ℂⁿ`, is left out. -/
-@[book "lem:pcl-loss"]
 theorem pcl_loss {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {r ε M : ℝ} {v : ℂ → E}
     (hε : 0 < ε) (hv : DifferentiableOn ℂ v (ball 0 r)) (hM : ∀ z ∈ ball (0 : ℂ) r, ‖v z‖ ≤ M)
     {z : ℂ} (hz : z ∈ ball (0 : ℂ) (r - ε)) : ‖deriv v z‖ ≤ M / ε := by

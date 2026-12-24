@@ -42,7 +42,6 @@ open scoped Nat
 In Lean: a sequence of real numbers and a finite growth rate `K`.
 
 Partial: The growth rate `∞` and sequences of complex numbers are left out. -/
-@[book "def:acf-growth-rate"]
 def HasGrowthRateBook (a : ℕ → ℝ) (K : ℝ) : Prop :=
   0 ≤ K ∧ ∀ ε > 0, (∀ᶠ n in atTop, |a n| ≤ (K + ε) ^ n) ∧ ∃ᶠ n in atTop, (K - ε) ^ n ≤ |a n|
 
@@ -168,7 +167,6 @@ In Lean: a finite growth rate `K`, with `|z| < 1/K` written as `|z| K < 1` and `
 
 Partial: The growth rate `∞`, sequences of complex numbers, and the radius of convergence as a
 number are left out. -/
-@[book "thm:acf-growth-radius"]
 theorem growth_radius_book (a : ℕ → ℝ) (K : ℝ) (h : HasGrowthRateBook a K) (z : ℂ) :
     (‖z‖ * K < 1 → Summable fun n => ‖(a n : ℂ) * z ^ n‖) ∧
       (1 < ‖z‖ * K → ¬Summable fun n => (a n : ℂ) * z ^ n) := by

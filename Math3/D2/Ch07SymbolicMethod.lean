@@ -251,7 +251,6 @@ In Lean: the objects of size `n` have the uniform distribution. The first two pa
 third part is the formula for the variance `(1/a_n) ∑ (χ(α) - E χ)^2` when `a_n ≠ 0`.
 
 Partial: The case of classes with infinitely many objects is left out. -/
-@[book "thm:smb-mean-variance"]
 theorem mean_variance_book {α : Type*} [Fintype α] (size χ : α → ℕ) (n : ℕ) :
     (Polynomial.derivative (coeff n (bgfBook size χ))).eval 1 =
         ∑ a ∈ univ.filter (size · = n), χ a ∧

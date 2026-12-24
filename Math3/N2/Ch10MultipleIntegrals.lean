@@ -318,7 +318,6 @@ outer integrals over the sets `[g(x), h(x)]` and `[a, b]`.
 
 Partial: The regions of the second type, and a function `f` that is continuous only on `D`, are left
 out. -/
-@[book "thm:fubini-region"]
 theorem fubini_region {a b : ℝ} {g h : ℝ → ℝ} (hg : Continuous g) (hh : Continuous h)
     {f : ℝ × ℝ → ℝ} (hf : Continuous f) :
     ∫ p in multRegionOne a b g h, f p ∂(volume.prod volume) =

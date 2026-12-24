@@ -66,7 +66,6 @@ is the inverse.
 
 Partial: The case of two different spaces `X` and `Y`, and the bound `‖B⁻¹‖ ≤ β / (1 - β ‖B - A‖)`,
 are left out. -/
-@[book "prop:bder-inverse-operators"]
 theorem inverse_operators [CompleteSpace X] (A : (X →L[ℝ] X)ˣ) :
     (∀ B : X →L[ℝ] X, ‖B - A‖ < ‖(↑A⁻¹ : X →L[ℝ] X)‖⁻¹ → IsUnit B) ∧
     IsOpen {B : X →L[ℝ] X | IsUnit B} ∧

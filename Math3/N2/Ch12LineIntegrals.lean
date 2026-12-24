@@ -189,7 +189,6 @@ these ends are `a` and `b`, and when it reverses the direction they are `b` and 
 
 Partial: Part 3, on the integral of `f` with respect to arc length, and the case of a curve that is
 only piecewise smooth, are left out. -/
-@[book "thm:line-integral-reparametrization"]
 theorem line_integral_reparametrization
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {γ : ℝ → EuclideanSpace ℝ (Fin n)}
     {φ : ℝ → ℝ} (hF : Continuous F) (hγ : ContDiff ℝ 1 γ) (hφ : ContDiff ℝ 1 φ) (c d : ℝ) :

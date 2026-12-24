@@ -75,7 +75,6 @@ In Lean: Mathlib's instance that `Scheme.zariskiTopology` is subcanonical, with
 
 Partial: Part (2) and the second sentence of (1) are left out. The statement is for
 $S = \operatorname{Spec} {Z}$. -/
-@[book "prop:fop-sheaf"]
 theorem fop_sheaf (X : Scheme.{u}) :
     Presieve.IsSheaf Scheme.zariskiTopology (yoneda.obj X) :=
   GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
@@ -91,7 +90,6 @@ cover is the local surjectivity of their sum.
 
 Partial: The last sentence, on the cover of $X$ by the $X_i$, is left out. The statement is for
 $S = \operatorname{Spec} {Z}$. -/
-@[book "thm:fop-representable"]
 theorem fop_representable (F : Sheaf Scheme.zariskiTopology.{u} (Type u)) {ι : Type u}
     {X : ι → Scheme.{u}} (f : (i : ι) → yoneda.obj (X i) ⟶ F.1)
     (hf : ∀ i, IsOpenImmersion.presheaf (f i))

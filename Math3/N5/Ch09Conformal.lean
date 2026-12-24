@@ -211,7 +211,6 @@ In Lean: `T(z) = (az + b)/(cz + d)` with `ad - bc ≠ 0`, and the four points ar
 
 Partial: Part 2, that the cross-ratio is real or `∞` exactly on the circle through `z₁, z₂, z₃`, and
 the case where one of the points or one of the images is `∞`, are left out. -/
-@[book "thm:conf-cross-ratio"]
 theorem cross_ratio_invariant {a b c d z z₁ z₂ z₃ : ℂ} (hdet : a * d - b * c ≠ 0)
     (hz : c * z + d ≠ 0) (h₁ : c * z₁ + d ≠ 0) (h₂ : c * z₂ + d ≠ 0) (h₃ : c * z₃ + d ≠ 0) :
     crossRatioBook (mobiusBook a b c d z) (mobiusBook a b c d z₁) (mobiusBook a b c d z₂)

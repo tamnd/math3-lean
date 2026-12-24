@@ -38,7 +38,6 @@ In Lean: `u` is of class `C²` on all of `E`.
 
 Partial: The case of a function on an open set `U`, and the remark that `v` is harmonic when `u` is,
 are left out. -/
-@[book "prop:plp-rotation"]
 theorem plp_rotation (R : E ≃ₗᵢ[ℝ] E) (b : E) (lam : ℝ) {u : E → ℝ} (hu : ContDiff ℝ 2 u)
     (x : E) :
     Δ (fun y => u (lam • R y + b)) x = lam ^ 2 * Δ u (lam • R x + b) := by

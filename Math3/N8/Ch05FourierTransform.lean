@@ -120,7 +120,6 @@ is `2πiξ f̂(ξ)`, and if `x f(x)` is integrable then `f̂` has the derivative
 `-2πix f(x)`.
 
 Partial: The case of `ℝⁿ` with `n > 1` and the partial derivatives is left out. -/
-@[book "prop:ftr-derivative"]
 theorem ftr_derivative {f : ℝ → ℂ} (hf : Integrable f) :
     (Differentiable ℝ f → Integrable (deriv f) →
       ∀ ξ : ℝ, 𝓕 (deriv f) ξ = 2 * π * I * ξ * 𝓕 f ξ) ∧

@@ -87,7 +87,6 @@ derivative is differentiable at `a`.
 
 Partial: The form of the book, where only the partial derivatives `f_x`, `f_y`, `f_xy` and `f_yx`
 exist and the last two are continuous at the point, is left out. -/
-@[book "thm:schwarz"]
 theorem schwarz {f : EuclideanSpace ℝ (Fin n) → ℝ} {a : EuclideanSpace ℝ (Fin n)}
     (hf : ∀ᶠ y in 𝓝 a, DifferentiableAt ℝ f y) (h2 : DifferentiableAt ℝ (fderiv ℝ f) a)
     (i j : Fin n) : hderHessian f a i j = hderHessian f a j i := by

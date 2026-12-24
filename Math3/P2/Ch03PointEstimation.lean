@@ -286,7 +286,6 @@ sufficiency in the form `PestSufficientMass`.
 
 Partial: The case of a countable sample space that is not finite, and the case of densities on `ℝⁿ`,
 are left out. -/
-@[book "thm:pest-factorization"]
 theorem pest_factorization (f : Θ → 𝒳 → ℝ) (t : 𝒳 → S) (hf : ∀ θ x, 0 ≤ f θ x) :
     PestSufficientMass f t ↔
       ∃ (g : S → Θ → ℝ) (h : 𝒳 → ℝ), ∀ x θ, f θ x = g (t x) θ * h x := by

@@ -170,7 +170,6 @@ In Lean: The set `S` is finite, `Q` is a rate matrix (entries `≥ 0` off the di
 
 Partial: Infinite sets `S` are left out. That `exp(tQ)` is the transition matrix of the minimal
 chain is left out too. -/
-@[book "prop:ctq-uniformization"]
 theorem uniformization_book (Q : Matrix S S ℝ) {θ : ℝ} (hθ : 0 < θ)
     (hQ0 : ∀ x y, x ≠ y → 0 ≤ Q x y) (hQ1 : ∀ x, ∑ y, Q x y = 0) (hq : ∀ x, -Q x x ≤ θ)
     (t : ℝ) :
