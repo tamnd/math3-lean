@@ -24,6 +24,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Changed
 
 - G2: `Math3.G2.isp_rodrigues` (`thm:isp-rodrigues`) now also shows that the map fixes `u` and turns each vector at right angles to `u` by `θ`. The docstrings of `thm:sph-triangle-inequality`, `thm:rpp-counts`, `thm:rpp-duality` and `thm:pdh-distance-half-plane` end with a paragraph "Partial:" that names what is left out.
+- G6: the tie of `lem:hodg-harmonic-constant` moves to the new theorem `Math3.G6.harmonic_constant_complex_book`, for complex harmonic functions as in the book. The tie is complete, and `Math3.G6.harmonic_constant_book` stays as its real case.
 
 ### Removed
 
