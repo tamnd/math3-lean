@@ -316,6 +316,17 @@ import Math3.Solutions.A5.Ch09Quintic
 import Math3.Solutions.A5.Ch10ComputingGaloisGroups
 import Math3.Solutions.A5.Ch11AlgebraicClosure
 import Math3.Solutions.A5.Ch12InfiniteGalois
+import Math3.Solutions.A8.Ch01RepresentationsModules
+import Math3.Solutions.A8.Ch02Maschke
+import Math3.Solutions.A8.Ch03CharactersOrthogonality
+import Math3.Solutions.A8.Ch04CharacterTables
+import Math3.Solutions.A8.Ch05InductionReciprocity
+import Math3.Solutions.A8.Ch06MackeyTheory
+import Math3.Solutions.A8.Ch07BurnsidePaqb
+import Math3.Solutions.A8.Ch08SymmetricGroup
+import Math3.Solutions.A8.Ch09YoungTableaux
+import Math3.Solutions.A8.Ch10FrobeniusSchur
+import Math3.Solutions.A8.Ch11ModularRepresentations
 
 /-!
 # Solutions
