@@ -142,7 +142,7 @@ def defaultRoots : List Name :=
     `Math3.N7, `Math3.N8, `Math3.N9, `Math3.G2, `Math3.G6, `Math3.G7, `Math3.T2, `Math3.P4,
     `Math3.C6, `Math3.C8, `Math3.F5, `Math3.T5, `Math3.A6, `Math3.N13, `Math3.G13, `Math3.G12,
     `Math3.G4, `Math3.A10,
-    `Math3.A5, `Math3.S1, `Math3.S11, `Math3.S23, `Math3.Exercises, `Math3.Solutions]
+    `Math3.A5, `Math3.A8, `Math3.S1, `Math3.S11, `Math3.S23, `Math3.Exercises, `Math3.Solutions]
 
 /-- The path of the source file of a module of the package, as `Math3/A1/Ch05Rank.lean`. -/
 def modulePath (m : Name) : String :=
