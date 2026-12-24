@@ -129,7 +129,10 @@ structure IdealTriangle where
   injective : Function.Injective v
 
 /-- The distance in the half-plane: `cosh d(z, w) = 1 + |z - w|² / (2 Im z Im w)`. This is
-Mathlib's `UpperHalfPlane.cosh_dist`. -/
+Mathlib's `UpperHalfPlane.cosh_dist`.
+
+Partial: The distance is the distance of Mathlib's `UpperHalfPlane`. That it is the distance
+carried over from the disc by the map `ψ` of the book is left out. -/
 @[book "thm:pdh-distance-half-plane"]
 theorem cosh_dist_halfPlane (z w : UpperHalfPlane) :
     Real.cosh (dist z w) = 1 + dist (z : ℂ) w ^ 2 / (2 * z.im * w.im) :=
