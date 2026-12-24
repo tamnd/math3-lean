@@ -343,6 +343,10 @@ import Math3.Exercises.G5.Ch01Homotopy
 import Math3.Exercises.G5.Ch02FundamentalGroup
 import Math3.Exercises.G5.Ch03VanKampen
 import Math3.Exercises.G5.Ch04CoveringSpaces
+import Math3.Exercises.G5.Ch05CWComplexesSurfaces
+import Math3.Exercises.G5.Ch06SingularHomology
+import Math3.Exercises.G5.Ch07ExactSequencesExcision
+import Math3.Exercises.G5.Ch08CellularHomology
 
 /-!
 # Exercises
