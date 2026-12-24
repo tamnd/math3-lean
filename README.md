@@ -70,6 +70,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `A10` | `Math3.A10`, `Math3/A10/` | `Math3.A10` | A10 Homological Algebra |
 | `A5` | `Math3.A5`, `Math3/A5/` | `Math3.A5` | A5 Galois Theory |
 | `A8` | `Math3.A8`, `Math3/A8/` | `Math3.A8` | A8 Representations of Finite Groups |
+| `G5` | `Math3.G5`, `Math3/G5/` | `Math3.G5` | G5 Algebraic Topology |
 | `S1` | `Math3.S1`, `Math3/S1/` | `Math3.S1` | S1 Numbers to 100 (school shelf) |
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
