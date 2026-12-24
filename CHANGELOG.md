@@ -22,6 +22,25 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G4 Chapter 7 in `Math3.G4`: covector fields and line integrals, tensor fields, Riemannian metrics and manifolds, the length of a curve, the Riemannian distance, isometries and the gradient, with 9 ties.
 - G4 Chapter 8 in `Math3.G4`: alternating tensors, the interior product, differential forms, the pullback of a form and Hamiltonian vector fields, with 5 ties.
 - The Lean exercises of G4 Chapters 5 to 8 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
+- G4 Chapter 9 in `Math3.G4`: pointwise orientations, oriented atlases, orientable manifolds, volume forms, maps that keep or reverse the orientation, and the orientation cover, with 5 ties.
+- G4 Chapter 10 in `Math3.G4`: the fundamental theorem of algebra and good covers, with 2 ties.
+- G4 Chapter 11 in `Math3.G4`: distributions, integral manifolds, integrable and involutive distributions, and flat charts, with 5 ties.
+- G4 Chapter 12 in `Math3.G4`: Lie groups, translations, matrix Lie groups, a neighbourhood of the identity generates a connected group, left-invariant fields, Lie algebras and the Lie algebra of a Lie group, `so(3)` as the cross product, one-parameter subgroups, homomorphisms, smooth actions and homogeneous spaces, with 12 ties.
+- The Lean exercises of G4 Chapters 9 to 12 in `Math3.Exercises.G4`, with their solutions in `Math3.Solutions.G4`.
+- The library `A5` (A5 Galois Theory), with its root `Math3.A5`, its entry in `volumes.json` and its place in the scripts and in the README.
+- A5 Chapter 1 in `Math3.A5`: extensions, intermediate fields and adjunction, algebraic and transcendental elements, the minimal polynomial, simple algebraic extensions and their degree, the norm and the trace, the degree of a tower and of a compositum, and the field of algebraic elements, with 25 ties.
+- A5 Chapter 2 in `Math3.A5`: split polynomials, the existence and the uniqueness of splitting fields, the extension of embeddings, automorphisms and their action on the roots, symmetric polynomials with Newton's identities, and the resultant, with 15 ties.
+- A5 Chapter 3 in `Math3.A5`: constructible numbers and towers of quadratic extensions, the cubics of `cos 20°` and `cos(2π/7)`, the value of `cos 72°`, roots of unity of prime power order and Fermat primes, with 7 ties.
+- A5 Chapter 4 in `Math3.A5`: the formal derivative and multiple roots, separable polynomials, elements and extensions, inseparable polynomials in characteristic `p`, perfect fields, normal extensions and the normal closure, the separable degree and the primitive element theorem, with 17 ties.
+- A5 Chapter 5 in `Math3.A5`: finite fields and the roots of `x^q - x`, the field with `p^n` elements, generators and the discrete logarithm, subfields, the Frobenius automorphism and the Galois group, Rabin's test and shift registers, with 12 ties.
+- A5 Chapter 6 in `Math3.A5`: the Galois group of an extension and of a polynomial, fixed fields, Dedekind's and Artin's theorems, Galois extensions, minimal polynomials over orbits, the fundamental theorem with conjugate fields, and the fundamental theorem of algebra, with 14 ties.
+- A5 Chapter 7 in `Math3.A5`: roots of unity, cyclotomic fields and polynomials, the irreducibility of `Φ_n`, the Galois group of `ℚ(ζ_n)`, Gauss periods, abelian extensions, and cyclotomic polynomials modulo a prime, with 11 ties.
+- A5 Chapter 8 in `Math3.A5`: Cardano's formula, radical extensions and solvability by radicals, pure equations and Kummer extensions, Lagrange resolvents and cyclic extensions, Hilbert's Theorem 90, the rational points of the circle, and the cubic and the quartic by resolvents, with 12 ties.
+- A5 Chapter 9 in `Math3.A5`: the general polynomial, the group `S_5` of `x^5 - 4x + 2`, complex conjugation, polynomials of prime degree with two nonreal roots, transitive subgroups and Bring's form, with 9 ties.
+- A5 Chapter 10 in `Math3.A5`: the discriminant and its formula by the derivative, the discriminant and the alternating group, the resolvent cubic of a quartic and resolvent polynomials, with 5 ties.
+- A5 Chapter 11 in `Math3.A5`: algebraically closed fields, the existence and the uniqueness of the algebraic closure, the subfields of the algebraic closure of `𝔽_p`, the countability of the algebraic numbers, Liouville's theorem, transcendence bases and degree, the classification of algebraically closed fields, and Lüroth's theorem, with 22 ties.
+- A5 Chapter 12 in `Math3.A5`: the profinite integers, inverse limits and profinite groups, the Galois group as an inverse limit, the extension of embeddings, the Krull topology with its open and closed subgroups, and the fundamental theorem of infinite Galois theory, with 9 ties.
+- The Lean exercises of A5 Chapters 1 to 12 in `Math3.Exercises.A5`, with their solutions in `Math3.Solutions.A5`.
 - CONTRIBUTING.md: the rule for partial ties. A partial tie proves the main claim of its label, and its docstring ends with "Partial:" and the parts that are left out.
 
 ### Changed
