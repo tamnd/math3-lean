@@ -454,6 +454,30 @@ theorem krn_representer_strict_book {n : ℕ} (x : Fin n → X) (L : (Fin n → 
   simp only [krnRiskBook, hv] at h2
   linarith
 
+/-- **Theorem (representer theorem), the problem without offset.** Let
+`J(f) = L(f(x₁), ..., f(xₙ)) + Ω(‖f‖)` with `Ω` nondecreasing on `[0, ∞)`. If `J` has a minimizer,
+then it has one in `S`. If `Ω` is strictly increasing on `[0, ∞)`, then every minimizer of `J`
+lies in `S`.
+
+In Lean: `J(f)` is `krnRiskBook x L Ω f 0`, the risk with the offset `0`. -/
+@[book "thm:krn-representer"]
+theorem krn_representer_no_offset_book {n : ℕ} (x : Fin n → X) (L : (Fin n → ℝ) → ℝ)
+    {Ω : ℝ → ℝ} :
+    (MonotoneOn Ω (Set.Ici 0) →
+      (∃ f : H, ∀ g : H, krnRiskBook x L Ω f 0 ≤ krnRiskBook x L Ω g 0) →
+      ∃ f ∈ krnSpanBook H x, ∀ g : H, krnRiskBook x L Ω f 0 ≤ krnRiskBook x L Ω g 0) ∧
+    (StrictMonoOn Ω (Set.Ici 0) → ∀ f : H,
+      (∀ g : H, krnRiskBook x L Ω f 0 ≤ krnRiskBook x L Ω g 0) → f ∈ krnSpanBook H x) := by
+  refine ⟨fun hΩ ⟨f, hf⟩ => ?_, fun hΩ f hf => ?_⟩
+  · obtain ⟨g, hg, -, hle⟩ := krn_representer_proj_book x L hΩ f 0
+    exact ⟨g, hg, fun h => hle.trans (hf h)⟩
+  · by_contra hS
+    obtain ⟨g, -, hv, -, hlt⟩ := krn_rep_proj x f
+    have h1 : Ω ‖g‖ < Ω ‖f‖ := hΩ (norm_nonneg g) (norm_nonneg f) (hlt hS)
+    have h2 := hf g
+    simp only [krnRiskBook, hv] at h2
+    linarith
+
 /-- **Theorem (representer theorem), the form of `S`.** The elements of `S` are the functions
 `∑ᵢ αᵢ k(·, xᵢ)`. -/
 @[book "thm:krn-representer"]

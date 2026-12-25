@@ -63,7 +63,11 @@ noncomputable def stfR {s : ℕ} (A : Matrix (Fin s) (Fin s) ℝ) (b : Fin s →
 
 /-- The stability function of a Runge-Kutta method (`thm:stf-stability-function`): one step on
 the test equation `y' = λ y` from `y_0`, with the slopes `k_i = λ (y_0 + h ∑_j a_{ij} k_j)`, gives
-`y_1 = y_0 + h ∑_i b_i k_i = R(z) y_0` with `z = h λ`, when `I - z A` is invertible. -/
+`y_1 = y_0 + h ∑_i b_i k_i = R(z) y_0` with `z = h λ`, when `I - z A` is invertible.
+
+Partial: The quotient of determinants `R(z) = det (I - z A + z 𝟙 bᵀ) / det (I - z A)` is left out,
+and so are the consequences: the degrees of the numerator and the denominator, the polynomial
+`R` of an explicit method, and `R(z) = e^z + O(z^{p+1})` for a method of order `p`. -/
 @[book "thm:stf-stability-function"]
 theorem stf_stability_function {s : ℕ} (A : Matrix (Fin s) (Fin s) ℝ) (b : Fin s → ℝ)
     (lam : ℂ) (h : ℝ) (y₀ : ℂ) (k : Fin s → ℂ)

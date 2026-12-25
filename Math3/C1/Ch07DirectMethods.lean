@@ -186,7 +186,10 @@ theorem dlsElim_abs_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : DlsPivot
 
 /-- Growth under partial pivoting (`prop:dls-growth-bound`): elimination with partial pivoting
 on an `n × n` matrix has the growth factor `ρ_n ≤ 2^{n-1}`. The matrix is taken with its rows
-in the order that partial pivoting chooses (`DlsPivoted`). -/
+in the order that partial pivoting chooses (`DlsPivoted`).
+
+Partial: That the bound is attained by the matrix `W_n`, with `1` on the diagonal and in the last
+column and `-1` below the diagonal, is left out. -/
 @[book "prop:dls-growth-bound"]
 theorem dls_growth_bound {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : DlsPivoted A) :
     dlsGrowthFactor A ≤ 2 ^ (n - 1) := by
@@ -319,14 +322,13 @@ noncomputable def dlsSchur {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ
     Matrix (Fin n) (Fin n) ℝ :=
   fun i j => A i.succ j.succ - A i.succ 0 / A 0 0 * A 0 j.succ
 
-/-- Elimination on diagonally dominant matrices (`thm:dls-diagonal-dominance`), one step: if `A`
+/-- One step of elimination on a matrix that is strictly diagonally dominant by rows: if `A`
 is strictly diagonally dominant by rows, the pivot `a_{00}` is not zero, the remaining block is
 strictly diagonally dominant by rows, and its row sums `∑_j |s_{ij}|` are at most those of `A`.
 
 Repeating the step, elimination without pivoting runs to the end. Every entry of every block is
 at most its row sum, which is at most the row sum `∑_j |a_{ij}| < 2 |a_{ii}|` of `A`, so the
-growth factor is at most `2`. -/
-@[book "thm:dls-diagonal-dominance"]
+growth factor is at most `2` (`dls_diagonal_dominance_elim`). -/
 theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (hA : DlsStrictDiagDom A) :
     A 0 0 ≠ 0 ∧ DlsStrictDiagDom (dlsSchur A) ∧
@@ -375,6 +377,114 @@ theorem dls_diagonal_dominance {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1))
       _ ≤ ∑ j : Fin n, |A i.succ j.succ| + |A i.succ 0| := by linarith [hrR i]
       _ = ∑ j, |A i.succ j| := by rw [Fin.sum_univ_succ]; ring
 
+/-- One step of elimination on a row `r` with the pivot row `p` and the pivot `p_k`: if `p` is
+strictly diagonally dominant at `k`, the new row `r - (r_k / p_k) p` keeps strict diagonal
+dominance at `i ≠ k`, and its sum of absolute values is at most that of `r`. -/
+theorem dls_step_row {n : ℕ} {r p : Fin n → ℝ} {k i : Fin n} (hki : k ≠ i)
+    (hp : ∑ j ∈ univ.erase k, |p j| < |p k|) :
+    (∑ j ∈ univ.erase i, |r j| < |r i| →
+      ∑ j ∈ univ.erase i, |r j - r k / p k * p j| < |r i - r k / p k * p i|) ∧
+    ∑ j, |r j - r k / p k * p j| ≤ ∑ j, |r j| := by
+  have hpk : 0 < |p k| := lt_of_le_of_lt (sum_nonneg fun _ _ => abs_nonneg _) hp
+  have hzero : r k - r k / p k * p k = 0 := by
+    rw [div_mul_cancel₀ _ (abs_pos.1 hpk), sub_self]
+  have hlp : |r k / p k| * ∑ j ∈ univ.erase k, |p j| ≤ |r k| := by
+    rw [abs_div, div_mul_eq_mul_div, div_le_iff₀ hpk]
+    exact mul_le_mul_of_nonneg_left hp.le (abs_nonneg _)
+  have hsum : ∀ s : Finset (Fin n), ∑ j ∈ s, |r j - r k / p k * p j| ≤
+      ∑ j ∈ s, |r j| + |r k / p k| * ∑ j ∈ s, |p j| := fun s => by
+    rw [mul_sum, ← sum_add_distrib]
+    refine sum_le_sum fun j _ => ?_
+    rw [← abs_mul]
+    exact abs_sub _ _
+  have hk : k ∈ univ.erase i := mem_erase.2 ⟨hki, mem_univ k⟩
+  have hi : i ∈ univ.erase k := mem_erase.2 ⟨hki.symm, mem_univ i⟩
+  constructor
+  · intro hr
+    have e1 := add_sum_erase (univ.erase i) (fun j => |r j - r k / p k * p j|) hk
+    have e2 := add_sum_erase (univ.erase i) (fun j => |r j|) hk
+    have e3 := add_sum_erase (univ.erase k) (fun j => |p j|) hi
+    rw [erase_right_comm] at e3
+    simp only [hzero, abs_zero, zero_add] at e1
+    have e4 : |r k / p k| * |p i| + |r k / p k| * ∑ j ∈ (univ.erase i).erase k, |p j| =
+        |r k / p k| * ∑ j ∈ univ.erase k, |p j| := by
+      rw [← e3, mul_add]
+    have h4 := hsum ((univ.erase i).erase k)
+    have h5 : |r i| - |r k / p k| * |p i| ≤ |r i - r k / p k * p i| := by
+      rw [← abs_mul]
+      exact abs_sub_abs_le_abs_sub _ _
+    linarith
+  · have e1 := add_sum_erase univ (fun j => |r j - r k / p k * p j|) (mem_univ k)
+    have e2 := add_sum_erase univ (fun j => |r j|) (mem_univ k)
+    simp only [hzero, abs_zero, zero_add] at e1
+    have h4 := hsum (univ.erase k)
+    linarith
+
+/-- Elimination without pivoting on a matrix that is strictly diagonally dominant by rows: after
+`m` steps every row `i ≥ m` is still strictly diagonally dominant, and no row sum of absolute
+values has grown. -/
+theorem dlsElim_diagDom {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : DlsStrictDiagDom A)
+    (m : ℕ) :
+    (∀ i : Fin n, m ≤ (i : ℕ) → ∑ j ∈ univ.erase i, |dlsElim A m i j| < |dlsElim A m i i|) ∧
+      ∀ i, ∑ j, |dlsElim A m i j| ≤ ∑ j, |A i j| := by
+  induction m with
+  | zero => exact ⟨fun i _ => hA i, fun i => le_rfl⟩
+  | succ m ih =>
+    rw [dlsElim]
+    split_ifs with h
+    · have hp := ih.1 ⟨m, h⟩ le_rfl
+      refine ⟨fun i hi => ?_, fun i => ?_⟩
+      · have hki : (⟨m, h⟩ : Fin n) < i := by
+          change m < (i : ℕ)
+          omega
+        simp only [dlsElimStep, ite_eq_left hki]
+        exact (dls_step_row hki.ne hp).1 (ih.1 i (by omega))
+      · by_cases hki : (⟨m, h⟩ : Fin n) < i
+        · simp only [dlsElimStep, ite_eq_left hki]
+          exact (dls_step_row hki.ne hp).2.trans (ih.2 i)
+        · simp only [dlsElimStep, ite_eq_right hki]
+          exact ih.2 i
+    · exact ⟨fun i hi => ih.1 i (by omega), ih.2⟩
+
+/-- Elimination on diagonally dominant matrices (`thm:dls-diagonal-dominance`): let `A` be
+strictly diagonally dominant by rows. Then elimination without pivoting runs to the end, every
+remaining block is strictly diagonally dominant by rows, and the growth factor satisfies
+`ρ_n ≤ 2`.
+
+In Lean: elimination runs to the end since every pivot `a^{(k)}_{kk}` is not zero. The remaining
+block after `m` steps is made of the rows and columns from `m` on. -/
+@[book "thm:dls-diagonal-dominance"]
+theorem dls_diagonal_dominance_elim {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : DlsStrictDiagDom A) :
+    (∀ (k : ℕ) (h : k < n), dlsElim A k ⟨k, h⟩ ⟨k, h⟩ ≠ 0) ∧
+      (∀ (m : ℕ) (i : Fin n), m ≤ (i : ℕ) →
+        ∑ j ∈ univ.filter (fun j : Fin n => m ≤ (j : ℕ) ∧ j ≠ i), |dlsElim A m i j| <
+          |dlsElim A m i i|) ∧
+      dlsGrowthFactor A ≤ 2 := by
+  refine ⟨fun k h => ?_, fun m i hi => ?_, ?_⟩
+  · have := (dlsElim_diagDom hA k).1 ⟨k, h⟩ le_rfl
+    exact abs_pos.1 (lt_of_le_of_lt (sum_nonneg fun _ _ => abs_nonneg _) this)
+  · refine lt_of_le_of_lt (sum_le_sum_of_subset_of_nonneg (fun j hj => ?_)
+      fun _ _ _ => abs_nonneg _) ((dlsElim_diagDom hA m).1 i hi)
+    exact mem_erase.2 ⟨(mem_filter.1 hj).2.2, mem_univ j⟩
+  · have hM : 0 ≤ ⨆ (i : Fin n) (j : Fin n), |A i j| :=
+      Real.iSup_nonneg fun i => Real.iSup_nonneg fun _ => abs_nonneg _
+    have hMA : ∀ i j, |A i j| ≤ ⨆ (i : Fin n) (j : Fin n), |A i j| := fun i j =>
+      (le_ciSup (Finite.bddAbove_range (fun j => |A i j|)) j).trans
+        (le_ciSup (Finite.bddAbove_range (fun i => ⨆ j, |A i j|)) i)
+    have hP : (0 : ℝ) ≤ 2 * ⨆ (i : Fin n) (j : Fin n), |A i j| := mul_nonneg zero_le_two hM
+    rcases hM.eq_or_lt with h0 | hpos
+    · rw [dlsGrowthFactor, ← h0, div_zero]
+      exact zero_le_two
+    · rw [dlsGrowthFactor, div_le_iff₀ hpos]
+      refine Real.iSup_le (fun k => Real.iSup_le (fun i => Real.iSup_le (fun j => ?_) hP) hP) hP
+      have h1 : |dlsElim A k i j| ≤ ∑ j', |dlsElim A k i j'| :=
+        single_le_sum (f := fun j' => |dlsElim A k i j'|) (fun j' _ => abs_nonneg _) (mem_univ j)
+      have h2 := (dlsElim_diagDom hA k).2 i
+      have h3 := hA i
+      rw [sum_erase_eq_sub (mem_univ i)] at h3
+      linarith [hMA i i]
+
 /-- The tridiagonal matrix with the subdiagonal `a`, the diagonal `b` and the superdiagonal
 `c`: its row `i` is `a_i x_{i-1} + b_i x_i + c_i x_{i+1}`. The indices start at `0`. -/
 def dlsTridiagMatrix (n : ℕ) (a b c : ℕ → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -400,7 +510,9 @@ theorem dls_sum_fin_ite (n a : ℕ) (f : ℕ → ℝ) :
 
 /-- The Thomas algorithm (`prop:dls-thomas`): if the pivots `u_i` are not zero, the vector `x`
 of the back sweep `x_{n-1} = y_{n-1} / u_{n-1}`, `x_i = (y_i - c_i x_{i+1}) / u_i` solves the
-tridiagonal system `A x = d`. -/
+tridiagonal system `A x = d`.
+
+Partial: The count of `8n - 7` flops is left out. -/
 @[book "prop:dls-thomas"]
 theorem dls_thomas {n : ℕ} {a b c d x : ℕ → ℝ} (hu : ∀ i < n, dlsThomasU a b c i ≠ 0)
     (hlast : x (n - 1) = dlsThomasY a b c d (n - 1) / dlsThomasU a b c (n - 1))
