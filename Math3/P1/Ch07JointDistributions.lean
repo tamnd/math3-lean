@@ -1008,7 +1008,10 @@ for `1 ≤ k < n`, any function of `(X_1, ..., X_k)` is independent of any funct
 `(X_{k+1}, ..., X_n)`.
 
 In Lean: the two blocks are any two disjoint sets `S` and `T` of indices, the variables need not
-be discrete, and the functions `G` and `H` of the blocks are measurable. -/
+be discrete, and the functions `G` and `H` of the blocks are measurable.
+
+Partial: For discrete variables the book allows any functions of the two blocks, and here the
+functions must be measurable. -/
 @[book "prop:jd-functions-independent"]
 theorem jd_functions_independent_blocks {ι : Type*} [Fintype ι] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ι → Ω → ℝ} (h : JdIndependent P X)

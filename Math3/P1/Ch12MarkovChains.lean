@@ -1875,91 +1875,98 @@ end Stationary
 
 section TotalVariation
 
-variable {S : Type*} [Fintype S]
+variable {S : Type*}
 
 /-- **Definition (Total variation distance).** The total variation distance between two laws
-`μ` and `ν` on `S` is `d_TV(μ, ν) = max_{B ⊆ S} |μ(B) - ν(B)|`.
+`μ` and `ν` on `S` is `d_TV(μ, ν) = max_{B ⊆ S} |μ(B) - ν(B)|`. For `S` infinite the maximum is a
+supremum, but the next proposition shows that it is attained.
 
-In Lean: the state space is finite, the laws are real functions on the states, and the maximum
-runs over the finite sets `B` of states. -/
+In Lean: the laws are real functions on the states, the mass `μ(B)` is the sum
+`∑' i, B.indicator μ i`, and the maximum is the supremum over all sets `B` of states. The formula
+`mc_tv_formula` shows that the supremum is attained for laws with the total mass 1. -/
 @[book "def:total-variation"]
 noncomputable def mcTV (μ ν : S → ℝ) : ℝ :=
-  (Finset.univ : Finset (Finset S)).sup' Finset.univ_nonempty
-    fun B => |∑ i ∈ B, μ i - ∑ i ∈ B, ν i|
+  ⨆ B : Set S, |∑' i, B.indicator μ i - ∑' i, B.indicator ν i|
 
-theorem le_mcTV (μ ν : S → ℝ) (B : Finset S) : |∑ i ∈ B, μ i - ∑ i ∈ B, ν i| ≤ mcTV μ ν :=
-  Finset.le_sup' (fun B : Finset S => |∑ i ∈ B, μ i - ∑ i ∈ B, ν i|) (Finset.mem_univ B)
+/-- The sum over `B` of a summable `d` is at most the sum over the states where `d` is
+positive. -/
+theorem mc_tsum_indicator_le {d : S → ℝ} (hd : Summable d) (B : Set S) :
+    ∑' i, B.indicator d i ≤ ∑' i, {i | 0 < d i}.indicator d i := by
+  refine hasSum_le (fun i => ?_) (hd.indicator B).hasSum (hd.indicator _).hasSum
+  by_cases hB : i ∈ B <;> by_cases hP : i ∈ {i | 0 < d i} <;>
+    simp only [Set.indicator_of_mem, Set.indicator_of_notMem, hB, hP, le_refl,
+      not_false_eq_true]
+  · exact not_lt.1 hP
+  · exact le_of_lt hP
 
-theorem mcTV_le {μ ν : S → ℝ} {c : ℝ}
-    (h : ∀ B : Finset S, |∑ i ∈ B, μ i - ∑ i ∈ B, ν i| ≤ c) : mcTV μ ν ≤ c :=
-  Finset.sup'_le _ _ fun B _ => h B
-
-/-- A sum over a set `B` is at most the sum over the states where the summand is nonnegative. -/
-theorem mc_sum_le_filter (d : S → ℝ) (p : S → Prop) [DecidablePred p]
-    (hp : ∀ i, p i → 0 ≤ d i) (hnp : ∀ i, ¬ p i → d i ≤ 0) (B : Finset S) :
-    ∑ i ∈ B, d i ≤ ∑ i ∈ Finset.univ.filter p, d i := by
-  rw [← Finset.sum_filter_add_sum_filter_not B p]
-  have h1 : ∑ i ∈ B.filter p, d i ≤ ∑ i ∈ Finset.univ.filter p, d i :=
-    Finset.sum_le_sum_of_subset_of_nonneg
-      (Finset.filter_subset_filter p (Finset.subset_univ B))
-      fun i hi _ => hp i (Finset.mem_filter.1 hi).2
-  have h2 : ∑ i ∈ B.filter (fun i => ¬ p i), d i ≤ 0 :=
-    Finset.sum_nonpos fun i hi => hnp i (Finset.mem_filter.1 hi).2
+/-- For a summable `d` with sum `0`, the sum over `B` is minus the sum over `Bᶜ`. -/
+theorem mc_tsum_indicator_compl {d : S → ℝ} (hd : Summable d) (h0 : ∑' i, d i = 0)
+    (B : Set S) : ∑' i, B.indicator d i = - ∑' i, Bᶜ.indicator d i := by
+  have h := ((hd.indicator B).hasSum.add (hd.indicator Bᶜ).hasSum)
+  simp only [Set.indicator_self_add_compl_apply] at h
+  have := h.unique hd.hasSum
   linarith
 
 /-- **Proposition (A formula for the distance).** Let `B* = {i : μ(i) > ν(i)}`. Then
 `d_TV(μ, ν) = μ(B*) - ν(B*) = (1/2) ∑_{i ∈ S} |μ(i) - ν(i)|`.
 
-In Lean: `μ` and `ν` are real functions on a finite set of states with the total mass 1. -/
+In Lean: `μ` and `ν` are summable real functions on the states with the total mass 1, and the
+masses are sums over the indicators. -/
 @[book "prop:markov-tv-formula"]
-theorem mc_tv_formula (μ ν : S → ℝ) (hμ : ∑ i, μ i = 1) (hν : ∑ i, ν i = 1) :
-    mcTV μ ν = ∑ i ∈ Finset.univ.filter (fun i => ν i < μ i), μ i -
-        ∑ i ∈ Finset.univ.filter (fun i => ν i < μ i), ν i ∧
-      mcTV μ ν = 1 / 2 * ∑ i, |μ i - ν i| := by
-  classical
-  have hd : ∀ B : Finset S, ∑ i ∈ B, μ i - ∑ i ∈ B, ν i = ∑ i ∈ B, (μ i - ν i) := fun B =>
-    (Finset.sum_sub_distrib _ _).symm
-  have hp : ∀ i, ν i < μ i → 0 ≤ μ i - ν i := fun i h => by linarith
-  have hnp : ∀ i, ¬ ν i < μ i → μ i - ν i ≤ 0 := fun i h => by linarith [not_lt.1 h]
-  have hsum0 : ∑ i, (μ i - ν i) = 0 := by rw [Finset.sum_sub_distrib, hμ, hν, sub_self]
-  have hcompl : ∀ B : Finset S, ∑ i ∈ B, (μ i - ν i) = - ∑ i ∈ Bᶜ, (μ i - ν i) := fun B => by
-    have := Finset.sum_add_sum_compl B (fun i => μ i - ν i)
-    linarith
-  have hmain : mcTV μ ν = ∑ i ∈ Finset.univ.filter (fun i => ν i < μ i), (μ i - ν i) := by
-    apply le_antisymm
-    · apply mcTV_le
-      intro B
-      rw [hd, abs_le]
-      constructor
-      · rw [hcompl B]
-        have := mc_sum_le_filter (fun i => μ i - ν i) (fun i => ν i < μ i) hp hnp Bᶜ
-        linarith
-      · exact mc_sum_le_filter (fun i => μ i - ν i) (fun i => ν i < μ i) hp hnp B
-    · have := le_mcTV μ ν (Finset.univ.filter (fun i => ν i < μ i))
-      rw [hd] at this
-      exact (le_abs_self _).trans this
-  refine ⟨by rw [hmain, hd], ?_⟩
-  have hsplit := Finset.sum_filter_add_sum_filter_not Finset.univ (fun i => ν i < μ i)
-    (fun i => μ i - ν i)
-  have habs := Finset.sum_filter_add_sum_filter_not Finset.univ (fun i => ν i < μ i)
-    (fun i => |μ i - ν i|)
-  have h1 : ∑ i ∈ Finset.univ.filter (fun i => ν i < μ i), |μ i - ν i| =
-      ∑ i ∈ Finset.univ.filter (fun i => ν i < μ i), (μ i - ν i) :=
-    Finset.sum_congr rfl fun i hi => abs_of_nonneg (hp i (Finset.mem_filter.1 hi).2)
-  have h2 : ∑ i ∈ Finset.univ.filter (fun i => ¬ ν i < μ i), |μ i - ν i| =
-      - ∑ i ∈ Finset.univ.filter (fun i => ¬ ν i < μ i), (μ i - ν i) := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun i hi => abs_of_nonpos (hnp i (Finset.mem_filter.1 hi).2)
-  rw [hsum0] at hsplit
-  linarith
+theorem mc_tv_formula (μ ν : S → ℝ) (hμs : Summable μ) (hνs : Summable ν)
+    (hμ : ∑' i, μ i = 1) (hν : ∑' i, ν i = 1) :
+    mcTV μ ν = ∑' i, {i | ν i < μ i}.indicator μ i - ∑' i, {i | ν i < μ i}.indicator ν i ∧
+      mcTV μ ν = 1 / 2 * ∑' i, |μ i - ν i| := by
+  set d : S → ℝ := fun i => μ i - ν i with hd_def
+  have hds : Summable d := hμs.sub hνs
+  have hsub : ∀ B : Set S,
+      ∑' i, B.indicator μ i - ∑' i, B.indicator ν i = ∑' i, B.indicator d i := fun B => by
+    rw [← (hμs.indicator B).tsum_sub (hνs.indicator B)]
+    exact tsum_congr fun i => congrFun (Set.indicator_sub B μ ν).symm i
+  have hB : {i | ν i < μ i} = {i | 0 < d i} := by
+    ext i
+    simp [hd_def, sub_pos]
+  have h0 : ∑' i, d i = 0 := by rw [hμs.tsum_sub hνs, hμ, hν, sub_self]
+  have hbound : ∀ B : Set S,
+      |∑' i, B.indicator μ i - ∑' i, B.indicator ν i| ≤ ∑' i, {i | 0 < d i}.indicator d i :=
+    fun B => by
+      rw [hsub, abs_le]
+      refine ⟨?_, mc_tsum_indicator_le hds B⟩
+      rw [mc_tsum_indicator_compl hds h0 B]
+      linarith [mc_tsum_indicator_le hds Bᶜ]
+  have hmain : mcTV μ ν = ∑' i, {i | 0 < d i}.indicator d i := by
+    refine le_antisymm (ciSup_le hbound) ?_
+    refine le_trans ?_ (le_ciSup ⟨_, Set.forall_mem_range.2 hbound⟩ {i | 0 < d i})
+    rw [hsub]
+    exact le_abs_self _
+  refine ⟨by rw [hmain, hB, hsub], ?_⟩
+  have habs : HasSum (fun i => |d i|)
+      (∑' i, {i | 0 < d i}.indicator d i - ∑' i, {i | 0 < d i}ᶜ.indicator d i) := by
+    convert (hds.indicator {i | 0 < d i}).hasSum.sub
+      (hds.indicator {i | 0 < d i}ᶜ).hasSum using 1
+    funext i
+    by_cases hP : i ∈ {i | 0 < d i}
+    · rw [Set.indicator_of_mem hP, Set.indicator_of_notMem (Set.notMem_compl_iff.2 hP),
+        sub_zero]
+      exact abs_of_pos hP
+    · rw [Set.indicator_of_notMem hP, Set.indicator_of_mem (Set.mem_compl hP), zero_sub]
+      exact abs_of_nonpos (not_lt.1 hP)
+  rw [habs.tsum_eq, hmain, mc_tsum_indicator_compl hds h0 {i | 0 < d i}]
+  ring
 
-variable [MeasurableSpace S] [MeasurableSingletonClass S]
+/-- The formula on a finite set of states, with finite sums. -/
+theorem mc_tv_formula_fintype [Fintype S] (μ ν : S → ℝ) (hμ : ∑ i, μ i = 1)
+    (hν : ∑ i, ν i = 1) : mcTV μ ν = 1 / 2 * ∑ i, |μ i - ν i| := by
+  rw [(mc_tv_formula μ ν (.of_finite) (.of_finite) (by rwa [tsum_fintype])
+    (by rwa [tsum_fintype])).2, tsum_fintype]
+
+variable [MeasurableSpace S] [MeasurableSingletonClass S] [Countable S]
 
 /-- **Definition (Coupling).** A coupling of two laws `μ` and `ν` on `S` is a pair `(X, Y)` of
 random variables on one probability space, with `X ∼ μ` and `Y ∼ ν`.
 
-In Lean: `P` is a probability measure on `Ω`, and the laws are real functions on a finite set of
-states. -/
+In Lean: `P` is a probability measure on `Ω`, and the laws are real functions on a countable set
+of states. -/
 @[book "def:coupling"]
 structure McCoupling {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X Y : Ω → S)
     (μ ν : S → ℝ) : Prop where
@@ -1969,31 +1976,33 @@ structure McCoupling {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X Y : �
   law_fst : ∀ i, P.real (X ⁻¹' {i}) = μ i
   law_snd : ∀ i, P.real (Y ⁻¹' {i}) = ν i
 
-omit [Fintype S] in
+/-- The mass of a set `B` under the law of a random variable `X`. -/
+theorem mc_tsum_indicator_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsFiniteMeasure P] {X : Ω → S} (hX : Measurable X) {μ : S → ℝ}
+    (hlaw : ∀ i, P.real (X ⁻¹' {i}) = μ i) (B : Set S) :
+    ∑' i, B.indicator μ i = P.real (X ⁻¹' B) := by
+  rw [← tsum_subtype, measureReal_def, ← tsum_measure_preimage_singleton B.to_countable
+    (fun y _ => hX (measurableSet_singleton y)),
+    ENNReal.tsum_toReal_eq (fun _ => measure_ne_top _ _)]
+  exact tsum_congr fun i => (hlaw i).symm
+
 /-- One half of the coupling inequality: `μ(B) - ν(B) ≤ P(X ≠ Y)`. -/
-theorem McCoupling.sum_sub_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X Y : Ω → S}
-    {μ ν : S → ℝ} (h : McCoupling P X Y μ ν) (B : Finset S) :
-    ∑ i ∈ B, μ i - ∑ i ∈ B, ν i ≤ P.real {ω | X ω ≠ Y ω} := by
+theorem McCoupling.tsum_sub_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X Y : Ω → S}
+    {μ ν : S → ℝ} (h : McCoupling P X Y μ ν) (B : Set S) :
+    ∑' i, B.indicator μ i - ∑' i, B.indicator ν i ≤ P.real {ω | X ω ≠ Y ω} := by
   have := h.prob
-  have hX : ∑ i ∈ B, μ i = P.real (X ⁻¹' (B : Set S)) := by
-    rw [← sum_measureReal_preimage_singleton B
-      (fun y _ => h.measurable_fst (measurableSet_singleton y))]
-    exact Finset.sum_congr rfl fun i _ => (h.law_fst i).symm
-  have hY : ∑ i ∈ B, ν i = P.real (Y ⁻¹' (B : Set S)) := by
-    rw [← sum_measureReal_preimage_singleton B
-      (fun y _ => h.measurable_snd (measurableSet_singleton y))]
-    exact Finset.sum_congr rfl fun i _ => (h.law_snd i).symm
-  have hsub : X ⁻¹' (B : Set S) ⊆ {ω | X ω ≠ Y ω} ∪ Y ⁻¹' (B : Set S) := by
+  rw [mc_tsum_indicator_law h.measurable_fst h.law_fst,
+    mc_tsum_indicator_law h.measurable_snd h.law_snd]
+  have hsub : X ⁻¹' B ⊆ {ω | X ω ≠ Y ω} ∪ Y ⁻¹' B := by
     intro ω hω
     by_cases hxy : X ω = Y ω
     · right
-      change Y ω ∈ (B : Set S)
+      change Y ω ∈ B
       rw [← hxy]
       exact hω
     · left
       exact hxy
   have := (measureReal_mono (μ := P) hsub (measure_ne_top P _)).trans (measureReal_union_le _ _)
-  rw [hX, hY]
   linarith
 
 /-- **Lemma (Coupling inequality).** If `(X, Y)` is a coupling of `μ` and `ν`, then
@@ -2001,13 +2010,12 @@ theorem McCoupling.sum_sub_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 @[book "lem:coupling-inequality"]
 theorem mc_coupling_inequality {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X Y : Ω → S}
     {μ ν : S → ℝ} (h : McCoupling P X Y μ ν) : mcTV μ ν ≤ P.real {ω | X ω ≠ Y ω} := by
-  apply mcTV_le
-  intro B
+  refine ciSup_le fun B => ?_
   rw [abs_le]
   have h' : McCoupling P Y X ν μ :=
     ⟨h.prob, h.measurable_snd, h.measurable_fst, h.law_snd, h.law_fst⟩
-  have h1 := h.sum_sub_le B
-  have h2 := h'.sum_sub_le B
+  have h1 := h.tsum_sub_le B
+  have h2 := h'.tsum_sub_le B
   have hc : {ω | Y ω ≠ X ω} = {ω | X ω ≠ Y ω} := by
     ext ω
     exact ne_comm
@@ -2120,15 +2128,13 @@ noncomputable def mcRuinTime (p q : ℝ) (N i : ℕ) : ℝ :=
   if p = 1 / 2 then (i : ℝ) * (N - i)
   else (i : ℝ) / (q - p) - N / (q - p) * ((1 - (q / p) ^ i) / (1 - (q / p) ^ N))
 
-/-- **Proposition (Gambler's ruin).** Let `ρ = q / p`. For `0 ≤ i ≤ N`, the ruin probability is
-`r_i = (ρ^i - ρ^N) / (1 - ρ^N)` for `p ≠ 1/2` and `r_i = 1 - i/N` for `p = 1/2`, and the mean
-length of the game is `k_i = i / (q - p) - N / (q - p) · (1 - ρ^i) / (1 - ρ^N)` for `p ≠ 1/2`
-and `k_i = i (N - i)` for `p = 1/2`.
+/-- The formulas of the gambler's ruin satisfy the first step equations: `r_0 = 1`, `r_N = 0`,
+`r_i = p r_{i+1} + q r_{i-1}`, and `k_0 = k_N = 0`, `k_i = 1 + p k_{i+1} + q k_{i-1}` for
+`0 < i < N`, with `r_i` given by `mcRuin` and `k_i` by `mcRuinTime`.
 
-In Lean: the formulas `mcRuin` and `mcRuinTime` satisfy the first step equations of the proof,
-`r_0 = 1`, `r_N = 0`, `r_i = p r_{i+1} + q r_{i-1}`, and `k_0 = k_N = 0`,
-`k_i = 1 + p k_{i+1} + q k_{i-1}` for `0 < i < N`. -/
-@[book "prop:gamblers-ruin"]
+This is not the statement of `prop:gamblers-ruin`: the chain of the game is not built here, so
+the theorem does not show that the formulas are the ruin probability and the mean length of the
+game. -/
 theorem mc_gamblers_ruin {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p + q = 1) {N : ℕ}
     (hN : 1 ≤ N) :
     (mcRuin p q N 0 = 1 ∧ mcRuin p q N N = 0 ∧ ∀ i, i + 2 ≤ N →
@@ -2477,7 +2483,7 @@ theorem mc_convergence (hT : McTransition T) (hirr : McIrreducible T) (hap : McA
       have h := hπ.1
       rw [tsum_fintype] at h
       rw [← ENNReal.toReal_sum (fun i _ => hπfin i), h, ENNReal.toReal_one]
-    rw [(mc_tv_formula _ _ (mc_law_sum hT hμ n) hπ1).2]
+    rw [mc_tv_formula_fintype _ _ (mc_law_sum hT hμ n) hπ1]
     have := hb μ hμ n
     linarith
   · rw [← ENNReal.tendsto_toReal_iff (fun n => mcPow_ne_top hT n i j) (hπfin j)]
