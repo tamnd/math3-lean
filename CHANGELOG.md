@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Changed
+
+- S23: the ties of twelve labels move to new theorems with the full statement of the book, and the old theorems stay without a tie: `prop:coord-segment` to `Math3.S23.coord_segment_line`, `prop:line-two-points` to `line_two_points_segment`, `prop:line-normal-equation` to `line_normal_equation_iff`, `thm:lines-meet-plane` to `two_lines_plane`, `prop:space-plane-equation` to `space_plane_equation_iff`, `thm:plane-triangle` to `plane_triangle_eq`, `prop:polar-rotate-about` to `polar_rotate_about_unique`, `thm:moivre-formula` to `moivre_formula_zpow`, `thm:uni-roots-of-unity` to `uni_roots_of_unity_polygon`, `thm:uni-nth-roots` to `uni_nth_roots_polygon`, `prop:uni-power-sums` to `uni_power_sums_int` and `thm:fta-factor` to `fta_factor_quotient`.
+
 ## v0.2.30 (2026-12-25)
 
 ### Added

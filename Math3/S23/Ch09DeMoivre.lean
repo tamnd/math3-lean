@@ -22,7 +22,6 @@ open scoped Real
 
 /-- `(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)` for every whole
 number `n`. -/
-@[book "thm:moivre-formula"]
 theorem moivre_formula (r θ : ℝ) (n : ℕ) :
     (r * (cos θ + sin θ * I)) ^ n = r ^ n * (cos (n * θ) + sin (n * θ) * I) := by
   rw [mul_pow, cos_add_sin_mul_I_pow]
@@ -31,6 +30,17 @@ theorem moivre_formula (r θ : ℝ) (n : ℕ) :
 theorem moivre_formula_int (θ : ℝ) (n : ℤ) :
     (cos θ + sin θ * I) ^ n = cos (n * θ) + sin (n * θ) * I := by
   rw [← exp_mul_I, ← exp_mul_I, ← exp_int_mul, mul_assoc]
+
+/-- **Theorem (De Moivre's formula).** Let `z = r(cos θ + i sin θ)` with `r > 0`. For every integer
+`n`, `zⁿ = rⁿ(cos nθ + i sin nθ)`. In particular, `(cos θ + i sin θ)ⁿ = cos nθ + i sin nθ`.
+
+In Lean: `n` is an integer, and `zⁿ` and `rⁿ` are integer powers. The formula holds for every
+real `r`, so the condition `r > 0` is left out. -/
+@[book "thm:moivre-formula"]
+theorem moivre_formula_zpow (r θ : ℝ) (n : ℤ) :
+    (r * (cos θ + sin θ * I)) ^ n = (r : ℂ) ^ n * (cos (n * θ) + sin (n * θ) * I) ∧
+      (cos θ + sin θ * I) ^ n = cos (n * θ) + sin (n * θ) * I :=
+  ⟨by rw [mul_zpow, moivre_formula_int], moivre_formula_int θ n⟩
 
 /-- `cos 3θ = 4 cos³ θ - 3 cos θ` and `sin 3θ = 3 sin θ - 4 sin³ θ`. -/
 @[book "prop:moivre-triple"]

@@ -95,9 +95,7 @@ theorem coord_length (v : R2) : ‖v‖ = √(v 0 ^ 2 + v 1 ^ 2) := by
 theorem coord_distance (A B : R2) : dist A B = √((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2) := by
   rw [dist_comm, dist_eq_norm, coord_length]; rfl
 
-/-- For `A ≠ B` the points `(1 - t) a + t b` make up the line `AB`,
-the segment for `0 ≤ t ≤ 1`, and then `AP = t AB`. -/
-@[book "prop:coord-segment"]
+/-- For `t ≥ 0` the point `P = (1 - t) a + t b` has `AP = t AB`. -/
 theorem coord_segment (A B : R2) (t : ℝ) (ht0 : 0 ≤ t) :
     dist A ((1 - t) • A + t • B) = t * dist A B := by
   rw [dist_eq_norm, dist_eq_norm,
@@ -113,6 +111,39 @@ theorem coord_segment_eq (A B : R2) :
   constructor
   · rintro ⟨t, ⟨h0, h1⟩, rfl⟩; exact ⟨t, h0, h1, rfl⟩
   · rintro ⟨t, h0, h1, rfl⟩; exact ⟨t, ⟨h0, h1⟩, rfl⟩
+
+/-- **Proposition (Points of a segment).** Let `A ≠ B` be points with position vectors `a` and
+`b`. The points of the line `AB` are the points with position vectors `(1 - t) a + t b`, one for
+each number `t`. The point lies on the segment `AB` exactly when `0 ≤ t ≤ 1`, and then
+`AP = t · AB`.
+
+In Lean: the line `AB` is Mathlib's `line[ℝ, A, B]`, the affine span of `A` and `B`, and the
+segment is Mathlib's `segment ℝ A B`. "One for each number `t`" says that `t ↦ (1 - t) a + t b`
+is injective. -/
+@[book "prop:coord-segment"]
+theorem coord_segment_line {A B : R2} (hAB : A ≠ B) :
+    (line[ℝ, A, B] : Set R2) = {P | ∃ t : ℝ, P = (1 - t) • A + t • B} ∧
+      Function.Injective (fun t : ℝ => (1 - t) • A + t • B) ∧
+      (∀ t : ℝ, (1 - t) • A + t • B ∈ segment ℝ A B ↔ 0 ≤ t ∧ t ≤ 1) ∧
+      ∀ t : ℝ, 0 ≤ t → t ≤ 1 → dist A ((1 - t) • A + t • B) = t * dist A B := by
+  have hinj : Function.Injective (fun t : ℝ => (1 - t) • A + t • B) := by
+    intro t t' h
+    have h' : t • (B - A) = t' • (B - A) := by
+      simp only at h
+      linear_combination (norm := module) h
+    exact smul_left_injective ℝ (sub_ne_zero.mpr hAB.symm) h'
+  refine ⟨?_, hinj, fun t => ⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩,
+    fun t ht0 _ => coord_segment A B t ht0⟩
+  · ext P
+    simp only [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq,
+      AffineMap.lineMap_apply_module, Set.mem_ofPred_eq]
+    exact ⟨fun ⟨t, ht⟩ => ⟨t, ht.symm⟩, fun ⟨t, ht⟩ => ⟨t, ht.symm⟩⟩
+  · rw [coord_segment_eq] at h
+    obtain ⟨s, hs0, hs1, hs⟩ := h
+    have : t = s := hinj hs
+    exact ⟨this ▸ hs0, this ▸ hs1⟩
+  · rw [coord_segment_eq]
+    exact ⟨t, h0, h1, rfl⟩
 
 /-- The point that divides `AB` in the ratio `m : n` is
 `(n a + m b) / (m + n)`. -/
