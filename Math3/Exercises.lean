@@ -363,6 +363,19 @@ import Math3.Exercises.N7.Ch09CompactFredholm
 import Math3.Exercises.N7.Ch10CompactSpectralTheorem
 import Math3.Exercises.N7.Ch11BanachAlgebras
 import Math3.Exercises.N7.Ch12Distributions
+import Math3.Exercises.A7.Ch01PrimeSpectrum
+import Math3.Exercises.A7.Ch02Localization
+import Math3.Exercises.A7.Ch03NoetherianArtinian
+import Math3.Exercises.A7.Ch04PrimaryDecomposition
+import Math3.Exercises.A7.Ch05IntegralExtensions
+import Math3.Exercises.A7.Ch06Nullstellensatz
+import Math3.Exercises.A7.Ch07PrincipalIdealTheorem
+import Math3.Exercises.A7.Ch08Completion
+import Math3.Exercises.A7.Ch09HilbertSamuel
+import Math3.Exercises.A7.Ch10ValuationsDedekind
+import Math3.Exercises.A7.Ch11RegularLocalRings
+import Math3.Exercises.A7.Ch12Flatness
+import Math3.Exercises.A7.Ch13GroebnerBases
 
 /-!
 # Exercises
