@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.30 (2026-12-25)
+
 ### Added
 
 - The library `C4` (C4 Optimization), with its root `Math3.C4`, its entry in `volumes.json`, the lakefile, CI and the script roots.
