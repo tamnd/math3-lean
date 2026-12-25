@@ -11,6 +11,10 @@ import Math3.C4.Ch05LinearProgramming
 import Math3.C4.Ch06GradientDescent
 import Math3.C4.Ch07Acceleration
 import Math3.C4.Ch08NewtonQuasiNewton
+import Math3.C4.Ch09InteriorPoint
+import Math3.C4.Ch10ProximalMethods
+import Math3.C4.Ch11StochasticGradient
+import Math3.C4.Ch12Nonconvex
 
 /-!
 # C4 Optimization
