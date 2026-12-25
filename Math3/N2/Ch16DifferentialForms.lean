@@ -100,10 +100,13 @@ theorem dfD_apply {n k : ℕ} {ω : DfForm n k} {x : Fin n → ℝ} (h : Differe
     dfD ω x v = ∑ i, (-1) ^ i.val • fderiv ℝ (ω · (i.removeNth v)) x (v i) :=
   extDeriv_apply h v
 
-/-- `d ∘ d = 0`: let `ω` be a `k`-form of class `C^2` on `U`. Then `d(dω) = 0`. -/
+/-- `d ∘ d = 0`: let `ω` be a `k`-form of class `C^2` on `U`. Then `d(dω) = 0`.
+
+In Lean: `U` is an open set, and `d(dω)` is `0` at each point of `U`. -/
 @[book "thm:d-squared-zero"]
-theorem d_squared_zero {n k : ℕ} {ω : DfForm n k} (hω : ContDiff ℝ 2 ω) : dfD (dfD ω) = 0 :=
-  extDeriv_extDeriv hω (by simp)
+theorem d_squared_zero {n k : ℕ} {U : Set (Fin n → ℝ)} (hU : IsOpen U) {ω : DfForm n k}
+    (hω : ContDiffOn ℝ 2 ω U) : ∀ x ∈ U, dfD (dfD ω) x = 0 := fun x hx =>
+  extDeriv_extDeriv_apply (hω.contDiffAt (hU.mem_nhds hx)) (by simp)
 
 /-- Closed form: a `k`-form `ω` on `U` is a closed form if `dω = 0`. -/
 @[book "def:closed-form"]
@@ -121,7 +124,9 @@ def DfExact {n k : ℕ} (ω : DfForm n (k + 1)) : Prop :=
 /-- Each exact form is closed. -/
 theorem DfExact.closed {n k : ℕ} {ω : DfForm n (k + 1)} (h : DfExact ω) : DfClosed ω := by
   obtain ⟨η, hη, rfl⟩ := h
-  exact d_squared_zero (by simpa using contDiff_infty.1 hη 2)
+  funext x
+  exact d_squared_zero isOpen_univ (by simpa using (contDiff_infty.1 hη 2).contDiffOn) x
+    (mem_univ x)
 
 /-! ### The pullback -/
 
@@ -140,13 +145,17 @@ theorem dfPullback_apply {m n k : ℕ} (φ : (Fin m → ℝ) → Fin n → ℝ) 
   rfl
 
 /-- Pullback commutes with d: let `φ : U → V` be of class `C^2`, and let `ω` be a `k`-form of class
-`C^1` on `V`. Then `φ^*(dω) = d(φ^* ω)`. -/
+`C^1` on `V`. Then `φ^*(dω) = d(φ^* ω)`.
+
+In Lean: `U` and `V` are open sets, `φ` maps `U` into `V`, and the equality holds at each point
+of `U`. -/
 @[book "thm:pullback-commutes-d"]
-theorem pullback_commutes_d {m n k : ℕ} {φ : (Fin m → ℝ) → Fin n → ℝ} {ω : DfForm n k}
-    (hφ : ContDiff ℝ 2 φ) (hω : ContDiff ℝ 1 ω) :
-    dfPullback φ (dfD ω) = dfD (dfPullback φ ω) := by
-  funext x
-  exact (extDeriv_pullback (hω.differentiable one_ne_zero (φ x)) hφ.contDiffAt (by simp)).symm
+theorem pullback_commutes_d {m n k : ℕ} {U : Set (Fin m → ℝ)} {V : Set (Fin n → ℝ)}
+    (hU : IsOpen U) (hV : IsOpen V) {φ : (Fin m → ℝ) → Fin n → ℝ} {ω : DfForm n k}
+    (hφ : ContDiffOn ℝ 2 φ U) (hUV : MapsTo φ U V) (hω : ContDiffOn ℝ 1 ω V) :
+    ∀ x ∈ U, dfPullback φ (dfD ω) x = dfD (dfPullback φ ω) x := fun x hx =>
+  (extDeriv_pullback ((hω.differentiableOn one_ne_zero (φ x) (hUV hx)).differentiableAt
+    (hV.mem_nhds (hUV hx))) (hφ.contDiffAt (hU.mem_nhds hx)) (by simp)).symm
 
 /-! ### Cubes -/
 

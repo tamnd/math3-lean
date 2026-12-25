@@ -49,7 +49,9 @@ measurable. Then `A(D)` is Jordan measurable, and `v(A(D)) = |det A| v(D)`. If `
 continuous on `A(D)`, then `∫_{A(D)} f = |det A| ∫_D f ∘ A`.
 
 In Lean: the volume is the Lebesgue measure and `D` is a measurable set. The formula for the
-volume holds for each matrix `A`. The formula for the integral holds for each function `f`. -/
+volume holds for each matrix `A`. The formula for the integral holds for each function `f`.
+
+Partial: The claim that `A(D)` is Jordan measurable is left out. -/
 @[book "thm:linear-change-volume"]
 theorem linear_change_volume (A : Matrix (Fin n) (Fin n) ℝ) (D : Set (Fin n → ℝ)) :
     volume (Matrix.toLin' A '' D) = ENNReal.ofReal |A.det| * volume D ∧
@@ -106,7 +108,9 @@ Jordan measurable, and for each function `f` that is continuous on `Φ(D)`,
 `∫_{Φ(D)} f = ∫_D (f ∘ Φ) |det J_Φ|`.
 
 In Lean: `Φ(D)` is compact, and the formula holds for each function `f`. The proof uses
-`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul` of Mathlib. -/
+`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul` of Mathlib.
+
+Partial: The claim that `Φ(D)` is Jordan measurable is left out. -/
 @[book "thm:change-of-variables"]
 theorem change_of_variables {U V D : Set (Fin n → ℝ)} {Φ : (Fin n → ℝ) → Fin n → ℝ}
     (hΦ : CovDiffeo U V Φ) (hD : IsCompact D) (hDU : D ⊆ U) (f : (Fin n → ℝ) → ℝ) :
@@ -122,7 +126,9 @@ interior of `D` and that `det J_Φ ≠ 0` there. Then `Φ(D)` is Jordan measurab
 `thm:change-of-variables` holds for each `f` that is continuous on `Φ(D)`.
 
 In Lean: Jordan measurable is replaced by its consequence that the boundary of `D` has measure
-zero. The formula holds for each function `f`, and the condition `det J_Φ ≠ 0` is not needed. -/
+zero. The formula holds for each function `f`, and the condition `det J_Φ ≠ 0` is not needed.
+
+Partial: The claim that `Φ(D)` is Jordan measurable is left out. -/
 @[book "cor:cov-boundary"]
 theorem cov_boundary {U D : Set (Fin n → ℝ)} {Φ : (Fin n → ℝ) → Fin n → ℝ} (hU : IsOpen U)
     (hΦ : ContDiffOn ℝ 1 Φ U) (hDU : D ⊆ U) (hfr : volume (frontier D) = 0)
@@ -150,9 +156,9 @@ theorem cov_boundary {U D : Set (Fin n → ℝ)} {Φ : (Fin n → ℝ) → Fin n
 function `f` that is continuous on `E`,
 `∬_E f dA = ∫_α^β (∫_{g(θ)}^{h(θ)} f(r cos θ, r sin θ) r dr) dθ`.
 
-In Lean: the region `E` is the whole plane, which is the image of `r > 0`, `-π < θ < π` up to a set
-of measure zero. This is `integral_comp_polarCoord_symm` of Mathlib. -/
-@[book "thm:polar-integral"]
+In Lean: only the formula over the whole plane, which is the image of `r > 0`, `-π < θ < π` up to
+a set of measure zero. This is `integral_comp_polarCoord_symm` of Mathlib. A region `E` between two
+polar graphs `r = g(θ)` and `r = h(θ)` is not covered. -/
 theorem polar_integral (f : ℝ × ℝ → ℝ) :
     ∫ p in Ioi (0 : ℝ) ×ˢ Ioo (-π) π, p.1 * f (p.1 * cos p.2, p.1 * sin p.2) = ∫ x, f x := by
   rw [← integral_comp_polarCoord_symm f]

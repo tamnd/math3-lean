@@ -279,19 +279,33 @@ let `F(x) = ∫_B f(x, y) dy`. Then `F` is integrable on `A`, and
 `∫_{A × B} f = ∫_A F = ∫_A (∫_B f(x, y) dy) dx`. If `f` is continuous, the hypotheses hold, `F` is
 continuous, and the same holds with the roles of `x` and `y` exchanged.
 
-In Lean: the last statement, for a function `f` that is continuous on `A × B`. The first statement
-is `fubini_box_integrable`. The proof uses `MeasureTheory.setIntegral_prod` and
+In Lean: the last statement, for a function `f` that is continuous on `A × B`: `f` is integrable
+on `A × B`, each `y ↦ f(x, y)` is integrable on `B`, the two inner integrals are continuous, and
+the integral over `A × B` is equal to the two iterated integrals. The first statement is
+`fubini_box_integrable`. The proof uses `MeasureTheory.setIntegral_prod` and
 `MeasureTheory.integral_integral_swap` of Mathlib. -/
 @[book "thm:fubini-box"]
 theorem fubini_box {m k : ℕ} {a b : Fin m → ℝ} {c d : Fin k → ℝ}
     {f : (Fin m → ℝ) × (Fin k → ℝ) → ℝ} (hf : ContinuousOn f (Icc a b ×ˢ Icc c d)) :
-    ContinuousOn (fun x => ∫ y in Icc c d, f (x, y)) (Icc a b) ∧
+    IntegrableOn f (Icc a b ×ˢ Icc c d) (volume.prod volume) ∧
+      (∀ x ∈ Icc a b, IntegrableOn (fun y => f (x, y)) (Icc c d)) ∧
+      ContinuousOn (fun x => ∫ y in Icc c d, f (x, y)) (Icc a b) ∧
+      ContinuousOn (fun y => ∫ x in Icc a b, f (x, y)) (Icc c d) ∧
       ∫ z in Icc a b ×ˢ Icc c d, f z ∂(volume.prod volume) =
         ∫ x in Icc a b, ∫ y in Icc c d, f (x, y) ∧
       ∫ x in Icc a b, ∫ y in Icc c d, f (x, y) = ∫ y in Icc c d, ∫ x in Icc a b, f (x, y) := by
   have hi : IntegrableOn f (Icc a b ×ˢ Icc c d) (volume.prod volume) :=
     hf.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
-  refine ⟨fubini_box_continuousOn hf, setIntegral_prod f hi, ?_⟩
+  have hsw : ContinuousOn (fun q : (Fin k → ℝ) × (Fin m → ℝ) => f (q.2, q.1))
+      (Icc c d ×ˢ Icc a b) :=
+    hf.comp (f := fun q : (Fin k → ℝ) × (Fin m → ℝ) => (q.2, q.1)) (by fun_prop)
+      fun q hq => ⟨hq.2, hq.1⟩
+  have hx : ∀ x ∈ Icc a b, IntegrableOn (fun y => f (x, y)) (Icc c d) := fun x hx =>
+    ContinuousOn.integrableOn_compact isCompact_Icc
+      (hf.comp (f := fun y : Fin k → ℝ => (x, y)) (by fun_prop) fun y hy => ⟨hx, hy⟩)
+  have hy : ContinuousOn (fun y => ∫ x in Icc a b, f (x, y)) (Icc c d) :=
+    fubini_box_continuousOn (f := fun q : (Fin k → ℝ) × (Fin m → ℝ) => f (q.2, q.1)) hsw
+  refine ⟨hi, hx, fubini_box_continuousOn hf, hy, setIntegral_prod f hi, ?_⟩
   rw [IntegrableOn, ← Measure.prod_restrict] at hi
   exact integral_integral_swap hi
 

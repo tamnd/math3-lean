@@ -106,19 +106,21 @@ theorem jacobian_product {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ 
 `γ : I → U` be a differentiable curve with `f(γ(t)) = c` for all `t ∈ I`. Then
 `∇f(γ(t)) · γ'(t) = 0` for all `t ∈ I`.
 
-In Lean: `I` is an open set of `ℝ`, and `γ` has the derivative `v` at the point `t ∈ I`. -/
+In Lean: `I` is an interval with more than one point (a convex set of `ℝ` with an interior
+point), and `γ` has the derivative `v` within `I` at the point `t ∈ I`, so `t` can be an end of
+`I`. -/
 @[book "prop:chain-gradient-level-set"]
 theorem chain_gradient_level_set {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {γ : ℝ → EuclideanSpace ℝ (Fin n)} {I : Set ℝ} {c t : ℝ} {v : EuclideanSpace ℝ (Fin n)}
-    (hI : IsOpen I) (ht : t ∈ I) (hc : ∀ s ∈ I, f (γ s) = c)
-    (hf : DifferentiableAt ℝ f (γ t)) (hγ : HasDerivAt γ v t) :
+    (hI : Convex ℝ I) (hI' : (interior I).Nonempty) (ht : t ∈ I) (hc : ∀ s ∈ I, f (γ s) = c)
+    (hf : DifferentiableAt ℝ f (γ t)) (hγ : HasDerivWithinAt γ v I t) :
     ⟪totGradient f (γ t), v⟫_ℝ = 0 := by
-  have h1 : HasDerivAt (f ∘ γ) (fderiv ℝ f (γ t) v) t := hf.hasFDerivAt.comp_hasDerivAt t hγ
-  have h0 : HasDerivAt (f ∘ γ) 0 t :=
-    (hasDerivAt_const t c).congr_of_eventuallyEq
-      (Filter.eventually_of_mem (hI.mem_nhds ht) fun s hs => hc s hs)
+  have h1 : HasDerivWithinAt (f ∘ γ) (fderiv ℝ f (γ t) v) I t :=
+    hf.hasFDerivAt.comp_hasDerivWithinAt t hγ
+  have h0 : HasDerivWithinAt (f ∘ γ) 0 I t :=
+    (hasDerivWithinAt_const t I c).congr (fun s hs => hc s hs) (hc t ht)
   rw [← lineDeriv_eq_inner_totGradient hf, hf.lineDeriv_eq_fderiv]
-  exact h1.unique h0
+  exact (uniqueDiffOn_convex hI hI' t ht).eq_deriv _ h1 h0
 
 /-! ### The mean value theorem -/
 

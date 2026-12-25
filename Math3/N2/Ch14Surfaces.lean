@@ -383,7 +383,10 @@ Then `det Dφ` has the same sign at all points of `D̃`, and
 `∬_{D̃} F(r̃) · (r̃_s × r̃_t) dA = ± ∬_D F(r) · (r_u × r_v) dA`, with the sign `+` if `det Dφ > 0`
 and the sign `-` if `det Dφ < 0`.
 
-In Lean: the two formulas, with the sign of `det Dφ` given on all of `D̃`. -/
+In Lean: the two formulas, with the sign of `det Dφ` given on all of `D̃`.
+
+Partial: The claim that `det Dφ` has the same sign at all points of a path connected `D̃` is left
+out. The sign is a hypothesis. -/
 @[book "thm:flux-reparametrization"]
 theorem flux_reparametrization {D' : Set (ℝ × ℝ)} (hD' : MeasurableSet D')
     {φ : ℝ × ℝ → ℝ × ℝ} (hφ : ∀ p ∈ D', DifferentiableAt ℝ φ p) (hinj : InjOn φ D')
