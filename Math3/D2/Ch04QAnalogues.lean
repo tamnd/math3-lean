@@ -197,19 +197,54 @@ theorem q_to_one_book (n k : ℕ) :
 
 /-! ### Linear algebra over a finite field -/
 
+/-- The product `∏_{i<n} (q^n - q^i)` is `q^{C(n,2)} (q - 1)^n [n]_q!`. -/
+theorem gl_prod_formula (q : ℤ) (n : ℕ) :
+    ∏ i : Fin n, (q ^ n - q ^ (i : ℕ)) = q ^ n.choose 2 * (q - 1) ^ n * (qFactBook n).eval q := by
+  rw [Fin.prod_univ_eq_prod_range (fun i => q ^ n - q ^ i) n]
+  have h1 : ∀ i ∈ range n, q ^ n - q ^ i = q ^ i * ((q - 1) * ∑ j ∈ range (n - i), q ^ j) := by
+    intro i hi
+    have hin : i ≤ n := (mem_range.1 hi).le
+    rw [mul_comm (q - 1), geom_sum_mul, mul_sub, ← pow_add, Nat.add_sub_cancel' hin, mul_one]
+  have hE : (qFactBook n).eval q = ∏ i ∈ range n, ∑ j ∈ range (n - i), q ^ j := by
+    rw [qFactBook, eval_prod]
+    simp only [qIntBook, eval_finsetSum, eval_pow, eval_X]
+    refine (prod_range_reflect (fun i => ∑ j ∈ range (i + 1), q ^ j) n).symm.trans
+      (prod_congr rfl fun i hi => ?_)
+    have : n - 1 - i + 1 = n - i := by
+      have := mem_range.1 hi
+      omega
+    simp only [this]
+  rw [hE, prod_congr rfl h1, prod_mul_distrib, prod_mul_distrib, prod_const, card_range,
+    prod_pow_eq_pow_sum, sum_range_id, ← Nat.choose_two_right]
+  ring
+
+/-- The order of `GL_n(K)` for a finite field `K` with `q` elements is
+`q^{C(n,2)} (q - 1)^n [n]_q!`. -/
+theorem gl_card_formula {K : Type*} [Field K] [Fintype K] (n : ℕ) :
+    (Nat.card (GL (Fin n) K) : ℤ) =
+      (Fintype.card K : ℤ) ^ n.choose 2 * ((Fintype.card K : ℤ) - 1) ^ n *
+        (qFactBook n).eval (Fintype.card K : ℤ) := by
+  rw [Matrix.card_GL_field, Nat.cast_prod, ← gl_prod_formula]
+  refine prod_congr rfl fun i _ => ?_
+  rw [Nat.cast_sub (Nat.pow_le_pow_right Fintype.card_pos i.2.le), Nat.cast_pow, Nat.cast_pow]
+
 /-- Let `0 ≤ k ≤ n`. The number of the sequences of `k` linearly independent vectors of `F_p^n` is
 `(p^n - 1)(p^n - p) ⋯ (p^n - p^{k-1})`. For `k = n` this is the number of the invertible `n × n`
 matrices.
 
 In Lean: from `card_linearIndependent` and `Matrix.card_GL_field`, for a finite field `K` with
-`q` elements in the place of `F_p`, and a vector space `V` of dimension `n` over `K`. -/
+`q` elements in the place of `F_p`, and a vector space `V` of dimension `n` over `K`. The last part
+is `|GL_n(K)| = q^{C(n,2)} (q - 1)^n [n]_q!`, with `[n]_q!` the polynomial `qFactBook n` at `q`. -/
 @[book "thm:qan-gl-order"]
 theorem gl_order_book {K V : Type*} [Field K] [Fintype K] [AddCommGroup V] [Module K V] [Finite V]
     {k : ℕ} (hk : k ≤ Module.finrank K V) (n : ℕ) :
     Nat.card {s : Fin k → V // LinearIndependent K s} =
         ∏ i : Fin k, (Fintype.card K ^ Module.finrank K V - Fintype.card K ^ (i : ℕ)) ∧
-      Nat.card (GL (Fin n) K) = ∏ i : Fin n, (Fintype.card K ^ n - Fintype.card K ^ (i : ℕ)) := by
-  constructor
+      Nat.card (GL (Fin n) K) = ∏ i : Fin n, (Fintype.card K ^ n - Fintype.card K ^ (i : ℕ)) ∧
+      (Nat.card (GL (Fin n) K) : ℤ) =
+        (Fintype.card K : ℤ) ^ n.choose 2 * ((Fintype.card K : ℤ) - 1) ^ n *
+          (qFactBook n).eval (Fintype.card K : ℤ) := by
+  refine ⟨?_, ?_, gl_card_formula n⟩
   · rw [card_linearIndependent hk]
   · rw [Matrix.card_GL_field]
 

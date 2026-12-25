@@ -11,6 +11,10 @@ import Mathlib.Combinatorics.SimpleGraph.Extremal.Turan
 import Mathlib.Combinatorics.SimpleGraph.Extremal.TuranDensity
 import Mathlib.Combinatorics.SimpleGraph.FiveWheelLike
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 import Mathlib.LinearAlgebra.Projectivization.Basic
 import Math3.D3.Ch07ListColoring
 
@@ -23,8 +27,7 @@ number of its edges `t_r(n)` and the Turán density are Mathlib's `SimpleGraph.e
 no `K_{r+1}` is `G.CliqueFree (r + 1)`.
 
 These statements are not stated here: the part of Mantel's theorem `thm:tur-mantel` on the
-extremal graph, `prop:tur-triangle-count`, the formula for `t_r(n)` and the last part of
-`prop:tur-edge-count`, the Motzkin-Straus theorem `thm:tur-motzkin-straus`, the
+extremal graph, `prop:tur-triangle-count`, the Motzkin-Straus theorem `thm:tur-motzkin-straus`, the
 Kővári-Sós-Turán bound `thm:tur-kst`, `thm:tur-polarity`, `thm:tur-c4`, the form of the
 Erdős-Stone theorem `thm:tur-erdos-stone` with an edge count (only the form with a minimum
 degree is stated) and the theorem of Erdős and Simonovits `thm:tur-erdos-simonovits`.
@@ -78,13 +81,85 @@ modulo `r`. -/
 abbrev turanGraphBook (n r : ℕ) : SimpleGraph (Fin n) :=
   turanGraph n r
 
-/-- `T_r(n)` has no `K_{r+1}`, and `t_r(n) ≤ (1 - 1/r) n²/2`.
+/-- For `s ≤ r` the Turán graph `T_r(s)` is complete, so `t_r(s) = C(s, 2)`. -/
+theorem turanNumber_of_le {s r : ℕ} (hs : s ≤ r) : turanNumber s r = s.choose 2 := by
+  have := card_edgeFinset_top_eq_card_choose_two (V := Fin s)
+  rw [Fintype.card_fin] at this
+  convert this
+  rw [turanGraph_eq_top]
+  exact .inr hs
 
-In Lean: the bound is `2 r t_r(n) ≤ (r - 1) n²`. -/
+/-- The additive form of the formula for `t_r(n)`, with `n = m r + s` and `s < r`. -/
+theorem turanNumber_add_form {r : ℕ} (hr : 0 < r) (m s : ℕ) (hs : s < r) :
+    turanNumber (m * r + s) r + s * (m + 1).choose 2 + (r - s) * m.choose 2 =
+      (m * r + s).choose 2 := by
+  induction m with
+  | zero => simp [turanNumber_of_le hs.le, Nat.choose_eq_zero_of_lt]
+  | succ m ih =>
+    have hN : (m + 1) * r + s = (m * r + s) + r := by ring
+    rw [hN, turanNumber_add]
+    have ih' := congrArg (Nat.cast : ℕ → ℚ) ih
+    push_cast [Nat.cast_sub hs.le, Nat.cast_choose_two] at ih'
+    apply Nat.cast_injective (R := ℚ)
+    push_cast [Nat.cast_sub hs.le, Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hr.ne'),
+      Nat.cast_choose_two]
+    linear_combination ih'
+
+/-- The book form of the formula, with `q = n / r` and `s = n % r`. -/
+theorem turanNumber_formula {n r : ℕ} (hr : 0 < r) :
+    turanNumber n r = n.choose 2 - (n % r) * (n / r + 1).choose 2 -
+      (r - n % r) * (n / r).choose 2 := by
+  have h := turanNumber_add_form hr (n / r) (n % r) (Nat.mod_lt n hr)
+  rw [mul_comm (n / r) r, Nat.div_add_mod] at h
+  rw [Nat.sub_sub]
+  exact Nat.eq_sub_of_add_eq (by rw [← add_assoc]; exact h)
+
+/-- Equality in the bound when `r` divides `n`. -/
+theorem mul_turanNumber_eq_of_dvd {n r : ℕ} (hr : 0 < r) (hd : r ∣ n) :
+    2 * r * turanNumber n r = (r - 1) * n ^ 2 := by
+  obtain ⟨q, rfl⟩ := hd
+  have h := turanNumber_add_form hr q 0 hr
+  simp only [add_zero, zero_mul, Nat.sub_zero] at h
+  rw [mul_comm q r] at h
+  have h' := congrArg (Nat.cast : ℕ → ℚ) h
+  push_cast [Nat.cast_choose_two] at h'
+  apply Nat.cast_injective (R := ℚ)
+  push_cast [Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hr.ne')]
+  linear_combination (2 * (r : ℚ)) * h'
+
+/-- Let `n = q r + s` with `0 ≤ s < r`.
+1. `T_r(n)` has no `K_{r+1}`.
+2. `t_r(n) = C(n, 2) - s C(q + 1, 2) - (r - s) C(q, 2)`, and `t_r(n) ≤ (1 - 1/r) n²/2`, with
+   equality when `r` divides `n`.
+
+In Lean: `q = n / r` and `s = n % r`, and the bound is `2 r t_r(n) ≤ (r - 1) n²`. Part 3 is
+`turanGraph_max_multipartite`. -/
 @[book "prop:tur-edge-count"]
 theorem turanGraph_edge_count {n r : ℕ} (hr : 0 < r) :
-    (turanGraph n r).CliqueFree (r + 1) ∧ 2 * r * turanNumber n r ≤ (r - 1) * n ^ 2 :=
-  ⟨turanGraph_cliqueFree hr, mul_turanNumber_le⟩
+    (turanGraph n r).CliqueFree (r + 1) ∧
+      (turanNumber n r = n.choose 2 - (n % r) * (n / r + 1).choose 2 -
+        (r - n % r) * (n / r).choose 2 ∧
+      2 * r * turanNumber n r ≤ (r - 1) * n ^ 2 ∧
+      (r ∣ n → 2 * r * turanNumber n r = (r - 1) * n ^ 2)) :=
+  ⟨turanGraph_cliqueFree hr, turanNumber_formula hr, mul_turanNumber_le,
+    mul_turanNumber_eq_of_dvd hr⟩
+
+/-- Part 3 of the Turán graph: among the complete `r`-partite graphs on `n` vertices, with empty
+parts allowed, `T_r(n)` has the most edges, and every other one has fewer.
+
+In Lean: a complete `r`-partite graph is given by a map `f : V → Fin r` to the parts, with `x`
+and `y` adjacent when `f x ≠ f y`. A graph with `t_r(n)` edges is isomorphic to `T_r(n)`. -/
+@[book "prop:tur-edge-count"]
+theorem turanGraph_max_multipartite [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    {r : ℕ} (hr : 0 < r) (f : V → Fin r) (hG : ∀ x y, G.Adj x y ↔ f x ≠ f y) :
+    #G.edgeFinset ≤ turanNumber (Fintype.card V) r ∧
+      (#G.edgeFinset = turanNumber (Fintype.card V) r →
+        Nonempty (G ≃g turanGraph (Fintype.card V) r)) := by
+  have hc : G.CliqueFree (r + 1) :=
+    Colorable.cliqueFree ⟨Coloring.mk f fun h => (hG _ _).1 h⟩ (Nat.lt_succ_self r)
+  exact ⟨hc.card_edgeFinset_le, fun he =>
+    (isTuranMaximal_iff_nonempty_iso_turanGraph hr).1
+      ⟨hc, fun _ _ h' => he ▸ h'.card_edgeFinset_le⟩⟩
 
 /-- Turán's theorem: a graph on `n` vertices with no `K_{r+1}` has at most `t_r(n)` edges. -/
 @[book "thm:tur-turan"]

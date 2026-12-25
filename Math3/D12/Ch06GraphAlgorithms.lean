@@ -382,7 +382,11 @@ negative cycles. Now add a new vertex `q` with an arc of weight 0 to each vertex
 
 In Lean: the walks of weight `d` for `w` are the walks of weight `d + h(u) - h(v)` for `w_h`,
 the two weights have the same negative cycles, and `w_h(u, v) ≥ 0` for each arc when
-`h(v) ≤ h(u) + w(u, v)`, the triangle inequality that `h(v) = δ(q, v)` satisfies. -/
+`h(v) ≤ h(u) + w(u, v)`, the triangle inequality that `h(v) = δ(q, v)` satisfies.
+
+Partial: The new vertex `q` and the weights `h(v) = δ(q, v)` are not built. The last claim is
+proved for each `h` with `h(v) ≤ h(u) + w(u, v)` on each arc, and the proof that `δ(q, ·)` is
+finite and has this property when `G` has no negative cycle is left out. -/
 @[book "prop:gra-johnson"]
 theorem gra_johnson (G : Digraph V) (w : V → V → ℝ) (h : V → ℝ) :
     (∀ u v d, GraWalkW G w u v d ↔
