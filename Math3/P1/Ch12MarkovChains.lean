@@ -2459,6 +2459,7 @@ theorem mc_law_tendsto [Finite S] (hT : McTransition T) (hirr : McIrreducible T)
       (fun j _ => abs_nonneg _) (Finset.mem_univ j)).trans (hb μ hμ n)
   · simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hα0 hα1).const_mul C
 
+omit [Fintype S] in
 /-- **Theorem (Convergence theorem).** Let `P` be the transition matrix of an irreducible
 aperiodic chain on a finite set `S`, with the stationary law `π`. There are constants `C` and
 `α < 1` with `d_TV(μ P^n, π) ≤ C α^n` for each initial law `μ` and each `n ≥ 0`. In particular,
@@ -2468,12 +2469,13 @@ In Lean: the laws `μ P^n` and `π` are compared as real functions on `S`. The p
 the differences by the positive power `P^{n₀}` of `prop:markov-positive-power` instead of a
 coupling. -/
 @[book "thm:markov-convergence"]
-theorem mc_convergence (hT : McTransition T) (hirr : McIrreducible T) (hap : McAperiodic T)
-    {π : S → ℝ≥0∞} (hπ : McStationary T π) :
+theorem mc_convergence [Finite S] (hT : McTransition T) (hirr : McIrreducible T)
+    (hap : McAperiodic T) {π : S → ℝ≥0∞} (hπ : McStationary T π) :
     (∃ C α : ℝ, 0 ≤ α ∧ α < 1 ∧ ∀ μ : S → ℝ≥0∞, ∑' i, μ i = 1 → ∀ n,
       mcTV (fun j => (∑' i, μ i * mcPow T n i j).toReal) (fun j => (π j).toReal) ≤
         C * α ^ n) ∧
     ∀ i j, Tendsto (fun n => mcPow T n i j) atTop (𝓝 (π j)) := by
+  have := Fintype.ofFinite S
   have hπfin : ∀ i, π i ≠ ∞ := fun i =>
     ne_top_of_le_ne_top ENNReal.one_ne_top ((le_tsum π i).trans_eq hπ.1)
   refine ⟨?_, fun i j => ?_⟩
