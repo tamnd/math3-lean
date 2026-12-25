@@ -143,12 +143,10 @@ equation with the coefficient `q + λ`. -/
 def IsBVPEigenvalueBook (p q : ℝ → ℝ) (B₁ B₂ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) (a b l : ℝ) : Prop :=
   ∃ y : ℝ → ℝ, (∃ t ∈ Icc a b, y t ≠ 0) ∧ IsBVPSolBook p (fun t => q t + l) 0 B₁ B₂ 0 0 a b y
 
-/-- On `[0, L]` with the Dirichlet conditions `y(0) = y(L) = 0`, the eigenvalues of `-y'' = λ y`
-are `λ_n = (nπ/L)^2` for `n ≥ 1`, with the eigenfunctions `sin(nπt/L)`.
+/-- On `[0, L]` with the Dirichlet conditions `y(0) = y(L) = 0`, each `λ_n = (nπ/L)^2` with
+`n ≥ 1` is an eigenvalue of `-y'' = λ y`, with the eigenfunction `sin(nπt/L)`.
 
-In Lean: each `λ_n` with `n ≥ 1` is an eigenvalue, with the eigenfunction `sin(nπt/L)`. The
-Dirichlet conditions are the coordinate forms `0` and `2` on `ℝ^4`. -/
-@[book "prop:bvp-dirichlet-eigen"]
+The Dirichlet conditions are the coordinate forms `0` and `2` on `ℝ^4`. -/
 theorem dirichlet_eigen_book {L : ℝ} (hL : 0 < L) {n : ℕ} (hn : 1 ≤ n) :
     IsBVPEigenvalueBook 0 0 (LinearMap.proj 0) (LinearMap.proj 2) 0 L ((n * π / L) ^ 2) := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn

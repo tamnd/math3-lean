@@ -38,15 +38,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The lemma of Gronwall -/
 
-/-- Let `u` be continuous on `[a, b]`, let `C ≥ 0`, `L > 0` and `ε ≥ 0`, and let
-`u(t) ≤ C + ∫_a^t (L u(s) + ε) ds` for all `t ∈ [a, b]`. Then
-`u(t) ≤ C e^{L(t - a)} + (ε/L)(e^{L(t - a)} - 1)` for all `t ∈ [a, b]`.
+/-- A function that is continuous on `[a, b]` agrees on `[a, b]` with a function that is
+continuous on `ℝ`. -/
+theorem exists_continuous_eqOn_Icc {u : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hu : ContinuousOn u (Icc a b)) : ∃ v : ℝ → ℝ, Continuous v ∧ EqOn v u (Icc a b) :=
+  ⟨fun s => u (projIcc a b hab s),
+    hu.comp_continuous (continuous_subtype_val.comp continuous_projIcc) fun s =>
+      (projIcc a b hab s).2,
+    fun s hs => by simp [projIcc_of_mem hab hs]⟩
 
-In Lean: `u` is continuous on `ℝ`, and the conditions `C ≥ 0` and `ε ≥ 0` are not needed. The
-right side `w(t) = C + ∫_a^t (L u + ε)` has the derivative `L u + ε ≤ L w + ε`, and
+/-- The affine Gronwall bound for a function `u` that is continuous on `ℝ`. The right side
+`w(t) = C + ∫_a^t (L u + ε)` has the derivative `L u + ε ≤ L w + ε`, and
 `le_gronwallBound_of_liminf_deriv_right_le` bounds `w`. -/
-@[book "cor:dep-gronwall-affine"]
-theorem gronwall_affine_book {u : ℝ → ℝ} {a b C L ε : ℝ} (hu : Continuous u) (hL : 0 < L)
+theorem gronwall_affine_of_continuous {u : ℝ → ℝ} {a b C L ε : ℝ} (hu : Continuous u)
+    (hL : 0 < L)
     (h : ∀ t ∈ Icc a b, u t ≤ C + ∫ s in a..t, (L * u s + ε)) :
     ∀ t ∈ Icc a b,
       u t ≤ C * Real.exp (L * (t - a)) + ε / L * (Real.exp (L * (t - a)) - 1) := by
@@ -68,14 +73,32 @@ theorem gronwall_affine_book {u : ℝ → ℝ} {a b C L ε : ℝ} (hu : Continuo
   rw [gronwallBound_of_K_ne_0 hL.ne'] at hk
   exact (h t ht).trans hk
 
-/-- Let `u` be differentiable on `[a, b]` with `u'(t) ≤ β(t) u(t)`, where `β` is continuous of
-any sign. Then `u(t) ≤ u(a) exp(∫_a^t β)` on `[a, b]`.
+/-- Let `u` be continuous on `[a, b]`, let `C ≥ 0`, `L > 0` and `ε ≥ 0`, and let
+`u(t) ≤ C + ∫_a^t (L u(s) + ε) ds` for all `t ∈ [a, b]`. Then
+`u(t) ≤ C e^{L(t - a)} + (ε/L)(e^{L(t - a)} - 1)` for all `t ∈ [a, b]`.
 
-In Lean: `u` is continuous on `[a, b]` and differentiable on `(a, b)`, and `β` is continuous on
-`ℝ`. The function `u(t) exp(-∫_a^t β)` has a derivative `≤ 0` on `(a, b)`, so it decreases on
-`[a, b]` by `antitoneOn_of_deriv_nonpos`. -/
-@[book "prop:dep-gronwall-differential"]
-theorem gronwall_differential_book {u u' β : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Icc a b))
+In Lean: the conditions `C ≥ 0` and `ε ≥ 0` are not needed. The proof extends `u` from `[a, b]`
+to a continuous function on `ℝ` and uses `gronwall_affine_of_continuous`. -/
+@[book "cor:dep-gronwall-affine"]
+theorem gronwall_affine_book {u : ℝ → ℝ} {a b C L ε : ℝ} (hu : ContinuousOn u (Icc a b))
+    (hL : 0 < L) (h : ∀ t ∈ Icc a b, u t ≤ C + ∫ s in a..t, (L * u s + ε)) :
+    ∀ t ∈ Icc a b,
+      u t ≤ C * Real.exp (L * (t - a)) + ε / L * (Real.exp (L * (t - a)) - 1) := by
+  intro t ht
+  obtain ⟨v, hvc, hvu⟩ := exists_continuous_eqOn_Icc (ht.1.trans ht.2) hu
+  have hint : ∀ t ∈ Icc a b, ∫ s in a..t, (L * v s + ε) = ∫ s in a..t, (L * u s + ε) :=
+    fun t ht => intervalIntegral.integral_congr fun s hs => by
+      rw [uIcc_of_le ht.1] at hs
+      simp only [hvu ⟨hs.1, hs.2.trans ht.2⟩]
+  have hk := gronwall_affine_of_continuous hvc hL
+    (fun t ht => by rw [hvu ht, hint t ht]; exact h t ht) t ht
+  rwa [hvu ht] at hk
+
+/-- The differential Gronwall bound for a function `β` that is continuous on `ℝ`. The function
+`u(t) exp(-∫_a^t β)` has a derivative `≤ 0` on `(a, b)`, so it decreases on `[a, b]` by
+`antitoneOn_of_deriv_nonpos`. -/
+theorem gronwall_differential_of_continuous {u u' β : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Icc a b))
     (hu' : ∀ t ∈ Ioo a b, HasDerivAt u (u' t) t) (hβ : Continuous β)
     (h : ∀ t ∈ Ioo a b, u' t ≤ β t * u t) :
     ∀ t ∈ Icc a b, u t ≤ u a * Real.exp (∫ s in a..t, β s) := by
@@ -107,6 +130,27 @@ theorem gronwall_differential_book {u u' β : ℝ → ℝ} {a b : ℝ} (hu : Con
   calc u t = u t * Real.exp (-∫ s in a..t, β s) * Real.exp (∫ s in a..t, β s) := by
         rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
     _ ≤ u a * Real.exp (∫ s in a..t, β s) := mul_le_mul_of_nonneg_right hg' he.le
+
+/-- Let `u` be differentiable on `[a, b]` with `u'(t) ≤ β(t) u(t)`, where `β` is continuous of
+any sign. Then `u(t) ≤ u(a) exp(∫_a^t β)` on `[a, b]`.
+
+In Lean: `u` is continuous on `[a, b]` and differentiable on `(a, b)`, and `β` is continuous on
+`[a, b]`. The proof extends `β` to a continuous function on `ℝ` and uses
+`gronwall_differential_of_continuous`. -/
+@[book "prop:dep-gronwall-differential"]
+theorem gronwall_differential_book {u u' β : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Icc a b))
+    (hu' : ∀ t ∈ Ioo a b, HasDerivAt u (u' t) t) (hβ : ContinuousOn β (Icc a b))
+    (h : ∀ t ∈ Ioo a b, u' t ≤ β t * u t) :
+    ∀ t ∈ Icc a b, u t ≤ u a * Real.exp (∫ s in a..t, β s) := by
+  intro t ht
+  obtain ⟨γ, hγc, hγβ⟩ := exists_continuous_eqOn_Icc (ht.1.trans ht.2) hβ
+  have hk := gronwall_differential_of_continuous hu hu' hγc
+    (fun s hs => by rw [hγβ (Ioo_subset_Icc_self hs)]; exact h s hs) t ht
+  have hI : ∫ s in a..t, γ s = ∫ s in a..t, β s :=
+    intervalIntegral.integral_congr fun s hs => by
+      rw [uIcc_of_le ht.1] at hs
+      exact hγβ ⟨hs.1, hs.2.trans ht.2⟩
+  rwa [hI] at hk
 
 /-! ### Continuous dependence -/
 
