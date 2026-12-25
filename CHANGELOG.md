@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.31 (2026-12-26)
+
 ### Added
 
 - The library `G5` (G5 Algebraic Topology), with its root `Math3.G5`, its entry in `volumes.json` and its place in the scripts and in the README.
@@ -56,7 +58,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - The ties of `thm:cfr-recurrence`, `thm:cfr-error`, `thm:sqs-gaussian-primes` and `prop:cheb-reciprocals` (T1), whose Lean statements give only the recurrences for `p_n` and `q_n`, the upper bound `1 / (q_n q_{n+1})` for the error, the rational primes that stay prime in `ℤ[i]` and the divergence of the sum of `1/p`. The Lean statements stay.
 - The ties of 45 labels of C8 which the book states for every manifold or every symplectic manifold, while Lean has the case of an open set of a vector space. The Lean statements stay, and #378 asks for the statements on manifolds. `def:lagm-energy-function`, `thm:lagm-energy`, `prop:lagm-second-order-field`, `prop:sosc-equilibria`, `thm:sosc-lagrange-dirichlet`, `prop:sosc-maximum-unstable`, `lem:symn-infinitesimal`, `prop:symn-energy`, `prop:symn-up-to-derivative`, `def:hmec-legendre-map`, `def:hmec-hyperregular`, `def:hmec-hamiltonian-function`, `thm:hmec-hamilton-equations`, `prop:hmec-natural-legendre`, `def:cano-cotangent-lift`, `prop:cano-cotangent-lift`, `prop:cano-momentum-map`, `prop:hjac-fronts`, `def:hmec-phase-space`, `prop:hmec-coordinates`, `thm:hmec-liouville`, `def:hmec-liouville-volume`, `def:cano-canonical-coordinates`, `def:cano-poisson-bracket`, `prop:cano-bracket-rules`, `prop:cano-bracket-fields`, `thm:cano-jacobi-identity`, `prop:cano-first-integral`, `thm:cano-poisson-theorem`, `def:larn-involution`, `def:larn-integrable`, `def:larn-regular-component`, `lem:larn-regular-component`, `prop:larn-lagrangian`, `prop:larn-commuting`, `thm:larn-liouville-arnold`, `def:larn-resonant`, `def:larn-action`, `prop:larn-action-well-defined`, `cor:larn-period`, `def:larn-action-angle`, `prop:larn-generating`, `def:cano-canonical-transformation`, `prop:cano-fields`, `thm:cano-characterization`.
-- The ties of N labels whose Lean statement does not have the main claim of the book. The Lean statements stay. N2: `thm:polar-integral`. N4: `prop:bvp-dirichlet-eigen`, `prop:lvar-euler-cauchy`, `prop:lvar-multiplier-stability`. N5: `thm:cint-goursat`, `thm:conf-holomorphic-conformal`.
+- The ties of six labels of G3 whose Lean statement proves only a step of the statement of the book: `thm:ccs-revolution`, `prop:ccs-net-area`, `thm:ccs-hyperbolic-geodesics`, `prop:lgb-hemisphere`, `thm:scv-any-parameter` and `prop:rsf-stereographic`. The Lean statements stay.
+- The ties of six labels of N2, N4 and N5 whose Lean statement does not have the main claim of the book. The Lean statements stay. N2: `thm:polar-integral`. N4: `prop:bvp-dirichlet-eigen`, `prop:lvar-euler-cauchy`, `prop:lvar-multiplier-stability`. N5: `thm:cint-goursat`, `thm:conf-holomorphic-conformal`.
 
 ## v0.2.30 (2026-12-25)
 
