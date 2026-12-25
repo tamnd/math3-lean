@@ -322,6 +322,38 @@ theorem growth_hierarchy (k : ℕ) {c : ℝ} (hc : 1 < c) :
   simp only [Function.comp, Real.logb, div_pow, one_mul, add_zero]
   ring
 
+/-- In the list `log₂ n, n, n log₂ n, n^2, n^3, 2^n, 3^n, n!, n^n` each function grows faster
+than the one before it: the quotient of each function by the next one tends to `0`. -/
+@[book "prop:growth-hierarchy"]
+theorem growth_hierarchy_list :
+    Tendsto (fun n : ℕ => Real.logb 2 n / n) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (n : ℝ) / (n * Real.logb 2 n)) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => n * Real.logb 2 n / (n : ℝ) ^ 2) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (n : ℝ) ^ 2 / (n : ℝ) ^ 3) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (n : ℝ) ^ 3 / 2 ^ n) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (2 : ℝ) ^ n / 3 ^ n) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (3 : ℝ) ^ n / n.factorial) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => (n.factorial : ℝ) / (n : ℝ) ^ n) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun n : ℕ => Real.logb 2 n / n) atTop (𝓝 0) := by
+    simpa using (growth_hierarchy 1 one_lt_two).2.2.2
+  have hpos : ∀ᶠ n : ℕ in atTop, (n : ℝ) ≠ 0 :=
+    (eventually_ge_atTop 1).mono fun n hn => by positivity
+  have hlog : Tendsto (fun n : ℕ => Real.logb 2 n) atTop atTop :=
+    (Real.tendsto_logb_atTop one_lt_two).comp tendsto_natCast_atTop_atTop
+  refine ⟨h1, ?_, ?_, ?_, (growth_hierarchy 3 one_lt_two).1, ?_,
+    (growth_hierarchy 0 (by norm_num : (1 : ℝ) < 3)).2.1, tendsto_factorial_div_pow_self_atTop⟩
+  · refine hlog.inv_tendsto_atTop.congr' (hpos.mono fun n hn => ?_)
+    simp only [Pi.inv_apply]
+    rw [div_mul_cancel_left₀ hn]
+  · refine h1.congr' (hpos.mono fun n hn => ?_)
+    rw [div_eq_div_iff hn (pow_ne_zero 2 hn)]
+    ring
+  · refine (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).congr' (hpos.mono fun n hn => ?_)
+    field_simp
+  · have h := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 2 / 3)
+      (by norm_num : (2 : ℝ) / 3 < 1)
+    exact h.congr fun n => div_pow 2 3 n
+
 /-- Harmonic numbers: `ln(n + 1) ≤ H_n ≤ 1 + ln n`. -/
 @[book "prop:harmonic-log"]
 theorem harmonic_log (n : ℕ) :

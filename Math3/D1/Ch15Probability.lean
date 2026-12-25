@@ -27,7 +27,8 @@ This module states and proves the results of Chapter 15 of the volume D1.
   the mean of a product of independent variables. The estimate of a probability by simulation as
   a program, with the proof that its mean is the probability.
 * The variance and its rules, Markov's and Chebyshev's inequalities.
-* The binomial distribution, means from tails, the birthday problem and the coupon collector.
+* The binomial distribution, means from tails, the birthday problem and the means of the stages
+  of the coupon collector.
 * The probabilistic method: the first moment principle, large cuts, and graphs with no large
   clique and no large independent set.
 
@@ -901,15 +902,14 @@ theorem dp_geometric_mean {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
   field_simp
   ring
 
-/-- Each box of a cereal holds one of `n` kinds of coupons, each kind with the probability
-`1 / n`, independently. The expected number `𝔼[T]` of boxes to collect all `n` kinds is
-`n H_n`, where `H_n = 1 + 1/2 + ⋯ + 1/n`.
+/-- The stage means of the coupon collector add up to `n H_n`, where
+`H_n = 1 + 1/2 + ⋯ + 1/n`.
 
-In Lean: stage `i`, for `i = 0, …, n - 1`, is a waiting time for a success with the
-probability `(n - i) / n`, with the mean `∑_{k ≥ 0} (k + 1) (1 - p)^k p` (`dp_geometric_mean`).
-The theorem says that the means of the `n` stages add up to `n H_n`, with Mathlib's
-`harmonic n`. The space of all infinite runs of boxes is not built here. -/
-@[book "prop:coupon-collector"]
+Stage `i`, for `i = 0, …, n - 1`, is a waiting time for a success with the probability
+`(n - i) / n`, with the mean `∑_{k ≥ 0} (k + 1) (1 - p)^k p` (`dp_geometric_mean`). The theorem
+says that the means of the `n` stages add up to `n H_n`, with Mathlib's `harmonic n`. This is not
+the statement `𝔼[T] = n H_n` of `prop:coupon-collector`: the space of all infinite runs of boxes
+and the random variable `T` are not built here. -/
 theorem dp_coupon_collector (n : ℕ) :
     ∑ i ∈ range n, ∑' k : ℕ, ((k : ℝ) + 1) *
         ((1 - ((n : ℝ) - i) / n) ^ k * (((n : ℝ) - i) / n)) = n * (harmonic n : ℝ) := by

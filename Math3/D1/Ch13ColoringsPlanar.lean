@@ -370,6 +370,30 @@ theorem col_welsh_powell (l : List V) (hl : l.Nodup) (i : ℕ) (hi : i < l.lengt
   rw [Nat.zero_add] at this
   exact this
 
+/-- Let the vertices be ordered so that `deg(v_1) ≥ deg(v_2) ≥ … ≥ deg(v_n)`. Then greedy in
+this order uses at most `max_i min(deg(v_i) + 1, i)` colors.
+
+In Lean: the maximum is given by a bound `m` on each `min(deg + 1, i + 1)`, with `l[i]` counted
+from `0`. Then greedy in the order `l` uses only the colors `1, …, m`, and `G` is `m`-colorable.
+This holds for every order without repeats that has all the vertices. -/
+@[book "prop:col-welsh-powell"]
+theorem col_welsh_powell_colorable (l : List V) (hl : l.Nodup) (hall : ∀ v, v ∈ l) (m : ℕ)
+    (hm : ∀ (i : ℕ) (hi : i < l.length), min (G.degree l[i] + 1) (i + 1) ≤ m) :
+    (∀ v, 1 ≤ colGreedy G l v ∧ colGreedy G l v ≤ m) ∧ G.Colorable m := by
+  obtain ⟨hne, hpos, -⟩ := col_greedy_bound G l hall
+  have hle : ∀ v, colGreedy G l v ≤ m := fun v => by
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 (hall v)
+    exact (col_welsh_powell G l hl i hi).trans (hm i hi)
+  refine ⟨fun v => ⟨(hpos v).1, hle v⟩, ⟨Coloring.mk (fun v => ⟨colGreedy G l v - 1, ?_⟩) ?_⟩⟩
+  · have := hle v; have := (hpos v).1; omega
+  · intro u w huw h
+    rw [Fin.mk.injEq] at h
+    have := hne u w huw
+    have := (hpos u).1
+    have := (hpos w).1
+    omega
+
+
 end Greedy
 
 /-! ### Two colors and odd cycles -/

@@ -10,6 +10,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.Partition.Finpartition
 import Math3.Core
 
@@ -80,6 +81,25 @@ theorem labelled_product_book (a b : ℕ → ℕ) :
   have hj : (j ! : ℚ) ≠ 0 := by positivity
   have hij : ((i + j)! : ℚ) ≠ 0 := by positivity
   field_simp
+
+/-- Let `𝒜` and `ℬ` be labelled classes, with `A k` the objects of `𝒜` on `[k]` and `B k` the
+objects of `ℬ` on `[k]`. The counting sequence of `𝒜 ⋆ ℬ` is
+`c_n = ∑_{k=0}^{n} C(n, k) a_k b_{n-k}`.
+
+In Lean: a labelled product of size `n` is given by the label set `S ⊆ [n]` of the first part,
+an object of `𝒜` on `S` and an object of `ℬ` on the complement of `S`. The objects on `S` and on
+its complement are given by objects on `[|S|]` and on `[n - |S|]`, through the order-preserving
+relabellings. -/
+@[book "thm:lbl-product"]
+theorem labelled_product_count (A B : ℕ → Type*) [∀ k, Fintype (A k)] [∀ k, Fintype (B k)]
+    (n : ℕ) :
+    Fintype.card (Σ S : Finset (Fin n), A S.card × B (n - S.card)) =
+      labelledProductBook (fun k => Fintype.card (A k)) (fun k => Fintype.card (B k)) n := by
+  rw [Fintype.card_sigma]
+  simp only [Fintype.card_prod]
+  rw [← powerset_univ,
+    sum_powerset_apply_card (f := fun k => Fintype.card (A k) * Fintype.card (B (n - k)))]
+  simp [labelledProductBook, mul_assoc]
 
 /-! ### Derangements and the Stirling numbers -/
 

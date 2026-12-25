@@ -173,7 +173,8 @@ def DstTree.rotateLeft : DstTree α → DstTree α
 /-- A rotation changes three links, in `O(1)` steps. It keeps the in-order sequence of the tree.
 So a rotation in a binary search tree gives a binary search tree with the same keys.
 
-In Lean: the steps are not counted. -/
+Partial: The count of three changed links and of `O(1)` steps is left out, since the Lean trees
+are values with no links. -/
 @[book "prop:dst-rotation"]
 theorem dst_rotation [LinearOrder α] (t : DstTree α) :
     t.rotateRight.inorder = t.inorder ∧ t.rotateLeft.inorder = t.inorder ∧
