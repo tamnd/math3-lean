@@ -4,6 +4,15 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- The library `G5` (G5 Algebraic Topology), with its root `Math3.G5`, its entry in `volumes.json` and its place in the scripts and in the README.
+- G5 Chapter 1 in `Math3.G5`: homotopies and homotopies relative to a set, the homotopy relation and composition, convex targets, null-homotopic maps, homotopy equivalences and contractible spaces, retractions and deformation retractions, the homotopy extension property, quotients and products, and finite spaces with beat points and minimal spaces, with 20 ties.
+- G5 Chapter 2 in `Math3.G5`: path homotopies, the laws of paths, loops and the fundamental group, the change of basepoint, induced maps, simply connected spaces, reparametrization, the unique lift, path and homotopy lifting for the circle, the degree of a loop, the fundamental group of the circle, no retraction of the disc and the fundamental theorem of algebra, with 18 ties.
+- G5 Chapter 3 in `Math3.G5`: free products, reduced words, the universal property of the free product and the amalgamated product, with 4 ties.
+- G5 Chapter 4 in `Math3.G5`: covering maps and lifts, the unique lift, homotopy and path lifting, the injective map of fundamental groups, the lifting criterion, deck transformations and normal coverings, covering space actions and the orbit space, semilocally simply connected spaces, and the Nielsen-Schreier theorem, with 14 ties.
+- The Lean exercises of G5 Chapters 1 to 4 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
+
 ### Changed
 
 - S23: the ties of twelve labels move to new theorems with the full statement of the book, and the old theorems stay without a tie: `prop:coord-segment` to `Math3.S23.coord_segment_line`, `prop:line-two-points` to `line_two_points_segment`, `prop:line-normal-equation` to `line_normal_equation_iff`, `thm:lines-meet-plane` to `two_lines_plane`, `prop:space-plane-equation` to `space_plane_equation_iff`, `thm:plane-triangle` to `plane_triangle_eq`, `prop:polar-rotate-about` to `polar_rotate_about_unique`, `thm:moivre-formula` to `moivre_formula_zpow`, `thm:uni-roots-of-unity` to `uni_roots_of_unity_polygon`, `thm:uni-nth-roots` to `uni_nth_roots_polygon`, `prop:uni-power-sums` to `uni_power_sums_int` and `thm:fta-factor` to `fta_factor_quotient`.

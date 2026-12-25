@@ -52,6 +52,7 @@
     { "code": "A10", "title": "Homological Algebra", "level": "graduate", "year": 5, "requires": ["A6", "F6"] },
     { "code": "A5", "title": "Galois Theory", "level": "undergraduate", "year": 3, "requires": ["A4"] },
     { "code": "A8", "title": "Representations of Finite Groups", "level": "undergraduate", "year": 3, "requires": ["A6"] },
+    { "code": "G5", "title": "Algebraic Topology", "level": "undergraduate", "year": 3, "requires": ["G1", "A4"] },
     { "code": "S1", "title": "Numbers to 100", "level": "elementary", "requires": [] },
     { "code": "S11", "title": "Expressions and Equations", "level": "middle", "requires": ["S9", "S10"] },
     { "code": "S23", "title": "Vectors and Complex Numbers", "level": "high", "requires": ["S19", "S20"] }

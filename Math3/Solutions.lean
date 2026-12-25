@@ -339,6 +339,10 @@ import Math3.Solutions.A8.Ch08SymmetricGroup
 import Math3.Solutions.A8.Ch09YoungTableaux
 import Math3.Solutions.A8.Ch10FrobeniusSchur
 import Math3.Solutions.A8.Ch11ModularRepresentations
+import Math3.Solutions.G5.Ch01Homotopy
+import Math3.Solutions.G5.Ch02FundamentalGroup
+import Math3.Solutions.G5.Ch03VanKampen
+import Math3.Solutions.G5.Ch04CoveringSpaces
 
 /-!
 # Solutions
