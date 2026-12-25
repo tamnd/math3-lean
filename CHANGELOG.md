@@ -20,9 +20,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C4 Chapter 7 in `Math3.C4`: the heavy ball method, first order methods, the accelerated gradient method with the sequence of Nesterov's method, and adaptive restart.
 - C4 Chapter 8 in `Math3.C4`: the Newton step as a descent direction and the Newton decrement, trust regions, the secant equation, the BFGS update that keeps positive definiteness, the Wolfe conditions, L-BFGS and the Gauss-Newton method.
 - The Lean exercises of C4 Chapters 5 to 8 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
+- `scripts/dupnames.py`, a step of `scripts/ci.sh` before the build: it fails when two modules declare the same name. Lake builds each module alone, so only a module that imports both would show the fault.
 
 ### Changed
 
+- `Math3.D2.cycBook` of Chapter 8 (the labelled cycle construction) is now `Math3.D2.labelledCycBook`, because Chapter 3 has a `cycBook` for the number of cycles of a permutation.
 - G2: `Math3.G2.isp_rodrigues` (`thm:isp-rodrigues`) now also shows that the map fixes `u` and turns each vector at right angles to `u` by `θ`. The docstrings of `thm:sph-triangle-inequality`, `thm:rpp-counts`, `thm:rpp-duality` and `thm:pdh-distance-half-plane` end with a paragraph "Partial:" that names what is left out.
 - G6: the tie of `lem:hodg-harmonic-constant` moves to the new theorem `Math3.G6.harmonic_constant_complex_book`, for complex harmonic functions as in the book. The tie is complete, and `Math3.G6.harmonic_constant_book` stays as its real case.
 - The docstrings of all other partial ties of the library, 344 labels in 33 volumes, end with a paragraph "Partial:" that names what is left out, in full sentences.

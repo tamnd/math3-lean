@@ -210,7 +210,7 @@ In Lean: its counting sequence.
 
 Partial: The classes of the sets and of the cycles are left out. Only their counting sequences are
 defined. -/
-def cycBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
+def labelledCycBook (a : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ k ∈ Icc 1 n, cycKBook a k n
 
 end Math3.D2
