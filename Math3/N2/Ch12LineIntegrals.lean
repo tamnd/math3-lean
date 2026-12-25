@@ -145,8 +145,11 @@ noncomputable def liIntegral (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace 
 2. If `γ_1` ends where `γ_2` starts, then `∫_{γ_1 + γ_2} F · dr = ∫_{γ_1} F · dr + ∫_{γ_2} F · dr`.
 3. If `‖F‖ ≤ M` on the trace of `γ` and `L` is the length of `γ`, then `|∫_γ F · dr| ≤ M L`.
 
-In Lean: the integrands are integrable. In part 2 the curves `γ_1` and `γ_2` are the parts of one
-curve `γ` on `[a, b]` and on `[b, c]`. In part 3 the length is `∫_a^b ‖γ'(t)‖ dt`. -/
+In Lean: the integrands are integrable. In part 3 the length is `∫_a^b ‖γ'(t)‖ dt`.
+
+Partial: In part 2 the curves `γ_1` and `γ_2` must be the parts of one curve `γ` on `[a, b]` and on
+`[b, c]`. The joined curve `γ_1 + γ_2` of two curves, which needs a shift of the parameter of
+`γ_2`, is left out. -/
 @[book "prop:li-rules"]
 theorem li_rules {F G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {γ : ℝ → EuclideanSpace ℝ (Fin n)} {a b c : ℝ}
@@ -220,7 +223,10 @@ theorem li_inner_totGradient {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : Eucli
 particular the line integral of `∇f` along each closed piecewise smooth curve in `U` is 0.
 
 In Lean: the curve is of class `C^1` on `ℝ`, with its trace on `[a, b]` in `U`. The case of a
-closed curve is `gradient_theorem_closed`. -/
+closed curve is `gradient_theorem_closed`.
+
+Partial: The formula and the case of a closed curve are proved only for curves of class `C^1`, so
+a piecewise smooth curve that is not of class `C^1` is left out. -/
 @[book "thm:gradient-theorem"]
 theorem gradient_theorem {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     {f : EuclideanSpace ℝ (Fin n) → ℝ} (hf : ContDiffOn ℝ 1 f U) {γ : ℝ → EuclideanSpace ℝ (Fin n)}
@@ -328,7 +334,10 @@ work of `F` along a piecewise smooth curve from `p` to `q` that does not pass th
 `h(‖q‖) - h(‖p‖)`.
 
 In Lean: the three parts are `∇f = F` on `ℝ^n \ {0}`, the field `F` is conservative there, and the
-work along a curve of class `C^1` that does not pass through `0`. -/
+work along a curve of class `C^1` that does not pass through `0`.
+
+Partial: The work formula is proved only for curves of class `C^1`, so a piecewise smooth curve
+that is not of class `C^1` is left out. -/
 @[book "prop:li-central"]
 theorem li_central {g h : ℝ → ℝ} (hg : ContinuousOn g (Ioi 0))
     (hh : ∀ r > 0, HasDerivAt h (g r) r) :

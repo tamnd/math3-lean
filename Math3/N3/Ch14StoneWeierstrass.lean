@@ -101,7 +101,10 @@ theorem subalgebra_vanishesAtNoPointBook (A : Subalgebra ℝ C(K, ℝ)) :
 
 omit [CompactSpace K] in
 /-- Let `A` be a subalgebra of `C(K)` that separates points and vanishes at no point. Let `x₁ ≠ x₂`
-be points of `K`, and let `c₁, c₂ ∈ ℝ`. Then some `f ∈ A` has `f(x₁) = c₁` and `f(x₂) = c₂`. -/
+be points of `K`, and let `c₁, c₂ ∈ ℝ`. Then some `f ∈ A` has `f(x₁) = c₁` and `f(x₂) = c₂`.
+
+Partial: Only subalgebras that contain the constant function `1` are covered. A subalgebra that
+does not contain `1` and vanishes at no point is left out. -/
 @[book "lem:sw-two-points"]
 theorem two_points (A : Subalgebra ℝ C(K, ℝ)) (hA : SeparatesPointsBook (A : Set C(K, ℝ)))
     {x₁ x₂ : K} (hx : x₁ ≠ x₂) (c₁ c₂ : ℝ) : ∃ f ∈ A, f x₁ = c₁ ∧ f x₂ = c₂ := by
@@ -112,7 +115,10 @@ theorem two_points (A : Subalgebra ℝ C(K, ℝ)) (hA : SeparatesPointsBook (A :
   simp only [hx.symm, ite_false] at h2
   exact ⟨f, hf, h1, h2⟩
 
-/-- Let `A` be a subalgebra of `C(K)`. If `f ∈ closure A`, then `|f| ∈ closure A`. -/
+/-- Let `A` be a subalgebra of `C(K)`. If `f ∈ closure A`, then `|f| ∈ closure A`.
+
+Partial: Only subalgebras that contain the constant function `1` are covered. A subalgebra that
+does not contain `1` is left out. -/
 @[book "prop:sw-square-root"]
 theorem abs_mem_closure (A : Subalgebra ℝ C(K, ℝ)) {f : C(K, ℝ)} (hf : f ∈ A.topologicalClosure) :
     |f| ∈ A.topologicalClosure :=
@@ -146,7 +152,10 @@ theorem lattice_dense [Nontrivial K] {L : Set C(K, ℝ)} (hL : IsFunctionLattice
 /-! ### The Stone-Weierstrass theorem -/
 
 /-- Let `A` be a subalgebra of `C(K)` that separates points and vanishes at no point of `K`. Then
-`A` is dense in `C(K)`: for each `f ∈ C(K)` and `ε > 0` some `g ∈ A` has `‖f - g‖ < ε`. -/
+`A` is dense in `C(K)`: for each `f ∈ C(K)` and `ε > 0` some `g ∈ A` has `‖f - g‖ < ε`.
+
+Partial: Only subalgebras that contain the constant function `1` are covered. A subalgebra that
+does not contain `1` and vanishes at no point is left out. -/
 @[book "thm:sw-stone-weierstrass"]
 theorem stone_weierstrass (A : Subalgebra ℝ C(K, ℝ)) (hA : SeparatesPointsBook (A : Set C(K, ℝ))) :
     A.topologicalClosure = ⊤ ∧ ∀ (f : C(K, ℝ)) (ε : ℝ), 0 < ε → ∃ g ∈ A, ‖f - g‖ < ε := by
@@ -160,7 +169,10 @@ theorem stone_weierstrass (A : Subalgebra ℝ C(K, ℝ)) (hA : SeparatesPointsBo
 /-- Let `A` be a complex subalgebra of `C(K, ℂ)` that separates points and vanishes at no point.
 If `conj f ∈ A` for each `f ∈ A`, then `A` is dense in `C(K, ℂ)`.
 
-In Lean: a subalgebra that is closed under `conj` is a `StarSubalgebra`. -/
+In Lean: a subalgebra that is closed under `conj` is a `StarSubalgebra`.
+
+Partial: Only subalgebras that contain the constant function `1` are covered. A subalgebra that
+does not contain `1` and vanishes at no point is left out. -/
 @[book "thm:sw-complex"]
 theorem stone_weierstrass_complex (A : StarSubalgebra ℂ C(K, ℂ)) (hA : A.SeparatesPoints) :
     A.topologicalClosure = ⊤ :=

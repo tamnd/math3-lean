@@ -384,7 +384,8 @@ and only if each component `f_i` is. Sums, products and quotients (where the den
 continuous at `f(a)`, then `g ∘ f` is continuous at `a`. Linear maps, the coordinate functions
 `x ↦ x_i` and the norm `x ↦ ‖x‖` are continuous on `ℝ^n`.
 
-In Lean: continuity at `a` on `D` is `ContinuousWithinAt`. -/
+In Lean: continuity at `a` on `D` is `ContinuousWithinAt`. In the rule for `g ∘ f` the map `g` is
+defined on a set `E` that contains `f(D)`, and it is continuous at `f(a)` on `E`. -/
 @[book "prop:top-continuity-rules"]
 theorem top_continuity_rules (D : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n)) :
@@ -395,14 +396,15 @@ theorem top_continuity_rules (D : Set (EuclideanSpace ℝ (Fin n)))
       ContinuousWithinAt (fun x => g x + h x) D a ∧
       ContinuousWithinAt (fun x => g x * h x) D a ∧
       (h a ≠ 0 → ContinuousWithinAt (fun x => g x / h x) D a)) ∧
-    (∀ {p : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
-      (g : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin p)),
-      ContinuousWithinAt f D a → ContinuousAt g (f a) → ContinuousWithinAt (g ∘ f) D a) ∧
+    (∀ {p : ℕ} (E : Set (EuclideanSpace ℝ (Fin m)))
+      (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+      (g : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin p)), Set.MapsTo f D E →
+      ContinuousWithinAt f D a → ContinuousWithinAt g E (f a) → ContinuousWithinAt (g ∘ f) D a) ∧
     (∀ T : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin m), Continuous T) ∧
     (∀ i, Continuous fun x : EuclideanSpace ℝ (Fin n) => x i) ∧
     Continuous fun x : EuclideanSpace ℝ (Fin n) => ‖x‖ := by
   refine ⟨fun f => ⟨fun h i => ?_, fun h => ?_⟩, fun g h hg hh => ⟨hg.add hh, hg.mul hh,
-    fun h0 => hg.div hh h0⟩, fun f g hf hg => hg.comp_continuousWithinAt hf,
+    fun h0 => hg.div hh h0⟩, fun E f g hDE hf hg => hg.comp hf hDE,
     fun T => LinearMap.continuous_of_finiteDimensional T, fun i => by fun_prop,
     continuous_norm⟩
   · have hc : Continuous fun y : EuclideanSpace ℝ (Fin m) => y i := by fun_prop

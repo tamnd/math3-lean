@@ -157,41 +157,52 @@ noncomputable def plpDiscreteLaplacian (h : ℝ) (W : ℕ × ℕ → ℝ) (p : �
   (W (p.1 + 1, p.2) + W (p.1 - 1, p.2) + W (p.1, p.2 + 1) + W (p.1, p.2 - 1) - 4 * W p) / h ^ 2
 
 /-- The discrete maximum principle: if `Δ_h W ≥ 0` at all interior points, then the maximum of
-`W` over the grid is attained at a boundary point.
+`W` over the interior points and the boundary points is attained at a boundary point.
 
-In Lean: the square grid with the points `(i, j)`, `0 ≤ i, j ≤ N`; the interior points are those
-with `0 < i, j < N`. -/
+In Lean: the square grid with the points `(i, j)`, `0 ≤ i, j ≤ N`, with `N ≥ 2`. The interior
+points are those with `0 < i, j < N`. The boundary points are the other grid points, except the
+four corners, where both `i` and `j` are `0` or `N`. -/
 @[book "lem:plp-discrete-maximum"]
-theorem plp_discrete_maximum (N : ℕ) {h : ℝ} (hh : 0 < h) (W : ℕ × ℕ → ℝ)
+theorem plp_discrete_maximum (N : ℕ) (hN : 2 ≤ N) {h : ℝ} (hh : 0 < h) (W : ℕ × ℕ → ℝ)
     (hW : ∀ i j, 0 < i → i < N → 0 < j → j < N → 0 ≤ plpDiscreteLaplacian h W (i, j)) :
     ∃ b ∈ plpGrid N, (b.1 = 0 ∨ b.1 = N ∨ b.2 = 0 ∨ b.2 = N) ∧
-      ∀ p ∈ plpGrid N, W p ≤ W b := by
+      ¬((b.1 = 0 ∨ b.1 = N) ∧ (b.2 = 0 ∨ b.2 = N)) ∧
+      ∀ p ∈ plpGrid N, ¬((p.1 = 0 ∨ p.1 = N) ∧ (p.2 = 0 ∨ p.2 = N)) → W p ≤ W b := by
   classical
   have hG : ∀ p : ℕ × ℕ, p ∈ plpGrid N ↔ p.1 ≤ N ∧ p.2 ≤ N := by
     intro p
     simp only [plpGrid, Finset.mem_product, Finset.mem_range]
     omega
-  obtain ⟨p0, hp0, hmax⟩ :=
-    (plpGrid N).exists_max_image W ⟨(0, 0), (hG _).2 ⟨Nat.zero_le _, Nat.zero_le _⟩⟩
-  obtain ⟨⟨i, j⟩, hbM, hb⟩ := ((plpGrid N).filter (fun p => W p = W p0)).exists_max_image
+  set S := (plpGrid N).filter
+    (fun p : ℕ × ℕ => ¬((p.1 = 0 ∨ p.1 = N) ∧ (p.2 = 0 ∨ p.2 = N))) with hSdef
+  have hS : ∀ p : ℕ × ℕ, p ∈ S ↔
+      (p.1 ≤ N ∧ p.2 ≤ N) ∧ ¬((p.1 = 0 ∨ p.1 = N) ∧ (p.2 = 0 ∨ p.2 = N)) := by
+    intro p
+    simp only [hSdef, plpGrid, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    omega
+  obtain ⟨p0, hp0, hmax⟩ := S.exists_max_image W ⟨(1, 0), (hS _).2 (by simp only; omega)⟩
+  obtain ⟨⟨i, j⟩, hbM, hb⟩ := (S.filter (fun p => W p = W p0)).exists_max_image
     Prod.fst ⟨p0, Finset.mem_filter.2 ⟨hp0, rfl⟩⟩
-  obtain ⟨hbG, hbW⟩ := Finset.mem_filter.1 hbM
-  refine ⟨(i, j), hbG, ?_, fun p hp => (hmax p hp).trans_eq hbW.symm⟩
+  obtain ⟨hbS, hbW⟩ := Finset.mem_filter.1 hbM
+  have hbS' := (hS _).1 hbS
+  simp only at hbS'
+  refine ⟨(i, j), (hG _).2 hbS'.1, ?_, hbS'.2, fun p hp hpc =>
+    (hmax p ((hS p).2 ⟨(hG p).1 hp, hpc⟩)).trans_eq hbW.symm⟩
   by_contra hcon
   simp only [not_or] at hcon
   obtain ⟨h1, h2, h3, h4⟩ := hcon
-  have hbN := (hG _).1 hbG
-  simp only at hbN
+  have hbN := hbS'.1
   have H := hW i j (Nat.pos_of_ne_zero h1) (lt_of_le_of_ne hbN.1 h2)
     (Nat.pos_of_ne_zero h3) (lt_of_le_of_ne hbN.2 h4)
   simp only [plpDiscreteLaplacian] at H
   rw [le_div_iff₀ (by positivity), zero_mul] at H
-  have e1 := hmax (i + 1, j) ((hG _).2 ⟨by omega, hbN.2⟩)
-  have e2 := hmax (i - 1, j) ((hG _).2 ⟨by omega, hbN.2⟩)
-  have e3 := hmax (i, j + 1) ((hG _).2 ⟨hbN.1, by omega⟩)
-  have e4 := hmax (i, j - 1) ((hG _).2 ⟨hbN.1, by omega⟩)
-  have hnext : (i + 1, j) ∈ (plpGrid N).filter (fun p => W p = W p0) :=
-    Finset.mem_filter.2 ⟨(hG _).2 ⟨by omega, hbN.2⟩, le_antisymm e1 (by linarith)⟩
+  have e1 := hmax (i + 1, j) ((hS _).2 (by simp only; omega))
+  have e2 := hmax (i - 1, j) ((hS _).2 (by simp only; omega))
+  have e3 := hmax (i, j + 1) ((hS _).2 (by simp only; omega))
+  have e4 := hmax (i, j - 1) ((hS _).2 (by simp only; omega))
+  have hnext : (i + 1, j) ∈ S.filter (fun p => W p = W p0) :=
+    Finset.mem_filter.2 ⟨(hS _).2 (by simp only; omega),
+      le_antisymm e1 (by linarith)⟩
   exact absurd (hb _ hnext) (Nat.not_succ_le_self i)
 
 end Math3.N9

@@ -438,39 +438,44 @@ def ContIsRemovable (D : Set ℝ) (f : ℝ → ℝ) (a : ℝ) : Prop :=
 So `f` is either continuous at `a`, or has a jump discontinuity at `a` with the jump
 `f(a⁺) - f(a⁻) > 0`.
 
-In Lean: `I` is the open interval `(b, c)`, and `f` is a function on `I`. -/
+In Lean: `I` is any open set of real numbers, so each open interval, bounded or not, is a case,
+and `f` is a function on `I`. -/
 @[book "prop:cont-monotone-one-sided"]
-theorem cont_monotone_one_sided {b c : ℝ} {f : ℝ → ℝ} (hf : MonotoneOn f (Ioo b c)) {a : ℝ}
-    (ha : a ∈ Ioo b c) :
-    ∃ L M, IsSupremum (f '' {x | x ∈ Ioo b c ∧ x < a}) L ∧
-      IsInfimum (f '' {x | x ∈ Ioo b c ∧ a < x}) M ∧
-      ContLeftLimit (Ioo b c) f a L ∧ ContRightLimit (Ioo b c) f a M ∧ L ≤ f a ∧ f a ≤ M ∧
-      (ContIsContinuousAt (Ioo b c) f a ∨ ContIsJump (Ioo b c) f a L M ∧ 0 < M - L) := by
-  obtain ⟨hba, hac⟩ := ha
-  have hAne : (f '' {x | x ∈ Ioo b c ∧ x < a}).Nonempty :=
-    ⟨_, (b + a) / 2, ⟨⟨by linarith, by linarith⟩, by linarith⟩, rfl⟩
-  have hBne : (f '' {x | x ∈ Ioo b c ∧ a < x}).Nonempty :=
-    ⟨_, (a + c) / 2, ⟨⟨by linarith, by linarith⟩, by linarith⟩, rfl⟩
-  have hAub : f a ∈ upperBounds (f '' {x | x ∈ Ioo b c ∧ x < a}) := by
+theorem cont_monotone_one_sided {I : Set ℝ} (hI : IsOpen I) {f : ℝ → ℝ} (hf : MonotoneOn f I)
+    {a : ℝ} (ha : a ∈ I) :
+    ∃ L M, IsSupremum (f '' {x | x ∈ I ∧ x < a}) L ∧
+      IsInfimum (f '' {x | x ∈ I ∧ a < x}) M ∧
+      ContLeftLimit I f a L ∧ ContRightLimit I f a M ∧ L ≤ f a ∧ f a ≤ M ∧
+      (ContIsContinuousAt I f a ∨ ContIsJump I f a L M ∧ 0 < M - L) := by
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hI a ha
+  have hlo : a - r / 2 ∈ I := hball (by
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith)
+  have hhi : a + r / 2 ∈ I := hball (by
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith)
+  have hAne : (f '' {x | x ∈ I ∧ x < a}).Nonempty :=
+    ⟨_, a - r / 2, ⟨hlo, by linarith⟩, rfl⟩
+  have hBne : (f '' {x | x ∈ I ∧ a < x}).Nonempty :=
+    ⟨_, a + r / 2, ⟨hhi, by linarith⟩, rfl⟩
+  have hAub : f a ∈ upperBounds (f '' {x | x ∈ I ∧ x < a}) := by
     rintro _ ⟨x, ⟨hx, hxa⟩, rfl⟩
-    exact hf hx ⟨hba, hac⟩ hxa.le
-  have hBlb : f a ∈ lowerBounds (f '' {x | x ∈ Ioo b c ∧ a < x}) := by
+    exact hf hx ha hxa.le
+  have hBlb : f a ∈ lowerBounds (f '' {x | x ∈ I ∧ a < x}) := by
     rintro _ ⟨x, ⟨hx, hax⟩, rfl⟩
-    exact hf ⟨hba, hac⟩ hx hax.le
-  obtain ⟨L, hL⟩ : ∃ L, IsLUB (f '' {x | x ∈ Ioo b c ∧ x < a}) L :=
+    exact hf ha hx hax.le
+  obtain ⟨L, hL⟩ : ∃ L, IsLUB (f '' {x | x ∈ I ∧ x < a}) L :=
     ⟨_, isLUB_csSup hAne ⟨_, hAub⟩⟩
-  obtain ⟨M, hM⟩ : ∃ M, IsGLB (f '' {x | x ∈ Ioo b c ∧ a < x}) M :=
+  obtain ⟨M, hM⟩ : ∃ M, IsGLB (f '' {x | x ∈ I ∧ a < x}) M :=
     ⟨_, isGLB_csInf hBne ⟨_, hBlb⟩⟩
   have hLa : L ≤ f a := hL.2 hAub
   have haM : f a ≤ M := hM.2 hBlb
-  have hleft : ContLeftLimit (Ioo b c) f a L := by
+  have hleft : ContLeftLimit I f a L := by
     intro ε hε
     obtain ⟨_, ⟨d, ⟨hd, hda⟩, rfl⟩, hlt, -⟩ := hL.exists_between (show L - ε < L by linarith)
     refine ⟨a - d, by linarith, fun x hx h1 h2 => ?_⟩
     have e1 : f d ≤ f x := hf hd hx (by linarith)
     have e2 : f x ≤ L := hL.1 ⟨x, ⟨hx, h2⟩, rfl⟩
     exact abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
-  have hright : ContRightLimit (Ioo b c) f a M := by
+  have hright : ContRightLimit I f a M := by
     intro ε hε
     obtain ⟨_, ⟨d, ⟨hd, had⟩, rfl⟩, -, hlt⟩ := hM.exists_between (show M < M + ε by linarith)
     refine ⟨d - a, by linarith, fun x hx h1 h2 => ?_⟩
@@ -491,12 +496,13 @@ theorem cont_monotone_one_sided {b c : ℝ} {f : ℝ → ℝ} (hf : MonotoneOn f
 /-- Monotone functions have countably many discontinuities: a monotone function on an open
 interval `I` has at most countably many points of discontinuity.
 
-In Lean: `I` is the open interval `(b, c)`, and "monotone" means increasing or decreasing on `I`.
-The proof uses Mathlib's `MonotoneOn.countable_not_continuousWithinAt`. -/
+In Lean: `I` is any set of real numbers, so each open interval, bounded or not, is a case, and
+"monotone" means increasing or decreasing on `I`. The proof uses Mathlib's
+`MonotoneOn.countable_not_continuousWithinAt`. -/
 @[book "prop:monotone-discontinuities-countable"]
-theorem cont_monotone_discontinuities_countable {b c : ℝ} {f : ℝ → ℝ}
-    (hf : MonotoneOn f (Ioo b c) ∨ AntitoneOn f (Ioo b c)) :
-    {a | a ∈ Ioo b c ∧ ¬ContIsContinuousAt (Ioo b c) f a}.Countable := by
+theorem cont_monotone_discontinuities_countable {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : MonotoneOn f I ∨ AntitoneOn f I) :
+    {a | a ∈ I ∧ ¬ContIsContinuousAt I f a}.Countable := by
   simp only [contIsContinuousAt_iff]
   rcases hf with hf | hf
   · exact hf.countable_not_continuousWithinAt

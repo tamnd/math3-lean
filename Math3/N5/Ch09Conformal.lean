@@ -34,12 +34,10 @@ when its real derivative at each point of `U` keeps the angles. -/
 def ConformalOnBook (f : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∀ a ∈ U, ConformalAt f a
 
-/-- **Theorem (holomorphic maps are conformal).** A function `f` that is complex differentiable at
-`z` with `f'(z) ≠ 0` is conformal at `z`.
+/-- A function `f` that is complex differentiable at `z` with `f'(z) ≠ 0` is conformal at `z`.
 
-In Lean: Mathlib's `DifferentiableAt.conformalAt`. The converse is
-`conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj` in Mathlib. -/
-@[book "thm:conf-holomorphic-conformal"]
+This is Mathlib's `DifferentiableAt.conformalAt`. Mathlib's `ConformalAt` also allows maps that
+reverse the orientation, such as `z ↦ conj z`. -/
 theorem holomorphic_conformal {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z)
     (hf' : deriv f z ≠ 0) : ConformalAt f z :=
   h.conformalAt hf'
@@ -235,7 +233,10 @@ circle `C` through `z₁, z₂, z₃`, and `T` is a Möbius map, then `Tz` and `
 respect to the circle `T(C)` through `Tz₁, Tz₂, Tz₃`.
 
 In Lean: `T(z) = (az + b)/(cz + d)` with `ad - bc ≠ 0`, and the five points are points of `ℂ`
-with `cz + d ≠ 0`. -/
+with `cz + d ≠ 0`.
+
+Partial: Circles and symmetric points in the extended plane that use `∞` or the point `-d/c` are
+left out. For example the center of a circle and `∞` are not covered. -/
 @[book "thm:conf-symmetry"]
 theorem symmetry_principle {a b c d z zs z₁ z₂ z₃ : ℂ} (hdet : a * d - b * c ≠ 0)
     (hz : c * z + d ≠ 0) (hzs : c * zs + d ≠ 0) (h₁ : c * z₁ + d ≠ 0) (h₂ : c * z₂ + d ≠ 0)
@@ -366,16 +367,15 @@ theorem mobiusBook_inv {a b c d z : ℂ} (hdet : a * d - b * c ≠ 0) (hz : c * 
     ring
   rw [mobiusBook, e2, e1, div_div_div_cancel_right₀ hz, mul_div_cancel_left₀ _ hdet]
 
-/-- **Theorem (the Möbius group).** Let `T_M` be the Möbius map of an invertible matrix `M`,
-acting on the Riemann sphere `ℂ ∪ {∞}`.
+/-- Let `T_M` be the Möbius map of an invertible matrix `M`, acting on the Riemann sphere
+`ℂ ∪ {∞}`.
 1. `T_M ∘ T_N = T_{MN}` and `T_I` is the identity.
 2. `T_M` is a bijection of the sphere with inverse `T_{M⁻¹}`; on `ℂ` the inverse of
    `(az + b)/(cz + d)` is `(dw - b)/(-cw + a)`.
 3. `T_M = T_N` exactly when `N = λM` for a number `λ ≠ 0`.
 
-In Lean: the Riemann sphere is `OnePoint ℂ`, and `T_M` is Mathlib's action of `GL (Fin 2) ℂ` on
-it. The explicit inverse is stated on `ℂ`, at the points with `cz + d ≠ 0`. -/
-@[book "thm:conf-mobius-group"]
+The Riemann sphere is `OnePoint ℂ`, and `T_M` is Mathlib's action of `GL (Fin 2) ℂ` on it. The
+explicit inverse is stated on `ℂ`, at the points with `cz + d ≠ 0`. -/
 theorem mobius_group (M N : GL (Fin 2) ℂ) :
     (∀ x : OnePoint ℂ, (M * N) • x = M • N • x) ∧ (∀ x : OnePoint ℂ, (1 : GL (Fin 2) ℂ) • x = x) ∧
       Function.Bijective (fun x : OnePoint ℂ => M • x) ∧
@@ -428,6 +428,57 @@ theorem mobius_group (M N : GL (Fin 2) ℂ) :
       have e : ∀ p q : ℂ, c * p * z + c * q = c * (p * z + q) := fun p q => by ring
       rw [OnePoint.smul_some_eq_ite, OnePoint.smul_some_eq_ite]
       simp only [hN, e, mul_eq_zero, hc, false_or, mul_div_mul_left _ _ hc]
+
+/-- **Theorem (the Möbius group).** Let `T_M` be the Möbius map of an invertible matrix `M`,
+acting on the Riemann sphere `ℂ ∪ {∞}`.
+1. `T_M ∘ T_N = T_{MN}` and `T_I` is the identity.
+2. `T_M` is a bijection of the sphere with inverse `T_{M⁻¹}`; on `ℂ` the inverse of
+   `(az + b)/(cz + d)` is `(dw - b)/(-cw + a)`.
+3. `T_M = T_N` exactly when `N = λM` for a number `λ ≠ 0`.
+
+Each Möbius map has a matrix with determinant `1`, and this matrix is unique up to its sign.
+
+In Lean: parts 1 to 3 are `mobius_group`. The Riemann sphere is `OnePoint ℂ`, and `T_M` is
+Mathlib's action of `GL (Fin 2) ℂ` on it. -/
+@[book "thm:conf-mobius-group"]
+theorem mobius_group_book (M N : GL (Fin 2) ℂ) :
+    ((∀ x : OnePoint ℂ, (M * N) • x = M • N • x) ∧ (∀ x : OnePoint ℂ, (1 : GL (Fin 2) ℂ) • x = x) ∧
+      Function.Bijective (fun x : OnePoint ℂ => M • x) ∧
+      (∀ x : OnePoint ℂ, M⁻¹ • M • x = x ∧ M • M⁻¹ • x = x) ∧
+      (∀ a b c d z : ℂ, a * d - b * c ≠ 0 → c * z + d ≠ 0 →
+        mobiusBook d (-b) (-c) a (mobiusBook a b c d z) = z) ∧
+      ((∀ x : OnePoint ℂ, M • x = N • x) ↔
+        ∃ c : ℂ, c ≠ 0 ∧ (N : Matrix (Fin 2) (Fin 2) ℂ) = c • (M : Matrix (Fin 2) (Fin 2) ℂ))) ∧
+    (∃ P : GL (Fin 2) ℂ, (P : Matrix (Fin 2) (Fin 2) ℂ).det = 1 ∧
+      ∀ x : OnePoint ℂ, P • x = M • x) ∧
+    ∀ P Q : GL (Fin 2) ℂ, (P : Matrix (Fin 2) (Fin 2) ℂ).det = 1 →
+      (Q : Matrix (Fin 2) (Fin 2) ℂ).det = 1 → (∀ x : OnePoint ℂ, P • x = Q • x) →
+      (Q : Matrix (Fin 2) (Fin 2) ℂ) = P ∨ (Q : Matrix (Fin 2) (Fin 2) ℂ) = -P := by
+  refine ⟨mobius_group M N, ?_, fun P Q hP hQ hPQ => ?_⟩
+  · have hd : (M : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 := M.det_ne_zero
+    obtain ⟨s, hs2⟩ : ∃ s : ℂ, s ^ 2 = (M : Matrix (Fin 2) (Fin 2) ℂ).det :=
+      ⟨_, Complex.cpow_nat_inv_pow _ two_ne_zero⟩
+    have hs0 : s ≠ 0 := fun h => hd (by rw [← hs2, h]; norm_num)
+    have hdetP : (s⁻¹ • (M : Matrix (Fin 2) (Fin 2) ℂ)).det = 1 := by
+      rw [Matrix.det_smul, Fintype.card_fin, inv_pow, hs2, inv_mul_cancel₀ hd]
+    have hA : (s⁻¹ • (M : Matrix (Fin 2) (Fin 2) ℂ)).det ≠ 0 := by
+      rw [hdetP]
+      exact one_ne_zero
+    set P := Matrix.GeneralLinearGroup.mkOfDetNeZero _ hA
+    have hval : (P : Matrix (Fin 2) (Fin 2) ℂ) = s⁻¹ • (M : Matrix (Fin 2) (Fin 2) ℂ) := rfl
+    refine ⟨P, by rw [hval]; exact hdetP, ?_⟩
+    refine (mobius_group P M).2.2.2.2.2.mpr ⟨s, hs0, ?_⟩
+    rw [hval, smul_smul, mul_inv_cancel₀ hs0, one_smul]
+  · obtain ⟨c, -, hQP⟩ := (mobius_group P Q).2.2.2.2.2.mp hPQ
+    have hc2 : c ^ 2 = 1 := by
+      have h := congrArg Matrix.det hQP
+      rw [Matrix.det_smul, Fintype.card_fin, hP, hQ, mul_one] at h
+      exact h.symm
+    rcases sq_eq_one_iff.mp hc2 with rfl | rfl
+    · left
+      rw [hQP, one_smul]
+    · right
+      rw [hQP, neg_one_smul]
 
 /-! ### The automorphisms of the half plane -/
 

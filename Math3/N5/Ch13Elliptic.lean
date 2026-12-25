@@ -246,12 +246,14 @@ noncomputable def parallelogramBoundaryIntegralBook (L : PeriodPair) (a : ℂ) (
 /-- **Lemma (opposite sides cancel).** Let `g` be continuous on `∂P_a` and periodic for `Λ` where
 it is defined near `∂P_a`. Then `∫_{∂P_a} g(z) dz = 0`.
 
-In Lean: `g` is a function on `ℂ` that is periodic for `Λ` on all of `ℂ`, and the integral is
-`parallelogramBoundaryIntegralBook`. Continuity is not needed: the integrals over opposite sides
+In Lean: the integral is `parallelogramBoundaryIntegralBook`. The periodicity is used only on
+`∂P_a`: `g(z + ω₂) = g(z)` for `z` on the side from `a` to `a + ω₁`, and `g(z + ω₁) = g(z)` for
+`z` on the side from `a` to `a + ω₂`. Continuity is not needed: the integrals over opposite sides
 cancel as Lean integrals in any case. -/
 @[book "lem:ell-opposite-sides"]
 theorem parallelogram_opposite_sides (L : PeriodPair) (a : ℂ) {g : ℂ → ℂ}
-    (hp : ∀ z, ∀ l ∈ L.lattice, g (z + l) = g z) :
+    (hp₁ : ∀ s ∈ Icc (0 : ℝ) 1, g (a + s * L.ω₁ + L.ω₂) = g (a + s * L.ω₁))
+    (hp₂ : ∀ s ∈ Icc (0 : ℝ) 1, g (a + s * L.ω₂ + L.ω₁) = g (a + s * L.ω₂)) :
     parallelogramBoundaryIntegralBook L a g = 0 := by
   have h3 : ∫ t in (0 : ℝ)..1, -L.ω₁ • g (a + L.ω₁ + L.ω₂ + t * -L.ω₁) =
       -∫ t in (0 : ℝ)..1, L.ω₁ • g (a + t * L.ω₁) := by
@@ -259,22 +261,28 @@ theorem parallelogram_opposite_sides (L : PeriodPair) (a : ℂ) {g : ℂ → ℂ
       (fun s : ℝ => L.ω₁ • g (a + s * L.ω₁)) (1 : ℝ) (a := 0) (b := 1)
     simp only [sub_zero, sub_self] at h
     rw [← h, ← intervalIntegral.integral_neg]
-    refine intervalIntegral.integral_congr fun t _ => ?_
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le zero_le_one] at ht
+    have hs : (1 - t : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
     have e : a + L.ω₁ + L.ω₂ + t * -L.ω₁ = a + ((1 - t : ℝ) : ℂ) * L.ω₁ + L.ω₂ := by
       push_cast
       ring
-    simp only [e, hp _ _ L.ω₂_mem_lattice, neg_smul]
+    simp only [e, hp₁ _ hs, neg_smul]
   have h4 : ∫ t in (0 : ℝ)..1, -L.ω₂ • g (a + L.ω₂ + t * -L.ω₂) =
       -∫ t in (0 : ℝ)..1, L.ω₂ • g (a + L.ω₁ + t * L.ω₂) := by
     have h := intervalIntegral.integral_comp_sub_left
       (fun s : ℝ => L.ω₂ • g (a + L.ω₁ + s * L.ω₂)) (1 : ℝ) (a := 0) (b := 1)
     simp only [sub_zero, sub_self] at h
     rw [← h, ← intervalIntegral.integral_neg]
-    refine intervalIntegral.integral_congr fun t _ => ?_
-    have e : a + L.ω₁ + ((1 - t : ℝ) : ℂ) * L.ω₂ = a + L.ω₂ + t * -L.ω₂ + L.ω₁ := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le zero_le_one] at ht
+    have hs : (1 - t : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
+    have e1 : a + L.ω₂ + t * -L.ω₂ = a + ((1 - t : ℝ) : ℂ) * L.ω₂ := by
       push_cast
       ring
-    simp only [e, hp _ _ L.ω₁_mem_lattice, neg_smul]
+    have e2 : a + L.ω₁ + ((1 - t : ℝ) : ℂ) * L.ω₂ = a + ((1 - t : ℝ) : ℂ) * L.ω₂ + L.ω₁ := by
+      ring
+    simp only [e1, e2, hp₂ _ hs, neg_smul]
   simp only [parallelogramBoundaryIntegralBook, contourIntegralBook, deriv_segment_book]
   rw [h3, h4]
   ring

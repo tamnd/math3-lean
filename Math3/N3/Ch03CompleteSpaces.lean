@@ -209,7 +209,8 @@ theorem completion_exists :
 @[book "thm:cmpl-extension"]
 theorem extension {Y : Type*} [MetricSpace Y] [CompleteSpace Y] {A : Set X} (hA : Dense A)
     (f : A → Y) (hf : UniformContinuous f) :
-    ∃! g : X → Y, (UniformContinuous g ∧ ∀ a : A, g a = f a) ∧
+    ∃ g : X → Y, (UniformContinuous g ∧ ∀ a : A, g a = f a) ∧
+      (∀ g' : X → Y, UniformContinuous g' → (∀ a : A, g' a = f a) → g' = g) ∧
       ∀ (x : X) (a : ℕ → A), Tendsto (fun n => (a n : X)) atTop (𝓝 x) →
         Tendsto (fun n => f (a n)) atTop (𝓝 (g x)) := by
   have hui : IsUniformInducing (Subtype.val : A → X) :=
@@ -218,11 +219,11 @@ theorem extension {Y : Type*} [MetricSpace Y] [CompleteSpace Y] {A : Set X} (hA 
   set g := (hui.isDenseInducing hdr).extend f
   have hgu : UniformContinuous g := uniformContinuous_uniformly_extend hui hdr hf
   have hgf : ∀ a : A, g a = f a := uniformly_extend_of_ind hui hdr hf
-  refine ⟨g, ⟨⟨hgu, hgf⟩, fun x a ha => ?_⟩, fun g' ⟨⟨hg'u, hg'f⟩, _⟩ => ?_⟩
-  · have := (hgu.continuous.tendsto x).comp ha
-    simpa [Function.comp_def, hgf] using this
+  refine ⟨g, ⟨hgu, hgf⟩, fun g' hg'u hg'f => ?_, fun x a ha => ?_⟩
   · refine hg'u.continuous.ext_on hA hgu.continuous fun x hx => ?_
     rw [hg'f ⟨x, hx⟩, hgf ⟨x, hx⟩]
+  · have := (hgu.continuous.tendsto x).comp ha
+    simpa [Function.comp_def, hgf] using this
 
 /-! ### The p-adic numbers -/
 
@@ -255,7 +256,11 @@ local instance factPrimeFive : Fact (Nat.Prime 5) :=
 for the 5-adic distance, and its limit `ξ ∈ ℤ_5` satisfies `ξ^2 = -1`.
 
 In Lean: the congruences are checked for the four terms of the book. The limit is a `ξ ∈ ℤ_[5]`
-with `ξ^2 = -1` and `|ξ - 2|_5 < 1`, from Hensel's lemma. -/
+with `ξ^2 = -1` and `|ξ - 2|_5 < 1`, from Hensel's lemma.
+
+Partial: The sequence `x_k` for each `k` is left out. Only the four terms of the book are checked.
+The claim that the sequence is a Cauchy sequence for the 5-adic distance, and that `ξ` is its
+limit, are also left out. -/
 @[book "prop:cmpl-hensel-five"]
 theorem hensel_five :
     (2 ^ 2 + 1 ≡ 0 [ZMOD 5] ∧ 7 ^ 2 + 1 ≡ 0 [ZMOD 5 ^ 2] ∧ 57 ^ 2 + 1 ≡ 0 [ZMOD 5 ^ 3] ∧

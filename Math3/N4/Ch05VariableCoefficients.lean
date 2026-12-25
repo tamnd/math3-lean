@@ -128,12 +128,9 @@ theorem wronskian_zero_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Contin
     exact Or.inl fun t => by rw [abel_book hp h₁ h₁' h₂ h₂' s t, hs, zero_mul]
   · exact Or.inr fun t ht => h ⟨t, ht⟩
 
-/-- Let `r_1`, `r_2` be the roots of `r(r - 1) + a r + b = 0`. A fundamental system of
-`t^2 y'' + a t y' + b y = 0` on `(0, ∞)` is `t^{r_1}`, `t^{r_2}` if `r_1 ≠ r_2` are real.
-
-In Lean: a real root `r` gives the solution `t^r` on `(0, ∞)`, with the derivatives `r t^{r - 1}`
-and `r (r - 1) t^{r - 2}`. -/
-@[book "prop:lvar-euler-cauchy"]
+/-- A real root `r` of `r(r - 1) + a r + b = 0` gives the solution `t^r` of
+`t^2 y'' + a t y' + b y = 0` on `(0, ∞)`, with the derivatives `r t^{r - 1}` and
+`r (r - 1) t^{r - 2}`. -/
 theorem euler_cauchy_book {a b r t : ℝ} (hr : r * (r - 1) + a * r + b = 0) (ht : 0 < t) :
     HasDerivAt (fun s => s ^ r) (r * t ^ (r - 1)) t ∧
       HasDerivAt (fun s => r * s ^ (r - 1)) (r * (r - 1) * t ^ (r - 2)) t ∧
@@ -172,7 +169,9 @@ def IsFloquetExponentBook (T : ℝ) (ρ μ : ℂ) : Prop :=
   Complex.exp (μ * T) = ρ
 
 /-- Let `ρ = e^{μT}` be a multiplier with the eigenvector `v`. The solution `x(t) = Φ(t) v`
-satisfies `x(t + T) = ρ x(t)`, and `x(t) = e^{μt} p(t)` with a function `p` of period `T`.
+satisfies `x(t + T) = ρ x(t)`, and `x(t) = e^{μt} p(t)` with a function `p` of period `T`. In
+particular, a multiplier `1` gives a solution of period `T`, and a multiplier `-1` gives a solution
+of period `2T`.
 
 In Lean: `Φ(t + T) = Φ(t) M` for all `t`, and `M v = e^{μT} v`. -/
 @[book "prop:lvar-floquet-solution"]
@@ -180,10 +179,14 @@ theorem floquet_solution_book (Φ : ℝ → Matrix (Fin n) (Fin n) ℂ) (M : Mat
     (T : ℝ) (hΦ : ∀ t, Φ (t + T) = Φ t * M) (μ : ℂ) (v : Fin n → ℂ)
     (hv : M *ᵥ v = Complex.exp (μ * T) • v) :
     (∀ t, Φ (t + T) *ᵥ v = Complex.exp (μ * T) • Φ t *ᵥ v) ∧
-      ∃ p : ℝ → Fin n → ℂ, Function.Periodic p T ∧ ∀ t, Φ t *ᵥ v = Complex.exp (μ * t) • p t := by
+      (∃ p : ℝ → Fin n → ℂ, Function.Periodic p T ∧
+        ∀ t, Φ t *ᵥ v = Complex.exp (μ * t) • p t) ∧
+      (Complex.exp (μ * T) = 1 → Function.Periodic (fun t => Φ t *ᵥ v) T) ∧
+      (Complex.exp (μ * T) = -1 → Function.Periodic (fun t => Φ t *ᵥ v) (2 * T)) := by
   have h1 : ∀ t, Φ (t + T) *ᵥ v = Complex.exp (μ * T) • Φ t *ᵥ v := fun t => by
     rw [hΦ, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
-  refine ⟨h1, fun t => Complex.exp (-(μ * t)) • Φ t *ᵥ v, fun t => ?_, fun t => ?_⟩
+  refine ⟨h1, ⟨fun t => Complex.exp (-(μ * t)) • Φ t *ᵥ v, fun t => ?_, fun t => ?_⟩,
+    fun h t => ?_, fun h t => ?_⟩
   · simp only [h1, smul_smul]
     congr 1
     rw [← Complex.exp_add]
@@ -191,13 +194,17 @@ theorem floquet_solution_book (Φ : ℝ → Matrix (Fin n) (Fin n) ℂ) (M : Mat
     push_cast
     ring
   · rw [smul_smul, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_smul]
+  · change Φ (t + T) *ᵥ v = Φ t *ᵥ v
+    rw [h1, h, one_smul]
+  · change Φ (t + 2 * T) *ᵥ v = Φ t *ᵥ v
+    rw [show t + 2 * T = t + T + T by ring, h1, h1, h, smul_smul]
+    norm_num
 
 /-- For the `T`-periodic system `x' = A(t) x`: if a multiplier has `|ρ| > 1`, then there is a
 solution with `‖x(kT)‖ = |ρ|^k ‖x(0)‖ → ∞`.
 
-In Lean: `Φ(0) = I` and `Φ(t + T) = Φ(t) M`, and `v ≠ 0` is an eigenvector of `M` for `ρ`. The
+Here `Φ(0) = I` and `Φ(t + T) = Φ(t) M`, and `v ≠ 0` is an eigenvector of `M` for `ρ`. The
 solution is `x(t) = Φ(t) v`. -/
-@[book "prop:lvar-multiplier-stability"]
 theorem multiplier_growth_book (Φ : ℝ → Matrix (Fin n) (Fin n) ℂ) (M : Matrix (Fin n) (Fin n) ℂ)
     (T : ℝ) (hΦ : ∀ t, Φ (t + T) = Φ t * M) (hΦ0 : Φ 0 = 1) (ρ : ℂ) (v : Fin n → ℂ)
     (hv : M *ᵥ v = ρ • v) (hρ : 1 < ‖ρ‖) (hv0 : v ≠ 0) :

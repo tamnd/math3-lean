@@ -247,28 +247,32 @@ In Lean: `F` has the derivative `f z` at each `z ∈ U`. This is Mathlib's
 def IsPrimitiveBook (F f : ℂ → ℂ) (U : Set ℂ) : Prop := ∀ z ∈ U, HasDerivAt F (f z) z
 
 /-- **Theorem (integrals of derivatives).** If `F` is a primitive of `f` on `U` and `γ` is a curve
-in `U`, then `∫_γ f dz = F(γ(b)) - F(γ(a))`.
+in `U`, then `∫_γ f dz = F(γ(b)) - F(γ(a))`. In particular `∮_γ f dz = 0` for each closed curve
+`γ` in `U`.
 
 In Lean: for a curve `γ` that is differentiable at each point of `[a, b]`, with an integrable
-integrand. -/
+integrand.
+
+Partial: Piecewise smooth curves with corners are left out. -/
 @[book "thm:cint-primitive-integral"]
 theorem integral_of_primitive {F f : ℂ → ℂ} {U : Set ℂ} (hF : IsPrimitiveBook F f U)
     {γ : ℝ → ℂ} {a b : ℝ} (hγ : ∀ t ∈ uIcc a b, DifferentiableAt ℝ γ t)
     (hU : ∀ t ∈ uIcc a b, γ t ∈ U)
     (hint : IntervalIntegrable (fun t => deriv γ t • f (γ t)) volume a b) :
-    contourIntegralBook f γ a b = F (γ b) - F (γ a) := by
-  rw [contourIntegralBook]
-  refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F ∘ γ) (fun t ht => ?_) hint
-  have h := (hF _ (hU t ht)).comp t (hγ t ht).hasDerivAt
-  rw [smul_eq_mul, mul_comm]
-  exact h
+    contourIntegralBook f γ a b = F (γ b) - F (γ a) ∧
+      (γ a = γ b → contourIntegralBook f γ a b = 0) := by
+  have key : contourIntegralBook f γ a b = F (γ b) - F (γ a) := by
+    rw [contourIntegralBook]
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F ∘ γ) (fun t ht => ?_) hint
+    have h := (hF _ (hU t ht)).comp t (hγ t ht).hasDerivAt
+    rw [smul_eq_mul, mul_comm]
+    exact h
+  exact ⟨key, fun hab => by rw [key, hab, sub_self]⟩
 
-/-- **Theorem (Goursat's theorem).** The integral of a holomorphic function over the boundary of
-a triangle in `U` is `0`.
+/-- The integral of a holomorphic function over the boundary of a rectangle is `0`.
 
-In Lean: Mathlib's form for the boundary of a rectangle with the corners `z` and `w`, as the sum of
-its four sides. -/
-@[book "thm:cint-goursat"]
+This is Mathlib's form for the boundary of the rectangle with the corners `z` and `w`, as the sum
+of its four sides. -/
 theorem goursat_rect (f : ℂ → ℂ) (z w : ℂ)
     (H : DifferentiableOn ℂ f ([[z.re, w.re]] ×ℂ [[z.im, w.im]])) :
     (∫ x : ℝ in z.re..w.re, f (x + z.im * Complex.I)) -
@@ -299,7 +303,7 @@ theorem cauchy_disc {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hf : DifferentiableOn
     (hint : IntervalIntegrable (fun t => deriv γ t • f (γ t)) volume a b) (hab : γ a = γ b) :
     contourIntegralBook f γ a b = 0 := by
   obtain ⟨F, hF⟩ := cauchy_disc_primitive hf
-  rw [integral_of_primitive hF hγ hU hint, hab, sub_self]
+  exact (integral_of_primitive hF hγ hU hint).2 hab
 
 /-- **Theorem (Cauchy's theorem for star-shaped sets).** The integral over a circle of a function
 that is continuous on the closed disc and holomorphic on the open disc without one point `p` is

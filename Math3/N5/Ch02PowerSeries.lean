@@ -547,13 +547,16 @@ In Lean: Mathlib's `AnalyticOnNhd ℂ f U`. -/
 @[book "def:cps-analytic"]
 abbrev IsAnalyticOnBook (f : ℂ → ℂ) (U : Set ℂ) : Prop := AnalyticOnNhd ℂ f U
 
-/-- **Lemma (double series).** If `∑ |u_{n,k}| < ∞`, the two iterated sums are equal.
+/-- **Lemma (double series).** If `∑ |u_{n,k}| < ∞`, then all the inner sums converge
+absolutely, and the two iterated sums are equal.
 
 In Lean: the condition is the summability of `|u_{n,k}|` on the pairs `(n, k)`. -/
 @[book "lem:cps-double-series"]
 theorem double_series {u : ℕ → ℕ → ℂ} (h : Summable fun p : ℕ × ℕ => ‖u p.1 p.2‖) :
-    ∑' n, ∑' k, u n k = ∑' k, ∑' n, u n k :=
-  ((Summable.of_norm h).tsum_comm).symm
+    (∀ n, Summable fun k => ‖u n k‖) ∧ (∀ k, Summable fun n => ‖u n k‖) ∧
+      ∑' n, ∑' k, u n k = ∑' k, ∑' n, u n k :=
+  ⟨fun n => h.prod_factor n, fun k => h.prod_symm.prod_factor k,
+    ((Summable.of_norm h).tsum_comm).symm⟩
 
 /-- **Theorem (a power series is analytic in its disc).** A function with a power series on a
 disc is analytic at each point of the disc.

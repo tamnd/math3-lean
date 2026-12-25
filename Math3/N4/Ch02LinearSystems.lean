@@ -91,14 +91,15 @@ theorem lipschitzWith_mulVec_book (A : Matrix (Fin n) (Fin n) ℝ) :
 `x(t) = e^{(t - t₀)A} x₀` solves `x' = A x` on `ℝ` with `x(t₀) = x₀`. On each interval `J` that
 contains `t₀`, it is the only solution with this initial value.
 
-In Lean: the uniqueness is stated for an open interval `J = (a, b)`, through
-`ODE_solution_unique_of_mem_Ioo`. -/
+In Lean: an interval `J` is a set with `J.OrdConnected`, so it can be open, closed or half open,
+bounded or not, and `t₀` can be an end point of `J`. -/
 @[book "thm:lsys-exp-solution"]
 theorem exp_solution_book (A : Matrix (Fin n) (Fin n) ℝ) (t₀ : ℝ) (x₀ : Fin n → ℝ) :
     IsLinearSystemSolBook A 0 (fun t => exp ((t - t₀) • A) *ᵥ x₀) univ ∧
       exp ((t₀ - t₀) • A) *ᵥ x₀ = x₀ ∧
-      ∀ (a b : ℝ) (y : ℝ → Fin n → ℝ), t₀ ∈ Ioo a b → IsLinearSystemSolBook A 0 y (Ioo a b) →
-        y t₀ = x₀ → EqOn y (fun t => exp ((t - t₀) • A) *ᵥ x₀) (Ioo a b) := by
+      ∀ (J : Set ℝ) (y : ℝ → Fin n → ℝ), J.OrdConnected → t₀ ∈ J →
+        IsLinearSystemSolBook A 0 y J → y t₀ = x₀ →
+        EqOn y (fun t => exp ((t - t₀) • A) *ᵥ x₀) J := by
   have hx : ∀ t, HasDerivAt (fun t => exp ((t - t₀) • A) *ᵥ x₀)
       (A *ᵥ (exp ((t - t₀) • A) *ᵥ x₀)) t := by
     intro t
@@ -108,11 +109,26 @@ theorem exp_solution_book (A : Matrix (Fin n) (Fin n) ℝ) (t₀ : ℝ) (x₀ : 
     · rfl
     · exact Matrix.mulVec_mulVec _ _ _
   have h0 : exp ((t₀ - t₀) • A) *ᵥ x₀ = x₀ := by simp
-  refine ⟨fun t _ => by simpa using hx t, h0, fun a b y ht hy hy₀ => ?_⟩
-  refine ODE_solution_unique_of_mem_Ioo (v := fun _ x => A *ᵥ x) (s := fun _ => univ)
-    (K := ‖A‖₊) (fun _ _ => (lipschitzWith_mulVec_book A).lipschitzOnWith) ht
-    (fun t ht => ⟨by simpa using hy t ht, mem_univ _⟩) (fun t _ => ⟨hx t, mem_univ _⟩) ?_
-  rw [hy₀, h0]
+  refine ⟨fun t _ => by simpa using hx t, h0, fun J y hJ ht hy hy₀ t htJ => ?_⟩
+  have hyd : ∀ s ∈ J, HasDerivAt y (A *ᵥ y s) s := fun s hs => by simpa using hy s hs
+  have hL := lipschitzWith_mulVec_book A
+  rcases le_total t₀ t with h | h
+  · have hsub : Icc t₀ t ⊆ J := hJ.out ht htJ
+    refine ODE_solution_unique_of_mem_Icc_right (v := fun _ x => A *ᵥ x) (s := fun _ => univ)
+      (K := ‖A‖₊) (fun _ _ => hL.lipschitzOnWith)
+      (fun s hs => (hyd s (hsub hs)).continuousAt.continuousWithinAt)
+      (fun s hs => (hyd s (hsub (Ico_subset_Icc_self hs))).hasDerivWithinAt)
+      (fun _ _ => mem_univ _) (fun s _ => (hx s).continuousAt.continuousWithinAt)
+      (fun s _ => (hx s).hasDerivWithinAt) (fun _ _ => mem_univ _) ?_ ⟨h, le_rfl⟩
+    rw [hy₀, h0]
+  · have hsub : Icc t t₀ ⊆ J := hJ.out htJ ht
+    refine ODE_solution_unique_of_mem_Icc_left (v := fun _ x => A *ᵥ x) (s := fun _ => univ)
+      (K := ‖A‖₊) (fun _ _ => hL.lipschitzOnWith)
+      (fun s hs => (hyd s (hsub hs)).continuousAt.continuousWithinAt)
+      (fun s hs => (hyd s (hsub (Ioc_subset_Icc_self hs))).hasDerivWithinAt)
+      (fun _ _ => mem_univ _) (fun s _ => (hx s).continuousAt.continuousWithinAt)
+      (fun s _ => (hx s).hasDerivWithinAt) (fun _ _ => mem_univ _) ?_ ⟨le_rfl, h⟩
+    rw [hy₀, h0]
 
 /-! ### Systems in the plane -/
 

@@ -606,6 +606,17 @@ theorem tangent_space_kernel {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen
 
 /-! ### Newton's method -/
 
+/-- The radius `ρ = min(r, 1/(2K))` of Newton's method, where `1/(2K)` is read as `∞` for
+`K = 0`, so that then `ρ = r`. -/
+noncomputable def newtonRadius (r K : ℝ) : ℝ :=
+  if K = 0 then r else min r (1 / (2 * K))
+
+theorem newtonRadius_le (r K : ℝ) : newtonRadius r K ≤ r := by
+  unfold newtonRadius
+  split_ifs
+  · exact le_rfl
+  · exact min_le_left _ _
+
 /-- Quadratic convergence of Newton's method: let `U ⊆ ℝ^n` be open, let `F : U → ℝ^n` be
 differentiable, and let `p ∈ U` with `F(p) = 0`. Suppose that there are numbers `r > 0`, `β` and
 `γ` such that the closed ball `B = B(p, r)` lies in `U` and, for all `x, y` in `B`, `DF(x)` is
@@ -615,7 +626,7 @@ converge to `p`, and `‖x_{k+1} - p‖ ≤ K ‖x_k - p‖^2` for all `k ≥ 0`
 
 In Lean: the iterates are any sequence with `x_{k+1} = x_k - DF(x_k)^{-1} F(x_k)`, where the
 inverse is `ContinuousLinearMap.inverse`, and an invertible `DF(x)` is a continuous linear
-equivalence `L`. As in Lean `1/0 = 0`, for `K = 0` the radius is `ρ = 0`. -/
+equivalence `L`. The radius `ρ` is `newtonRadius r K`, which is `r` for `K = 0`. -/
 @[book "thm:newton-rn"]
 theorem newton_rn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : DifferentiableOn ℝ F U)
@@ -628,8 +639,8 @@ theorem newton_rn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       ‖fderiv ℝ F x - fderiv ℝ F y‖ ≤ γ * ‖x - y‖)
     {x : ℕ → EuclideanSpace ℝ (Fin n)}
     (hx : ∀ k, x (k + 1) = x k - (fderiv ℝ F (x k)).inverse (F (x k)))
-    (hx0 : ‖x 0 - p‖ ≤ min r (1 / (2 * (β * γ)))) :
-    (∀ k, x k ∈ closedBall p (min r (1 / (2 * (β * γ))))) ∧ Tendsto x atTop (𝓝 p) ∧
+    (hx0 : ‖x 0 - p‖ ≤ newtonRadius r (β * γ)) :
+    (∀ k, x k ∈ closedBall p (newtonRadius r (β * γ))) ∧ Tendsto x atTop (𝓝 p) ∧
       ∀ k, ‖x (k + 1) - p‖ ≤ β * γ * ‖x k - p‖ ^ 2 := by
   have hp : p ∈ closedBall p r := mem_closedBall_self hr.le
   have hβ : 0 ≤ β := by
@@ -671,11 +682,15 @@ theorem newton_rn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       have hyp : y = p := sub_eq_zero.mp (norm_le_zero_iff.mp he)
       subst hyp
       simp [hFp]
-  have hKe : ∀ e, 0 ≤ e → e ≤ min r (1 / (2 * (β * γ))) → β * γ * e ≤ 1 / 2 := by
+  have hKe : ∀ e, 0 ≤ e → e ≤ newtonRadius r (β * γ) → β * γ * e ≤ 1 / 2 := by
     intro e he heρ
     rcases le_or_gt (β * γ) 0 with hK | hK
     · nlinarith
-    · have h1 : e ≤ 1 / (2 * (β * γ)) := heρ.trans (min_le_right _ _)
+    · have h1 : e ≤ 1 / (2 * (β * γ)) := by
+        rw [newtonRadius] at heρ
+        split_ifs at heρ with h0
+        · exact absurd h0 hK.ne'
+        · exact heρ.trans (min_le_right _ _)
       rw [le_div_iff₀ (by positivity)] at h1
       nlinarith
   have hdec : ∀ k, ‖x k - p‖ ≤ (1 / 2) ^ k * ‖x 0 - p‖ := by
@@ -683,11 +698,11 @@ theorem newton_rn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     induction k with
     | zero => simp
     | succ k ih =>
-      have hek : ‖x k - p‖ ≤ min r (1 / (2 * (β * γ))) := ih.trans ((mul_le_of_le_one_left
+      have hek : ‖x k - p‖ ≤ newtonRadius r (β * γ) := ih.trans ((mul_le_of_le_one_left
         (norm_nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))).trans hx0)
       have hxk : x k ∈ closedBall p r := by
         rw [mem_closedBall, dist_eq_norm]
-        exact hek.trans (min_le_left _ _)
+        exact hek.trans (newtonRadius_le _ _)
       rw [hx k]
       calc ‖x k - (fderiv ℝ F (x k)).inverse (F (x k)) - p‖
           ≤ β * γ * ‖x k - p‖ ^ 2 := step (x k) hxk
@@ -696,16 +711,19 @@ theorem newton_rn {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
           mul_le_mul_of_nonneg_right (hKe _ (norm_nonneg _) hek) (norm_nonneg _)
         _ ≤ 1 / 2 * ((1 / 2) ^ k * ‖x 0 - p‖) := by gcongr
         _ = (1 / 2) ^ (k + 1) * ‖x 0 - p‖ := by ring
-  have hle : ∀ k, ‖x k - p‖ ≤ min r (1 / (2 * (β * γ))) := fun k =>
+  have hle : ∀ k, ‖x k - p‖ ≤ newtonRadius r (β * γ) := fun k =>
     (hdec k).trans ((mul_le_of_le_one_left (norm_nonneg _)
       (pow_le_one₀ (by norm_num) (by norm_num))).trans hx0)
   refine ⟨fun k => by rw [mem_closedBall, dist_eq_norm]; exact hle k, ?_, fun k => ?_⟩
   · rw [tendsto_iff_norm_sub_tendsto_zero]
     have h0 : Tendsto (fun k : ℕ => (1 / 2 : ℝ) ^ k * ‖x 0 - p‖) atTop (𝓝 0) := by
-      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (show (0 : ℝ) ≤ 1 / 2 by norm_num)
         (by norm_num)).mul_const ‖x 0 - p‖
     exact squeeze_zero (fun k => norm_nonneg _) hdec h0
-  · rw [hx k]
-    exact step (x k) (by rw [mem_closedBall, dist_eq_norm]; exact (hle k).trans (min_le_left _ _))
+  · have hxk : x k ∈ closedBall p r := by
+      rw [mem_closedBall, dist_eq_norm]
+      exact (hle k).trans (newtonRadius_le _ _)
+    rw [hx k]
+    exact step (x k) hxk
 
 end Math3.N2
