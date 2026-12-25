@@ -22,14 +22,15 @@ A positive orthonormal frame `e₁`, `e₂` of the tangent plane has `N × e₁ 
 `N × e₂ = -e₁`. A unit field at the angle `ψ` against `e₁` is `w = cos ψ e₁ + sin ψ e₂`, and the
 algebraic value `[Dw/dt] = ⟨w', N × w⟩` uses `N × w = -sin ψ e₁ + cos ψ e₂`.
 
-Not stated here: the curvature claim `b_u - a_v = -K √(EG - F^2)` of `lem:lgb-frame`, simple
+Not stated here: the hemisphere example (`prop:lgb-hemisphere`, only the geodesic curvature of the
+equator is checked), the curvature claim `b_u - a_v = -K √(EG - F^2)` of `lem:lgb-frame`, simple
 regions (`def:lgb-simple-region`), the theorem of turning tangents in a chart
 (`thm:lgb-turning-tangents-patch`), the local Gauss-Bonnet theorem (`thm:lgb-gauss-bonnet`),
 geodesic triangles (`def:lgb-geodesic-triangle`), the theorem of Legendre (`thm:lgb-legendre`),
 holonomy and curvature (`thm:lgb-holonomy`), transport around a latitude (`prop:lgb-foucault`),
 closed geodesics where `K ≤ 0` (`cor:lgb-no-closed-geodesic`) and curvature as holonomy per area
-(`prop:lgb-small-loop`). The theorems `thm:lgb-angle-sum`, `thm:lgb-girard` and
-`prop:lgb-no-digon` are stated with the Gauss-Bonnet formula as a hypothesis.
+(`prop:lgb-small-loop`). The theorems `thm:lgb-angle-sum`, `thm:lgb-girard` and `prop:lgb-no-digon`
+are stated with the Gauss-Bonnet formula as a hypothesis.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -108,16 +109,12 @@ In Lean: the relation between `θ` and the unit tangents `T⁻`, `T⁺` before a
 def LgbExteriorAngle (Tm Tp N : Fin 3 → ℝ) (θ : ℝ) : Prop :=
   θ ∈ Ioo (-π) π ∧ Tp = cos θ • Tm + sin θ • (N ⨯₃ Tm)
 
-/-- The hemisphere: let `R` be the upper half `z ≥ 0` of the unit sphere `S^2` with the outward
-normal, and let `x(u, v)` be the chart from the south pole. Then `R` is the simple region `x(D)`
-for the unit disc `D`, and along its boundary, the equator run counterclockwise seen from above:
-the angle of the tangent against `e₁` turns by `2π`, and `∮ a du + b dv = -2π`; the geodesic
-curvature is `0`, and `∬_R K dA = 2π`. So the three terms of the Gauss-Bonnet formula are `0`,
-`2π` and `0`.
+/-- The geodesic curvature of the equator `α(s) = (cos s, sin s, 0)` of the unit sphere is `0`,
+since the outward normal is `N = α` and `α'' = -α`.
 
-In Lean: the geodesic curvature of the equator `α(s) = (cos s, sin s, 0)` is `0`, since the
-outward normal is `N = α` and `α'' = -α`. -/
-@[book "prop:lgb-hemisphere"]
+This is not the statement of `prop:lgb-hemisphere`: Lean checks only that the geodesic
+curvature of the equator is `0`, not the region `x(D)`, the turning of the tangent, the line
+integral or the integral of `K` over the hemisphere. -/
 theorem lgb_hemisphere (s : ℝ) :
     (-![cos s, sin s, 0]) ⬝ᵥ (![cos s, sin s, 0] ⨯₃ ![-sin s, cos s, 0]) = 0 := by
   rw [neg_dotProduct, dot_self_cross, neg_zero]
@@ -156,7 +153,11 @@ Then there is no geodesic polygon on `S` with two vertices. So two arcs of geode
 `p` to a point `q ≠ p` never bound a simple region together.
 
 In Lean: the angle sum `α_1 + α_2 = ∬ K dA` of a digon, with the interior angles in `(0, π)`,
-is not possible when `∬ K dA ≤ 0`. -/
+is not possible when `∬ K dA ≤ 0`.
+
+Partial: There is no surface and no geodesic polygon here. The angle sum of a digon from
+`thm:lgb-angle-sum` is a hypothesis, and the claim on two arcs of geodesics from `p` to `q` is
+left out. -/
 @[book "prop:lgb-no-digon"]
 theorem lgb_no_digon (α₁ α₂ I : ℝ) (h₁ : 0 < α₁) (h₂ : 0 < α₂) (hK : I ≤ 0)
     (hsum : α₁ + α₂ = I) : False := by

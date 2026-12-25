@@ -38,7 +38,11 @@ noncomputable def mulI (n : ℕ) :
 `X_*(T) = {H ∈ it : exp(2πiH) = e}`.
 
 In Lean: for a torus of complex `n × n` matrices, given by its Lie algebra `t` as a real subspace
-of the matrices. The exponential is the exponential of matrices. -/
+of the matrices. The exponential is the exponential of matrices.
+
+Partial: `T` is a torus of complex `n × n` matrices, given by its Lie algebra `t`, and the
+exponential is the exponential of matrices. A torus of a compact Lie group that is not given as
+a group of matrices is not covered. -/
 @[book "def:wint-cocharacter-lattice"]
 def cocharacterLattice (t : Submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :
     Set (Matrix (Fin n) (Fin n) ℂ) :=

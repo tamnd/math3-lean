@@ -77,7 +77,11 @@ theorem geo_proj_frame {xu xv N : Fin 3 → ℝ} (hN : N ⬝ᵥ N = 1) (hu : N �
 their first derivatives.
 
 In Lean: at one point, where by the chain rule
-`w' = a' x_u + b' x_v + a (u' x_uu + v' x_uv) + b (u' x_uv + v' x_vv)`. -/
+`w' = a' x_u + b' x_v + a (u' x_uu + v' x_uv) + b (u' x_uv + v' x_vv)`.
+
+Partial: The sentence that `Dw/dt` depends only on the curve, on `a`, `b`, and on `E`, `F`, `G`
+and their first derivatives is left out. Here the symbols come from `x_uu`, `x_uv`, `x_vv` and
+`N`, and their link to `E`, `F`, `G` is `egr_christoffel_formulas`. -/
 @[book "thm:geo-covariant-intrinsic"]
 theorem geo_covariant_chart (xu xv N xuu xuv xvv : Fin 3 → ℝ) (Γ : Fin 2 → Fin 2 → Fin 2 → ℝ)
     (hΓ : EgrChristoffel xu xv N xuu xuv xvv Γ) (hN : N ⬝ᵥ N = 1) (hu : N ⬝ᵥ xu = 0)
@@ -238,12 +242,8 @@ theorem geo_constant_speed {γ' γ'' N : ℝ → Fin 3 → ℝ} (hγ' : ∀ t, H
     γ' s ⬝ᵥ γ' s = γ' t ⬝ᵥ γ' t :=
   geo_transport_isometry hγ' hγ' hT hT hgeo hgeo s t
 
-/-- The principal normal test: a curve `γ` on `S` with constant speed is a geodesic if and only
-if, at each `t` where its curvature is not zero, its principal normal is `±N`.
-
-In Lean: at one point, the tangent part of the acceleration `a` is zero if and only if `a` is a
-multiple of `N`. -/
-@[book "prop:geo-principal-normal"]
+/-- At one point, the tangent part of a vector `a` is zero if and only if `a` is a multiple of the
+unit normal `N`. -/
 theorem geo_principal_normal (N a : Fin 3 → ℝ) (hN : N ⬝ᵥ N = 1) :
     geoProj N a = 0 ↔ ∃ c : ℝ, a = c • N := by
   constructor
@@ -251,6 +251,124 @@ theorem geo_principal_normal (N a : Fin 3 → ℝ) (hN : N ⬝ᵥ N = 1) :
     exact ⟨a ⬝ᵥ N, sub_eq_zero.1 h⟩
   · rintro ⟨c, rfl⟩
     rw [geoProj, smul_dotProduct, hN, smul_eq_mul, mul_one, sub_self]
+
+/-- For `a ⟂ b`, `‖a × b‖ = ‖a‖ ‖b‖`. -/
+theorem scvLen_cross_of_orth {a b : Fin 3 → ℝ} (hab : a ⬝ᵥ b = 0) :
+    scvLen (a ⨯₃ b) = scvLen a * scvLen b := by
+  rw [scvLen, scvLen, scvLen, cross_dot_cross, hab, dotProduct_comm b a, hab, mul_zero, sub_zero,
+    Real.sqrt_mul (scv_dot_self_nonneg a)]
+
+/-- For `a ≠ 0`, `a ⟂ b` and `a × b ≠ 0`, the vector `B × T` of `scvNormal` is `b / ‖b‖`. -/
+theorem scv_normal_of_orth {a b : Fin 3 → ℝ} (ha : a ≠ 0) (hab : a ⬝ᵥ b = 0)
+    (hc : a ⨯₃ b ≠ 0) :
+    ((scvLen (a ⨯₃ b))⁻¹ • (a ⨯₃ b)) ⨯₃ ((scvLen a)⁻¹ • a) = (scvLen b)⁻¹ • b := by
+  have hb : b ≠ 0 := by
+    rintro rfl
+    simp at hc
+  have hla := (scvLen_pos_iff a).2 ha
+  have hlb := (scvLen_pos_iff b).2 hb
+  rw [LinearMap.map_smul₂, map_smul, cross_cross_eq_smul_sub_smul, dotProduct_comm b a, hab,
+    zero_smul, sub_zero, ← scvLen_sq, scvLen_cross_of_orth hab, smul_smul, smul_smul]
+  congr 1
+  field_simp
+
+/-- For `a ≠ 0` and `a ⟂ b`, `a × b = 0` only when `b = 0`. -/
+theorem scv_cross_eq_zero_of_orth {a b : Fin 3 → ℝ} (ha : a ≠ 0) (hab : a ⬝ᵥ b = 0)
+    (hc : a ⨯₃ b = 0) : b = 0 := by
+  have h := scvLen_cross_of_orth hab
+  rw [hc, scvLen, dotProduct_zero, Real.sqrt_zero] at h
+  have hla := (scvLen_pos_iff a).2 ha
+  have hlb : scvLen b = 0 := by
+    rcases mul_eq_zero.1 h.symm with h1 | h1
+    · exact absurd h1 hla.ne'
+    · exact h1
+  by_contra hb
+  exact absurd hlb ((scvLen_pos_iff b).2 hb).ne'
+
+/-- A multiple of the unit normal has no tangent part. -/
+theorem geoProj_smul_self {N : Fin 3 → ℝ} (hN : N ⬝ᵥ N = 1) (c : ℝ) : geoProj N (c • N) = 0 := by
+  rw [geoProj, smul_dotProduct, hN, smul_eq_mul, mul_one, sub_self]
+
+/-- The principal normal test: a curve `γ` on `S` with constant speed is a geodesic if and only
+if, at each `t` where its curvature is not zero, its principal normal is `±N`.
+
+In Lean: `γ` is of class `C^2` with nonzero velocity on an open set `I`, and `N` is a unit
+normal along `γ`. -/
+@[book "prop:geo-principal-normal"]
+theorem geo_principal_normal_curve {S : Set (Fin 3 → ℝ)} {N : (Fin 3 → ℝ) → Fin 3 → ℝ}
+    {γ : ℝ → Fin 3 → ℝ} {I : Set ℝ} (hI : IsOpen I) (hS : ∀ t ∈ I, γ t ∈ S)
+    (hC : ∀ t ∈ I, ContDiffAt ℝ 2 γ t) (hN : ∀ t ∈ I, N (γ t) ⬝ᵥ N (γ t) = 1)
+    (hreg : ∀ t ∈ I, deriv γ t ≠ 0) {c : ℝ} (hspeed : ∀ t ∈ I, deriv γ t ⬝ᵥ deriv γ t = c) :
+    GeoGeodesic S N γ I ↔
+      ∀ t ∈ I, 0 < scvCurvature γ t → scvNormal γ t = N (γ t) ∨ scvNormal γ t = -N (γ t) := by
+  have horth : ∀ t ∈ I, deriv γ t ⬝ᵥ deriv (deriv γ) t = 0 := by
+    intro t ht
+    have hdx : DifferentiableAt ℝ (fderiv ℝ γ) t :=
+      ((hC t ht).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+    have hd : DifferentiableAt ℝ (deriv γ) t := hdx.clm_apply (differentiableAt_const 1)
+    have h1 := gmap_hasDerivAt_dot hd.hasDerivAt hd.hasDerivAt
+    have h2 : HasDerivAt (fun s => deriv γ s ⬝ᵥ deriv γ s) 0 t :=
+      (hasDerivAt_const t c).congr_of_eventuallyEq
+        (eventually_of_mem (hI.mem_nhds ht) fun s hs => hspeed s hs)
+    have h3 := h1.unique h2
+    rw [dotProduct_comm (deriv (deriv γ) t)] at h3
+    linarith
+  have hcross : ∀ t ∈ I, 0 < scvCurvature γ t → deriv γ t ⨯₃ deriv (deriv γ) t ≠ 0 := by
+    intro t ht hk
+    rw [scvCurvature, div_pos_iff_of_pos_right (pow_pos ((scvLen_pos_iff _).2 (hreg t ht)) 3)]
+      at hk
+    exact (scvLen_pos_iff _).1 hk
+  have hb0 : ∀ t ∈ I, 0 < scvCurvature γ t → deriv (deriv γ) t ≠ 0 := by
+    intro t ht hk h
+    apply hcross t ht hk
+    rw [h, map_zero]
+  have hnorm : ∀ t ∈ I, 0 < scvCurvature γ t →
+      scvNormal γ t = (scvLen (deriv (deriv γ) t))⁻¹ • deriv (deriv γ) t := fun t ht hk =>
+    scv_normal_of_orth (hreg t ht) (horth t ht) (hcross t ht hk)
+  have hn1 : ∀ t ∈ I, scvLen (N (γ t)) = 1 := fun t ht => by
+    rw [scvLen, hN t ht, Real.sqrt_one]
+  constructor
+  · intro hg t ht hk
+    have hgeo : geoProj (N (γ t)) (deriv (deriv γ) t) = 0 := (hg t ht).2.2
+    obtain ⟨d, hbd⟩ : ∃ d : ℝ, deriv (deriv γ) t = d • N (γ t) := ⟨_, sub_eq_zero.1 hgeo⟩
+    have hd : d ≠ 0 := by
+      rintro rfl
+      exact hb0 t ht hk (by rw [hbd, zero_smul])
+    rw [hnorm t ht hk, hbd, scvLen_smul, hn1 t ht, smul_smul]
+    rcases lt_or_gt_of_ne hd with h | h
+    · right
+      have e : (|d| * 1)⁻¹ * d = -1 := by
+        rw [abs_of_neg h]
+        field_simp
+      rw [e, neg_one_smul]
+    · left
+      have e : (|d| * 1)⁻¹ * d = 1 := by
+        rw [abs_of_pos h]
+        field_simp
+      rw [e, one_smul]
+  · intro hP t ht
+    refine ⟨hS t ht, hC t ht, ?_⟩
+    change geoProj (N (γ t)) (deriv (deriv γ) t) = 0
+    by_cases hk : 0 < scvCurvature γ t
+    · have hl : scvLen (deriv (deriv γ) t) ≠ 0 := ((scvLen_pos_iff _).2 (hb0 t ht hk)).ne'
+      have hb : deriv (deriv γ) t =
+          scvLen (deriv (deriv γ) t) • ((scvLen (deriv (deriv γ) t))⁻¹ • deriv (deriv γ) t) := by
+        rw [smul_smul, mul_inv_cancel₀ hl, one_smul]
+      rw [hb, ← hnorm t ht hk]
+      rcases hP t ht hk with h | h
+      · rw [h]
+        exact geoProj_smul_self (hN t ht) _
+      · rw [h, smul_neg, ← neg_smul]
+        exact geoProj_smul_self (hN t ht) _
+    · have hz : scvLen (deriv γ t ⨯₃ deriv (deriv γ) t) = 0 := by
+        have hv := pow_pos ((scvLen_pos_iff _).2 (hreg t ht)) 3
+        rw [scvCurvature, div_pos_iff_of_pos_right hv] at hk
+        exact le_antisymm (not_lt.1 hk) (Real.sqrt_nonneg _)
+      have hc : deriv γ t ⨯₃ deriv (deriv γ) t = 0 := by
+        by_contra h
+        exact absurd hz ((scvLen_pos_iff _).2 h).ne'
+      rw [scv_cross_eq_zero_of_orth (hreg t ht) (horth t ht) hc]
+      simp [geoProj]
 
 /-- The geodesic equations: let `x` be a chart and `γ(t) = x(u(t), v(t))`. Then `γ` is a geodesic
 if and only if `u'' + Γ^1_11 u'^2 + 2Γ^1_12 u'v' + Γ^1_22 v'^2 = 0` and
@@ -284,16 +402,23 @@ theorem geo_equations (xu xv N xuu xuv xvv : Fin 3 → ℝ) (Γ : Fin 2 → Fin 
 The geodesic with `γ(0) = p` and `γ'(0) = w` is `γ_w(t) = cos(‖w‖t) p + sin(‖w‖t) w/‖w‖`. So the
 geodesics of the sphere are the great circles, run with constant speed, and the constant curves.
 
-In Lean: with `r = ‖w‖` and `e = w/‖w‖`, the curve stays on the sphere, its acceleration is
-`-r^2 γ`, and the tangent part of the acceleration for the normal `N = γ` is zero. -/
+In Lean: with `r = ‖w‖` and `e = w/‖w‖`, the curve starts at `γ(0) = p` with `γ'(0) = r e = w`,
+it stays on the sphere, its acceleration is `-r^2 γ`, and the tangent part of the acceleration
+for the normal `N = γ` is zero.
+
+Partial: The uniqueness of the geodesic with given initial point and velocity is left out, and
+so is the consequence that each geodesic of the sphere is a great circle run with constant speed
+or a constant curve. -/
 @[book "prop:geo-sphere"]
 theorem geo_sphere (p e : Fin 3 → ℝ) (r : ℝ) (hp : p ⬝ᵥ p = 1) (he : e ⬝ᵥ e = 1)
     (hpe : p ⬝ᵥ e = 0) (t : ℝ) :
     let γ := fun s : ℝ => Real.cos (r * s) • p + Real.sin (r * s) • e
     let γ' := fun s : ℝ => (-(r * Real.sin (r * s))) • p + (r * Real.cos (r * s)) • e
+    γ 0 = p ∧ γ' 0 = r • e ∧
     γ t ⬝ᵥ γ t = 1 ∧ HasDerivAt γ (γ' t) t ∧ HasDerivAt γ' (-(r ^ 2) • γ t) t ∧
       geoProj (γ t) (-(r ^ 2) • γ t) = 0 := by
   intro γ γ'
+  refine ⟨by simp [γ], by simp [γ'], ?_⟩
   have hl : ∀ s, HasDerivAt (fun s => r * s) r s := fun s => by
     simpa using (hasDerivAt_id' (x := s)).const_mul r
   have h1 : γ t ⬝ᵥ γ t = 1 := by

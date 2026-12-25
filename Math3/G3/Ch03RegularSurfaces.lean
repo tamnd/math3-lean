@@ -6,6 +6,8 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Math3.G3.Ch01SpaceCurves
 
 /-!
@@ -29,13 +31,12 @@ A point of `ℝ^3` is a vector `Fin 3 → ℝ` as in Chapter 1, and the plane of
 Not stated here: surfaces as local graphs (`prop:rsf-local-graph`), the cone (`prop:rsf-cone`),
 level sets as regular surfaces (`thm:rsf-level-set`), the smooth inverse of a chart
 (`lem:rsf-smooth-inverse`), the change of parameters (`thm:rsf-change-of-parameters`), one to one
-regular maps into a surface (`prop:rsf-injective-regular`), the metric of the stereographic chart
-and the second chart in `prop:rsf-stereographic`, the inclusion `T_pS ⊆ dx_q(ℝ^2)` and the
-independence of the chart in `thm:rsf-tangent-plane`, the equality in `cor:rsf-level-tangent`, the
-linearity of the differential (`prop:rsf-differential`), the inverse function theorem on surfaces
-(`thm:rsf-inverse-function`), orientations and atlases (`thm:rsf-orientable-atlas`), surfaces of
-revolution (`prop:rsf-revolution`), the uniqueness of the two lines in
-`prop:rsf-hyperboloid-ruled`, and step 4 of `alg:rsf-surface`.
+regular maps into a surface (`prop:rsf-injective-regular`), the stereographic charts
+(`prop:rsf-stereographic`), the inclusion `T_pS ⊆ dx_q(ℝ^2)` and the independence of the chart in
+`thm:rsf-tangent-plane`, the linearity of the differential (`prop:rsf-differential`), the inverse
+function theorem on surfaces (`thm:rsf-inverse-function`), orientations and atlases
+(`thm:rsf-orientable-atlas`), surfaces of revolution (`prop:rsf-revolution`), and the uniqueness of
+the two lines in `prop:rsf-hyperboloid-ruled`.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -117,14 +118,14 @@ noncomputable def rsfStereo (q : ℝ × ℝ) : Fin 3 → ℝ :=
 /-- The stereographic projection `π_n(x, y, z) = (x/(1 - z), y/(1 - z))` from the north pole. -/
 noncomputable def rsfStereoProj (p : Fin 3 → ℝ) : ℝ × ℝ := (p 0 / (1 - p 2), p 1 / (1 - p 2))
 
-/-- Stereographic charts: the map `x(u, v) = (2u, 2v, u^2 + v^2 - 1)/(u^2 + v^2 + 1)` on `ℝ^2` is
-a parametrization of `S^2` with the image `S^2 ∖ {n}`, and its inverse is `π_n`. With
-`r^2 = u^2 + v^2` it has `x_u · x_v = 0` and `‖x_u‖ = ‖x_v‖ = 2/(1 + r^2)`. The same formula with
-the third coordinate changed in sign is a parametrization with the image `S^2 ∖ {-n}`. These two
-charts cover `S^2`.
+/-- The stereographic map is a bijection: the map
+`x(u, v) = (2u, 2v, u^2 + v^2 - 1)/(u^2 + v^2 + 1)` sends `ℝ^2` onto `S^2 ∖ {n}`, and `π_n` is its
+inverse on both sides.
 
-In Lean: `x` maps `ℝ^2` onto `S^2 ∖ {n}`, and `π_n` is its inverse on both sides. -/
-@[book "prop:rsf-stereographic"]
+This is not the statement of `prop:rsf-stereographic`: Lean shows only that the map is a bijection
+from the plane onto the sphere without the north pole, with the projection as its inverse, not that
+it is a parametrization, nor the formulas for `x_u` and `x_v`, nor the second chart and the cover.
+-/
 theorem rsf_stereographic :
     (∀ q, rsfStereo q ⬝ᵥ rsfStereo q = 1 ∧ rsfStereo q 2 ≠ 1 ∧
       rsfStereoProj (rsfStereo q) = q) ∧
@@ -281,12 +282,8 @@ theorem rsf_grad_dot (F : (Fin 3 → ℝ) → ℝ) (p w : Fin 3 → ℝ) :
   rw [h, dotProduct]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
-/-- The tangent plane of a level set: let `S = F⁻¹(c)` as in `thm:rsf-level-set`. Then
-`T_pS = ∇F(p)^⊥` for each `p ∈ S`.
-
-In Lean: the inclusion `T_pS ⊆ ∇F(p)^⊥` for the level set `W ∩ F⁻¹(c)`, where `F` is
-differentiable at `p`. -/
-@[book "cor:rsf-level-tangent"]
+/-- The inclusion `T_pS ⊆ ∇F(p)^⊥` for the level set `S = W ∩ F⁻¹(c)`, where `F` is differentiable
+at `p`. -/
 theorem rsf_level_tangent {W : Set (Fin 3 → ℝ)} {F : (Fin 3 → ℝ) → ℝ} {c : ℝ}
     {p : Fin 3 → ℝ} (hF : DifferentiableAt ℝ F p) :
     rsfTangentPlane (W ∩ F ⁻¹' {c}) p ⊆ {w | rsfGrad F p ⬝ᵥ w = 0} := by
@@ -299,6 +296,56 @@ theorem rsf_level_tangent {W : Set (Fin 3 → ℝ)} {F : (Fin 3 → ℝ) → ℝ
     filter_upwards [Ioo_mem_nhds (neg_neg_iff_pos.2 hε) hε] with t ht
     exact (hS t ht).2
   exact h1.unique h2
+
+/-- The tangent plane of a level set: let `S = F⁻¹(c)` as in `thm:rsf-level-set`. Then
+`T_pS = ∇F(p)^⊥` for each `p ∈ S`.
+
+In Lean: `S = W ∩ F⁻¹(c)`, `F` is differentiable at `p` with `∇F(p) ≠ 0`, and `x` is a chart of
+`S` with `x(q) = p`.
+
+Partial: The chart at `p` is a hypothesis here, since `thm:rsf-level-set` is not stated. -/
+@[book "cor:rsf-level-tangent"]
+theorem rsf_level_tangent_eq {S W : Set (Fin 3 → ℝ)} {U : Set (ℝ × ℝ)}
+    {x : ℝ × ℝ → Fin 3 → ℝ} {F : (Fin 3 → ℝ) → ℝ} {c : ℝ} {p : Fin 3 → ℝ} {q : ℝ × ℝ}
+    (hx : RsfChart S U x) (hq : q ∈ U) (hp : x q = p) (hS : S = W ∩ F ⁻¹' {c})
+    (hF : DifferentiableAt ℝ F p) (hg : rsfGrad F p ≠ 0) :
+    rsfTangentPlane S p = {w | rsfGrad F p ⬝ᵥ w = 0} := by
+  subst hS hp
+  obtain ⟨L, hL⟩ : ∃ L : (Fin 3 → ℝ) →ₗ[ℝ] ℝ, ∀ w, L w = fderiv ℝ F (x q) w :=
+    ⟨fderiv ℝ F (x q), fun _ => rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D : (ℝ × ℝ) →ₗ[ℝ] (Fin 3 → ℝ), ∀ a, D a = fderiv ℝ x q a :=
+    ⟨fderiv ℝ x q, fun _ => rfl⟩
+  have hDinj : Function.Injective D := fun a b h =>
+    hx.2.2.2.2.2 q hq (by rw [← hD, ← hD]; exact h)
+  have hmem : ∀ w, w ∈ LinearMap.ker L ↔ rsfGrad F (x q) ⬝ᵥ w = 0 := fun w => by
+    rw [LinearMap.mem_ker, hL, rsf_grad_dot]
+  have hle : LinearMap.range D ≤ LinearMap.ker L := by
+    intro w hw
+    obtain ⟨a, rfl⟩ := LinearMap.mem_range.1 hw
+    rw [hmem, hD]
+    exact rsf_level_tangent hF (rsf_tangent_plane hx hq (mem_range_self a))
+  have hD2 : Module.finrank ℝ (LinearMap.range D) = 2 := by
+    rw [LinearMap.finrank_range_of_inj hDinj]
+    simp [Module.finrank_prod]
+  have hL1 : Module.finrank ℝ (LinearMap.range L) = 1 := by
+    have h1 : Module.finrank ℝ (LinearMap.range L) ≤ 1 :=
+      (Submodule.finrank_le _).trans_eq (Module.finrank_self ℝ)
+    have h0 : Module.finrank ℝ (LinearMap.range L) ≠ 0 := by
+      intro h
+      rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+      refine hg (funext fun i => ?_)
+      change fderiv ℝ F (x q) _ = 0
+      rw [← hL, h, LinearMap.zero_apply]
+    omega
+  have hrk := LinearMap.finrank_range_add_finrank_ker L
+  rw [Module.finrank_fin_fun] at hrk
+  have heq : LinearMap.range D = LinearMap.ker L :=
+    Submodule.eq_of_le_of_finrank_eq hle (by omega)
+  refine Subset.antisymm (rsf_level_tangent hF) fun w hw => ?_
+  have hw' : w ∈ LinearMap.range D := heq ▸ (hmem w).2 hw
+  obtain ⟨a, rfl⟩ := LinearMap.mem_range.1 hw'
+  rw [hD]
+  exact rsf_tangent_plane hx hq (mem_range_self a)
 
 /-- Differential: let `φ : A → S₂` be a smooth map on an open set `A` of a regular surface `S₁`,
 and let `p ∈ A`. The differential of the map at `p` is the map `dφ_p : T_pS₁ → T_φ(p)S₂` with
@@ -391,18 +438,55 @@ def rsfHyperboloid : Set (Fin 3 → ℝ) := {p | p 0 ^ 2 + p 1 ^ 2 - p 2 ^ 2 = 1
 noncomputable def rsfHyperboloidLine (σ t v : ℝ) : Fin 3 → ℝ :=
   ![cos t - v * sin t, sin t + v * cos t, σ * v]
 
+/-- Each point `(a, b)` of the unit circle is `(cos t, sin t)` for some `t`. -/
+theorem rsf_exists_angle {a b : ℝ} (h : a ^ 2 + b ^ 2 = 1) : ∃ t, cos t = a ∧ sin t = b := by
+  have ha1 : a ≤ 1 := by nlinarith [sq_nonneg b]
+  have ha2 : -1 ≤ a := by nlinarith [sq_nonneg b]
+  have hs : √(1 - a ^ 2) = |b| := by
+    rw [show 1 - a ^ 2 = b ^ 2 by linarith, Real.sqrt_sq_eq_abs]
+  rcases le_or_gt 0 b with hb | hb
+  · exact ⟨arccos a, cos_arccos ha2 ha1, by rw [sin_arccos, hs, abs_of_nonneg hb]⟩
+  · exact ⟨-arccos a, by rw [cos_neg, cos_arccos ha2 ha1],
+      by rw [sin_neg, sin_arccos, hs, abs_of_neg hb, neg_neg]⟩
+
 /-- The hyperboloid is doubly ruled: through each point `p` of the hyperboloid
 `S : x^2 + y^2 - z^2 = 1` there are exactly two lines that lie in `S`. With
 `α(t) = (cos t, sin t, 0)` they are the lines `α(t) + v (α'(t) ± e₃)`.
 
-In Lean: the two lines `α(t) + v (α'(t) ± e₃)` lie in `S`. -/
+In Lean: the two lines `α(t) + v (α'(t) ± e₃)` lie in `S`, and each point `p` of `S` lies on a
+line `α(t) + v (α'(t) + e₃)` and on a line `α(t) + v (α'(t) - e₃)`, with `v = ±p_3`.
+
+Partial: That no third line through `p` lies in `S` is left out, and so is the claim that the
+two lines through `p` are different. -/
 @[book "prop:rsf-hyperboloid-ruled"]
 theorem rsf_hyperboloid_ruled {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) (t v : ℝ) :
-    rsfHyperboloidLine σ t v ∈ rsfHyperboloid := by
+    rsfHyperboloidLine σ t v ∈ rsfHyperboloid ∧
+      ∀ p ∈ rsfHyperboloid, ∃ t v, rsfHyperboloidLine σ t v = p := by
   have h : σ ^ 2 = 1 := by rcases hσ with rfl | rfl <;> norm_num
-  simp only [rsfHyperboloid, rsfHyperboloidLine, mem_ofPred_eq]
-  simp
-  linear_combination (1 + v ^ 2) * sin_sq_add_cos_sq t - v ^ 2 * h
+  refine ⟨?_, fun p hp => ?_⟩
+  · simp only [rsfHyperboloid, rsfHyperboloidLine, mem_ofPred_eq]
+    simp
+    linear_combination (1 + v ^ 2) * sin_sq_add_cos_sq t - v ^ 2 * h
+  have hp0 : p 0 ^ 2 + p 1 ^ 2 - p 2 ^ 2 = 1 := hp
+  have hD : 0 < 1 + (σ * p 2) ^ 2 := by positivity
+  have hp' : p 0 ^ 2 + p 1 ^ 2 = 1 + (σ * p 2) ^ 2 := by linear_combination hp0 - p 2 ^ 2 * h
+  obtain ⟨s, hc, hs⟩ := rsf_exists_angle (a := (p 0 + σ * p 2 * p 1) / (1 + (σ * p 2) ^ 2))
+    (b := (p 1 - σ * p 2 * p 0) / (1 + (σ * p 2) ^ 2)) (by
+      rw [div_pow, div_pow, ← add_div, div_eq_one_iff_eq (by positivity)]
+      linear_combination (1 + (σ * p 2) ^ 2) * hp')
+  have hc' : cos s * (1 + (σ * p 2) ^ 2) = p 0 + σ * p 2 * p 1 := (eq_div_iff hD.ne').1 hc
+  have hs' : sin s * (1 + (σ * p 2) ^ 2) = p 1 - σ * p 2 * p 0 := (eq_div_iff hD.ne').1 hs
+  have e0 : cos s - σ * p 2 * sin s = p 0 :=
+    mul_right_cancel₀ hD.ne' (by linear_combination hc' - σ * p 2 * hs')
+  have e1 : sin s + σ * p 2 * cos s = p 1 :=
+    mul_right_cancel₀ hD.ne' (by linear_combination hs' + σ * p 2 * hc')
+  have e2 : σ * (σ * p 2) = p 2 := by linear_combination p 2 * h
+  refine ⟨s, σ * p 2, ?_⟩
+  ext i
+  fin_cases i
+  · exact e0
+  · exact e1
+  · exact e2
 
 /-- Tube: the tube of radius `r` about `β` is the image of
 `x(s, θ) = β(s) + r (cos θ N(s) + sin θ B(s))`.
@@ -421,7 +505,7 @@ chart is not regular at `(u, v)` to this tolerance. Otherwise return `c/a` and `
 rectangle, run steps 1 and 2 on a grid of points and return the least `a` and the point where it
 occurs.
 
-In Lean: steps 1 to 3, with `none` for the report. -/
+In Lean: steps 1 to 3, with `none` for the report. Step 4 is `rsfSurfaceGridMin`. -/
 @[book "alg:rsf-surface"]
 noncomputable def rsfSurfaceAlg (x : ℝ × ℝ → Fin 3 → ℝ) (u v h ε : ℝ) :
     Option ((Fin 3 → ℝ) × ℝ) :=
@@ -429,6 +513,28 @@ noncomputable def rsfSurfaceAlg (x : ℝ × ℝ → Fin 3 → ℝ) (u v h ε : �
   let xv := (2 * h)⁻¹ • (x (u, v + h) - x (u, v - h))
   let c := xu ⨯₃ xv
   if scvLen c ≤ ε then none else some ((scvLen c)⁻¹ • c, scvLen c)
+
+/-- The area element `a = ‖x_u × x_v‖` of steps 1 and 2 of `alg:rsf-surface`, with the
+difference quotients of step `h`. -/
+noncomputable def rsfAreaElem (x : ℝ × ℝ → Fin 3 → ℝ) (u v h : ℝ) : ℝ :=
+  scvLen (((2 * h)⁻¹ • (x (u + h, v) - x (u - h, v))) ⨯₃
+    ((2 * h)⁻¹ • (x (u, v + h) - x (u, v - h))))
+
+/-- Step 4 of the normal, area element and regularity of a chart: to test a rectangle, run steps
+1 and 2 on a grid of points and return the least `a` and the point where it occurs.
+
+In Lean: the rectangle is `[u₀, u₁] × [v₀, v₁]` with the grid of `(n_u + 1)(n_v + 1)` equally
+spaced points. The result is the least area element `rsfAreaElem` on the grid, with the first
+point of the grid where it occurs. -/
+@[book "alg:rsf-surface"]
+noncomputable def rsfSurfaceGridMin (x : ℝ × ℝ → Fin 3 → ℝ) (u₀ u₁ v₀ v₁ h : ℝ) (nu nv : ℕ) :
+    ℝ × (ℝ × ℝ) :=
+  let pts : List (ℝ × ℝ) := (List.range (nu + 1)).flatMap fun i =>
+    (List.range (nv + 1)).map fun j =>
+      (u₀ + (i : ℝ) * (u₁ - u₀) / nu, v₀ + (j : ℝ) * (v₁ - v₀) / nv)
+  pts.foldl (fun best q =>
+      if rsfAreaElem x q.1 q.2 h < best.1 then (rsfAreaElem x q.1 q.2 h, q) else best)
+    (rsfAreaElem x u₀ v₀ h, (u₀, v₀))
 
 /-- Triangle mesh and its area: the input is a chart `x`, a rectangle `[u₀, u₁] × [v₀, v₁]` and
 numbers `n_u`, `n_v`. Let `p_ij = x(u_i, v_j)` on the grid of `(n_u + 1)(n_v + 1)` equally spaced

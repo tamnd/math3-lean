@@ -165,15 +165,24 @@ theorem isUniformStructureBook_uniformity [UniformSpace α] : IsUniformStructure
 def entourageBallBook (U : Set (α × α)) (x : α) : Set α :=
   {y | (x, y) ∈ U}
 
-/-- In a metric space, a set is an entourage exactly when it contains some `U_ε` with `ε > 0`, and
-the uniformly continuous maps are the maps of N3. In Mathlib the topology of the uniform
-structure is the metric topology by definition. -/
+/-- Let `(X, d)` be a metric space, and let `U_ε = {(x, y) : d(x, y) < ε}`. The sets that contain
+some `U_ε` with `ε > 0` form a uniform structure. Its topology is the metric topology, and its
+uniformly continuous maps between metric spaces are those of N3.
+
+In Lean: the uniform structure is Mathlib's `𝓤 α` of the metric space. The first part says that
+its sets are the sets that contain some `U_ε`, and that it satisfies the axioms of
+`def:cplt-uniform-space`. A set `s` is open for the uniform structure when `U[x] ⊆ s` for
+some entourage `U` at each `x ∈ s`, and this holds exactly when `s` is open for the metric. -/
 @[book "prop:cplt-metric-uniform"]
 theorem metric_uniform {Y : Type*} [PseudoMetricSpace α] [PseudoMetricSpace Y] :
     (∀ s : Set (α × α), s ∈ 𝓤 α ↔ ∃ ε > 0, ∀ {a b : α}, dist a b < ε → (a, b) ∈ s) ∧
+      IsUniformStructureBook (𝓤 α) ∧
+      (∀ s : Set α, (∀ x ∈ s, {p : α × α | p.1 = x → p.2 ∈ s} ∈ 𝓤 α) ↔
+        ∀ x ∈ s, ∃ ε > 0, Metric.ball x ε ⊆ s) ∧
       ∀ f : α → Y, UniformContinuous f ↔
         ∀ ε > 0, ∃ δ > 0, ∀ {a b : α}, dist a b < δ → dist (f a) (f b) < ε :=
-  ⟨fun _ => Metric.mem_uniformity_dist, fun _ => Metric.uniformContinuous_iff⟩
+  ⟨fun _ => Metric.mem_uniformity_dist, isUniformStructureBook_uniformity,
+    fun _ => isOpen_uniformity.symm.trans Metric.isOpen_iff, fun _ => Metric.uniformContinuous_iff⟩
 
 /-- A filter `F` on a uniform space is a Cauchy filter when for each entourage `U` there is an
 `A ∈ F` with `A × A ⊆ U`. A filter of the book does not contain the empty set, so here `F` is
