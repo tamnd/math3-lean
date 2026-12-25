@@ -39,6 +39,9 @@ In Lean a phase space is an open set `P` of a normed space `Z` with a smooth fam
 forms (`SymplecticForm`), that is, the image of a chart. The cotangent bundle over a chart of `Q` is
 a set of pairs `(q, p)` of a vector of `E` and a covector (`Cot E`). A flow is a solution of the
 equations for each start in an open set (`IsFlowOn`).
+
+The book makes some of these statements for every phase space. Where Lean has only the case of an
+open set of a vector space, the docstring says so, and the declaration has no `book` attribute.
 -/
 
 namespace Math3.C8
@@ -417,8 +420,9 @@ variable {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 is not degenerate.
 
 In Lean: `P` is an open set in a real normed space `Z`, the image of a chart. The form is a smooth
-family of bilinear maps. The field `closed` is `dσ = 0`, written out on three constant vectors. -/
-@[book "def:hmec-phase-space"]
+family of bilinear maps. The field `closed` is `dσ = 0`, written out on three constant vectors.
+
+This is the case of a phase space that is an open set of a vector space. -/
 structure SymplecticForm (P : Set Z) where
   /-- the bilinear map at each point -/
   form : Z → Z →L[ℝ] Z →L[ℝ] ℝ
@@ -439,8 +443,9 @@ noncomputable def field (H : Z → ℝ) (z : Z) : Z := (σ.form z).inverse (fder
 /-- The motions of a Hamiltonian function `H(t, z)` on a phase space are the solutions of
 `z' = X_H(z)`, where `X_H` is taken at each time.
 
-In Lean: the solution is given on a set `I` of times and stays in `P`. -/
-@[book "def:hmec-phase-space"]
+In Lean: the solution is given on a set `I` of times and stays in `P`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 def IsMotion (H : ℝ × Z → ℝ) (I : Set ℝ) (z : ℝ → Z) : Prop :=
   ∀ t ∈ I, z t ∈ P ∧ HasDerivAt z (σ.field (fun w => H (t, w)) (z t)) t
 
@@ -609,8 +614,9 @@ theorem canonicalForm_nondeg {a : Cot E} (h : ∀ b, canonicalForm E a b = 0) : 
 the form `σ = -dλ = ∑ dqⁱ ∧ dpᵢ`.
 
 In Lean: `P` is an open set of pairs `(q, p)` in a natural chart, for example all pairs with `q` in
-an open set `W`. The equation `σ = -dλ` is `canonicalForm_eq`. -/
-@[book "def:hmec-phase-space"]
+an open set `W`. The equation `σ = -dλ` is `canonicalForm_eq`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 noncomputable def canonical (P : Set (Cot E)) (hP : IsOpen P) : SymplecticForm P where
   form := fun _ => canonicalForm E
   isOpen := hP
@@ -649,8 +655,9 @@ theorem canonical_field_iff [FiniteDimensional ℝ E] {P : Set (Cot E)} (hP : Is
 equations `dqⁱ/dt = ∂H/∂pᵢ` and `dpᵢ/dt = -∂H/∂qⁱ`.
 
 In Lean: `∂H/∂p` acts on covectors `β`, and `dq/dt = v` is the vector with `∂H/∂p(β) = β(v)` for all
-`β`. For the members of a dual basis these are the `n` equations of the book. -/
-@[book "prop:hmec-coordinates"]
+`β`. For the members of a dual basis these are the `n` equations of the book.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem isMotion_canonical_iff [FiniteDimensional ℝ E] {P : Set (Cot E)} (hP : IsOpen P)
     {H : ℝ × Cot E → ℝ} {I : Set ℝ} {q : ℝ → E} {p : ℝ → E →L[ℝ] ℝ}
     (hz : ∀ t ∈ I, (q t, p t) ∈ P) :
@@ -697,8 +704,9 @@ theorem field_map (σ : SymplecticForm P) (σ' : SymplecticForm P') {F : Z → Z
 second one. Then `F` carries the motions of `H' ∘ F` to the motions of `H'`.
 
 In Lean: `G` is the inverse map of `F`, `H'` may depend on the time, and `I` is an open set of
-times. -/
-@[book "prop:hmec-coordinates"]
+times.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem isMotion_map_iff (σ : SymplecticForm P) (σ' : SymplecticForm P') {F : Z → Z'} {G : Z' → Z}
     (hF : ContDiffOn ℝ ∞ F P) (hG : ContDiffOn ℝ ∞ G P') (hFm : MapsTo F P P')
     (hGF : LeftInvOn G F P) (hFG : RightInvOn G F P')
@@ -817,8 +825,9 @@ theorem SymplecticForm.form_flow [CompleteSpace Z] (σ : SymplecticForm P)
 depend on `t`. Then `Φ_{t,s}* σ = σ`.
 
 In Lean: `Φ_{t,s}` is given on an open set `W` of starts, see `IsFlowOn`. That it is differentiable
-is a part of the claim. -/
-@[book "thm:hmec-liouville"]
+is a part of the claim.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem liouville_form [FiniteDimensional ℝ Z] (σ : SymplecticForm P) {H : ℝ × Z → ℝ}
     (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P))
     (h : IsFlowOn (fun p => σ.field (fun w => H (p.1, w)) p.2) P s t W Φ) {z : Z} (hz : z ∈ W) :
@@ -902,8 +911,9 @@ variable [FiniteDimensional ℝ Z] [MeasurableSpace Z] [BorelSpace Z] {P W : Set
 In Lean: in the coordinates of a basis `b` one has `σⁿ/n! = Pf(σ(bᵢ, bⱼ)) dz¹ ⋯ dz²ⁿ`, where the
 square of the Pfaffian `Pf` is the determinant. The orientation of the book is the one in which this
 number is positive, so the density is the root of the determinant. The volume is a number in
-`[0, ∞]`. -/
-@[book "def:hmec-liouville-volume"]
+`[0, ∞]`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 noncomputable def liouvilleVolume (σ : SymplecticForm P) (b : Module.Basis ι ℝ Z) (D : Set Z) :
     ℝ≥0∞ :=
   ∫⁻ z in D, ENNReal.ofReal √|(gram (σ.form z) b).det| ∂b.addHaar
@@ -912,8 +922,9 @@ noncomputable def liouvilleVolume (σ : SymplecticForm P) (b : Module.Basis ι �
 `2n`, which may depend on `t`. Then `vol(Φ_{t,s}(D)) = vol(D)` for each compact region `D` in
 `P_{t,s}` with a volume.
 
-In Lean: this holds for each Borel set `D` in the open set `W` of starts. -/
-@[book "thm:hmec-liouville"]
+In Lean: this holds for each Borel set `D` in the open set `W` of starts.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem liouville_volume (σ : SymplecticForm P) (b : Module.Basis ι ℝ Z) {H : ℝ × Z → ℝ}
     (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P)) {s t : ℝ} {Φ : ℝ → Z → Z}
     (h : IsFlowOn (fun p => σ.field (fun w => H (p.1, w)) p.2) P s t W Φ) {D : Set Z}
@@ -1433,8 +1444,9 @@ one such map for each time.
 
 In Lean: `L` is a function of `(q, v, t)` in a natural chart, the covector is `dv L`, and the value
 of the map is the pair of the point and the covector. The formula with `d/ds` is
-`hasDerivAt_legendreMap`. -/
-@[book "def:hmec-legendre-map"]
+`hasDerivAt_legendreMap`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 noncomputable def legendreMap (L : E × E × ℝ → ℝ) (t : ℝ) (z : E × E) : Cot E :=
   (z.1, dv L (z.1, z.2, t))
 
@@ -1455,8 +1467,9 @@ theorem hasDerivAt_legendreMap {L : E × E × ℝ → ℝ} {q v : E} {t : ℝ}
 /-- A Lagrangian `L` on `Q` is called **regular** if `W = (∂²L/∂vⁱ∂vʲ)` is invertible at every point
 of `TQ`.
 
-In Lean: `Ω` is the image of a chart of `Q`, and this must hold at each time. -/
-@[book "def:hmec-hyperregular"]
+In Lean: `Ω` is the image of a chart of `Q`, and this must hold at each time.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 def IsRegular (Ω : Set E) (L : E × E × ℝ → ℝ) : Prop :=
   ∀ q ∈ Ω, ∀ (v : E) (t : ℝ), (hessV L (q, v, t)).IsInvertible
 
@@ -1464,8 +1477,9 @@ def IsRegular (Ω : Set E) (L : E × E × ℝ → ℝ) : Prop :=
 diffeomorphism. If `L` depends on `t`, this must hold at each time.
 
 In Lean: `Ω` is the image of a chart of `Q`. The map `FL` keeps the point `q`, so it is a
-diffeomorphism exactly when it is one over each chart. The inverse map is `G`. -/
-@[book "def:hmec-hyperregular"]
+diffeomorphism exactly when it is one over each chart. The inverse map is `G`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 structure IsHyperregular (Ω : Set E) (L : E × E × ℝ → ℝ) : Prop where
   smooth : ContDiffOn ℝ ∞ L (Ω ×ˢ univ)
   inverse : ∀ t, ∃ G : Cot E → E × E, ContDiffOn ℝ ∞ G (Ω ×ˢ univ) ∧
@@ -1482,8 +1496,9 @@ function** of `L` is the function `H = E ∘ FL⁻¹` on `T*Q`. In a natural cha
 `H(q, p) = ∑ pᵢ vⁱ - L(q, v)`, where `v` solves `p = ∂L/∂v(q, v)`. If `L` depends on `t`, so does
 `H`.
 
-In Lean: `H` is a function of `(t, (q, p))`. The formula of the chart is `hamiltonian_apply`. -/
-@[book "def:hmec-hamiltonian-function"]
+In Lean: `H` is a function of `(t, (q, p))`. The formula of the chart is `hamiltonian_apply`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 noncomputable def hamiltonian (L : E × E × ℝ → ℝ) (x : ℝ × Cot E) : ℝ :=
   energy L (x.2.1, invVel L x.1 x.2, x.1)
 
@@ -1711,8 +1726,9 @@ charts.
 
 In Lean: the curve is given in one chart with the image `Ω`, and `I` is an open set of times.
 Hamilton's equations are the equation of the Hamiltonian field of the canonical form, see
-`isMotion_canonical_iff`. -/
-@[book "thm:hmec-hamilton-equations"]
+`isMotion_canonical_iff`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem hamilton_equations (h : IsHyperregular Ω L) (hΩ : IsOpen Ω) {I : Set ℝ} (hI : IsOpen I)
     {q v : ℝ → E} (hqΩ : ∀ t ∈ I, q t ∈ Ω) (hq : ∀ t ∈ I, HasDerivAt q (v t) t) :
     IsMotion L I q v ↔ (canonical (Ω ×ˢ univ) (hΩ.prod isOpen_univ)).IsMotion (hamiltonian L) I
@@ -1746,8 +1762,9 @@ theorem hamilton_equations (h : IsHyperregular Ω L) (hΩ : IsOpen Ω) {I : Set 
     filter_upwards [hI.mem_nhds ht] with s hs using (hv s hs).symm
 
 /-- **Hamilton's equations**, part 2. Each solution `(q, p)(t)` of Hamilton's equations has the form
-of part 1. So `q(t)` is a motion, and `p = FL(q, q')`. -/
-@[book "thm:hmec-hamilton-equations"]
+of part 1. So `q(t)` is a motion, and `p = FL(q, q')`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem hamilton_equations_form (h : IsHyperregular Ω L) (hΩ : IsOpen Ω) {I : Set ℝ}
     (hI : IsOpen I) {z : ℝ → Cot E}
     (hz : (canonical (Ω ×ˢ univ) (hΩ.prod isOpen_univ)).IsMotion (hamiltonian L) I z) :
@@ -1780,8 +1797,9 @@ theorem hamilton_equations_form (h : IsHyperregular Ω L) (hΩ : IsOpen Ω) {I :
 
 /-- **Hamilton's equations**, part 3. Along each solution `dH/dt = ∂H/∂t`, and at corresponding
 points `∂H/∂t = -∂L/∂t`. In particular, `H` is constant along each solution if `L` does not depend
-on `t`. -/
-@[book "thm:hmec-hamilton-equations"]
+on `t`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem hamilton_equations_energy (h : IsHyperregular Ω L) (hΩ : IsOpen Ω) :
     (∀ (I : Set ℝ) (z : ℝ → Cot E),
       (canonical (Ω ×ˢ univ) (hΩ.prod isOpen_univ)).IsMotion (hamiltonian L) I z →
@@ -1908,8 +1926,9 @@ theorem isHyperregular_mechL (hΩ : IsOpen Ω) (hG : ContDiffOn ℝ ∞ G Ω)
 hyperregular, and `FL(q, v) = ⟨v, ·⟩_q`. In a natural chart `p = W(q) v`, where `W(q) = (gᵢⱼ(q))` is
 the matrix of the metric.
 
-In Lean: `G(q)` is the metric in a chart with the image `Ω`. -/
-@[book "prop:hmec-natural-legendre"]
+In Lean: `G(q)` is the metric in a chart with the image `Ω`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem natural_legendre (hΩ : IsOpen Ω) (hG : ContDiffOn ℝ ∞ G Ω)
     (hsym : ∀ q u w, G q u w = G q w u)
     (hpos : ∀ q ∈ Ω, ∀ v ≠ 0, 0 < G q v v) {U : E → ℝ} (hU : ContDiffOn ℝ ∞ U Ω) :

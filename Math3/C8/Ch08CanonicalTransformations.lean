@@ -29,6 +29,10 @@ In Lean the phase spaces are the images of charts, as in Chapter 7. The coordina
 pairs of a vector and a covector, or the functions on `Fin n ⊕ Fin n` when the statement is about
 matrices.
 
+The book makes some of these statements for every symplectic manifold. Where Lean has only the case
+of an open set of a vector space, the docstring says so, and the declaration has no `book`
+attribute.
+
 Not stated here:
 
 * `thm:cano-darboux` (theorem of Darboux): the book gives the idea of the proof and leaves the full
@@ -53,8 +57,9 @@ variable {Z Z' : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCom
 `Φ : N → N'` is a **canonical transformation**, or a canonical map, if `Φ*σ' = σ`.
 
 In Lean: `P` and `P'` are the images of charts. That the dimensions agree is a hypothesis of the
-theorems that need it. -/
-@[book "def:cano-canonical-transformation"]
+theorems that need it.
+
+This is the case of symplectic manifolds that are open sets of vector spaces. -/
 structure IsCanonicalMap (σ : SymplecticForm P) (σ' : SymplecticForm P') (Φ : Z → Z') : Prop where
   smooth : ContDiffOn ℝ ∞ Φ P
   mapsTo : MapsTo Φ P P'
@@ -64,8 +69,9 @@ structure IsCanonicalMap (σ : SymplecticForm P) (σ' : SymplecticForm P') (Φ :
 `(q¹, …, qⁿ, p₁, …, pₙ)` on `U` with `σ = ∑ dqⁱ ∧ dpᵢ` on `U`.
 
 In Lean: the chart `F` has its values in the pairs of a vector of `E` and a covector, where
-`E` has the dimension `n`. A basis of `E` gives the `2n` coordinates. The inverse map is `G`. -/
-@[book "def:cano-canonical-coordinates"]
+`E` has the dimension `n`. A basis of `E` gives the `2n` coordinates. The inverse map is `G`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 structure IsCanonicalChart {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (σ : SymplecticForm P) (U : Set Z) (F : Z → Cot E) : Prop where
   isOpen : IsOpen U
@@ -122,8 +128,9 @@ theorem pull_of_fields (σ : SymplecticForm P) (σ' : SymplecticForm P')
 
 /-- Let `Φ : N → N'` be a smooth map of symplectic manifolds of the same dimension. Then `Φ` is
 canonical if and only if for every smooth `H` on `N'` the field `X_{H ∘ Φ}` on `N` is `Φ`-related to
-`X_H`, that is, `dΦ_z(X_{H ∘ Φ}(z)) = X_H(Φ(z))`. -/
-@[book "prop:cano-fields"]
+`X_H`, that is, `dΦ_z(X_{H ∘ Φ}(z)) = X_H(Φ(z))`.
+
+This is the case of symplectic manifolds that are open sets of vector spaces. -/
 theorem canonical_iff_fields (σ : SymplecticForm P) (σ' : SymplecticForm P')
     (hΦ : ContDiffOn ℝ ∞ Φ P) (hm : MapsTo Φ P P')
     (hdim : Module.finrank ℝ Z = Module.finrank ℝ Z') :
@@ -140,8 +147,9 @@ theorem canonical_iff_fields (σ : SymplecticForm P) (σ' : SymplecticForm P')
 /-! ### The Poisson bracket -/
 
 /-- The **Poisson bracket** of two smooth functions `f` and `g` on `N` is the function
-`{f, g} = σ(X_f, X_g)`. It is smooth, see `contDiffOn_bracket`. -/
-@[book "def:cano-poisson-bracket"]
+`{f, g} = σ(X_f, X_g)`. It is smooth, see `contDiffOn_bracket`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 noncomputable def SymplecticForm.bracket (σ : SymplecticForm P) (f g : Z → ℝ) (z : Z) : ℝ :=
   σ.form z (σ.field f z) (σ.field g z)
 
@@ -177,8 +185,9 @@ variable {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [FiniteDimension
 
 /-- Rule 1 for the bracket: it is bilinear over `ℝ`, and `{g, f} = -{f, g}`.
 
-In Lean: at a point of the phase space at which the functions are differentiable. -/
-@[book "prop:cano-bracket-rules"]
+In Lean: at a point of the phase space at which the functions are differentiable.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem bracket_bilinear (hz : z ∈ P) (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z)
     (h : Z → ℝ) (a b : ℝ) :
     σ.bracket (fun w => a * f w + b * g w) h z = a * σ.bracket f h z + b * σ.bracket g h z ∧
@@ -194,8 +203,9 @@ theorem bracket_bilinear (hz : z ∈ P) (hf : DifferentiableAt ℝ f z) (hg : Di
   rw [σ.bracket_skew hz _ h, h2, σ.bracket_skew hz h f, σ.bracket_skew hz h g]
   ring
 
-/-- Rule 2 for the bracket: `{fg, h} = f{g, h} + {f, h}g`, and `{f, c} = 0` for a constant `c`. -/
-@[book "prop:cano-bracket-rules"]
+/-- Rule 2 for the bracket: `{fg, h} = f{g, h} + {f, h}g`, and `{f, c} = 0` for a constant `c`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem bracket_mul (hz : z ∈ P) (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z)
     (h : Z → ℝ) (c : ℝ) :
     σ.bracket (fun w => f w * g w) h z = f z * σ.bracket g h z + σ.bracket f h z * g z ∧
@@ -211,8 +221,9 @@ theorem bracket_mul (hz : z ∈ P) (hf : DifferentiableAt ℝ f z) (hg : Differe
 /-- Rule 3 for the bracket: if `F` is smooth on an open set of `ℝᵏ` that contains the values of
 `(f₁, …, fₖ)`, then `{F(f₁, …, fₖ), h} = ∑ ∂F/∂xⱼ(f₁, …, fₖ) {fⱼ, h}`.
 
-In Lean: `∂F/∂xⱼ` is the derivative of `F` in the direction of the basis vector `eⱼ`. -/
-@[book "prop:cano-bracket-rules"]
+In Lean: `∂F/∂xⱼ` is the derivative of `F` in the direction of the basis vector `eⱼ`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem bracket_chain {k : ℕ} (hz : z ∈ P) {φ : Fin k → Z → ℝ}
     (hφ : ∀ j, DifferentiableAt ℝ (φ j) z) {F : (Fin k → ℝ) → ℝ}
     (hF : DifferentiableAt ℝ F fun j => φ j z) (h : Z → ℝ) :
@@ -247,8 +258,9 @@ theorem fderiv_apply_field (hf : ContDiffOn ℝ ∞ f P) (hg : ContDiffOn ℝ �
 
 /-- For smooth functions `f` and `g` on `N`, `[X_f, X_g] = -X_{{f, g}}`.
 
-In Lean: `VectorField.lieBracket` is the bracket `[X, Y] = DY(X) - DX(Y)` of fields in a chart. -/
-@[book "prop:cano-bracket-fields"]
+In Lean: `VectorField.lieBracket` is the bracket `[X, Y] = DY(X) - DX(Y)` of fields in a chart.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem lieBracket_field (hf : ContDiffOn ℝ ∞ f P) (hg : ContDiffOn ℝ ∞ g P) (hz : z ∈ P) :
     VectorField.lieBracket ℝ (σ.field f) (σ.field g) z = -σ.field (σ.bracket f g) z := by
   rw [← sub_eq_zero, sub_neg_eq_add]
@@ -268,8 +280,9 @@ theorem lieBracket_field (hf : ContDiffOn ℝ ∞ f P) (hg : ContDiffOn ℝ ∞ 
   linarith
 
 /-- **Jacobi's identity.** For smooth functions `f`, `g`, `h` on `N`,
-`{f, {g, h}} + {g, {h, f}} + {h, {f, g}} = 0`. -/
-@[book "thm:cano-jacobi-identity"]
+`{f, {g, h}} + {g, {h, f}} + {h, {f, g}} = 0`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem jacobi_identity (hf : ContDiffOn ℝ ∞ f P) (hg : ContDiffOn ℝ ∞ g P)
     (hh : ContDiffOn ℝ ∞ h P) (hz : z ∈ P) :
     σ.bracket f (σ.bracket g h) z + σ.bracket g (σ.bracket h f) z +
@@ -365,8 +378,9 @@ theorem exists_motion (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P)) (t₀ : ℝ) (hz
 
 /-- Let `H` and `f` be smooth functions of `(t, z)`. Along each solution `z(t)` of Hamilton's
 equations for `H`, `d/dt f(t, z(t)) = ∂f/∂t + {f, H}`, where the bracket is taken at a fixed
-time. So `f` is constant along all solutions if and only if `∂f/∂t + {f, H} = 0`. -/
-@[book "prop:cano-first-integral"]
+time. So `f` is constant along all solutions if and only if `∂f/∂t + {f, H} = 0`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem first_integral (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P)) (hF : ContDiffOn ℝ ∞ F (univ ×ˢ P)) :
     (∀ (I : Set ℝ) (z : ℝ → Z), σ.IsMotion H I z → ∀ t ∈ I,
       HasDerivAt (fun s => F (s, z s)) (σ.rate H F (t, z t)) t) ∧
@@ -397,8 +411,9 @@ theorem first_integral (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P)) (hF : ContDiffO
       hs ht
 
 /-- If `f` and `H` do not depend on `t`, then `f` is a first integral of `X_H` if and only if
-`{f, H} = 0`. -/
-@[book "prop:cano-first-integral"]
+`{f, H} = 0`.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem first_integral_autonomous (hh : ContDiffOn ℝ ∞ h P) (hf : ContDiffOn ℝ ∞ f P) :
     (∀ (I : Set ℝ) (z : ℝ → Z), IsOpen I → IsPreconnected I → σ.IsMotion (fun p => h p.2) I z →
       ∀ s ∈ I, ∀ t ∈ I, f (z s) = f (z t)) ↔ ∀ z ∈ P, σ.bracket f h z = 0 := by
@@ -476,8 +491,9 @@ theorem deriv_bracket (hF : ContDiffOn ℝ ∞ F (univ ×ˢ P)) (hG : ContDiffOn
   ring
 
 /-- **Poisson's theorem.** Let `f` and `g` be constant along all solutions for `H`, where `f`, `g`
-and `H` may depend on `t`. Then `{f, g}` is constant along all solutions. -/
-@[book "thm:cano-poisson-theorem"]
+and `H` may depend on `t`. Then `{f, g}` is constant along all solutions.
+
+This is the case of a phase space that is an open set of a vector space. -/
 theorem poisson_theorem (hH : ContDiffOn ℝ ∞ H (univ ×ˢ P)) (hF : ContDiffOn ℝ ∞ F (univ ×ˢ P))
     (hG : ContDiffOn ℝ ∞ G (univ ×ˢ P)) (h₁ : σ.ConstAlong H F) (h₂ : σ.ConstAlong H G) :
     σ.ConstAlong H fun p => σ.bracket (fun w => F (p.1, w)) (fun w => G (p.1, w)) p.2 := by
@@ -757,8 +773,9 @@ variable {Z Z' : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCom
   {Φ : Z → Z'}
 
 /-- A smooth map `Φ : N → N'` of symplectic manifolds of the same dimension is canonical if and only
-if it keeps all brackets, `{f ∘ Φ, g ∘ Φ} = {f, g} ∘ Φ` for all smooth `f` and `g` on `N'`. -/
-@[book "thm:cano-characterization"]
+if it keeps all brackets, `{f ∘ Φ, g ∘ Φ} = {f, g} ∘ Φ` for all smooth `f` and `g` on `N'`.
+
+This is the case of symplectic manifolds that are open sets of vector spaces. -/
 theorem canonical_iff_brackets (σ : SymplecticForm P) (σ' : SymplecticForm P')
     (hΦ : ContDiffOn ℝ ∞ Φ P) (hm : MapsTo Φ P P')
     (hdim : Module.finrank ℝ Z = Module.finrank ℝ Z') :
@@ -792,8 +809,9 @@ and let `(Q¹, …, Qⁿ, P₁, …, Pₙ)` be the components of `Φ`. Then `Φ`
 `{Qⁱ, Qʲ} = 0`, `{Pᵢ, Pⱼ} = 0` and `{Qⁱ, Pⱼ} = δᵢⱼ` for all `i` and `j`.
 
 In Lean: `N` and `N'` are open sets of `ℝ²ⁿ`, the images of two canonical charts. For a covering
-with canonical charts the statement is used for each pair of charts. -/
-@[book "thm:cano-characterization"]
+with canonical charts the statement is used for each pair of charts.
+
+This is the case of symplectic manifolds that are open sets of vector spaces. -/
 theorem canonical_iff_matrix {n : ℕ} {P P' : Set (PhaseVec n)} (hP : IsOpen P) (hP' : IsOpen P')
     {Φ : PhaseVec n → PhaseVec n} (hΦ : ContDiffOn ℝ ∞ Φ P) (hm : MapsTo Φ P P') :
     (IsCanonicalMap (stdSpace P hP) (stdSpace P' hP') Φ ↔
@@ -871,8 +889,9 @@ structure IsDiffeo {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [Nor
 /-- Let `h : Q → Q'` be a diffeomorphism. Its **cotangent lift** is the map `ĥ : T*Q → T*Q'` with
 `ĥ(q, p) = (h(q), p ∘ (dh_q)⁻¹)`.
 
-In Lean: `Q` and `Q'` are open sets, the images of charts. -/
-@[book "def:cano-cotangent-lift"]
+In Lean: `Q` and `Q'` are open sets, the images of charts.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 noncomputable def cotLift (h : E → E') (z : Cot E) : Cot E' :=
   (h z.1, z.2.comp (fderiv ℝ h z.1).inverse)
 
@@ -970,8 +989,9 @@ theorem canonical_of_tautological {P : Set (Cot E)} {P' : Set (Cot E')} (hP : Is
   linarith
 
 /-- The cotangent lift `ĥ` is a diffeomorphism. It keeps the tautological one-form, `ĥ*λ' = λ`, and
-so it is canonical. -/
-@[book "prop:cano-cotangent-lift"]
+so it is canonical.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem cotangent_lift {h : E → E'} {g : E' → E} {W : Set E} {W' : Set E'}
     (D : IsDiffeo h g W W') :
     IsDiffeo (cotLift h) (cotLift g) (W ×ˢ univ) (W' ×ˢ univ) ∧
@@ -994,8 +1014,9 @@ theorem cotangent_lift {h : E → E'} {g : E' → E} {W : Set E} {W' : Set E'}
       congrArg (fun l : E →L[ℝ] E => l b.1) (D.fderiv_comp hz.1)]
   exact ⟨D.cotLift, key, canonical_of_tautological _ _ D.cotLift.smooth D.cotLift.mapsTo key⟩
 
-/-- The lift of `h₁ ∘ h₂` is the lift of `h₁` after the lift of `h₂`. -/
-@[book "prop:cano-cotangent-lift"]
+/-- The lift of `h₁ ∘ h₂` is the lift of `h₁` after the lift of `h₂`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem cotLift_comp {h₂ : E → E'} {g₂ : E' → E} {h₁ : E' → E''} {g₁ : E'' → E'} {W : Set E}
     {W' : Set E'} {W'' : Set E''} (D₁ : IsDiffeo h₁ g₁ W' W'') (D₂ : IsDiffeo h₂ g₂ W W') {q : E}
     (hq : q ∈ W) (p : E →L[ℝ] ℝ) :
@@ -1065,8 +1086,9 @@ Hamiltonian field of `M_ξ(q, p) = ⟨p, ξ_Q(q)⟩`.
 
 In Lean: `h_s` is the action of the one-parameter group of `ξ`, near `s = 0` and near a point `q₀`
 of an open set. It is smooth in `(s, q)`, and `h_0` is the identity. The field `X` is its generator
-`ξ_Q`. The lifts are differentiated in `s` at `s = 0`. -/
-@[book "prop:cano-momentum-map"]
+`ξ_Q`. The lifts are differentiated in `s` at `s = 0`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem momentum_generator {P : Set (Cot E)} (hP : IsOpen P) {h : ℝ × E → E} {X : E → E}
     {z : Cot E} (hz : z ∈ P) (hh : ContDiffAt ℝ ∞ h (0, z.1)) (h0 : ∀ᶠ q in 𝓝 z.1, h (0, q) = q)
     (hX : ∀ᶠ q in 𝓝 z.1, HasDerivAt (fun s => h (s, q)) (X q) 0) :
@@ -1141,8 +1163,9 @@ theorem momentum_generator {P : Set (Cot E)} (hP : IsOpen P) {h : ℝ × E → E
 /-- **Proposition (the momentum map), part 2.** `{M_ξ, M_η} = M_[ξ, η]`.
 
 In Lean: the action enters through its generators `ρ ξ = ξ_Q`. For a left action they satisfy
-`[ξ_Q, η_Q] = -[ξ, η]_Q`, and this is the hypothesis `hρ`. -/
-@[book "prop:cano-momentum-map"]
+`[ξ_Q, η_Q] = -[ξ, η]_Q`, and this is the hypothesis `hρ`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem momentum_bracket {𝔤 : Type*} [LieRing 𝔤] {P : Set (Cot E)} (hP : IsOpen P)
     {ρ : 𝔤 → E → E} (hs : ∀ ξ, ∀ z ∈ P, DifferentiableAt ℝ (ρ ξ) z.1)
     (hρ : ∀ ξ η, ∀ z ∈ P, VectorField.lieBracket ℝ (ρ ξ) (ρ η) z.1 = -ρ ⁅ξ, η⁆ z.1)
@@ -1155,8 +1178,9 @@ theorem momentum_bracket {𝔤 : Type*} [LieRing 𝔤] {P : Set (Cot E)} (hP : I
 /-- **Proposition (the momentum map), part 3.** If a function `H` on `T*Q` is invariant under the
 lifted action, then every `M_ξ` is a first integral of `X_H`.
 
-In Lean: as in part 1, `h_s` is the action of the one-parameter group of `ξ` near `s = 0`. -/
-@[book "prop:cano-momentum-map"]
+In Lean: as in part 1, `h_s` is the action of the one-parameter group of `ξ` near `s = 0`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem momentum_first_integral {P : Set (Cot E)} (hP : IsOpen P) {h : ℝ × E → E} {X : E → E}
     (hW : IsOpen W) (hPW : ∀ z ∈ P, z.1 ∈ W) (hh : ∀ q ∈ W, ContDiffAt ℝ ∞ h (0, q))
     (h0 : ∀ q ∈ W, h (0, q) = q) (hX : ∀ q ∈ W, HasDerivAt (fun s => h (s, q)) (X q) 0)

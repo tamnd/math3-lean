@@ -217,6 +217,17 @@ import Math3.Solutions.C6.Ch07Wavelets
 import Math3.Solutions.C6.Ch08ImageProcessing
 import Math3.Solutions.C6.Ch09Sparse
 import Math3.Solutions.C6.Ch10CompressedSensing
+import Math3.Solutions.C8.Ch01NewtonTwoBody
+import Math3.Solutions.C8.Ch02LagrangianMechanics
+import Math3.Solutions.C8.Ch03VariationalPrinciples
+import Math3.Solutions.C8.Ch04SmallOscillations
+import Math3.Solutions.C8.Ch05SymmetryNoether
+import Math3.Solutions.C8.Ch06RigidBodies
+import Math3.Solutions.C8.Ch07HamiltonianMechanics
+import Math3.Solutions.C8.Ch08CanonicalTransformations
+import Math3.Solutions.C8.Ch09HamiltonJacobi
+import Math3.Solutions.C8.Ch10LiouvilleArnold
+import Math3.Solutions.C8.Ch11PerturbationKam
 import Math3.Solutions.F5.Ch01RegisterMachines
 import Math3.Solutions.F5.Ch02TuringMachines
 import Math3.Solutions.F5.Ch03PrimitiveRecursion
