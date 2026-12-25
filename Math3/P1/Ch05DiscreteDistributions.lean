@@ -320,7 +320,7 @@ theorem dlBinomial_iff_hasLaw (hX : Measurable X) (n : ℕ) (p : unitInterval) :
 /-- **Theorem (Mean and variance of the binomial law).** If `X ∼ Bin(n, p)`, then `E[X] = np`
 and `Var(X) = np(1 - p)`.
 
-In Lean: the proof does not use the bounds `0 ≤ p ≤ 1`, so they are left out. -/
+In Lean: the bounds `0 ≤ p ≤ 1` are not a hypothesis, since the proof does not need them. -/
 @[book "thm:binomial-mean-variance"]
 theorem dl_binomial_mean_variance (hX : Measurable X) {n : ℕ} {p : ℝ}
     (h : DlBinomial P X n p) :
@@ -697,9 +697,10 @@ theorem dlNegBinomial_one_iff {P : Measure Ω} {N : Ω → ℕ} {p : ℝ} :
 `Geom(p)`. So `N_r = G₁ + ⋯ + G_r` and `E[N_r] = r / p`.
 
 In Lean: `N j` is the time of the `j`-th success, with `N 0 = 0`, and the wait
-`G (j + 1) = N (j + 1) - N j`. The sequence of trials is not modelled here: that each wait has
-the law `Geom(p)` is a hypothesis, and the theorem proves the two conclusions. -/
-@[book "prop:dl-negative-binomial-sum"]
+`G (j + 1) = N (j + 1) - N j`.
+
+Partial: That each wait has the law `Geom(p)` is a hypothesis, so this first claim is left out. The
+sequence of trials is not modelled. -/
 theorem dl_negBinomial_sum {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ → Ω → ℕ} {p : ℝ}
     (hp0 : 0 < p) (hp1 : p ≤ 1) (h0 : ∀ ω, N 0 ω = 0) (hmono : ∀ ω, Monotone (fun j => N j ω))
     (hG : ∀ j, Measurable (fun ω => N (j + 1) ω - N j ω))
@@ -1090,7 +1091,7 @@ theorem dl_poisson_mean_variance {P : Measure Ω} [IsProbabilityMeasure P] {X : 
 `P(Xₙ = k) → e^(-λ) λᵏ / k!`.
 
 In Lean: the parameter is called `r`. The proof uses only `n pₙ → r`, so the bounds `r > 0` and
-`0 ≤ pₙ ≤ 1` are left out. -/
+`0 ≤ pₙ ≤ 1` are not hypotheses. -/
 @[book "thm:poisson-limit"]
 theorem dl_poisson_limit {P : Measure Ω} {X : ℕ → Ω → ℕ} {p : ℕ → ℝ} {r : ℝ}
     (hX : ∀ n, DlBinomial P (X n) n (p n))
@@ -1165,11 +1166,13 @@ theorem dl_tendsto_choose_floor {r t : ℝ} (ht : 0 < t) (k : ℕ) :
 2. `n Tₙ ∼ Geom(λ / n)`, and `P(Tₙ > t) → e^(-λt)` as `n → ∞`.
 3. The counts of events in disjoint intervals of time are independent.
 
-In Lean: the parameter is called `r`. The slot model is not built here: the laws
-`Nₙ(t) ∼ Bin(⌊nt⌋, r / n)` and `n Tₙ ∼ Geom(r / n)` are hypotheses on the variables `N n` and
-`G n = n Tₙ`, and part 1 and part 2 prove the limits. For part 3 the events `H i` that slot `i`
-holds an event are independent, and the counts over two disjoint sets of slots `S` and `T` are
-independent. -/
+In Lean: the parameter is called `r`. The laws `Nₙ(t) ∼ Bin(⌊nt⌋, r / n)` and `n Tₙ ∼ Geom(r / n)`
+are hypotheses on the variables `N n` and `G n = n Tₙ`, and part 1 and part 2 prove the limits. For
+part 3 the events `H i` that slot `i` holds an event are independent, and the counts over two
+disjoint sets of slots `S` and `T` are independent.
+
+Partial: The slot model is not built. That the counts and the waits have these two laws is left
+out. -/
 @[book "prop:dl-slots-limit"]
 theorem dl_slots_limit {P : Measure Ω} [IsProbabilityMeasure P] {r t : ℝ} (hr : 0 < r)
     (ht : 0 < t) :

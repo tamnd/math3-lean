@@ -40,7 +40,10 @@ length $2^m$ whose mean is above $\alpha$. Prove that each mean is above $\alpha
 most $2\alpha$ if the mean over the whole block is at most $\alpha$, and that $a_j \le \alpha$
 outside the blocks.
 
-In Lean: the function is `czBlocks`. The test on the example of one cube is left out. -/
+In Lean: the function is `czBlocks`.
+
+Partial: The function and the three claims are stated and proved. The test on the example of one
+cube is not done in Lean. -/
 @[book "exr:hcz-lean"]
 def HczLean : Prop :=
   ∀ (a : ℕ → ℚ) (α : ℚ), (∀ i, 0 ≤ a i) → ∀ m s : ℕ,

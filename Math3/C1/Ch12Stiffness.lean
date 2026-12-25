@@ -244,8 +244,10 @@ theorem stfR_explicit {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} (hA : OsmRkExpl
 /-- Explicit methods are not A-stable: the region of absolute stability of a consistent explicit
 Runge-Kutta method (`∑ b_i = 1`) is bounded, so the method is not A-stable.
 
-In Lean: the same statement for consistent zero-stable explicit linear multistep methods is not
-stated. -/
+In Lean: the statement for Runge-Kutta methods.
+
+Partial: The same statement for a consistent zero-stable explicit linear multistep method is left
+out. -/
 @[book "thm:stf-explicit-not-a-stable"]
 theorem stf_explicit_not_a_stable {s : ℕ} {A : Matrix (Fin s) (Fin s) ℝ} {b : Fin s → ℝ}
     (hA : OsmRkExplicit A) (hb : ∑ i, b i = 1) :

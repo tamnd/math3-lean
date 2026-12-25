@@ -29,8 +29,10 @@ open Real MeasureTheory ProbabilityTheory FourierTransform
 /-- The folding of a tone: for all integers `j` and `n`,
 `cos (2πν n/F) = cos (2π |ν - jF| n/F)`.
 
-In Lean: part 1. Parts 2, 3 and 4 are not stated. -/
-@[book "prop:smpl-folding"]
+In Lean: part 1.
+
+Partial: Parts 2, 3 and 4, on the number `ν₀`, on the sine, and on two different frequencies, are
+left out. -/
 theorem smpl_folding (F ν : ℝ) (hF : F ≠ 0) (j n : ℤ) :
     cos (2 * π * ν * n / F) = cos (2 * π * |ν - j * F| * n / F) := by
   have h : cos (2 * π * (ν - j * F) * n / F) = cos (2 * π * ν * n / F) := by
@@ -84,8 +86,9 @@ theorem smplQuantize_error {Δ : ℝ} (hΔ : 0 < Δ) (x : ℝ) :
 /-- Six decibels for each bit: the ratio of the mean square `A²/2` of a sine with the amplitude
 `A = 2^{B-1} Δ` to the mean square `Δ²/12` of the error is `3/2 · 4^B`.
 
-In Lean: this ratio of the two mean squares. The mean squares themselves and the values
-`6.02 B + 1.76` in decibels are not stated. -/
+In Lean: this ratio of the two mean squares.
+
+Partial: The mean squares themselves and the values `6.02 B + 1.76` in decibels are left out. -/
 @[book "prop:smpl-quantization-snr"]
 theorem smpl_quantization_snr (B : ℕ) {Δ : ℝ} (hΔ : Δ ≠ 0) :
     ((2 ^ B * Δ / 2) ^ 2 / 2) / (Δ ^ 2 / 12) = 3 / 2 * 4 ^ B := by
@@ -111,7 +114,9 @@ def SmplSigmaDelta (x q u : ℤ → ℝ) (n : ℤ) : Prop :=
 /-- The state of sigma-delta modulation stays small: with `|x n| ≤ 1`, `|u 0| ≤ 1` and the rule
 for `n = 1, 2, 3, …`, all states `u n` with `n ≥ 0` have `|u n| ≤ 1`.
 
-In Lean: part 1. Part 2, the states for `n ≤ 0`, is not stated. -/
+In Lean: part 1.
+
+Partial: Part 2, the states for `n ≤ 0`, is left out. -/
 @[book "lem:smpl-sigma-delta-state"]
 theorem smpl_sigma_delta_state (x q u : ℤ → ℝ) (hx : ∀ n, |x n| ≤ 1) (hu : |u 0| ≤ 1)
     (hrule : ∀ n : ℤ, 1 ≤ n → SmplSigmaDelta x q u n) (n : ℕ) : |u n| ≤ 1 := by

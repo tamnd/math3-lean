@@ -55,9 +55,10 @@ private theorem pwv_hasDerivAt_sub_right {f f' : ℝ → ℝ} (hf : ∀ y, HasDe
 /-- d'Alembert's formula: the function `u` solves `u_tt = c² u_xx` with `u(x, 0) = g(x)` and
 `u_t(x, 0) = h(x)`.
 
-In Lean: `g` has the derivatives `g'` and `g''` and `h` has the derivative `h'` at each point,
-and part 1 is stated without the claim that `u` is of class `C²`; part 2, the uniqueness, and
-part 3, the stability, are not stated. -/
+In Lean: `g` has the derivatives `g'` and `g''` and `h` has the derivative `h'` at each point.
+
+Partial: That `u` is of class `C²`, part 2 on the uniqueness and part 3 on the stability are left
+out. -/
 @[book "thm:pwv-dalembert"]
 theorem pwv_dalembert {c : ℝ} (hc : 0 < c) {g g' g'' h h' : ℝ → ℝ}
     (hg : ∀ y, HasDerivAt g (g' y) y) (hg' : ∀ y, HasDerivAt g' (g'' y) y)
@@ -142,9 +143,10 @@ def pwvRangeOfInfluence (c : ℝ) (K : Set ℝ) : Set (ℝ × ℝ) :=
 `U_j^{k+1} = 2(1 - λ²) U_j^k + λ² (U_{j+1}^k + U_{j-1}^k) - U_j^{k-1}` holds for the values
 `U_j^k = (-1)^{j+k} q^k` with `q = (λ + √(λ² - 1))²` when `λ > 1`.
 
-In Lean: the values are written `(-1)^j (-1)^k q^k`; part 1, the exactness for `λ = 1`, part 2,
-the bound, and the growth claims of part 3 are not stated. -/
-@[book "prop:pwv-leapfrog"]
+In Lean: the values are written `(-1)^j (-1)^k q^k`.
+
+Partial: Part 1, the exactness for `λ = 1`, part 2, the bound that gives the stability for `λ ≤ 1`,
+and the growth claims of part 3 are left out. -/
 theorem pwv_leapfrog {lam : ℝ} (hl : 1 < lam) (k : ℕ) (j : ℤ) :
     let q := (lam + √(lam ^ 2 - 1)) ^ 2
     let U : ℕ → ℤ → ℝ := fun k j => (-1 : ℝ) ^ j * (-1) ^ k * q ^ k

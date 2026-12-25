@@ -94,7 +94,6 @@ factors.
 
 Partial: Fractional ideals are left out, and so is the form for elements `α ∈ 𝔟`. The statement
 is for nonzero integral ideals. -/
-@[book "prop:idfn-divides"]
 theorem le_iff_dvd_iff_count {a b : Ideal (𝓞 K)} (ha : a ≠ ⊥) (hb : b ≠ ⊥) :
     (a ≤ b ↔ ∃ c : Ideal (𝓞 K), a = b * c) ∧
       (a ≤ b ↔ ∀ P : Ideal (𝓞 K), (UniqueFactorizationMonoid.normalizedFactors b).count P ≤
@@ -260,7 +259,6 @@ In Lean: for every ideal `a` of `𝓞 K`, the ideal of `𝓞 K` under `a 𝓞 L`
 ideals is injective.
 
 Partial: Fractional ideals are left out. The statement is for integral ideals. -/
-@[book "lem:idfn-extension"]
 theorem comap_map_extension (L : Type*) [Field L] [NumberField L] [Algebra K L]
     (a : Ideal (𝓞 K)) :
     (a.map (algebraMap (𝓞 K) (𝓞 L))).comap (algebraMap (𝓞 K) (𝓞 L)) = a ∧

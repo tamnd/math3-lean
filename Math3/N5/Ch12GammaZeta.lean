@@ -232,12 +232,13 @@ theorem gamma_residues (n : ℕ) {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1) :
     rw [hz, zpow_neg_one, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.2 hzn), one_mul]
   exact ⟨hord, (tendsto_nhds_unique ht ht2).trans hh0, Meromorphic.Gamma⟩
 
-/-- **Theorem (Gauss's limit), first part.** For `z ∉ {0, -1, -2, …}`,
+/-- **Theorem (Gauss's limit).** For `z ∉ {0, -1, -2, …}`,
 `Γ(z) = lim n! n^z / (z(z + 1)⋯(z + n))`.
 
-In Lean: Mathlib's `Complex.GammaSeq_tendsto_Gamma`, which holds for all `z`. The Weierstrass
-product of `1/Γ` is not stated here. -/
-@[book "thm:gz-gamma-product"]
+In Lean: Mathlib's `Complex.GammaSeq_tendsto_Gamma`, which holds for all `z`.
+
+Partial: The Weierstrass product of `1/Γ`, its locally uniform convergence, and that `1/Γ` extends
+to an entire function are left out. -/
 theorem gamma_gauss_limit (z : ℂ) :
     Tendsto (fun n : ℕ => (n : ℂ) ^ z * n.factorial / ∏ j ∈ Finset.range (n + 1), (z + j))
       atTop (𝓝 (Gamma z)) :=

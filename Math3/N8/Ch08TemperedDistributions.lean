@@ -67,9 +67,8 @@ theorem tdis_tempered_bound (T : 𝓢'(V, ℂ)) :
 /-- Deltas and the functions of `L^p` as tempered distributions: `δ_a(φ) = φ(a)`, a function
 `g ∈ L^p` with `1 ≤ p ≤ ∞` gives `T_g(φ) = ∫ φ g`, and `T_{g₁} = T_{g₂}` gives `g₁ = g₂` in `L^p`.
 
-The functions with `(1 + |x|^2)^{-m} g` integrable that are not in some `L^p`, the measures of
-part 2 other than the delta, and the principal value `pv 1/x` are not stated. -/
-@[book "prop:tdis-examples"]
+Partial: The functions with `(1 + |x|^2)^{-m} g` integrable that are not in some `L^p`, the measures
+of part 2 other than the delta, and the principal value `pv 1/x` are left out. -/
 theorem tdis_examples (a : V) :
     (∀ φ : 𝓢(V, ℂ), TemperedDistribution.delta a φ = φ a) ∧
     (∀ (p : ℝ≥0∞) [Fact (1 ≤ p)] (g : Lp ℂ p (volume : Measure V)) (φ : 𝓢(V, ℂ)),
@@ -99,19 +98,19 @@ noncomputable def tdisFourier (T : 𝓢'(V, ℂ)) : 𝓢'(V, ℂ) :=
 theorem tdis_fourier_apply (T : 𝓢'(V, ℂ)) (φ : 𝓢(V, ℂ)) : tdisFourier T φ = T (𝓕 φ) :=
   rfl
 
-/-- On `L²` the transform of the tempered distribution `f` is the function `𝓕 f` of
-Chapter 6. Part 1, on `L¹`, is not stated. -/
-@[book "prop:tdis-agreement"]
+/-- On `L²` the transform of the tempered distribution `f` is the function `𝓕 f` of Chapter 6.
+
+Partial: Part 1, the same for a function of `L¹`, is left out. -/
 theorem tdis_agreement (f : Lp (α := V) ℂ 2) :
     𝓕 (f : 𝓢'(V, ℂ)) = (𝓕 f : Lp (α := V) ℂ 2) :=
   Lp.fourier_toTemperedDistribution_eq f
 
 open LineDeriv in
 /-- The rules of part 1 for first derivatives: `(∂_m T)^ = 2πi ⟨ξ, m⟩ T̂` and
-`∂_m T̂ = (-2πi ⟨x, m⟩ T)^` for a direction `m`. The derivatives `∂^β` and the monomials `x^β` of
-higher order, the translations and modulations (part 2) and the convolutions (part 3) are not
-stated. -/
-@[book "prop:tdis-rules"]
+`∂_m T̂ = (-2πi ⟨x, m⟩ T)^` for a direction `m`.
+
+Partial: The derivatives `∂^β` and the monomials `x^β` of higher order, the translations and
+modulations of part 2 and the convolutions of part 3 are left out. -/
 theorem tdis_rules (T : 𝓢'(V, ℂ)) (m : V) :
     𝓕 (∂_{m} T) = (2 * Real.pi * Complex.I) •
         TemperedDistribution.smulLeftCLM ℂ (inner ℝ · m) (𝓕 T) ∧
@@ -120,23 +119,28 @@ theorem tdis_rules (T : 𝓢'(V, ℂ)) (m : V) :
   ⟨TemperedDistribution.fourier_lineDerivOp_eq T m,
     TemperedDistribution.lineDerivOp_fourier_eq T m⟩
 
-/-- The transform of the delta at `0` is the function `1`: `δ̂(φ) = ∫ φ`. The deltas at other
-points, the derivatives of the delta, the waves and the polynomials are not stated. -/
-@[book "prop:tdis-delta-transform"]
+/-- The transform of the delta at `0` is the function `1`: `δ̂(φ) = ∫ φ`.
+
+Partial: The deltas at other points, the derivatives of the delta, the waves `e^{2πi a · x}` and the
+polynomials are left out. -/
 theorem tdis_delta_transform (φ : 𝓢(V, ℂ)) :
     𝓕 (TemperedDistribution.delta (0 : V)) φ = ∫ x, φ x := by
   rw [TemperedDistribution.fourier_delta_zero]
   rfl
 
-/-- The Fourier transform is a linear homeomorphism of `𝓢'(V, ℂ)`, for the topology of
-pointwise convergence, with the inverse `T ↦ Ť`. Part 3, on `L¹`, is not stated. -/
+/-- The Fourier transform is a linear homeomorphism of `𝓢'(V, ℂ)`, for the topology of pointwise
+convergence, with the inverse `T ↦ Ť`.
+
+Partial: Part 3, the formula for `T̂` when `T` is a function in `L¹`, is left out. -/
 @[book "thm:tdis-isomorphism"]
 theorem tdis_isomorphism :
     ∃ e : 𝓢'(V, ℂ) ≃L[ℂ] 𝓢'(V, ℂ), (∀ T, e T = 𝓕 T) ∧ ∀ T, e.symm T = 𝓕⁻ T :=
   ⟨FourierTransform.fourierCLE ℂ 𝓢'(V, ℂ), fun _ => rfl, fun _ => rfl⟩
 
 /-- On `L²`, the transform of tempered distributions is the unitary `𝓕` of Chapter 6, with
-`⟨T̂, Ŝ⟩ = ⟨T, S⟩`. The converse, that `T̂ ∈ L²` gives `T ∈ L²`, is not stated. -/
+`⟨T̂, Ŝ⟩ = ⟨T, S⟩`.
+
+Partial: The converse, that `T̂ ∈ L²` gives `T ∈ L²`, is left out. -/
 @[book "thm:tdis-l2-restriction"]
 theorem tdis_l2_restriction (f g : Lp (α := V) ℂ 2) :
     𝓕 (f : 𝓢'(V, ℂ)) = (𝓕 f : Lp (α := V) ℂ 2) ∧
@@ -146,14 +150,16 @@ theorem tdis_l2_restriction (f g : Lp (α := V) ℂ 2) :
 /-! ### The Dirac comb -/
 
 /-- The Dirac comb `δ_L(φ) = ∑_{v ∈ L} φ(v)` of a set `L`, as a map on the Schwartz functions.
-That it is a tempered distribution when `L` is a lattice is not stated. -/
+
+Partial: That it is a tempered distribution when `L` is a lattice is left out. -/
 @[book "def:tdis-comb"]
 noncomputable def tdisComb (L : Set V) (φ : 𝓢(V, ℂ)) : ℂ :=
   ∑' v : L, φ v
 
-/-- The comb of `ℤ` is its own transform: `δ_ℤ(φ̂) = δ_ℤ(φ)` for every Schwartz function `φ` on
-`ℝ`. The comb of a lattice in `ℝⁿ` and the series `∑_k e^{2πikx}` are not stated. -/
-@[book "thm:tdis-comb"]
+/-- The comb of `ℤ` is its own transform: `δ_ℤ(φ̂) = δ_ℤ(φ)` for every Schwartz function `φ` on `ℝ`.
+
+Partial: The comb of a lattice `L` in `ℝⁿ` with its dual lattice, and the series `∑_k e^{2πikx}`,
+are left out. -/
 theorem tdis_comb (φ : 𝓢(ℝ, ℂ)) :
     tdisComb (Set.range ((↑) : ℤ → ℝ)) (𝓕 φ) = tdisComb (Set.range ((↑) : ℤ → ℝ)) φ := by
   rw [tdisComb, tdisComb, tsum_range (fun x => 𝓕 φ x) Int.cast_injective,

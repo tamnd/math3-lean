@@ -128,7 +128,9 @@ parallel transport along `α` is the map `P_α : T_pS → T_qS` that sends `w₀
 smooth piece in turn.
 
 In Lean: the relation `w₁ = P_α(w₀)` for a smooth curve, with the unit normal field `N` of `S`.
-The parallel field is unique, but that is not stated here. -/
+
+Partial: That the parallel field is unique, so that `P_α` is a map, and the transport along a
+piecewise smooth curve are left out. -/
 @[book "def:geo-parallel-transport"]
 def GeoTransport (N : (Fin 3 → ℝ) → Fin 3 → ℝ) (α : ℝ → Fin 3 → ℝ) (t₀ t₁ : ℝ)
     (w₀ w₁ : Fin 3 → ℝ) : Prop :=
@@ -138,8 +140,9 @@ def GeoTransport (N : (Fin 3 → ℝ) → Fin 3 → ℝ) (α : ℝ → Fin 3 →
 /-- Transport keeps inner products: the parallel transport `P_α` is a linear isometry of `T_pS`
 onto `T_qS`.
 
-In Lean: two parallel tangent fields `v`, `w` along a curve have a constant inner product. The
-linearity of `P_α` needs the uniqueness of parallel fields and is not stated here. -/
+In Lean: two parallel tangent fields `v`, `w` along a curve have a constant inner product.
+
+Partial: That `P_α` is linear and onto is left out. -/
 @[book "thm:geo-transport-isometry"]
 theorem geo_transport_isometry {v w v' w' N : ℝ → Fin 3 → ℝ} (hv : ∀ t, HasDerivAt v (v' t) t)
     (hw : ∀ t, HasDerivAt w (w' t) t) (hvN : ∀ t, v t ⬝ᵥ N t = 0) (hwN : ∀ t, w t ⬝ᵥ N t = 0)
@@ -175,7 +178,10 @@ depends only on the first fundamental form and the orientation: a local isometry
 orientation keeps `κ_g`.
 
 In Lean: the three formulas at one point, with `a = α''`, `k_n = ⟨a, N⟩`, `κ_g = ⟨a, N × T⟩` and
-`κ^2 = ⟨a, a⟩`. Unit speed gives `⟨a, T⟩ = 0`. The last claim is not stated here. -/
+`κ^2 = ⟨a, a⟩`. Unit speed gives `⟨a, T⟩ = 0`.
+
+Partial: The last claim, that a local isometry that keeps the orientation keeps `κ_g`, is left
+out. -/
 @[book "thm:geo-curvature-split"]
 theorem geo_curvature_split (T N a : Fin 3 → ℝ) (hT : T ⬝ᵥ T = 1) (hN : N ⬝ᵥ N = 1)
     (hTN : T ⬝ᵥ N = 0) (ha : a ⬝ᵥ T = 0) :
@@ -222,7 +228,10 @@ def GeoGeodesic (S : Set (Fin 3 → ℝ)) (N : (Fin 3 → ℝ) → Fin 3 → ℝ
 surface is a geodesic if and only if it has constant speed and `κ_g = 0` at all points.
 
 In Lean: the first claim, for a curve with the velocity `γ'` and the acceleration `γ''`, as a
-case of `geo_transport_isometry`. -/
+case of `geo_transport_isometry`.
+
+Partial: The second claim, that a curve is a geodesic exactly when it has constant speed and
+`κ_g = 0`, is left out. -/
 @[book "prop:geo-constant-speed"]
 theorem geo_constant_speed {γ' γ'' N : ℝ → Fin 3 → ℝ} (hγ' : ∀ t, HasDerivAt γ' (γ'' t) t)
     (hT : ∀ t, γ' t ⬝ᵥ N t = 0) (hgeo : ∀ t, geoProj (N t) (γ'' t) = 0) (s t : ℝ) :
@@ -305,8 +314,10 @@ theorem geo_sphere (p e : Fin 3 → ℝ) (r : ℝ) (hp : p ⬝ᵥ p = 1) (he : e
 with unit speed for which `φ^2 u'` is constant, and which is not a parallel on any interval of
 `t`, is a geodesic.
 
-In Lean: the first claim, from the first geodesic equation `u'' + 2 (φ'/φ) u'v' = 0` of the
-surface of revolution, written as `φ u'' + 2 φ' u'v' = 0`. The converse is not stated here. -/
+In Lean: the first claim, from the first geodesic equation `u'' + 2 (φ'/φ) u'v' = 0` of the surface
+of revolution, written as `φ u'' + 2 φ' u'v' = 0`.
+
+Partial: The converse is left out. -/
 @[book "thm:geo-clairaut"]
 theorem geo_clairaut {φ φ' u' u'' v v' : ℝ → ℝ} (hφ : ∀ s, HasDerivAt φ (φ' s) s)
     (hu : ∀ t, HasDerivAt u' (u'' t) t) (hv : ∀ t, HasDerivAt v (v' t) t)
@@ -354,8 +365,9 @@ noncomputable def geoEnergy (α : ℝ → Fin 3 → ℝ) (a b : ℝ) : ℝ :=
 about `p`. Then `C(r) = 2πr - (π/3) K(p) r^3 + O(r^4)` and
 `K(p) = lim_{r → 0} (3/π) (2πr - C(r))/r^3`.
 
-In Lean: the second formula from the first. -/
-@[book "thm:geo-circumference"]
+In Lean: the second formula from the first.
+
+Partial: The first formula, the expansion of `C(r)` for the geodesic circle, is left out. -/
 theorem geo_circumference (C R : ℝ → ℝ) (K M δ : ℝ) (hδ : 0 < δ)
     (hC : ∀ r, C r = 2 * π * r - π / 3 * K * r ^ 3 + R r)
     (hR : ∀ r, 0 < r → r < δ → |R r| ≤ M * r ^ 4) :

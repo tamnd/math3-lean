@@ -65,8 +65,10 @@ abbrev ConstantLkern : Type :=
 declaration may use only the constants that are already in the environment, with the exception
 of the types and constructors of one mutual inductive block, and a name is declared once.
 
-In Lean: an environment is a map from names to constants; the order of the declarations is not
-stated. -/
+In Lean: an environment is a map from names to constants.
+
+Partial: The conditions that a declaration uses only constants that are already in the environment,
+and that a name is declared once, are left out. -/
 @[book "def:lkern-environment"]
 abbrev EnvLkern : Type :=
   Lean.Name → Option Lean.ConstantInfo
@@ -80,10 +82,11 @@ irrelevance; (5) lazy δ, with arithmetic on literals first; (6) the same consta
 or projection; (7) two applications with equal heads and arguments; (8) η for functions; (9) η
 for structures; (10) the expansion of a string literal; (11) a structure with no fields.
 
-In Lean: the check itself is not modelled. `DefEqLkern` is the conjunction of the seven
-examples of the book, for β, ζ with arithmetic, step 2, η for structures, a structure with no
-fields, η for functions and proof irrelevance; `defEqLkern` proves each by `rfl`. -/
-@[book "def:lkern-defeq"]
+In Lean: `DefEqLkern` is the conjunction of the seven examples of the book, for β, ζ with
+arithmetic, step 2, η for structures, a structure with no fields, η for functions and proof
+irrelevance; `defEqLkern` proves each by `rfl`.
+
+Partial: The algorithm of the check is left out. Only seven examples are given. -/
 def DefEqLkern : Prop :=
   (fun x : Nat => x) 3 = 3 ∧ (let y := 5; y + y) = 10 ∧ 2 + 2 = 4 ∧
     (∀ p : Nat × Nat, p = (p.1, p.2)) ∧ (∀ u v : Unit, u = v) ∧
@@ -97,8 +100,10 @@ theorem defEqLkern : DefEqLkern :=
 then `t ≡ S.mk p (proj S 0 t) ... (proj S (n-1) t)`, and the check proves it. If `n = 0`, then
 any two terms of `S p` are definitionally equal.
 
-In Lean: stated for the structures `Prod` and `PProd` with two fields and `PUnit` with none,
-each equation proved by `rfl`. -/
+In Lean: for the structures `Prod` and `PProd` with two fields and `PUnit` with none, each equation
+proved by `rfl`.
+
+Partial: The rule for every other structure is left out. -/
 @[book "prop:lkern-eta-structure"]
 theorem etaStructureLkern :
     (∀ {α : Type u} {β : Type v} (t : α × β), t = (t.1, t.2)) ∧
@@ -110,7 +115,9 @@ theorem etaStructureLkern :
 the check answers `h₁ ≡ h₂` at step 4, without looking at the proofs. If `h₁ : p` and `h₂ : q`
 with `p ≢ q`, it answers that `h₁ ≢ h₂`.
 
-In Lean: stated for part 1, as the equation `h₁ = h₂` proved by `rfl`. -/
+In Lean: part 1, as the equation `h₁ = h₂` proved by `rfl`.
+
+Partial: Part 2 is left out. -/
 @[book "prop:lkern-proof-irrelevance"]
 theorem proofIrrelevanceLkern (p : Prop) (h₁ h₂ : p) : h₁ = h₂ :=
   rfl
@@ -255,10 +262,10 @@ kernel accepts, and `d` a declaration of `E`. Remove from `E` every declaration 
 its declarations in the order of `E`. So `d` is a theorem of Lean with the axioms `D(d)` and no
 other.
 
-In Lean: `E'` is the set `keepLkern E d`. Stated are that `d` is in `E'`, that every constant
-used by a declaration of `E'` is in `E'`, and that each axiom in `E'` is in `D(d)`. That the
-kernel accepts `E'` is not stated. -/
-@[book "thm:lkern-axiom-closure"]
+In Lean: `E'` is the set `keepLkern E d`. Stated are that `d` is in `E'`, that every constant used
+by a declaration of `E'` is in `E'`, and that each axiom in `E'` is in `D(d)`.
+
+Partial: That the kernel accepts `E'` is left out. -/
 theorem axiomClosureLkern (E : EnvLkern) (d : Lean.Name) :
     d ∈ keepLkern E d ∧ (∀ e ∈ keepLkern E d, ∀ c, UsesLkern E e c → c ∈ keepLkern E d) ∧
       ∀ a ∈ keepLkern E d, IsAxiomLkern E a → a ∈ axiomsLkern E d := by

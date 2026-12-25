@@ -64,23 +64,25 @@ abbrev rsysDual (P : RootPairing ι R M N) : RootPairing ι R N M :=
 
 omit [Finite ι] [CharZero R] in
 /-- **Proposition (the dual is a root system).** The dual of a root system is a root system,
-`⟨β^∨, α^∨⟩ = ⟨α, β⟩`, and the dual of the dual is the root system itself. That the rank is the
-same and that `s_{α^∨} = s_α` are not stated.
+`⟨β^∨, α^∨⟩ = ⟨α, β⟩`, and the dual of the dual is the root system itself.
 
 In Lean: Mathlib's instance on `P.flip.IsRootSystem`, `RootPairing.pairing_flip` and
-`RootPairing.flip_flip`. -/
+`RootPairing.flip_flip`.
+
+Partial: That the rank is the same and that `s_{α^∨} = s_α` are left out. -/
 @[book "prop:rsys-dual"]
 theorem rsys_dual (P : RootPairing ι R M N) :
     (P.IsRootSystem → P.flip.IsRootSystem) ∧
     (∀ i j : ι, P.flip.pairing j i = P.pairing i j) ∧ P.flip.flip = P :=
   ⟨fun _ => inferInstance, fun _ _ => rfl, P.flip_flip⟩
 
-/-- **Proposition (angles and lengths of two roots), first part.** For roots `α = P.root i` and
-`β = P.root j` with `β ≠ ±α`, the pair `(⟨α, β⟩, ⟨β, α⟩)` is one of the pairs of the table, or a
-pair of it in the other order; so `⟨α, β⟩⟨β, α⟩ ∈ {0, 1, 2, 3}`. The angles and the ratio of the
-lengths are not stated.
+/-- **Proposition (angles and lengths of two roots).** For roots `α = P.root i` and `β = P.root j`
+with `β ≠ ±α`, the pair `(⟨α, β⟩, ⟨β, α⟩)` is one of the pairs of the table, or a pair of it in
+the other order; so `⟨α, β⟩⟨β, α⟩ ∈ {0, 1, 2, 3}`.
 
-In Lean: Mathlib's `RootPairing.pairingIn_pairingIn_mem_set_of_isCrystal_of_isRed'`. -/
+In Lean: Mathlib's `RootPairing.pairingIn_pairingIn_mem_set_of_isCrystal_of_isRed'`.
+
+Partial: The angles and the ratio of the lengths in the table are left out. -/
 @[book "prop:rsys-pairs"]
 theorem rsys_pairs (P : RootPairing ι R M N) [P.IsCrystallographic] [P.IsReduced] {i j : ι}
     (hij : P.root i ≠ P.root j) (hij' : P.root i ≠ -P.root j) :
@@ -146,35 +148,39 @@ In Lean: Mathlib's `RootPairing.Base.IsPos`. -/
 abbrev RsysIsPos {P : RootPairing ι R M N} (b : P.Base) (i : ι) : Prop :=
   b.IsPos i
 
-/-- **Lemma (simple roots form obtuse or right angles), for a base.** For two different simple
-roots `α` and `β`, `⟨α, β⟩ ≤ 0`, so `(α, β) ≤ 0`. The case of the sets `Δ(γ)` for a regular `γ` is
-not stated.
+/-- **Lemma (simple roots form obtuse or right angles).** For two different simple roots `α` and
+`β`, `⟨α, β⟩ ≤ 0`, so `(α, β) ≤ 0`.
 
-In Lean: Mathlib's `RootPairing.Base.pairingIn_le_zero_of_ne`. -/
+In Lean: Mathlib's `RootPairing.Base.pairingIn_le_zero_of_ne`.
+
+Partial: The case of the sets `Δ(γ)` for a regular vector `γ` is left out. -/
 @[book "lem:rsys-obtuse"]
 theorem rsys_obtuse {P : RootPairing ι R M N} [P.IsCrystallographic] (b : P.Base) {i j : ι}
     (hij : i ≠ j) (hi : i ∈ b.support) (hj : j ∈ b.support) :
     P.pairingIn ℤ i j ≤ 0 :=
   b.pairingIn_le_zero_of_ne hij hi hj
 
-/-- **Theorem (bases from regular vectors), last part.** Every root system has a base. The
-description of the bases as the sets `Δ(γ)` of the regular vectors `γ` is not stated.
+/-- **Theorem (bases from regular vectors).** Every root system has a base.
 
-In Lean: Mathlib's `RootPairing.nonempty_base`. -/
-@[book "thm:rsys-base-exists"]
+In Lean: Mathlib's `RootPairing.nonempty_base`.
+
+Partial: Only that a base exists is proved. That the bases are the sets `Δ(γ)` of the regular
+vectors `γ` is left out. -/
 theorem rsys_base_exists (P : RootPairing ι R M N) [P.IsRootSystem] [P.IsCrystallographic]
     [P.IsReduced] : Nonempty P.Base :=
   P.nonempty_base
 
-/-- **Proposition (positive roots from simple roots).** Let `β = P.root i` be a positive root.
-There is a simple root `α` with `⟨α, β⟩ > 0`; `β` is a sum of simple roots whose partial sums are
-all roots; and every property of roots that holds for the simple roots and passes from a root
-`γ` to `s_α γ` for simple `α` holds for `β`, which is the statement that `β` is `s_{α'_1} ⋯
-s_{α'_p}(α)` for simple roots. That `β - α` and `s_α β` are positive is not stated.
+/-- **Proposition (positive roots from simple roots).** Let `β = P.root i` be a positive root. There
+is a simple root `α` with `⟨α, β⟩ > 0`; `β` is a sum of simple roots whose partial sums are all
+roots; and every property of roots that holds for the simple roots and passes from a root `γ` to
+`s_α γ` for simple `α` holds for `β`, which is the statement that `β` is
+`s_{α'_1} ⋯ s_{α'_p}(α)` for simple roots.
 
 In Lean: Mathlib's `RootPairing.Base.IsPos.exists_mem_support_pos_pairingIn`,
 `RootPairing.Base.exists_eq_sum_and_forall_sum_mem_of_isPos` and
-`RootPairing.Base.IsPos.induction_on_reflect`. -/
+`RootPairing.Base.IsPos.induction_on_reflect`.
+
+Partial: That `β - α` and `s_α β` are positive is left out. -/
 @[book "prop:rsys-add-simple"]
 theorem rsys_add_simple {P : RootPairing ι R M N} [P.IsCrystallographic] [P.IsReduced]
     (b : P.Base) {i : ι} (hi : b.IsPos i) :

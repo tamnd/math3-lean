@@ -50,10 +50,10 @@ def grsmVariety (r n : ℕ) : Set (ℙ k (GrsmIndex n r → k)) :=
 `p_ab p_cd - p_ac p_bd + p_ad p_bc = 0`. So the image of `Gr(2, n)` lies in the zero set of these
 forms.
 
-In Lean: only this inclusion for `r = 2`, for the coordinates `p_ij` of all `i` and `j`. The
-injectivity of the Plücker map, the closedness of its image and the equality with the zero set are
-not stated. -/
-@[book "thm:grsm-embedding"]
+In Lean: for `r = 2` the Plücker coordinates `p_ij` satisfy the relation, for all `i` and `j`.
+
+Partial: The injectivity of the Plücker map, the closedness of its image and, for `r = 2`, the claim
+that each common zero of the forms is in the image are left out. -/
 theorem grsm_plucker_relation (u v : Fin n → k) (a b c d : Fin n) :
     (u a * v b - u b * v a) * (u c * v d - u d * v c) -
         (u a * v c - u c * v a) * (u b * v d - u d * v b) +
@@ -63,9 +63,10 @@ theorem grsm_plucker_relation (u v : Fin n → k) (a b c d : Fin n) :
 /-- The Klein quadric: the Plücker coordinates of a line of `ℙ³`, spanned by `[u]` and `[v]`,
 satisfy `Q = p₀₁p₂₃ - p₀₂p₁₃ + p₀₃p₁₂ = 0`.
 
-In Lean: only `Gr(2, 4) ⊆ V(Q)` in coordinates. The equality `Gr(2, 4) = V(Q)`, the smoothness of
-`V(Q)`, part 2 (lines that meet) and part 3 (the planes in `V(Q)`) are not stated. -/
-@[book "prop:grsm-klein"]
+In Lean: the inclusion `Gr(2, 4) ⊆ V(Q)` in coordinates.
+
+Partial: The equality `Gr(2, 4) = V(Q)`, the smoothness of `V(Q)`, part 2 (lines that meet) and part
+3 (the planes in `V(Q)`) are left out. -/
 theorem grsm_klein (u v : Fin 4 → k) :
     (u 0 * v 1 - u 1 * v 0) * (u 2 * v 3 - u 3 * v 2) -
         (u 0 * v 2 - u 2 * v 0) * (u 1 * v 3 - u 3 * v 1) +
@@ -91,8 +92,10 @@ def grsmE (n i : ℕ) : Submodule k (Fin n → k) where
 /-- The Schubert cell `C_I`: the subspaces `W ∈ Gr(r, n)` for which the numbers `i` with
 `W ∩ Eᵢ ≠ W ∩ Eᵢ₊₁` are the elements of `I`.
 
-In Lean: `Gr(r, n)` is the set of the subspaces of dimension `r`, `I` is any subset of
-`{0, …, n - 1}`, and the Schubert variety `X_I`, the closure of `C_I`, is not stated. -/
+In Lean: `Gr(r, n)` is the set of the subspaces of dimension `r`, and `I` is any subset of
+`{0, …, n - 1}`.
+
+Partial: The Schubert variety `X_I`, the closure of `C_I`, is left out. -/
 @[book "def:grsm-schubert"]
 def grsmSchubertCell (r : ℕ) (I : Finset (Fin n)) : Set (Submodule k (Fin n → k)) :=
   {W | Module.finrank k W = r ∧

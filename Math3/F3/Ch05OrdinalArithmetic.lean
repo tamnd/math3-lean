@@ -472,8 +472,9 @@ noncomputable def epsilonZero : Ordinal.{u} :=
 1. `ω ^ ε₀ = ε₀`, and each epsilon number `ε` has `ε₀ ≤ ε`.
 2. If `0 < α < ε₀`, the exponents in the Cantor normal form of `α` are smaller than `α`.
 
-In Lean: part 3 of the book, the finite trees, comes from part 2 applied again to the
-exponents. -/
+In Lean: part 2 is stated with Mathlib's Cantor normal form `Ordinal.CNF`.
+
+Partial: Part 3, on the finite trees of normal forms, is left out. -/
 @[book "prop:oar-epsilon-zero"]
 theorem epsilon_zero :
     (IsEpsilonNumber epsilonZero.{u} ∧ ∀ ε : Ordinal.{u}, IsEpsilonNumber ε → epsilonZero ≤ ε) ∧

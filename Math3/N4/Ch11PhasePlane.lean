@@ -76,7 +76,10 @@ theorem energy_deriv_book (V V' : ℝ → ℝ) (hV : ∀ u, HasDerivAt V (V' u) 
 /-- If `(x(t), y(t))` is a solution, then so is `(x(-t), -y(-t))`, so the portrait is symmetric
 about the `x`-axis with the direction of time reversed.
 
-In Lean: the second statement, with the same conditions as above. -/
+In Lean: the second statement, with the same conditions as above.
+
+Partial: Part 3, on the equilibria `(c, 0)` with `V'(c) = 0` and the saddles for `V''(c) < 0`, is
+left out. -/
 @[book "thm:phpl-energy"]
 theorem energy_reversal_book (V' : ℝ → ℝ) (x y : ℝ → ℝ)
     (hx : ∀ t, HasDerivAt x (y t) t) (hy : ∀ t, HasDerivAt y (-V' (x t)) t) (t : ℝ) :
@@ -104,9 +107,10 @@ def lotkaVolterraBook (a b c d : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
 through its points.
 
 In Lean: the first step of the proof. Along a solution in `Q`, the derivative of `H(x(t), y(t))` is
-`0`, so the orbit lies in a level curve of `H`. The closed orbits and the averages are not
-stated. -/
-@[book "thm:phpl-lotka-volterra"]
+`0`, so the orbit lies in a level curve of `H`.
+
+Partial: That every orbit in `Q` other than `p` is a closed orbit around `p`, and the averages of
+`x` and `y` over a period, are left out. -/
 theorem lotka_volterra_integral_book (a b c d : ℝ) (x y : ℝ → ℝ) (t : ℝ)
     (hx : HasDerivAt x (x t * (a - b * y t)) t) (hy : HasDerivAt y (y t * (-c + d * x t)) t)
     (hx0 : 0 < x t) (hy0 : 0 < y t) :
@@ -125,9 +129,8 @@ theorem lotka_volterra_integral_book (a b c d : ℝ) (x y : ℝ → ℝ) (t : �
 `I_F(γ) = (θ(1) - θ(0)) / 2π`.
 
 In Lean: the property that the number `k` is the index. The curve is continuous on `[0, 1]` with
-`γ(0) = γ(1)`, and `θ` is a continuous angle of `F ∘ γ` on `[0, 1]`. The lemma
-`lem:phpl-lift`, which gives such an angle and shows that `k` does not depend on it, is not stated
-here. -/
+`γ(0) = γ(1)`, and `θ` is a continuous angle of `F ∘ γ` on `[0, 1]`. The lemma `lem:phpl-lift` of
+the book gives such an angle and shows that `k` does not depend on it. -/
 @[book "def:phpl-index-curve"]
 def IsIndexCurveBook (F : ℝ × ℝ → ℝ × ℝ) (γ : ℝ → ℝ × ℝ) (k : ℝ) : Prop :=
   ContinuousOn γ (Icc 0 1) ∧ γ 0 = γ 1 ∧ (∀ s ∈ Icc (0 : ℝ) 1, F (γ s) ≠ 0) ∧
@@ -152,10 +155,11 @@ def IsIndexEquilibriumBook (F : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) (k :
 /-- Let `V : W → ℝ` be of class `C^2`. Along each solution of `x' = -∇V(x)` that is not an
 equilibrium, `V` decreases strictly.
 
-In Lean: a part of the statement for the plane `ℝ²`, written `EuclideanSpace ℝ (Fin 2)`, and a
-differentiable `V`. Along each solution `V` does not increase. It is the case `n = 2` of
-`gradient_antitone_book` of Chapter 10. -/
-@[book "prop:phpl-gradient-no-cycle"]
+In Lean: for the plane `ℝ²`, written `EuclideanSpace ℝ (Fin 2)`, and a differentiable `V`. Along
+each solution `V` does not increase. It is the case `n = 2` of `gradient_antitone_book` of Chapter
+10.
+
+Partial: That `V` decreases strictly and that there is no closed orbit are left out. -/
 theorem gradient_antitone_plane_book (V : EuclideanSpace ℝ (Fin 2) → ℝ)
     (hV : ∀ z, DifferentiableAt ℝ V z) (x : ℝ → EuclideanSpace ℝ (Fin 2))
     (hx : ∀ t, HasDerivAt x (gradientFieldBook V (x t)) t) :

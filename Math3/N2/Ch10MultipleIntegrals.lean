@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Prod
@@ -132,8 +133,10 @@ theorem MultJordan.nullMeasurableSet {D : Set (Fin n → ℝ)} (h : MultJordan D
 /-- Continuous functions on a box are integrable: let `Q` be a box in `ℝ^n` and let `f : Q → ℝ` be
 continuous. Then `f` is integrable on `Q`.
 
-In Lean: integrable in the sense of Lebesgue. The bound of `U(f, P) - L(f, P)` by fine partitions
-is not stated. -/
+In Lean: integrable in the sense of Lebesgue.
+
+Partial: The bound `U(f, P) - L(f, P) ≤ ε v(Q)` for all partitions into boxes of small diameter is
+left out. -/
 @[book "thm:continuous-integrable-box"]
 theorem continuous_integrable_box {a b : Fin n → ℝ} {f : (Fin n → ℝ) → ℝ}
     (hf : ContinuousOn f (Icc a b)) : IntegrableOn f (Icc a b) :=
@@ -150,7 +153,10 @@ theorem continuous_integrable_box {a b : Fin n → ℝ} {f : (Fin n → ℝ) →
 5. If `P` is a partition of `Q`, then `f` is integrable on each sub-box `R` of `P`, and
    `∫_Q f = ∑_R ∫_R f`.
 
-In Lean: the parts 1 to 4, for the integral of Lebesgue. -/
+In Lean: the parts 1 to 4, for the integral of Lebesgue.
+
+Partial: Part 5, that the integral over `Q` is the sum of the integrals over the boxes of a
+partition, is left out. -/
 @[book "thm:mult-integral-properties"]
 theorem mult_integral_properties {a b : Fin n → ℝ} {f g : (Fin n → ℝ) → ℝ}
     (hf : IntegrableOn f (Icc a b)) (hg : IntegrableOn g (Icc a b)) (c : ℝ) :
@@ -240,21 +246,52 @@ theorem mult_continuous_region {D : Set (Fin n → ℝ)} (hD : MultJordan D)
 /-- Fubini's theorem on a box: let `A ⊆ ℝ^m` and `B ⊆ ℝ^k` be boxes, and let `f : A × B → ℝ` be
 integrable. Suppose that for each `x` in `A` the function `y ↦ f(x, y)` is integrable on `B`, and
 let `F(x) = ∫_B f(x, y) dy`. Then `F` is integrable on `A`, and
+`∫_{A × B} f = ∫_A F = ∫_A (∫_B f(x, y) dy) dx`.
+
+In Lean: the first statement of the theorem. The integral is the one of Lebesgue, so the
+condition on the functions `y ↦ f(x, y)` is not needed: it holds for almost all `x`. -/
+@[book "thm:fubini-box"]
+theorem fubini_box_integrable {m k : ℕ} {a b : Fin m → ℝ} {c d : Fin k → ℝ}
+    {f : (Fin m → ℝ) × (Fin k → ℝ) → ℝ}
+    (hf : IntegrableOn f (Icc a b ×ˢ Icc c d) (volume.prod volume)) :
+    IntegrableOn (fun x => ∫ y in Icc c d, f (x, y)) (Icc a b) ∧
+      ∫ z in Icc a b ×ˢ Icc c d, f z ∂(volume.prod volume) =
+        ∫ x in Icc a b, ∫ y in Icc c d, f (x, y) := by
+  refine ⟨?_, setIntegral_prod f hf⟩
+  rw [IntegrableOn, ← Measure.prod_restrict] at hf
+  exact hf.integral_prod_left
+
+/-- If `f` is continuous on `A × B`, then `F(x) = ∫_B f(x, y) dy` is continuous on `A`. -/
+theorem fubini_box_continuousOn {m k : ℕ} {a b : Fin m → ℝ} {c d : Fin k → ℝ}
+    {f : (Fin m → ℝ) × (Fin k → ℝ) → ℝ} (hf : ContinuousOn f (Icc a b ×ˢ Icc c d)) :
+    ContinuousOn (fun x => ∫ y in Icc c d, f (x, y)) (Icc a b) := by
+  obtain ⟨M, hM⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hf
+  refine continuousOn_of_dominated (bound := fun _ => M) (fun x hx => ?_) (fun x hx => ?_)
+    (integrableOn_const isCompact_Icc.measure_lt_top.ne) ?_
+  · exact (hf.comp (by fun_prop) fun y hy => ⟨hx, hy⟩).aestronglyMeasurable measurableSet_Icc
+  · exact (ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun y hy => hM _ ⟨hx, hy⟩)
+  · exact (ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun y hy =>
+      hf.comp (by fun_prop) fun x hx => ⟨hx, hy⟩)
+
+/-- Fubini's theorem on a box: let `A ⊆ ℝ^m` and `B ⊆ ℝ^k` be boxes, and let `f : A × B → ℝ` be
+integrable. Suppose that for each `x` in `A` the function `y ↦ f(x, y)` is integrable on `B`, and
+let `F(x) = ∫_B f(x, y) dy`. Then `F` is integrable on `A`, and
 `∫_{A × B} f = ∫_A F = ∫_A (∫_B f(x, y) dy) dx`. If `f` is continuous, the hypotheses hold, `F` is
 continuous, and the same holds with the roles of `x` and `y` exchanged.
 
-In Lean: the case of a function `f` that is continuous on `A × B`, with the two orders of
-integration. The proof uses `MeasureTheory.setIntegral_prod` and
+In Lean: the last statement, for a function `f` that is continuous on `A × B`. The first statement
+is `fubini_box_integrable`. The proof uses `MeasureTheory.setIntegral_prod` and
 `MeasureTheory.integral_integral_swap` of Mathlib. -/
 @[book "thm:fubini-box"]
 theorem fubini_box {m k : ℕ} {a b : Fin m → ℝ} {c d : Fin k → ℝ}
     {f : (Fin m → ℝ) × (Fin k → ℝ) → ℝ} (hf : ContinuousOn f (Icc a b ×ˢ Icc c d)) :
-    ∫ z in Icc a b ×ˢ Icc c d, f z ∂(volume.prod volume) =
+    ContinuousOn (fun x => ∫ y in Icc c d, f (x, y)) (Icc a b) ∧
+      ∫ z in Icc a b ×ˢ Icc c d, f z ∂(volume.prod volume) =
         ∫ x in Icc a b, ∫ y in Icc c d, f (x, y) ∧
       ∫ x in Icc a b, ∫ y in Icc c d, f (x, y) = ∫ y in Icc c d, ∫ x in Icc a b, f (x, y) := by
   have hi : IntegrableOn f (Icc a b ×ˢ Icc c d) (volume.prod volume) :=
     hf.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
-  refine ⟨setIntegral_prod f hi, ?_⟩
+  refine ⟨fubini_box_continuousOn hf, setIntegral_prod f hi, ?_⟩
   rw [IntegrableOn, ← Measure.prod_restrict] at hi
   exact integral_integral_swap hi
 
@@ -277,8 +314,10 @@ type. Then `∬_D f dA = ∫_a^b (∫_{g(x)}^{h(x)} f(x, y) dy) dx`. If `D` is o
 `∬_D f dA = ∫_c^d ∫_{p(y)}^{q(y)} f(x, y) dx dy`.
 
 In Lean: the first type, with `f`, `g` and `h` continuous on all of their spaces, and the inner and
-outer integrals over the sets `[g(x), h(x)]` and `[a, b]`. -/
-@[book "thm:fubini-region"]
+outer integrals over the sets `[g(x), h(x)]` and `[a, b]`.
+
+Partial: The regions of the second type, and a function `f` that is continuous only on `D`, are left
+out. -/
 theorem fubini_region {a b : ℝ} {g h : ℝ → ℝ} (hg : Continuous g) (hh : Continuous h)
     {f : ℝ × ℝ → ℝ} (hf : Continuous f) :
     ∫ p in multRegionOne a b g h, f p ∂(volume.prod volume) =

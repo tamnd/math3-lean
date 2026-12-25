@@ -12,7 +12,8 @@ CI runs `lake build --wfail`, so every warning fails it. To check one file fast,
 2. Add the chapter file `Math3/<code>/ChNN<Slug>.lean`, for example `Math3/A1/Ch05Rank.lean` for the folder `05-rank` of the handbook. Import it in the root file of the volume, for example `Math3/A1.lean`.
 3. Put each declaration in the namespace of the volume, for example `Math3.A1`, in the order of the chapter.
 4. Give each declaration of the book a docstring that quotes the statement of the book, and the attribute `@[book "label"]` with the label of the book. When the Lean statement leaves out a part of the book statement, follow "Partial ties" below.
-5. Run `scripts/ci.sh` on server3 or server4. Put the host, the commit and the last lines of its output in the pull request.
+5. Run `python3 scripts/dupnames.py`. It needs no build, and it finds a name that another module of the volume has already.
+6. Run `scripts/ci.sh` on server3 or server4. Put the host, the commit and the last lines of its output in the pull request.
 
 ## A new volume
 

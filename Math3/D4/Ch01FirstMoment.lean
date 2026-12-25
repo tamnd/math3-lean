@@ -190,7 +190,10 @@ theorem card_bad_tournament {n : ℕ} (K : Finset (Fin n)) :
 /-- **Erdős.** Let `1 ≤ k < n`. If `C(n, k) (1 - 2^{-k})^{n - k} < 1`, then some tournament on `n`
 players has property `S_k`. For `k ≥ 2` this holds when `n ≥ 2k² 2^k`.
 
-In Lean: the first sentence, with no bounds on `k`; the bound `n ≥ 2k² 2^k` is not stated. -/
+In Lean: the first sentence, with no bounds on `k`.
+
+Partial: The second sentence, that the condition holds for `k ≥ 2` and `n ≥ 2k² 2^k`, is left
+out. -/
 @[book "thm:fmm-erdos-tournament"]
 theorem exists_tournament_hasPropertyS_book {n k : ℕ}
     (hb : (n.choose k : ℝ) * (1 - (2 : ℝ)⁻¹ ^ k) ^ (n - k) < 1) :

@@ -158,7 +158,9 @@ theorem fld_char_prime (F : Type*) [Field F] :
 `m`, `k` and `k · 1 ≠ 0`. It is the smallest subfield of `F`.
 
 In Lean: the prime field is the least subfield `⊥ : Subfield F`; `fld_prime_field` gives its
-elements. The copies of `𝔽_p` and `ℚ` are not stated. -/
+elements.
+
+Partial: That the prime field is a copy of `𝔽_p` or of `ℚ` is left out. -/
 @[book "def:fld-prime-field"]
 abbrev fldPrimeField (F : Type*) [Field F] : Subfield F :=
   ⊥
@@ -309,7 +311,9 @@ theorem fld_free_on_basis {ι : Type*} (b : Basis ι F V) (w : ι → W) :
 
 /-- If `V` and `W` are finite-dimensional, then `dim Hom(V, W) = dim V · dim W`.
 
-In Lean: the basis `E_ij` is not stated. -/
+In Lean: the statement is on the dimension of the space of linear maps.
+
+Partial: The basis `E_ij` is left out. -/
 @[book "prop:fld-dim-hom"]
 theorem fld_dim_hom [FiniteDimensional F V] [FiniteDimensional F W] :
     finrank F (V →ₗ[F] W) = finrank F V * finrank F W :=
@@ -355,7 +359,9 @@ theorem fld_tower {K : Type*} [Field K] [Algebra F K] [Module K W] [IsScalarTowe
 
 /-- A finite field `F` has `p^n` elements, where `p = char F` is a prime.
 
-In Lean: `n ≥ 1`, and `n = [F : 𝔽_p]` is not stated. -/
+In Lean: the exponent `n` is at least `1`.
+
+Partial: That `n` is the dimension `[F : 𝔽_p]` is left out. -/
 @[book "prop:fld-finite-field-size"]
 theorem fld_finite_field_size (F : Type*) [Field F] [Fintype F] :
     (ringChar F).Prime ∧ ∃ n : ℕ, 0 < n ∧ Fintype.card F = ringChar F ^ n := by

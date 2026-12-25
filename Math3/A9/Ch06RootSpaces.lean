@@ -60,9 +60,11 @@ abbrev rtspWeightSpace (H : LieSubalgebra K L) (V : Type w) [AddCommGroup V] [Mo
     [LieRingModule L V] [LieModule K L V] (μ : H → K) : LieSubmodule K H V :=
   weightSpace V μ
 
-/-- **Proposition (weights add), first part.** If `x ∈ L_α` and `v ∈ V_μ`, then
-`x v ∈ V_{μ + α}`. For `V = L` this says `⁅L_α, L_β⁆ ⊆ L_{α + β}`. That `x` acts nilpotently
-for `α ≠ 0` is not stated. -/
+/-- **Proposition (weights add).** If `x ∈ L_α` and `v ∈ V_μ`, then `x v ∈ V_{μ + α}`.
+For `V = L` this says `⁅L_α, L_β⁆ ⊆ L_{α + β}`.
+
+Partial: That `x` acts as a nilpotent operator for `α ≠ 0`, and that `ad x` is then nilpotent, is
+left out. -/
 @[book "prop:rtsp-additive"]
 theorem rtsp_additive (H : LieSubalgebra K L) (V : Type w) [AddCommGroup V] [Module K V]
     [LieRingModule L V] [LieModule K L V] {α μ : H → K} {x : L} {v : V}
@@ -92,13 +94,14 @@ variable {K : Type u} [Field K] [CharZero K] {L : Type v} [LieRing L] [LieAlgebr
   (H : LieSubalgebra K L) [H.IsCartanSubalgebra] [IsTriangularizable K H L]
 
 omit [CharZero K] in
-/-- **Proposition (orthogonal weight spaces), first two parts.** If `α + β ≠ 0`, then
-`κ(L_α, L_β) = 0`; and for each `x ≠ 0` in `L_α` there is `y ∈ L_{-α}` with `κ(x, y) ≠ 0`.
-The third part, that `κ` is nondegenerate on `L_0 = H`, is the corollary on the form on `H`. That
-`dim L_α = dim L_{-α}` is not stated.
+/-- **Proposition (orthogonal weight spaces).** If `α + β ≠ 0`, then `κ(L_α, L_β) = 0`; and for each
+`x ≠ 0` in `L_α` there is `y ∈ L_{-α}` with `κ(x, y) ≠ 0`.
 
 In Lean: Mathlib's `LieAlgebra.killingForm_apply_eq_zero_of_mem_rootSpace_of_add_ne_zero` and
-`LieAlgebra.IsKilling.mem_ker_killingForm_of_mem_rootSpace_of_forall_rootSpace_neg`. -/
+`LieAlgebra.IsKilling.mem_ker_killingForm_of_mem_rootSpace_of_forall_rootSpace_neg`.
+
+Partial: That `dim L_α = dim L_{-α}` is left out. The third part, that `κ` is nondegenerate on
+`L_0 = H`, is a separate corollary of this chapter. -/
 @[book "prop:rtsp-orthogonality"]
 theorem rtsp_orthogonality :
     (∀ {α β : H → K} {x y : L}, x ∈ rootSpace H α → y ∈ rootSpace H β → α + β ≠ 0 →
@@ -218,12 +221,14 @@ In Lean: Mathlib's `LieAlgebra.IsKilling.coroot α`, which is `2 (α(t_α))⁻¹
 noncomputable abbrev rtspCoroot (α : Weight K H L) : H :=
   coroot α
 
-/-- **Theorem (the copy of `sl₂` of a root).** For a root `α` there are `e_α ≠ 0` in `L_α` and
-`f_α` in `L_{-α}` such that `(h_α, e_α, f_α)` is an `sl₂`-triple. That this holds for every
-nonzero `e_α ∈ L_α` follows since `L_α` is a line; it is not stated here.
+/-- **Theorem (the copy of `sl₂` of a root).** For a root `α` there are `e_α ≠ 0` in `L_α` and `f_α`
+in `L_{-α}` such that `(h_α, e_α, f_α)` is an `sl₂`-triple.
 
 In Lean: Mathlib's `LieAlgebra.IsKilling.exists_isSl2Triple_of_weight_isNonZero` and
-`IsSl2Triple.h_eq_coroot`. -/
+`IsSl2Triple.h_eq_coroot`.
+
+Partial: That each nonzero `e_α` in `L_α` has such an `f_α` is left out. It follows since `L_α` is a
+line. -/
 @[book "thm:rtsp-sl2-of-root"]
 theorem rtsp_sl2_of_root {α : Weight K H L} (hα : α.IsNonZero) :
     ∃ e f : L, e ≠ 0 ∧ IsSl2Triple (coroot α : L) e f ∧ e ∈ rootSpace H α ∧
@@ -249,14 +254,15 @@ theorem rtsp_dim_one (α : Weight K H L) (hα : α.IsNonZero) :
 def rtspString (α β : Weight K H L) : Set (Weight K H L) :=
   {γ | γ.IsNonZero ∧ ∃ i : ℤ, (γ : H → K) = (β : H → K) + i • (α : H → K)}
 
-/-- **Proposition (strings have no gaps), first two parts.** For a root `α` and a weight `β`
-there are `r, q ≥ 0` such that `L_{β + i α} ≠ 0` exactly for `-r ≤ i ≤ q`, and
-`β(h_α) = r - q`. For `β ≠ ±α` the weights `β + i α` are not `0`, so they are roots. The third
-part, `⁅L_α, L_β⁆ = L_{α + β}`, is not stated.
+/-- **Proposition (strings have no gaps).** For a root `α` and a weight `β` there are `r, q ≥ 0`
+such that `L_{β + i α} ≠ 0` exactly for `-r ≤ i ≤ q`, and `β(h_α) = r - q`. For `β ≠ ±α` the
+weights `β + i α` are not `0`, so they are roots.
 
 In Lean: `r` and `q` are Mathlib's `LieModule.chainBotCoeff α β` and `LieModule.chainTopCoeff α β`,
 and the two parts are `LieAlgebra.IsKilling.rootSpace_zsmul_add_ne_bot_iff_mem` and
-`LieAlgebra.IsKilling.apply_coroot_eq_cast`. -/
+`LieAlgebra.IsKilling.apply_coroot_eq_cast`.
+
+Partial: The third part, `⁅L_α, L_β⁆ = L_{α + β}`, is left out. -/
 @[book "prop:rtsp-string"]
 theorem rtsp_string (α β : Weight K H L) (hα : α.IsNonZero) :
     (∀ n : ℤ, rootSpace H (n • (α : H → K) + β) ≠ ⊥ ↔

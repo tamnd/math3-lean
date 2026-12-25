@@ -51,8 +51,9 @@ theorem baire [IsCompletelyMetrizableSpace X] {f : ℕ → Set X} (ho : ∀ n, I
     (hd : ∀ n, Dense (f n)) : Dense (⋂ n, f n) :=
   dense_iInter_of_isOpen ho hd
 
-/-- An open set `U` of a complete metric space is completely metrizable. The metric `ρ` of the
-book is not stated. -/
+/-- An open set `U` of a complete metric space is completely metrizable.
+
+Partial: The metric `ρ` is left out. -/
 @[book "thm:cplt-open-subset"]
 theorem open_subset {M : Type*} [MetricSpace M] [CompleteSpace M] {U : Set M} (hU : IsOpen U) :
     IsCompletelyMetrizableSpace U :=
@@ -165,8 +166,8 @@ def entourageBallBook (U : Set (α × α)) (x : α) : Set α :=
   {y | (x, y) ∈ U}
 
 /-- In a metric space, a set is an entourage exactly when it contains some `U_ε` with `ε > 0`, and
-the uniformly continuous maps are the maps of N3. That the topology of the uniform structure is the
-metric topology is not stated: in Mathlib it holds by definition. -/
+the uniformly continuous maps are the maps of N3. In Mathlib the topology of the uniform
+structure is the metric topology by definition. -/
 @[book "prop:cplt-metric-uniform"]
 theorem metric_uniform {Y : Type*} [PseudoMetricSpace α] [PseudoMetricSpace Y] :
     (∀ s : Set (α × α), s ∈ 𝓤 α ↔ ∃ ε > 0, ∀ {a b : α}, dist a b < ε → (a, b) ∈ s) ∧

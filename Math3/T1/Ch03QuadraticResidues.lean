@@ -71,7 +71,9 @@ theorem gauss_lemma {p : ℕ} [Fact p.Prime] {a : ℤ} (hp : p ≠ 2) (ha : (a :
 /-- The supplementary laws: `-1` is a residue modulo the odd prime `p` exactly when
 `p ≡ 1 (mod 4)`, and `2` is a residue exactly when `p ≡ ±1 (mod 8)`.
 
-In Lean: the statements on the squares `-1` and `2` in `ZMod p`. -/
+In Lean: the statements on the squares `-1` and `2` in `ZMod p`.
+
+Partial: The formulas with the powers `(-1)^((p-1)/2)` and `(-1)^((p^2-1)/8)` are left out. -/
 @[book "thm:qres-supplements"]
 theorem supplements {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
     (IsSquare (-1 : ZMod p) ↔ p % 4 ≠ 3) ∧ (IsSquare (2 : ZMod p) ↔ p % 8 = 1 ∨ p % 8 = 7) :=

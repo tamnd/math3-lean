@@ -132,8 +132,10 @@ is an elementary region of the plane of the other two coordinates and `φ ≤ ψ
 many regular surface patches.
 
 In Lean: `Fin.removeNth k x` is the point of `ℝ^2` that remains when the coordinate `k` of `x` is
-removed. The set `D` is only asked to be compact. The conditions of class `C^1` and on the
-boundary are not part of the definition. -/
+removed. The set `D` is asked to be compact.
+
+Partial: That `D` is an elementary region, that `φ` and `ψ` are of class `C^1` in the interior of
+`D`, and that the boundary of `E` is made of finitely many regular surface patches, are left out. -/
 @[book "def:elementary-solid"]
 def SgElementarySolid (E : Set (Fin 3 → ℝ)) : Prop :=
   ∀ k : Fin 3, ∃ (D : Set (Fin 2 → ℝ)) (φ ψ : (Fin 2 → ℝ) → ℝ), IsCompact D ∧

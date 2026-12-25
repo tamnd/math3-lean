@@ -49,7 +49,6 @@ category.
 
 Partial: The step from $Q$ to a general functor $F$, which factors through $Q$ by the universal
 property of the localization, is left out. -/
-@[book "prop:dcat-homotopy"]
 theorem dcat_homotopy {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     {K L : CochainComplex C ℤ} {f g : K ⟶ L} (h : Homotopy f g) :
     DerivedCategory.Q.map f = DerivedCategory.Q.map g :=

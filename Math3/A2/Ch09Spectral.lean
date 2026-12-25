@@ -458,11 +458,11 @@ following are equivalent:
 3. `T` has a positive square root;
 4. `T = R^* R` for some operator `R` on `V`.
 
-In Lean: three of the steps. If `T` is positive, then each eigenvalue is real and at least `0`.
-If `T` has a positive square root `R`, then `T = R^* R`. Each `R^* R` is positive. The steps
-from 2 to 1 and from 1 to 3, and the uniqueness of the positive square root, are not stated
-here. -/
-@[book "thm:spec-square-root"]
+In Lean: three of the steps. If `T` is positive, then each eigenvalue is real and at least `0`. If
+`T` has a positive square root `R`, then `T = R^* R`. Each `R^* R` is positive.
+
+Partial: The steps from 2 to 1 and from 1 to 3, and the uniqueness of the positive square root, are
+left out. -/
 theorem spec_square_root (T : V →ₗ[ℂ] V) :
     (SpecPositive T → ∀ μ : ℂ, Module.End.HasEigenvalue T μ → μ.im = 0 ∧ 0 ≤ μ.re) ∧
     (∀ R : V →ₗ[ℂ] V, SpecPositive R → SpecSquareRoot R T → T = LinearMap.adjoint R * R) ∧

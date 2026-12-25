@@ -145,10 +145,11 @@ def cubsDot (v w : ℤ × (Fin 6 → ℤ)) : ℤ :=
 
 /-- Which lines meet: two different lines meet exactly in the cases of the table `cubsMeet`.
 
-In Lean: the computation of the proof, that the products of the classes are `1` in the cases of
-the table and `0` in the other cases. That these are the classes of the lines of a smooth cubic
-surface, and that lines meet when the product is `1`, are not stated. -/
-@[book "prop:cubs-meeting"]
+In Lean: the computation of the proof, that the products of the classes are `1` in the cases of the
+table and `0` in the other cases.
+
+Partial: The claims that these are the classes of the lines of a smooth cubic surface, and that two
+lines meet exactly when the product is `1`, are left out. -/
 theorem cubs_meeting : ∀ x y : Fin 27, x ≠ y →
     (cubsMeet x y = true → cubsDot (cubsClass x) (cubsClass y) = 1) ∧
       (cubsMeet x y = false → cubsDot (cubsClass x) (cubsClass y) = 0) := by
@@ -159,9 +160,10 @@ lines.
 
 In Lean: for the configuration `cubsMeet`, a tritangent plane is counted as a set `x < y < z` of
 three lines that meet each other, and a pair of skew lines as a pair `x < y` of lines that do not
-meet. That these are the planes and the pairs of a smooth cubic surface, and the `72` sixes, are
-not stated. -/
-@[book "prop:cubs-numbers"]
+meet.
+
+Partial: The claim that these are the tritangent planes and the pairs of skew lines of a smooth
+cubic surface, and the `72` sets of six skew lines, are left out. -/
 theorem cubs_numbers :
     ((Finset.univ : Finset (Fin 27 × Fin 27 × Fin 27)).filter fun z =>
         z.1 < z.2.1 ∧ z.2.1 < z.2.2 ∧ cubsMeet z.1 z.2.1 = true ∧ cubsMeet z.1 z.2.2 = true ∧
@@ -205,10 +207,11 @@ theorem cubs_eq_of_meet_a : ∀ x y : Fin 27,
    lines.
 2. For two sixes with an order of their lines, at most one symmetry sends the first to the second.
 
-In Lean: part 1 is `cubsS_symmetry`, with `cubsS_class` for its action `s` on the classes. Part 2
-is only the uniqueness for the first six `a₁, …, a₆`; the uniqueness for the other sixes and the
-existence are not stated. Part 3, the `51840` symmetries and the `72` sixes, is not stated. -/
-@[book "thm:cubs-group"]
+In Lean: part 1 is `cubsS_symmetry`, with `cubsS_class` for its action `s` on the classes. Part 2 is
+the uniqueness for the first six `a₁, …, a₆`.
+
+Partial: The existence in part 2, the uniqueness for the other sixes, and part 3 (the `51840`
+symmetries and the `72` sixes) are left out. -/
 theorem cubs_group : CubsSymmetry cubsS ∧
     ∀ σ τ : Equiv.Perm (Fin 27), CubsSymmetry σ → CubsSymmetry τ →
       (∀ i, σ (cubsA i) = τ (cubsA i)) → σ = τ := by

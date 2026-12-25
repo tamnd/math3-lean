@@ -93,8 +93,8 @@ theorem cont_limit_unique {D : Set ℝ} {f : ℝ → ℝ} {a L M : ℝ} (ha : Co
 `lim_{x → a⁺} f(x) = L`, when for each `ε > 0` there is a `δ > 0` such that `|f(x) - L| < ε` for
 all `x ∈ D` with `a < x < a + δ`.
 
-In Lean: the condition that each interval `(a, a + r)` contains a point of `D` is left out of the
-definition. -/
+In Lean: the definition has a meaning for each `a`. The book uses it when each interval `(a, a + r)`
+contains a point of `D`. -/
 @[book "def:one-sided-limit"]
 def ContRightLimit (D : Set ℝ) (f : ℝ → ℝ) (a L : ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x ∈ D, a < x → x < a + δ → |f x - L| < ε
@@ -130,7 +130,7 @@ theorem contLeftLimit_iff (D : Set ℝ) (f : ℝ → ℝ) (a L : ℝ) :
 interval `(a - r, a + r)`. Then `lim_{x → a} f(x) = L` if and only if both one-sided limits at
 `a` exist and equal `L`.
 
-In Lean: the equivalence holds without the condition on `a`, so the condition is left out. -/
+In Lean: the equivalence holds for each `a`, with no condition on `D` near `a`. -/
 @[book "prop:cont-two-sides"]
 theorem cont_two_sides (D : Set ℝ) (f : ℝ → ℝ) (a L : ℝ) :
     ContLimit D f a L ↔ ContLeftLimit D f a L ∧ ContRightLimit D f a L := by
@@ -159,7 +159,8 @@ theorem cont_two_sides (D : Set ℝ) (f : ℝ → ℝ) (a L : ℝ) :
 `f`, written `lim_{x → ∞} f(x) = L`, when for each `ε > 0` there is a number `M` such that
 `|f(x) - L| < ε` for all `x ∈ D` with `x > M`.
 
-In Lean: the condition on `D` is left out of the definition. -/
+In Lean: the definition has a meaning for each `D`. The book uses it for a set `D` that is not
+bounded above. -/
 @[book "def:limit-at-infinity"]
 def ContLimitAtInfinity (D : Set ℝ) (f : ℝ → ℝ) (L : ℝ) : Prop :=
   ∀ ε > 0, ∃ M, ∀ x ∈ D, M < x → |f x - L| < ε
@@ -205,7 +206,7 @@ theorem cont_tendsto_iff_seq (s : Set ℝ) (f : ℝ → ℝ) (a : ℝ) (l : Filt
 /-- Sequential criterion: `lim_{x → a} f(x) = L` if and only if `f(xₙ) → L` for every sequence
 `(xₙ)` of points of `D` with `xₙ ≠ a` for all `n` and `xₙ → a`.
 
-In Lean: the equivalence holds without the condition on `a`, so the condition is left out. -/
+In Lean: the equivalence holds for each `a`, with no condition on `D` near `a`. -/
 @[book "thm:sequential-criterion"]
 theorem cont_sequential_criterion (D : Set ℝ) (f : ℝ → ℝ) (a L : ℝ) :
     ContLimit D f a L ↔ ∀ x : ℕ → ℝ, (∀ n, x n ∈ D) → (∀ n, x n ≠ a) →
@@ -294,7 +295,8 @@ theorem cont_squeeze {D : Set ℝ} {f g h : ℝ → ℝ} {a L : ℝ}
 when for each `ε > 0` there is a `δ > 0` such that `|f(x) - f(a)| < ε` for all `x ∈ D` with
 `|x - a| < δ`. If `f` is not continuous at `a`, it is discontinuous at `a`.
 
-In Lean: the condition `a ∈ D` is left out of the definition. Discontinuity is the negation. -/
+In Lean: the definition has a meaning for each `a`, and the book uses it for `a ∈ D`. Discontinuity
+is the negation. -/
 @[book "def:continuous-at"]
 def ContIsContinuousAt (D : Set ℝ) (f : ℝ → ℝ) (a : ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x ∈ D, |x - a| < δ → |f x - f a| < ε
@@ -343,7 +345,7 @@ theorem contIsContinuousFun_iff (D : Set ℝ) (f : ℝ → ℝ) :
 /-- Sequential continuity: a function `f : D → ℝ` is continuous at `a ∈ D` if and only if
 `f(xₙ) → f(a)` for every sequence `(xₙ)` in `D` with `xₙ → a`.
 
-In Lean: the equivalence holds without `a ∈ D`, so this hypothesis is left out. -/
+In Lean: the equivalence holds for each `a`, also outside `D`. -/
 @[book "cor:cont-sequential"]
 theorem cont_sequential (D : Set ℝ) (f : ℝ → ℝ) (a : ℝ) :
     ContIsContinuousAt D f a ↔ ∀ x : ℕ → ℝ, (∀ n, x n ∈ D) → Tendsto x atTop (𝓝 a) →

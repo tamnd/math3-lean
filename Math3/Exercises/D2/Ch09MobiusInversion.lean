@@ -22,8 +22,9 @@ open Finset
 μ(d)^2 = 2^r`, where `r` is the number of prime factors of `n`. Let `g(n) = ∑_{d ∣ n} μ(d) φ(d)`.
 Show that `g(p^a) = 2 - p` for `a ≥ 1`, and that `g(mn) = g(m) g(n)` when `gcd(m, n) = 1`.
 
-In Lean: part 1, the value `φ(360) = 96`, and the product formula at `360 = 2^3 · 3^2 · 5`. Parts 2
-and 3 are not stated. -/
+In Lean: part 1, the value `φ(360) = 96`, and the product formula at `360 = 2^3 · 3^2 · 5`.
+
+Partial: Task 1 is stated and proved. Tasks 2 and 3 are not proved in Lean. -/
 @[book "exr:mob-totient"]
 def MobTotient : Prop :=
   Nat.totient 360 = 96 ∧ (360 : ℚ) * (1 - 2⁻¹) * (1 - 3⁻¹) * (1 - 5⁻¹) = 96

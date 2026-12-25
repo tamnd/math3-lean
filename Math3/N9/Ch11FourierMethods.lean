@@ -102,9 +102,9 @@ noncomputable def pfsKleinGordonOmega {n : ℕ} (μ : ℝ) (k : EuclideanSpace �
 gradient of `ω` at `k` is `k / ω(k)`, its length is less than `1`, and the product of the two
 speeds is `1`.
 
-In Lean: part 1 only; the solution formula of part 2 and the energy of part 3 are not
-stated. -/
-@[book "prop:pfs-klein-gordon"]
+In Lean: part 1 only.
+
+Partial: The solution formula of part 2 and the energy of part 3 are left out. -/
 theorem pfs_klein_gordon {n : ℕ} {μ : ℝ} (hμ : 0 < μ) {k : EuclideanSpace ℝ (Fin n)}
     (hk : k ≠ 0) :
     1 < pfsPhaseSpeed (pfsKleinGordonOmega μ) k ∧

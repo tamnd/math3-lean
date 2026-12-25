@@ -38,8 +38,8 @@ noncomputable def ztrfRegion (x : LtisSignal) : Set ℂ :=
 signal `c^n x n` has the transform `X (z/c)`.
 
 In Lean: the transforms of parts (a) and (b), for every `z ≠ 0` and every `c`, with the sums `∑'`.
-The regions, and parts (c), (d) and (e), are not stated. -/
-@[book "prop:ztrf-rules"]
+
+Partial: The regions, and parts (c), (d) and (e), are left out. -/
 theorem ztrf_rules (x : LtisSignal) {z : ℂ} (hz : z ≠ 0) (c : ℂ) (k : ℤ) :
     ztrfTransform (fun n => x (n - k)) z = z ^ (-k) * ztrfTransform x z ∧
       ztrfTransform (fun n => c ^ n * x n) z = ztrfTransform x (z / c) := by
@@ -72,8 +72,9 @@ theorem ztrf_norm_prod_le_one (s : Multiset ℂ) (h : ∀ z ∈ s, ‖z‖ ≤ 1
 /-- The test of Schur and Cohn, part (a): a monic polynomial `P` of degree `N ≥ 1` with
 `|P 0| ≥ 1` has a root with `|z| ≥ 1`.
 
-In Lean: part (a). Parts (b) and (c), the step to `Q` and the test, are not stated. -/
-@[book "thm:ztrf-schur-cohn"]
+In Lean: part (a).
+
+Partial: Parts (b) and (c), the step to `Q` and the test, are left out. -/
 theorem ztrf_schur_cohn (P : ℂ[X]) (hP : P.Monic) (hN : 1 ≤ P.natDegree)
     (hγ : 1 ≤ ‖P.eval 0‖) : ∃ z, P.IsRoot z ∧ 1 ≤ ‖z‖ := by
   by_contra! H
@@ -119,8 +120,9 @@ theorem ztrf_normSq_identity (p w : ℂ) :
 /-- All-pass factors: `|H_p z| < 1` for `|z| > 1`, and `|H_p z| > 1` for `|z| < 1` with
 `z ≠ 0, p`.
 
-In Lean: part (b). Parts (a) and (c) are not stated. -/
-@[book "prop:ztrf-all-pass"]
+In Lean: part (b).
+
+Partial: Part (a), that the filter is all-pass, and part (c), on the group delay, are left out. -/
 theorem ztrf_all_pass {p : ℂ} (hp : ‖p‖ < 1) (z : ℂ) :
     (1 < ‖z‖ → ‖ztrfAllPassFactor p z‖ < 1) ∧
       (‖z‖ < 1 → z ≠ 0 → z ≠ p → 1 < ‖ztrfAllPassFactor p z‖) := by
@@ -176,9 +178,10 @@ noncomputable def ztrfBilinear (z : ℂ) : ℂ :=
 /-- The bilinear transform has the inverse `s ↦ (1 + s) / (1 - s)`, and it takes `|z| < 1` to
 `Re s < 0`.
 
-In Lean: from part (a), the inverse on both sides and `Re (β z) < 0 ↔ |z| < 1`. The circle, the
-outside of the disc, the limit at `-1`, and parts (b) and (c) are not stated. -/
-@[book "prop:ztrf-bilinear"]
+In Lean: from part (a), the inverse on both sides and `Re (β z) < 0 ↔ |z| < 1`.
+
+Partial: The circle, the outside of the disc, the limit at `-1`, and parts (b) and (c) are left
+out. -/
 theorem ztrf_bilinear (z s : ℂ) (hz : z ≠ -1) (hs : s ≠ 1) :
     (1 + ztrfBilinear z) / (1 - ztrfBilinear z) = z ∧
       ztrfBilinear ((1 + s) / (1 - s)) = s ∧ ((ztrfBilinear z).re < 0 ↔ ‖z‖ < 1) := by

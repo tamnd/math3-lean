@@ -507,8 +507,9 @@ def colDrawingSet {G : SimpleGraph V} (D : ColPlaneDrawing G) : Set (EuclideanSp
 plane. Exactly one face is unbounded; it is the outer face. The length of a face is the number of
 edges on its boundary, where an edge counts twice if the face lies on both of its sides.
 
-In Lean: the faces are the connected components of the complement of the drawing. The outer
-face and the length of a face are not stated here. -/
+In Lean: the faces are the connected components of the complement of the drawing.
+
+Partial: The outer face and the length of a face are left out. -/
 @[book "def:face"]
 def colFaces {G : SimpleGraph V} (D : ColPlaneDrawing G) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
   {F | ∃ x ∉ colDrawingSet D, F = connectedComponentIn (colDrawingSet D)ᶜ x}
@@ -540,8 +541,9 @@ theorem colIsEdgeColoring_iff (G : SimpleGraph V) (k : ℕ) :
 
 /-- Every graph `G` has `Δ(G) ≤ χ'(G) ≤ Δ(G) + 1`.
 
-In Lean: only the lower bound `Δ(G) ≤ χ'(G)` is proved. -/
-@[book "thm:col-vizing"]
+In Lean: the statement is the lower bound `Δ(G) ≤ χ'(G)`.
+
+Partial: The upper bound `χ'(G) ≤ Δ(G) + 1`, which is the main claim, is left out. -/
 theorem col_vizing_lower [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.maxDegree : ℕ∞) ≤ colChiIndex G := by
   have hdeg : ∀ v, (G.degree v : ℕ∞) ≤ colChiIndex G := fun v =>

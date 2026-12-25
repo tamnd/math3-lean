@@ -85,7 +85,10 @@ noncomputable def weightedNormBook (w : ℝ → ℝ) (a b : ℝ) (f : ℝ → �
 right side is `0`.
 
 In Lean: the first identity at a point `t`, for real functions on `ℝ`. Here `u'` and `v'` are the
-derivatives of `p y'` and `p z'`, so `L y = -u' + q y` and `L z = -v' + q z`. -/
+derivatives of `p y'` and `p z'`, so `L y = -u' + q y` and `L z = -v' + q z`.
+
+Partial: That the right side of the second identity is `0` when `y` and `z` both meet the boundary
+conditions is left out. -/
 @[book "prop:strm-lagrange"]
 theorem lagrange_identity_book {p q y y' z z' u' v' : ℝ → ℝ} {t : ℝ}
     (hy : HasDerivAt y (y' t) t) (hz : HasDerivAt z (z' t) t)
@@ -125,8 +128,9 @@ eigenfunctions for eigenvalues `λ ≠ μ`, then `⟨y, z⟩_w = 0`.
 
 In Lean: the second part, for real eigenvalues and real eigenfunctions, where
 `⟨y, z⟩_w = ∫_a^b y z w`. The function `p (y' z - y z')` has the derivative `(μ - λ) y z w`, and it
-is `0` at both ends. -/
-@[book "thm:strm-real-orthogonal"]
+is `0` at both ends.
+
+Partial: The first part, that every eigenvalue is real, is left out. -/
 theorem sl_orthogonal_book {p q w y z : ℝ → ℝ} {α β a b l m : ℝ}
     (hreg : IsRegularSLBook p q w a b) (hy : IsSLEigenfunctionBook p q w α β a b l y)
     (hz : IsSLEigenfunctionBook p q w α β a b m z) (hlm : l ≠ m) :

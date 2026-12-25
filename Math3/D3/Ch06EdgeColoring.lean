@@ -53,16 +53,18 @@ theorem chromaticIndex_eq_lineGraph (G : SimpleGraph V) :
 
 /-- Every graph `G` has `Δ(G) ≤ χ'(G) ≤ 2Δ(G) - 1`.
 
-In Lean: only the lower bound `Δ(G) ≤ χ'(G)` is proved. -/
-@[book "prop:ecol-greedy-bound"]
+In Lean: the statement is the lower bound `Δ(G) ≤ χ'(G)`.
+
+Partial: The upper bound `χ'(G) ≤ 2Δ(G) - 1`, which is the greedy bound, is left out. -/
 theorem maxDegree_le_chromaticIndex [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.maxDegree : ℕ∞) ≤ Math3.D1.colChiIndex G :=
   Math3.D1.col_vizing_lower G
 
 /-- Vizing's theorem: every simple graph `G` has `Δ(G) ≤ χ'(G) ≤ Δ(G) + 1`.
 
-In Lean: only the lower bound `Δ(G) ≤ χ'(G)` is proved. -/
-@[book "thm:ecol-vizing"]
+In Lean: the statement is the lower bound `Δ(G) ≤ χ'(G)`.
+
+Partial: The upper bound `χ'(G) ≤ Δ(G) + 1`, which is the main claim, is left out. -/
 theorem vizing_lower [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.maxDegree : ℕ∞) ≤ Math3.D1.colChiIndex G :=
   Math3.D1.col_vizing_lower G

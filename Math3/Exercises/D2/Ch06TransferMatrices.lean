@@ -20,8 +20,11 @@ namespace Math3.Exercises.D2
 2, with the first letter as the highest digit. Build a finite automaton with the states 0, 1 and 2,
 the remainder modulo 3 of the number read so far, that accepts the multiples of 3.
 
-In Lean: part 1. A word is a list of `Bool`, and its value is `w.foldl (fun k b => 2 * k + b.toNat)
-0`. Part 2, the number of words of length `n` that the automaton accepts, is not stated. -/
+In Lean: part 1. A word is a list of `Bool`, and its value is
+`w.foldl (fun k b => 2 * k + b.toNat) 0`.
+
+Partial: Task 1 is stated and proved. Task 2, the number of words of length `n` that the automaton
+accepts, is not proved in Lean. -/
 @[book "exr:tfm-multiples-of-three"]
 def TfmMultiplesOfThree : Prop :=
   ∃ M : DFA Bool (Fin 3), ∀ w : List Bool,

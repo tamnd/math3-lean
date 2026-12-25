@@ -25,7 +25,6 @@ theorem clsOrderNine : ClsOrderNine := by
 
 /-- Solution of the exercise `exr:cls-order-21`. We have `2^3 = 8 = 1` in `ℤ/7` and `2 ≠ 1`, and
 3 is a prime. -/
-@[book "exr:cls-order-21"]
 theorem clsOrder21 : ClsOrder21 := by
   intro u hu
   apply orderOf_eq_prime

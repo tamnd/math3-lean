@@ -39,8 +39,9 @@ open scoped Nat
 /-- A sequence `(a_n)` has the exponential growth rate `K ≥ 0` when for each `ε > 0`:
 `|a_n| ≤ (K + ε)^n` for all large `n`, and `|a_n| ≥ (K - ε)^n` for infinitely many `n`.
 
-In Lean: the finite case only. The growth rate `∞` is not stated. -/
-@[book "def:acf-growth-rate"]
+In Lean: a sequence of real numbers and a finite growth rate `K`.
+
+Partial: The growth rate `∞` and sequences of complex numbers are left out. -/
 def HasGrowthRateBook (a : ℕ → ℝ) (K : ℝ) : Prop :=
   0 ≤ K ∧ ∀ ε > 0, (∀ᶠ n in atTop, |a n| ≤ (K + ε) ^ n) ∧ ∃ᶠ n in atTop, (K - ε) ^ n ≤ |a n|
 
@@ -60,9 +61,10 @@ def IsDominantSingularityBook (a : ℕ → ℂ) (R : ℝ) (ζ : ℂ) : Prop :=
 /-- The numbers `D_n` of derangements of `[n]` satisfy `D_n / n! = e^{-1} + O(r^{-n})` for each
 `r > 1`, and `D_n` is the nearest integer to `n!/e` for `n ≥ 1`.
 
-In Lean: only the limit `D_n / n! → e^{-1}`. The error term and the nearest integer are not
-stated. -/
-@[book "prop:acf-derangements"]
+In Lean: the limit `D_n / n! → e^{-1}`.
+
+Partial: The error term `O(r^{-n})` for each `r > 1`, and the claim that `D_n` is the nearest
+integer to `n!/e`, are left out. -/
 theorem derangements_limit_book :
     Tendsto (fun n => (numDerangements n : ℝ) / n !) atTop (𝓝 (Real.exp (-1))) :=
   numDerangements_tendsto_inv_e
@@ -161,9 +163,10 @@ converges absolutely for `|z| < 1/K` and diverges for `|z| > 1/K`, with `1/0 = �
 of convergence is `R = 1/K`.
 
 In Lean: a finite growth rate `K`, with `|z| < 1/K` written as `|z| K < 1` and `|z| > 1/K` as
-`|z| K > 1`, which also covers `K = 0`. The growth rate `∞` and the radius as a number are not
-stated. -/
-@[book "thm:acf-growth-radius"]
+`|z| K > 1`, which also covers `K = 0`.
+
+Partial: The growth rate `∞`, sequences of complex numbers, and the radius of convergence as a
+number are left out. -/
 theorem growth_radius_book (a : ℕ → ℝ) (K : ℝ) (h : HasGrowthRateBook a K) (z : ℂ) :
     (‖z‖ * K < 1 → Summable fun n => ‖(a n : ℂ) * z ^ n‖) ∧
       (1 < ‖z‖ * K → ¬Summable fun n => (a n : ℂ) * z ^ n) := by
@@ -228,7 +231,10 @@ noncomputable def standardScaleCoeffBook (α : ℝ) (n : ℕ) : ℝ :=
 its coefficients are 0 for `n > -α`.
 
 In Lean: the coefficient is `standardScaleCoeffBook α n`, the coefficient of the binomial series,
-and `∼` is the ratio tending to 1. The function `(1 - z)^{-α}` itself is not stated. -/
+and `∼` is the ratio tending to 1.
+
+Partial: The claim that these numbers are the coefficients of the function `(1 - z)^{-α}` is left
+out. -/
 @[book "thm:acf-standard-scale"]
 theorem standard_scale_book (α : ℝ) :
     ((∀ m : ℕ, α ≠ -m) → Tendsto (fun n : ℕ => standardScaleCoeffBook α n /

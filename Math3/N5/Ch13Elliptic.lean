@@ -117,9 +117,10 @@ def fundamentalParallelogramBook (L : PeriodPair) (a : ℂ) : Set ℂ :=
 /-- **Proposition (convergence of lattice sums).** For `s > 2` the sum `∑ |ω|^{-s}` over the
 lattice converges.
 
-In Lean: Mathlib's `ZLattice.summable_norm_rpow`, with the rank `2` of the lattice. In Lean the
-term of `ω = 0` is `0`. The divergence for `s ≤ 2` and the bound of the tail are not stated
-here. -/
+In Lean: Mathlib's `ZLattice.summable_norm_rpow`, with the rank `2` of the lattice. In Lean the term
+of `ω = 0` is `0`.
+
+Partial: The divergence for `s ≤ 2` and the bound of the tail are left out. -/
 @[book "prop:ell-lattice-sum"]
 theorem lattice_sum (L : PeriodPair) {s : ℝ} (hs : 2 < s) :
     Summable fun l : L.lattice => ‖(l : ℂ)‖ ^ (-s) :=
@@ -296,8 +297,9 @@ pole of order `2` at each lattice point. `℘'` is odd and has the periods of `�
 
 In Lean: Mathlib's `PeriodPair.weierstrassP_neg`, `weierstrassP_add_coe`,
 `meromorphic_weierstrassP`, `order_weierstrassP`, `derivWeierstrassP_neg` and
-`derivWeierstrassP_add_coe`. The order of `℘` as an elliptic function, the number of poles in a
-fundamental parallelogram, is not stated here. -/
+`derivWeierstrassP_add_coe`.
+
+Partial: That `℘` has the order `2` and `℘'` the order `3` as elliptic functions is left out. -/
 @[book "thm:ell-wp-elliptic"]
 theorem weierstrassP_elliptic (L : PeriodPair) :
     (∀ z, L.weierstrassP (-z) = L.weierstrassP z) ∧
@@ -367,10 +369,11 @@ theorem weierstrassP_differential_equation (L : PeriodPair) {z : ℂ} (hz : z �
       4 * L.weierstrassP z ^ 3 - L.g₂ * L.weierstrassP z - L.g₃ :=
   L.derivWeierstrassP_sq z hz
 
-/-- **Proposition (the half periods), first part.** `℘'` is `0` at each half period `ω/2`,
-`ω ∈ Λ`: since `℘'` is odd and has the period `ω`, `℘'(ω/2) = ℘'(-ω/2) = -℘'(ω/2)`. The simple
-zeros, the distinct values `e₁, e₂, e₃` and the factorization of the cubic are not stated here. -/
-@[book "prop:ell-distinct-roots"]
+/-- **Proposition (the half periods).** `℘'` is `0` at each half period `ω/2`, `ω ∈ Λ`:
+since `℘'` is odd and has the period `ω`, `℘'(ω/2) = ℘'(-ω/2) = -℘'(ω/2)`.
+
+Partial: That these zeros are simple and are the only ones, that `e₁, e₂, e₃` are distinct, and the
+factorization of the cubic are left out. -/
 theorem derivWeierstrassP_half_period (L : PeriodPair) (l : L.lattice) :
     L.derivWeierstrassP ((l : ℂ) / 2) = 0 := by
   have h := L.derivWeierstrassP_add_coe (-((l : ℂ) / 2)) l

@@ -86,9 +86,9 @@ theorem sltw_primitive_exists [CharZero K] [IsAlgClosed K] [Nontrivial M] [Finit
 weight `μ` and `n ≥ 0`, `h (f ^ n v) = (μ - 2 n) f ^ n v` and
 `e (f ^ (n + 1) v) = (n + 1) (μ - n) f ^ n v`.
 
-In Lean: Mathlib's `lie_h_pow_toEnd_f` and `lie_e_pow_succ_toEnd_f`. The rules as identities of
-operators on all of `M` are not stated. -/
-@[book "lem:sltw-commutation"]
+In Lean: Mathlib's `lie_h_pow_toEnd_f` and `lie_e_pow_succ_toEnd_f`.
+
+Partial: The rules as identities of operators on the whole module are left out. -/
 theorem sltw_commutation {t : IsSl2Triple h e f} {v : M} {μ : K}
     (P : t.HasPrimitiveVectorWith v μ) (n : ℕ) :
     ⁅h, (toEnd K L M f ^ n) v⁆ = (μ - 2 * n) • (toEnd K L M f ^ n) v ∧
@@ -100,10 +100,11 @@ Let `v` be a primitive vector of weight `μ` in a module of finite dimension ove
 characteristic `0`. Then `μ` is an integer `m ≥ 0`, the vectors `f ^ i v` with `i ≤ m` are not
 zero, `f ^ (m + 1) v = 0`, and `h` and `e` act on the `f ^ i v` as in `sltw_commutation`.
 
-In Lean: Mathlib's `IsSl2Triple.HasPrimitiveVectorWith.exists_nat`,
-`pow_toEnd_f_ne_zero_of_eq_nat` and `pow_toEnd_f_eq_zero_of_eq_nat`. The linear independence and
-the irreducibility in part 2 and all of part 3 are not stated. -/
-@[book "thm:sltw-classification"]
+In Lean: Mathlib's `IsSl2Triple.HasPrimitiveVectorWith.exists_nat`, `pow_toEnd_f_ne_zero_of_eq_nat`
+and `pow_toEnd_f_eq_zero_of_eq_nat`.
+
+Partial: The linear independence and the irreducibility in part 2, and all of part 3, are left
+out. -/
 theorem sltw_classification [CharZero K] [FiniteDimensional K M] {t : IsSl2Triple h e f} {v : M}
     {μ : K} (P : t.HasPrimitiveVectorWith v μ) :
     ∃ m : ℕ, μ = m ∧ (∀ i ≤ m, (toEnd K L M f ^ i) v ≠ 0) ∧ (toEnd K L M f ^ (m + 1)) v = 0 := by

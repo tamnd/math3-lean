@@ -91,8 +91,9 @@ def MinpGcd (a b g : F[X]) : Prop :=
 /-- Let `a` and `b` be polynomials over `F`, not both zero. Then `gcd(a, b)` exists, and there
 are polynomials `s` and `t` with `s a + t b = gcd(a, b)`.
 
-In Lean: Mathlib's `gcd a b` is a greatest common divisor in the sense of `MinpGcd`. The part
-on the least degree is not stated here. -/
+In Lean: Mathlib's `gcd a b` is a greatest common divisor in the sense of `MinpGcd`.
+
+Partial: The part on the least degree is left out. -/
 @[book "prop:minp-bezout"]
 theorem minp_bezout [DecidableEq F] (a b : F[X]) (hab : a ≠ 0 ∨ b ≠ 0) :
     MinpGcd a b (gcd a b) ∧ ∃ s t : F[X], s * a + t * b = gcd a b := by

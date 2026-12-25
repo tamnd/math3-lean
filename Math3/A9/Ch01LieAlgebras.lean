@@ -109,8 +109,7 @@ theorem lalg_classical_mem {V : Type w} [AddCommGroup V] [Module k V]
 
 /-- **Proposition (dimensions of the classical algebras).** `dim gl_n = n ^ 2`.
 
-The dimensions of `sl_n`, `so` and `sp` are not stated. -/
-@[book "prop:lalg-classical-dimensions"]
+Partial: The dimensions of `sl_n`, `so(V, β)` and `sp(V, β)` are left out. -/
 theorem lalg_classical_dimensions (n : ℕ) :
     Module.finrank k (Matrix (Fin n) (Fin n) k) = n ^ 2 := by
   simp [Module.finrank_matrix, sq]
@@ -119,8 +118,7 @@ theorem lalg_classical_dimensions (n : ℕ) :
 `u ↦ v × u` sends `v × w` to the commutator of the maps of `v` and `w`. So `v ↦ (u ↦ v × u)` is a
 homomorphism of Lie algebras from `k ^ 3` with the cross product to `gl_3`.
 
-That the image is `so_3` and the map a bijection onto it is not stated. -/
-@[book "prop:lalg-so3-cross"]
+Partial: That the image is `so_3` and that the map is a bijection onto it is left out. -/
 theorem lalg_so3_cross {R : Type u} [CommRing R] (v w : Fin 3 → R) :
     crossProduct (crossProduct v w) = ⁅crossProduct v, crossProduct w⁆ := by
   refine LinearMap.ext fun u => ?_
@@ -197,8 +195,10 @@ abbrev LalgHom (k : Type u) [Field k] (L : Type v) [LieRing L] [LieAlgebra k L]
 /-- **Theorem (isomorphism theorems), part 1.** For a homomorphism `φ`, the quotient by the kernel
 is isomorphic to the image.
 
-In Lean: Mathlib's `LieHom.quotKerEquivRange`. Parts 2 to 4 are not stated. -/
-@[book "thm:lalg-isomorphism"]
+In Lean: Mathlib's `LieHom.quotKerEquivRange`.
+
+Partial: Parts 2 to 4, on two ideals, on an ideal and a subalgebra, and on the ideals of a quotient,
+are left out. -/
 theorem lalg_isomorphism {L' : Type w} [LieRing L'] [LieAlgebra k L'] (φ : L →ₗ⁅k⁆ L') :
     Nonempty ((L ⧸ φ.ker) ≃ₗ⁅k⁆ φ.range) :=
   ⟨φ.quotKerEquivRange⟩
@@ -272,17 +272,39 @@ abbrev LalgIrreducible (k : Type u) [Field k] (L : Type v) [LieRing L] [LieAlgeb
     (V : Type w) [AddCommGroup V] [Module k V] [LieRingModule L V] : Prop :=
   LieModule.IsIrreducible k L V
 
-/-- **Proposition (constructions of modules), parts 1 and 4.** The quotient by a submodule and the
-tensor product are modules, and on the tensor product `x (v ⊗ w) = x v ⊗ w + v ⊗ x w`.
+/-- **Proposition (constructions of modules).** Let `V` and `W` be modules over `L`. Each of the
+following is a module over `L`.
 
-In Lean: the module structures are Mathlib's instances. The direct sum and the dual module are
-not stated. -/
+1. A submodule `U` of `V`, and the quotient `V / U` with `x (v + U) = x v + U`.
+2. The direct sum `V ⊕ W` with `x (v, w) = (x v, x w)`.
+3. The dual space `V*` with `(x φ)(v) = -φ(x v)`.
+4. The tensor product `V ⊗ W` with `x (v ⊗ w) = x v ⊗ w + v ⊗ x w`.
+
+In Lean: the module structures of parts 1, 3 and 4 are Mathlib's instances. The direct sum is
+`V × W`, and part 2 gives a module structure on it. The dual space is the space of the linear
+maps `V →ₗ[k] k`. -/
 @[book "prop:lalg-new-modules"]
 theorem lalg_new_modules {V : Type w} {W : Type w} [AddCommGroup V] [Module k V]
     [LieRingModule L V] [LieModule k L V] [AddCommGroup W] [Module k W] [LieRingModule L W]
     [LieModule k L W] (U : LieSubmodule k L V) :
-    LieModule k L (V ⧸ U) ∧ LieModule k L (TensorProduct k V W) ∧
-      ∀ (x : L) (v : V) (w' : W), ⁅x, v ⊗ₜ[k] w'⁆ = ⁅x, v⁆ ⊗ₜ w' + v ⊗ₜ ⁅x, w'⁆ :=
-  ⟨inferInstance, inferInstance, fun x v w' => TensorProduct.LieModule.lie_tmul_right x v w'⟩
+    (LieModule k L U ∧ (∀ (x : L) (u : U), (⁅x, u⁆ : U) = ⁅x, (u : V)⁆) ∧
+      LieModule k L (V ⧸ U) ∧ ∀ (x : L) (v : V),
+        ⁅x, (LieSubmodule.Quotient.mk v : V ⧸ U)⁆ = LieSubmodule.Quotient.mk ⁅x, v⁆) ∧
+    (∃ _ : LieRingModule L (V × W), LieModule k L (V × W) ∧
+      ∀ (x : L) (v : V) (w' : W), ⁅x, (v, w')⁆ = (⁅x, v⁆, ⁅x, w'⁆)) ∧
+    (LieModule k L (V →ₗ[k] k) ∧
+      ∀ (x : L) (φ : V →ₗ[k] k) (v : V), ⁅x, φ⁆ v = -φ ⁅x, v⁆) ∧
+    LieModule k L (TensorProduct k V W) ∧
+      ∀ (x : L) (v : V) (w' : W), ⁅x, v ⊗ₜ[k] w'⁆ = ⁅x, v⁆ ⊗ₜ w' + v ⊗ₜ ⁅x, w'⁆ := by
+  refine ⟨⟨inferInstance, fun _ _ => rfl, inferInstance, fun _ _ => rfl⟩, ?_,
+    ⟨inferInstance, fun _ _ _ => rfl⟩, inferInstance,
+    fun x v w' => TensorProduct.LieModule.lie_tmul_right x v w'⟩
+  let m : LieRingModule L (V × W) :=
+    { bracket := fun x p => (⁅x, p.1⁆, ⁅x, p.2⁆)
+      add_lie := fun x y p => Prod.ext (add_lie x y p.1) (add_lie x y p.2)
+      lie_add := fun x p q => Prod.ext (lie_add x p.1 q.1) (lie_add x p.2 q.2)
+      leibniz_lie := fun x y p => Prod.ext (leibniz_lie x y p.1) (leibniz_lie x y p.2) }
+  exact ⟨m, ⟨fun t x p => Prod.ext (smul_lie t x p.1) (smul_lie t x p.2),
+    fun t x p => Prod.ext (lie_smul t x p.1) (lie_smul t x p.2)⟩, fun _ _ _ => rfl⟩
 
 end Math3.A9

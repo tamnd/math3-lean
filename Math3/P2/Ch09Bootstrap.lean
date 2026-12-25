@@ -69,9 +69,10 @@ def bootPlugIn {n : ℕ} (T : BootFunctional) (x : Fin n → ℝ) : ℝ := T (bo
 /-- Let `X_1, ..., X_n` be i.i.d. with the variance `σ²`, and let `σ̂_n² = T(F_n)` be the
 plug-in variance. Then `E σ̂_n² = (n - 1)/n σ²` and `b(σ²) = -σ²/n`.
 
-In Lean: for pairwise independent `X_i` in `L²` with one mean and the variance `σ²`, and
-`n ≥ 2`. The plug-in variance is `descHatVar`. The estimate of the variance of `X̄_n` is not
-stated. -/
+In Lean: for pairwise independent `X_i` in `L²` with one mean and the variance `σ²`, and `n ≥ 2`.
+The plug-in variance is `descHatVar`.
+
+Partial: That the plug-in estimate of the variance of `X̄_n` is `σ̂_n²/n` is left out. -/
 @[book "prop:boot-plug-in-variance"]
 theorem boot_plug_in_variance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {n : ℕ} {X : Fin n → Ω → ℝ} (hn : 2 ≤ n) {μ σ2 : ℝ}
@@ -183,10 +184,11 @@ theorem boot_percentile_invariance {B : ℕ} (θs : Fin B → ℝ) {m : ℝ → 
 `P*(X*_(n) = X_(n)) = 1 - (1 - 1/n)^n ≥ 1 - e^{-1}`, and this probability tends to
 `1 - e^{-1}`.
 
-In Lean: the resample keeps the largest value `x_{i₀}` when some index `J_j` is `i₀`. The
-chance of that, over the `n^n` index maps, is `1 - (1 - 1/n)^n ≥ 1 - e^{-1}`. The limit and the
-law of `n(θ - X_(n))` are not stated. -/
-@[book "thm:boot-max-fails"]
+In Lean: the resample keeps the largest value `x_{i₀}` when some index `J_j` is `i₀`. The chance of
+that, over the `n^n` index maps, is `1 - (1 - 1/n)^n ≥ 1 - e^{-1}`.
+
+Partial: The limit `1 - e^{-1}`, the true law of `n(θ - X_(n))` and the conclusion that the two
+distribution functions differ by at least `1 - e^{-1}` at `0` are left out. -/
 theorem boot_max_fails {n : ℕ} (hn : 1 ≤ n) (i₀ : Fin n) :
     (#(univ.filter fun J : Fin n → Fin n => ∃ j, J j = i₀) : ℝ) / n ^ n = 1 - (1 - 1 / n) ^ n ∧
       1 - Real.exp (-1) ≤ 1 - (1 - 1 / n) ^ n := by

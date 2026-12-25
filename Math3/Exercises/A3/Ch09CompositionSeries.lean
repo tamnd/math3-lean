@@ -17,9 +17,11 @@ namespace Math3.Exercises.A3
 
 open Math3.A3
 
-/-- **Exercise (series of a subgroup), part 1.** Let `H` be a subgroup of `G`, and let
+/-- **Exercise (series of a subgroup).** Let `H` be a subgroup of `G`, and let
 `G = G_0 ⊇ ... ⊇ G_n = {e}` be a subnormal series of `G`. Show that `H ∩ G_{i+1}` is normal in
-`H ∩ G_i` for each `i`. -/
+`H ∩ G_i` for each `i`.
+
+Partial: This is task 1. Tasks 2 and 3 are not proved in Lean. -/
 @[book "exr:jh-subgroup-series"]
 def JhSubgroupSeries : Prop :=
   ∀ (G : Type) [Group G] (s : SubnormalSeries G) (H : Subgroup G) (i : ℕ),
@@ -29,8 +31,10 @@ def JhSubgroupSeries : Prop :=
 theorem jhSubgroupSeries : JhSubgroupSeries := by
   sorry
 
-/-- **Exercise (normal subgroups of a p-group), part 1.** Let `G` be a group of order `p^n` with
-`p` prime, and let `0 ≤ k ≤ n`. Show that `G` has a normal subgroup of order `p^k`. -/
+/-- **Exercise (normal subgroups of a p-group).** Let `G` be a group of order `p^n` with `p` prime,
+and let `0 ≤ k ≤ n`. Show that `G` has a normal subgroup of order `p^k`.
+
+Partial: This is task 1. Task 2 is not proved in Lean. -/
 @[book "exr:jh-p-group-orders"]
 def JhPGroupOrders : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p n : ℕ) [Fact p.Prime], Nat.card G = p ^ n →
@@ -40,8 +44,11 @@ def JhPGroupOrders : Prop :=
 theorem jhPGroupOrders : JhPGroupOrders := by
   sorry
 
-/-- **Exercise (two maximal normal subgroups), part 1.** Let `M` and `N` be distinct maximal
-normal subgroups of `G`. Show that `G/M ≅ N/(M ∩ N)`. -/
+/-- **Exercise (two maximal normal subgroups).** Let `M` and `N` be distinct maximal normal
+subgroups of `G`. Show that `G/M ≅ N/(M ∩ N)`.
+
+Partial: This is the first of two tasks. The second, `G/(M ∩ N) ≅ G/M × G/N`, is not proved in
+Lean. -/
 @[book "exr:jh-two-maximal"]
 def JhTwoMaximal : Prop :=
   ∀ (G : Type) [Group G] (M N : Subgroup G) [M.Normal] [N.Normal], M ≠ N →

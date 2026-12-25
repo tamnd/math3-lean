@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,7 +26,7 @@ This module states and proves results of Chapter 7 of the volume P2.
 * Sequential updating of the posterior.
 * Conjugate families, credible sets and highest posterior density sets.
 * Loss, risk, posterior expected loss, Bayes risk and Bayes estimators.
-* The posterior mean minimizes the posterior expected squared loss.
+* The posterior mean minimizes the posterior expected squared loss, and it is a Bayes estimator.
 * The posterior predictive density, improper priors, the Jeffreys prior and the Bayes factor.
 * The beta-binomial, gamma-Poisson and normal-normal posteriors, and the conjugate priors of
   exponential families.
@@ -33,8 +34,7 @@ This module states and proves results of Chapter 7 of the volume P2.
 * The posterior median as the Bayes estimator for the absolute loss.
 * The invariance of the Jeffreys prior, and the concentration of the beta posterior.
 
-Not stated here: the normal-gamma posterior, the flat-prior `t` result, and part 2 of the
-optimality of the posterior mean.
+Not stated here: the normal-gamma posterior and the flat-prior `t` result.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -149,7 +149,9 @@ end Posterior
 /-- In the beta-binomial model, the posterior mean is
 `E(p | k) = (a + k)/(a + b + n) = w_n k/n + (1 - w_n) a/(a + b)`, `w_n = n/(a + b + n)`.
 
-In Lean: the identity of the two forms of the posterior mean, for `a, b, n > 0`. -/
+In Lean: the identity of the two forms of the posterior mean, for `a, b, n > 0`.
+
+Partial: That `(a + k)/(a + b + n)` is the mean of the posterior law is left out. -/
 @[book "prop:conj-posterior-mean-weights"]
 theorem conj_posterior_mean_weights {a b n : ℝ} (ha : 0 < a) (hb : 0 < b) (hn : 0 < n) (k : ℝ) :
     (a + k) / (a + b + n) =
@@ -225,7 +227,7 @@ theorem conj_post_sq_loss (post : Measure ℝ) [IsProbabilityMeasure post] (h : 
 value is the posterior variance.
 2. The estimator `δ*(x) = E(θ | x)` is a Bayes estimator for the squared loss.
 
-In Lean: part 1, for the posterior law `post`. -/
+In Lean: part 1, for the posterior law `post`. Part 2 is `conj_posterior_mean_bayes`. -/
 @[book "thm:conj-posterior-mean-optimal"]
 theorem conj_posterior_mean_optimal (post : Measure ℝ) [IsProbabilityMeasure post]
     (h : MemLp id 2 post) (a : ℝ) :
@@ -233,6 +235,67 @@ theorem conj_posterior_mean_optimal (post : Measure ℝ) [IsProbabilityMeasure p
       conjPostLoss post conjSqLoss (∫ θ, θ ∂post) = variance id post := by
   rw [conj_post_sq_loss post h, conj_post_sq_loss post h, sub_self]
   exact ⟨by nlinarith [sq_nonneg ((∫ θ, θ ∂post) - a)], by ring⟩
+
+/-- Let `E(θ²) < ∞`. The estimator `δ*(x) = E(θ | x)` is a Bayes estimator for the squared loss.
+
+In Lean: part 2 of the theorem. The marginal law of `x` is `M`, the posterior laws are a kernel
+`post`, and the joint law of `(θ, x)` is the law that these two give. -/
+@[book "thm:conj-posterior-mean-optimal"]
+theorem conj_posterior_mean_bayes {𝒳 : Type*} [MeasurableSpace 𝒳] (M : Measure 𝒳)
+    [IsProbabilityMeasure M] (post : Kernel 𝒳 ℝ) [IsMarkovKernel post]
+    (hint : Integrable (fun p : ℝ × 𝒳 => p.1 ^ 2) ((M ⊗ₘ post).map Prod.swap)) :
+    IsConjBayes ((M ⊗ₘ post).map Prod.swap) conjSqLoss fun x => ∫ θ, θ ∂post x := by
+  have hmap : ∀ g : ℝ × 𝒳 → ℝ, (Integrable g ((M ⊗ₘ post).map Prod.swap) ↔
+      Integrable (fun p : 𝒳 × ℝ => g (p.2, p.1)) (M ⊗ₘ post)) := fun g =>
+    integrable_map_equiv (MeasurableEquiv.prodComm (α := 𝒳) (β := ℝ)) g
+  have hmapI : ∀ g : ℝ × 𝒳 → ℝ, ∫ p, g p ∂((M ⊗ₘ post).map Prod.swap) =
+      ∫ p, g (p.2, p.1) ∂(M ⊗ₘ post) := fun g =>
+    integral_map_equiv (MeasurableEquiv.prodComm (α := 𝒳) (β := ℝ)) g
+  have h1 : Integrable (fun p : 𝒳 × ℝ => p.2 ^ 2) (M ⊗ₘ post) := (hmap _).1 hint
+  have h2 := (Measure.integrable_compProd_iff h1.aestronglyMeasurable).1 h1
+  have hae : ∀ᵐ x ∂M, MemLp id 2 (post x) := h2.1.mono fun x hx =>
+    (memLp_two_iff_integrable_sq measurable_id.aestronglyMeasurable).2 hx
+  have hδ : Measurable fun x => ∫ θ, θ ∂post x :=
+    (stronglyMeasurable_id.integral_kernel (κ := post)).measurable
+  have e : ∀ θ a : ℝ, ‖conjSqLoss θ a‖ = conjSqLoss θ a := fun θ a =>
+    Real.norm_of_nonneg (sq_nonneg _)
+  have hmeas : Measurable fun p : 𝒳 × ℝ => conjSqLoss p.2 (∫ θ, θ ∂post p.1) := by
+    unfold conjSqLoss
+    exact (measurable_snd.sub (hδ.comp measurable_fst)).pow_const 2
+  have hsq : ∀ x, MemLp id 2 (post x) →
+      Integrable (fun θ => conjSqLoss θ (∫ θ', θ' ∂post x)) (post x) := by
+    intro x hx
+    have h4 : MemLp (fun θ : ℝ => θ - ∫ θ', θ' ∂post x) 2 (post x) :=
+      hx.sub (memLp_const (∫ θ', θ' ∂post x))
+    exact h4.integrable_sq
+  have hsm : AEStronglyMeasurable
+      (fun x => ∫ θ, ‖conjSqLoss θ (∫ θ', θ' ∂post x)‖ ∂post x) M := by
+    have h5 : StronglyMeasurable
+        (Function.uncurry fun (x : 𝒳) (θ : ℝ) => ‖conjSqLoss θ (∫ θ', θ' ∂post x)‖) :=
+      hmeas.norm.stronglyMeasurable
+    exact (h5.integral_kernel_prod_right (κ := post)).aestronglyMeasurable
+  have hle : ∀ x, MemLp id 2 (post x) →
+      ‖∫ θ, ‖conjSqLoss θ (∫ θ', θ' ∂post x)‖ ∂post x‖ ≤ ∫ θ, ‖θ ^ 2‖ ∂post x := by
+    intro x hx
+    have h0 := (conj_posterior_mean_optimal (post x) hx 0).1
+    rw [Real.norm_of_nonneg (integral_nonneg fun θ => norm_nonneg _)]
+    have e1 : (fun θ : ℝ => ‖conjSqLoss θ (∫ θ', θ' ∂post x)‖) =
+        fun θ => conjSqLoss θ (∫ θ', θ' ∂post x) := funext fun θ => e _ _
+    have e2 : (fun θ : ℝ => ‖θ ^ 2‖) = fun θ => conjSqLoss θ 0 := funext fun θ => by
+      rw [Real.norm_of_nonneg (sq_nonneg _), conjSqLoss, sub_zero]
+    rw [e1, e2]
+    exact h0
+  have hδi : Integrable (fun p : 𝒳 × ℝ => conjSqLoss p.2 (∫ θ, θ ∂post p.1)) (M ⊗ₘ post) :=
+    (Measure.integrable_compProd_iff hmeas.aestronglyMeasurable).2
+      ⟨hae.mono hsq, Integrable.mono' h2.2 hsm (hae.mono hle)⟩
+  refine ⟨(hmap _).2 hδi, fun δ' hδ' => ?_⟩
+  have h3 := (hmap _).1 hδ'
+  rw [conjBayesRisk, conjBayesRisk, hmapI, hmapI, Measure.integral_compProd hδi,
+    Measure.integral_compProd h3]
+  refine integral_mono_ae ?_ ?_
+    (hae.mono fun x hx => (conj_posterior_mean_optimal (post x) hx (δ' x)).1)
+  · simpa only [e] using ((Measure.integrable_compProd_iff hδi.1).1 hδi).2
+  · simpa only [e] using ((Measure.integrable_compProd_iff h3.1).1 h3).2
 
 /-! ### Priors without information and model choice -/
 

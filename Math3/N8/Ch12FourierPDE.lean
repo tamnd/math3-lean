@@ -80,10 +80,10 @@ theorem fpde_heat_kernel_fourier {t : ℝ} (ht : 0 < t) (ξ : V) :
     exact congrFun hs ξ
   rw [hf, fourier_gaussian_innerProductSpace hb ξ, ← mul_assoc, h1, one_mul, h2]
 
-/-- The heat kernel is a good kernel, part 1: `K_t > 0` and `∫ K_t = 1` for `t > 0`. The decay
-`∫_{|x| ≥ δ} K_t → 0` (part 2), the semigroup law `K_s * K_t = K_{s+t}` (part 3) and the heat
-equation `∂_t K_t = Δ K_t` (part 4) are not stated. -/
-@[book "prop:fpde-heat-good-kernel"]
+/-- The heat kernel is a good kernel, part 1: `K_t > 0` and `∫ K_t = 1` for `t > 0`.
+
+Partial: The decay `∫_{|x| ≥ δ} K_t → 0` of part 2, the semigroup law `K_s * K_t = K_{s+t}` of part
+3 and the heat equation `∂_t K_t = Δ K_t` of part 4 are left out. -/
 theorem fpde_heat_good_kernel {t : ℝ} (ht : 0 < t) :
     (∀ x : V, 0 < fpdeHeatKernel V t x) ∧ ∫ x : V, fpdeHeatKernel V t x = 1 := by
   have h4 : (0 : ℝ) < 4 * π * t := by positivity
@@ -102,19 +102,21 @@ theorem fpde_heat_good_kernel {t : ℝ} (ht : 0 < t) :
 
 /-! ### The half-plane -/
 
-/-- The Poisson kernel for the half-plane, `P_y(x) = y / (π (x² + y²))`. The transform
-`e^{-2πy|ξ|}` of the book is not stated. -/
+/-- The Poisson kernel for the half-plane, `P_y(x) = y / (π (x² + y²))`.
+
+Partial: The transform `e^{-2πy|ξ|}` of the kernel is left out. -/
 @[book "def:fpde-half-plane-kernel"]
 noncomputable def fpdeHalfPlaneKernel (y x : ℝ) : ℝ :=
   y / (π * (x ^ 2 + y ^ 2))
 
 /-! ### Fourier multipliers -/
 
-/-- The operator `T_m u = 𝓕⁻(m 𝓕u)` with the multiplier `m`, on the tempered distributions
-(case 1). It is Mathlib's `fourierMultiplierCLM`, whose product of a distribution with `m` is the
-product of the book when `m` has temperate growth. That `T_m` maps `𝓢(V, ℂ)` to itself (Mathlib's
-`SchwartzMap.fourierMultiplierCLM`) and the operator on `L²` for a bounded measurable `m`
-(case 2) are not stated. -/
+/-- The operator `T_m u = 𝓕⁻(m 𝓕u)` with the multiplier `m`, on the tempered distributions (case 1).
+It is Mathlib's `fourierMultiplierCLM`, whose product of a distribution with `m` is the product
+of the book when `m` has temperate growth.
+
+Partial: That `T_m` maps the Schwartz space to itself, and the operator on `L²` for a bounded
+measurable `m` in case 2, are left out. -/
 @[book "def:fpde-multiplier"]
 noncomputable def fpdeMultiplier (m : V → ℂ) : 𝓢'(V, ℂ) →L[ℂ] 𝓢'(V, ℂ) :=
   TemperedDistribution.fourierMultiplierCLM ℂ m
@@ -124,9 +126,10 @@ theorem fpde_multiplier_apply (m : V → ℂ) (u : 𝓢'(V, ℂ)) :
   rfl
 
 open LineDeriv Laplacian in
-/-- The Laplacian is the multiplier `-4π²|ξ|²`, written `-(2π)² T_{|ξ|²}`, and the first
-derivative `∂_v` in a direction `v` is the multiplier `2πi ⟨ξ, v⟩`, written `2πi T_{⟨ξ, v⟩}`. The
-operators `∑ a_β ∂^β` of higher order in part 2 are not stated. -/
+/-- The Laplacian is the multiplier `-4π²|ξ|²`, written `-(2π)² T_{|ξ|²}`, and the first derivative
+`∂_v` in a direction `v` is the multiplier `2πi ⟨ξ, v⟩`, written `2πi T_{⟨ξ, v⟩}`.
+
+Partial: The operators `∑ a_β ∂^β` of higher order in part 2 are left out. -/
 @[book "prop:fpde-laplacian-multiplier"]
 theorem fpde_laplacian_multiplier (u : 𝓢'(V, ℂ)) (v : V) :
     Δ u = -(2 * π) ^ 2 • fpdeMultiplier (fun ξ => ((‖ξ‖ ^ 2 : ℝ) : ℂ)) u ∧

@@ -3,6 +3,9 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
@@ -27,8 +30,6 @@ coefficients `a : ℕ → ℂ` is Mathlib's formal series `FormalMultilinearSeri
 its radius of convergence `radius`. The exponential, the sine, the cosine, the principal logarithm
 and the principal power are the functions `Complex.exp`, `Complex.sin`, `Complex.cos`,
 `Complex.log` and `x ^ y` of Mathlib. A function analytic at a point is `AnalyticAt ℂ`.
-
-This statement is not stated here: the second part of `thm:cps-branches` on two branches.
 -/
 
 namespace Math3.N5
@@ -41,8 +42,9 @@ open Set Filter Topology
 converges absolutely at each point of `E` and uniformly on `E`, and its sum is continuous on `E`
 when each `fₙ` is.
 
-In Lean: the uniform convergence is the one of the partial sums `∑_{n < N} fₙ` to the sum. The
-bound of the remainder is not stated. -/
+In Lean: the uniform convergence is the one of the partial sums `∑_{n < N} fₙ` to the sum.
+
+Partial: The bound of the remainder `|f(z) - ∑_{k ≤ n} f_k(z)| ≤ ∑_{k > n} M_k` is left out. -/
 @[book "prop:cps-m-test"]
 theorem weierstrass_m_test {f : ℕ → ℂ → ℂ} {M : ℕ → ℝ} {E : Set ℂ} (hM : Summable M)
     (hf : ∀ n, ∀ z ∈ E, ‖f n z‖ ≤ M n) :
@@ -64,7 +66,9 @@ noncomputable def discOfConvergenceBook (a : ℕ → ℂ) (c : ℂ) : Set ℂ :=
 /-- **Theorem (power series are holomorphic).** The sum of a power series with the radius `R > 0`
 is holomorphic on `D(c, R)`.
 
-In Lean: the formula for the derivative is not stated. -/
+In Lean: the sum is holomorphic on the disc of convergence.
+
+Partial: The formula `f'(z) = ∑ n aₙ (z - c)^{n-1}` for the derivative is left out. -/
 @[book "thm:cps-holomorphic"]
 theorem powerSeries_differentiableOn (a : ℕ → ℂ) (c : ℂ)
     (h : 0 < (FormalMultilinearSeries.ofScalars ℂ a).radius) :
@@ -74,15 +78,43 @@ theorem powerSeries_differentiableOn (a : ℕ → ℂ) (c : ℂ)
   exact hp.differentiableOn.congr fun z _ =>
     (FormalMultilinearSeries.ofScalars_sum_eq a (z - c)).symm
 
-/-- **Proposition (the coefficients).** Two power series with the same sum near `c` have the same
-coefficients.
-
-In Lean: two formal series of the same function at `c` are equal. The formula
-`aₙ = f^{(n)}(c) / n!` and the condition on a sequence `zₖ → c` are not stated. -/
-@[book "prop:cps-coefficients"]
+/-- Two power series with the same sum near `c` have the same coefficients: two formal series of
+the same function at `c` are equal. -/
 theorem powerSeries_unique {f : ℂ → ℂ} {p q : FormalMultilinearSeries ℂ ℂ ℂ} {c : ℂ}
     (hp : HasFPowerSeriesAt f p c) (hq : HasFPowerSeriesAt f q c) : p = q :=
   hp.eq_formalMultilinearSeries hq
+
+/-- **Proposition (the coefficients).** Let `f(z) = ∑ aₙ (z - c)^n` have the radius `R > 0`. For
+each `n`, `aₙ = f^{(n)}(c) / n!`.
+
+In Lean: part 1 of the proposition, for a function `f` with this power series at `c`. Part 2 is
+`powerSeries_coeff_unique`. -/
+@[book "prop:cps-coefficients"]
+theorem powerSeries_coeff {f : ℂ → ℂ} {a : ℕ → ℂ} {c : ℂ}
+    (hf : HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ a) c) (n : ℕ) :
+    a n = iteratedDeriv n f c / n.factorial := by
+  obtain ⟨r, hr⟩ := hf
+  have h := hr.factorial_smul 1 n
+  rw [← iteratedDeriv_eq_iteratedFDeriv, FormalMultilinearSeries.ofScalars_apply_eq] at h
+  rw [← h, eq_div_iff (Nat.cast_ne_zero.2 n.factorial_ne_zero)]
+  simp [mul_comm]
+
+/-- **Proposition (the coefficients).** Let `f(z) = ∑ aₙ (z - c)^n` and `g(z) = ∑ bₙ (z - c)^n` have
+positive radii. If `f(zₖ) = g(zₖ)` for a sequence of points `zₖ ≠ c` with `zₖ → c`, then `aₙ = bₙ`
+for all `n`.
+
+In Lean: part 2 of the proposition. -/
+@[book "prop:cps-coefficients"]
+theorem powerSeries_coeff_unique {f g : ℂ → ℂ} {a b : ℕ → ℂ} {c : ℂ}
+    (hf : HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ a) c)
+    (hg : HasFPowerSeriesAt g (FormalMultilinearSeries.ofScalars ℂ b) c) {z : ℕ → ℂ}
+    (hz : ∀ k, z k ≠ c) (hzc : Tendsto z atTop (𝓝 c)) (h : ∀ k, f (z k) = g (z k)) : a = b := by
+  have h1 : ∃ᶠ w in 𝓝[≠] c, f w = g w :=
+    (tendsto_nhdsWithin_iff.2 ⟨hzc, Eventually.of_forall hz⟩).frequently
+      (Frequently.of_forall h)
+  have h2 : f =ᶠ[𝓝 c] g := (hf.analyticAt.frequently_eq_iff_eventually_eq hg.analyticAt).1 h1
+  funext n
+  rw [powerSeries_coeff hf, powerSeries_coeff hg, h2.iteratedDeriv_eq]
 
 /-- **Theorem (Cauchy-Hadamard formula).** Let `ρ = limsup |aₙ|^{1/n}`, and let `R = 1/ρ`, with
 `1/0 = ∞` and `1/∞ = 0`. (1) If `|z - c| < R`, the series `∑ aₙ (z - c)^n` converges absolutely.
@@ -258,7 +290,9 @@ theorem exp_periods :
 /-- **Proposition (the fundamental strip).** The exponential maps the strip
 `S = {z : -π < Im z ≤ π}` one to one onto `ℂ \ {0}`.
 
-In Lean: the first part. The open strip is not stated. -/
+In Lean: the first part.
+
+Partial: The image of the open strip `-π < Im z < π` is left out. -/
 @[book "prop:cps-exp-strip"]
 theorem exp_bijOn_strip :
     BijOn Complex.exp {z : ℂ | -Real.pi < z.im ∧ z.im ≤ Real.pi} {z : ℂ | z ≠ 0} := by
@@ -305,7 +339,7 @@ def IsBranchLogBook (L : ℂ → ℂ) (U : Set ℂ) : Prop :=
 /-- **Theorem (branches of the logarithm).** A branch `L` of the logarithm on an open set is
 holomorphic, with `L'(z) = 1/z`.
 
-In Lean: the first part. The second part, on two branches on a region, is not stated. -/
+In Lean: part 1 of the theorem. Part 2 is `branchLog_unique`. -/
 @[book "thm:cps-branches"]
 theorem branchLog_hasDerivAt {L : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hL : IsBranchLogBook L U)
     {z : ℂ} (hz : z ∈ U) : HasDerivAt L z⁻¹ z := by
@@ -313,6 +347,27 @@ theorem branchLog_hasDerivAt {L : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hL
     (Complex.hasDerivAt_exp (L z)) (Complex.exp_ne_zero _)
     (mem_of_superset (hU.mem_nhds hz) fun y hy => hL.2 y hy)
   rwa [hL.2 z hz] at h
+
+/-- **Theorem (branches of the logarithm).** If `L` and `L₁` are branches of the logarithm on a
+region `U`, then `L₁ = L + 2πik` for one integer `k`.
+
+In Lean: part 2 of the theorem, for an open and preconnected set `U`. -/
+@[book "thm:cps-branches"]
+theorem branchLog_unique {L L₁ : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U)
+    (hL : IsBranchLogBook L U) (hL₁ : IsBranchLogBook L₁ U) :
+    ∃ k : ℤ, ∀ z ∈ U, L₁ z = L z + 2 * Real.pi * Complex.I * k := by
+  rcases U.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
+  · exact ⟨0, fun z hz => hz.elim⟩
+  have hd : ∀ z ∈ U, HasDerivAt (fun z => L₁ z - L z) 0 z := fun z hz => by
+    have h := (branchLog_hasDerivAt hU hL₁ hz).sub (branchLog_hasDerivAt hU hL hz)
+    rw [sub_self] at h
+    exact h
+  obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.1 ((hL₁.2 a ha).trans (hL.2 a ha).symm)
+  refine ⟨k, fun z hz => ?_⟩
+  have h : L₁ z - L z = L₁ a - L a := hU.is_const_of_deriv_eq_zero hc
+    (fun w hw => (hd w hw).differentiableAt.differentiableWithinAt)
+    (fun w hw => (hd w hw).deriv) hz ha
+  linear_combination h + hk
 
 /-- The principal logarithm `Log z = ln |z| + i Arg z` of `z ≠ 0`.
 
@@ -503,7 +558,10 @@ theorem double_series {u : ℕ → ℕ → ℂ} (h : Summable fun p : ℕ × ℕ
 /-- **Theorem (a power series is analytic in its disc).** A function with a power series on a
 disc is analytic at each point of the disc.
 
-In Lean: the formula for the new coefficients is not stated. -/
+In Lean: the conclusion is that `f` is analytic at each point `b` of the disc.
+
+Partial: The formula for the new coefficients `bₖ`, and the disc `|z - b| < R - r` on which the new
+series converges to `f`, are left out. -/
 @[book "thm:cps-recentering"]
 theorem analyticAt_of_mem_disc {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ} {c b : ℂ}
     {r : ENNReal} (hf : HasFPowerSeriesOnBall f p c r) (hb : b ∈ Metric.eball c r) :
@@ -522,7 +580,9 @@ theorem analytic_operations {f g : ℂ → ℂ} {c : ℂ} (hf : AnalyticAt ℂ f
 /-- **Corollary (analytic functions are holomorphic).** An analytic function on an open set `U`
 is holomorphic on `U`, and its derivative is analytic on `U`.
 
-In Lean: the Taylor series is not stated. -/
+In Lean: the statement for all the derivatives follows by using this one again for `f'`.
+
+Partial: That the power series of `f` at `c` is its Taylor series is left out. -/
 @[book "cor:cps-analytic-holomorphic"]
 theorem analytic_holomorphic {f : ℂ → ℂ} {U : Set ℂ} (hf : AnalyticOnNhd ℂ f U) :
     DifferentiableOn ℂ f U ∧ AnalyticOnNhd ℂ (deriv f) U :=

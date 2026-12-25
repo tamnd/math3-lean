@@ -65,7 +65,10 @@ def IsPrimitiveRootModBook (n : ℕ) (g : ZMod n) : Prop :=
 
 /-- Each prime `p` has a primitive root.
 
-In Lean: only the existence is proved. -/
+In Lean: the statement is the existence of a primitive root.
+
+Partial: The number of primitive roots, and that the others are powers of one of them, are left
+out. -/
 @[book "thm:ord-primitive-p"]
 theorem exists_primitiveRoot {p : ℕ} (hp : p.Prime) : ∃ g : ZMod p, IsPrimitiveRootModBook p g := by
   have : NeZero p := ⟨hp.ne_zero⟩

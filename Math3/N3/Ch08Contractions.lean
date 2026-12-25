@@ -99,7 +99,9 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 `I - T` is a bijection of `V`, its inverse is bounded, and `(I - T)⁻¹ = ∑ T^k` in `L(V)`. Also
 `‖(I - T)⁻¹‖ ≤ 1 / (1 - ‖T‖)`.
 
-In Lean: the case `‖T‖ < 1`. The book also allows each `T` with `∑ ‖T^k‖ < ∞`. -/
+In Lean: the case `‖T‖ < 1`.
+
+Partial: The case of an operator with `∑ ‖T^k‖ < ∞` and `‖T‖ ≥ 1` is left out. -/
 @[book "prop:cmap-neumann"]
 theorem neumann [CompleteSpace V] (T : V →L[ℝ] V) (hT : ‖T‖ < 1) :
     (1 - T) * ∑' k : ℕ, T ^ k = 1 ∧ (∑' k : ℕ, T ^ k) * (1 - T) = 1 ∧
@@ -216,7 +218,9 @@ def hutchinson {m : ℕ} (f : Fin m → X → X) (A : Set X) : Set X :=
 satisfy `d(f(x), f(y)) < d(x, y)` for all `x, y ∈ X` with `x ≠ y`. Then `f` has exactly one fixed
 point `p`, and for each `x₀ ∈ X` the iterates `f^n(x₀)` converge to `p`.
 
-In Lean: the fixed point exists and is unique. The convergence of the iterates is left out. -/
+In Lean: the fixed point exists and is unique.
+
+Partial: That the iterates `f^n(x₀)` converge to `p` for each `x₀` is left out. -/
 @[book "prop:cmap-edelstein"]
 theorem edelstein [CompactSpace X] [Nonempty X] {f : X → X}
     (hf : ∀ x y, x ≠ y → dist (f x) (f y) < dist x y) : ∃! p, f p = p := by

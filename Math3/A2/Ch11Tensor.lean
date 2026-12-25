@@ -32,10 +32,9 @@ This module states and proves the results of Chapter 11 of the volume A2.
 * The complexification of a real vector space.
 * Strassen's identity for `2 × 2` matrices.
 
-The uniqueness of the tensor product up to isomorphism, the tensor rank as a matrix rank, the
-eigenvalues of a Kronecker product, the Sylvester equation, the vectors and bases of a
-complexification, the plane of a complex eigenvalue, the exponent of matrix multiplication and
-its bound by the rank are not stated here.
+The tensor rank as a matrix rank, the eigenvalues of a Kronecker product, the Sylvester equation,
+the vectors and bases of a complexification, the plane of a complex eigenvalue, the exponent of
+matrix multiplication and its bound by the rank are not stated here.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -67,7 +66,9 @@ abbrev TpBilinear (F V W U : Type*) [Field F] [AddCommGroup V] [Module F V] [Add
 vectors `u_ij` in `U` there is exactly one bilinear map `β : V × W → U` with `β(e_i, f_j) = u_ij`
 for all `i` and `j`.
 
-In Lean: the formula for `β` in coordinates is not stated here. -/
+In Lean: the statement is the existence and uniqueness of `β`.
+
+Partial: The formula for `β` in coordinates is left out. -/
 @[book "prop:tp-bilinear-basis"]
 theorem tp_bilinear_basis {ι κ : Type*} (e : Basis ι F V) (f : Basis κ F W) (u : ι → κ → U) :
     ∃! β : TpBilinear F V W U, ∀ i j, β (e i) (f j) = u i j := by
@@ -90,16 +91,33 @@ def TpUniversal {T : Type*} [AddCommGroup T] [Module F T] (t : TpBilinear F V W 
   ∀ (U' : Type u) [AddCommGroup U'] [Module F U'] (β : TpBilinear F V W U'),
     ∃! φ : T →ₗ[F] U', ∀ v w, φ (t v w) = β v w
 
-/-- Let `V` and `W` be vector spaces over `F`. A tensor product of `V` and `W` exists.
+/-- Let `V` and `W` be vector spaces over `F`.
 
-In Lean: this is part 1, for Mathlib's `V ⊗[F] W` with the map `TensorProduct.mk`. The
-uniqueness up to isomorphism, part 2, is not stated here. -/
+1. A tensor product of `V` and `W` exists.
+2. If `(T, ⊗)` and `(T', ⊗')` are two tensor products of `V` and `W`, there is exactly one linear
+   map `φ : T → T'` with `φ(v ⊗ w) = v ⊗' w` for all `v` and `w`, and `φ` is an isomorphism.
+
+In Lean: the tensor product of part 1 is Mathlib's `V ⊗[F] W` with the map `TensorProduct.mk`. In
+part 2 the maps `⊗` and `⊗'` are `t` and `t'`. -/
 @[book "thm:tp-universal"]
-theorem tp_universal : TpUniversal (TensorProduct.mk F V W) := by
-  intro U' _ _ β
-  refine ⟨TensorProduct.lift β, fun v w => by simp, ?_⟩
-  intro φ hφ
-  exact TensorProduct.ext' fun v w => by simpa using hφ v w
+theorem tp_universal :
+    TpUniversal.{u} (TensorProduct.mk F V W) ∧
+    ∀ (T T' : Type u) [AddCommGroup T] [Module F T] [AddCommGroup T'] [Module F T']
+      (t : TpBilinear F V W T) (t' : TpBilinear F V W T'),
+      TpUniversal.{u} t → TpUniversal.{u} t' →
+        (∃! φ : T →ₗ[F] T', ∀ v w, φ (t v w) = t' v w) ∧
+        ∀ φ : T →ₗ[F] T', (∀ v w, φ (t v w) = t' v w) → Function.Bijective φ := by
+  refine ⟨fun U' _ _ β => ⟨TensorProduct.lift β, fun v w => by simp, fun φ hφ =>
+    TensorProduct.ext' fun v w => by simpa using hφ v w⟩, ?_⟩
+  intro T T' _ _ _ _ t t' ht ht'
+  refine ⟨ht T' t', fun φ hφ => ?_⟩
+  obtain ⟨ψ, hψ, -⟩ := ht' T t
+  have h1 : ψ ∘ₗ φ = LinearMap.id :=
+    (ht T t).unique (fun v w => by simp [hφ, hψ]) fun v w => rfl
+  have h2 : φ ∘ₗ ψ = LinearMap.id :=
+    (ht' T' t').unique (fun v w => by simp [hφ, hψ]) fun v w => rfl
+  exact Function.bijective_iff_has_inverse.mpr
+    ⟨ψ, fun x => LinearMap.congr_fun h1 x, fun x => LinearMap.congr_fun h2 x⟩
 
 /-- A tensor of the form `v ⊗ w` with `v ∈ V` and `w ∈ W` is a pure tensor. -/
 @[book "def:tp-pure-tensor"]
@@ -137,25 +155,29 @@ noncomputable def tpRank (t : V ⊗[F] W) : ℕ :=
 
 variable {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F V₁] [AddCommGroup V₂] [Module F V₂]
 
-/-- There are linear isomorphisms `V ⊗ W → W ⊗ V` with `v ⊗ w ↦ w ⊗ v`,
+/-- There are unique linear isomorphisms `V ⊗ W → W ⊗ V` with `v ⊗ w ↦ w ⊗ v`,
 `(U ⊗ V) ⊗ W → U ⊗ (V ⊗ W)` with `(u ⊗ v) ⊗ w ↦ u ⊗ (v ⊗ w)`, `F ⊗ V → V` with `c ⊗ v ↦ cv`,
 and `(V_1 ⊕ V_2) ⊗ W → (V_1 ⊗ W) ⊕ (V_2 ⊗ W)` with
 `(v_1 + v_2) ⊗ w ↦ (v_1 ⊗ w, v_2 ⊗ w)`.
 
-In Lean: the spaces need not be finite-dimensional, and the uniqueness of the isomorphisms is not
-stated here. The direct sum `V_1 ⊕ V_2` is the product `V₁ × V₂`. -/
+In Lean: the spaces need not be finite-dimensional. The direct sum `V_1 ⊕ V_2` is the product
+`V₁ × V₂`. -/
 @[book "thm:tp-isomorphisms"]
 theorem tp_isomorphisms :
-    (∃ φ : V ⊗[F] W ≃ₗ[F] W ⊗[F] V, ∀ v w, φ (v ⊗ₜ w) = w ⊗ₜ v) ∧
-    (∃ φ : (U ⊗[F] V) ⊗[F] W ≃ₗ[F] U ⊗[F] (V ⊗[F] W),
+    (∃! φ : V ⊗[F] W ≃ₗ[F] W ⊗[F] V, ∀ v w, φ (v ⊗ₜ w) = w ⊗ₜ v) ∧
+    (∃! φ : (U ⊗[F] V) ⊗[F] W ≃ₗ[F] U ⊗[F] (V ⊗[F] W),
       ∀ u v w, φ ((u ⊗ₜ v) ⊗ₜ w) = u ⊗ₜ (v ⊗ₜ w)) ∧
-    (∃ φ : F ⊗[F] V ≃ₗ[F] V, ∀ c v, φ (c ⊗ₜ v) = c • v) ∧
-    (∃ φ : (V₁ × V₂) ⊗[F] W ≃ₗ[F] (V₁ ⊗[F] W) × (V₂ ⊗[F] W),
+    (∃! φ : F ⊗[F] V ≃ₗ[F] V, ∀ c v, φ (c ⊗ₜ v) = c • v) ∧
+    (∃! φ : (V₁ × V₂) ⊗[F] W ≃ₗ[F] (V₁ ⊗[F] W) × (V₂ ⊗[F] W),
       ∀ v₁ v₂ w, φ ((v₁, v₂) ⊗ₜ w) = (v₁ ⊗ₜ w, v₂ ⊗ₜ w)) :=
-  ⟨⟨TensorProduct.comm F V W, fun _ _ => rfl⟩,
-    ⟨TensorProduct.assoc F U V W, fun _ _ _ => rfl⟩,
-    ⟨TensorProduct.lid F V, fun _ _ => rfl⟩,
-    ⟨TensorProduct.prodLeft F F V₁ V₂ W, fun _ _ _ => rfl⟩⟩
+  ⟨⟨TensorProduct.comm F V W, fun _ _ => rfl, fun _ h =>
+      LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun v w => h v w)⟩,
+    ⟨TensorProduct.assoc F U V W, fun _ _ _ => rfl, fun _ h =>
+      LinearEquiv.toLinearMap_injective (TensorProduct.ext_threefold fun u v w => h u v w)⟩,
+    ⟨TensorProduct.lid F V, fun _ _ => rfl, fun _ h =>
+      LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun c v => h c v)⟩,
+    ⟨TensorProduct.prodLeft F F V₁ V₂ W, fun _ _ _ => rfl, fun _ h =>
+      LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun v w => h v.1 v.2 w)⟩⟩
 
 variable {V' W' V'' W'' : Type*} [AddCommGroup V'] [Module F V'] [AddCommGroup W'] [Module F W']
   [AddCommGroup V''] [Module F V''] [AddCommGroup W''] [Module F W'']
@@ -163,19 +185,27 @@ variable {V' W' V'' W'' : Type*} [AddCommGroup V'] [Module F V'] [AddCommGroup W
 /-- Let `S : V → V'` and `T : W → W'` be linear. There is exactly one linear map
 `S ⊗ T : V ⊗ W → V' ⊗ W'` with `(S ⊗ T)(v ⊗ w) = Sv ⊗ Tw` for all `v` and `w`. For linear maps
 `S' : V'' → V` and `T' : W'' → W` it satisfies `(S ⊗ T)(S' ⊗ T') = SS' ⊗ TT'`, and
-`id_V ⊗ id_W` is the identity of `V ⊗ W`.
+`id_V ⊗ id_W` is the identity of `V ⊗ W`. If `S` and `T` are invertible, so is `S ⊗ T`, with the
+inverse `S⁻¹ ⊗ T⁻¹`.
 
-In Lean: the map `S ⊗ T` is Mathlib's `TensorProduct.map S T`. The claim on inverses is not
-stated here. -/
+In Lean: the map `S ⊗ T` is Mathlib's `TensorProduct.map S T`. The invertible maps of the last
+claim are the linear equivalences `S₀` and `T₀`. -/
 @[book "prop:tp-map-product"]
 theorem tp_map_product (S : V →ₗ[F] V') (T : W →ₗ[F] W') (S' : V'' →ₗ[F] V)
     (T' : W'' →ₗ[F] W) :
     (∃! φ : V ⊗[F] W →ₗ[F] V' ⊗[F] W', ∀ v w, φ (v ⊗ₜ w) = S v ⊗ₜ T w) ∧
     TensorProduct.map S T ∘ₗ TensorProduct.map S' T' = TensorProduct.map (S ∘ₗ S') (T ∘ₗ T') ∧
-    TensorProduct.map (LinearMap.id : V →ₗ[F] V) (LinearMap.id : W →ₗ[F] W) = LinearMap.id := by
+    TensorProduct.map (LinearMap.id : V →ₗ[F] V) (LinearMap.id : W →ₗ[F] W) = LinearMap.id ∧
+    ∀ (S₀ : V ≃ₗ[F] V') (T₀ : W ≃ₗ[F] W'),
+      TensorProduct.map S₀.toLinearMap T₀.toLinearMap ∘ₗ
+          TensorProduct.map S₀.symm.toLinearMap T₀.symm.toLinearMap = LinearMap.id ∧
+      TensorProduct.map S₀.symm.toLinearMap T₀.symm.toLinearMap ∘ₗ
+          TensorProduct.map S₀.toLinearMap T₀.toLinearMap = LinearMap.id := by
   refine ⟨⟨TensorProduct.map S T, fun v w => rfl, fun φ hφ => ?_⟩,
-    (TensorProduct.map_comp S T S' T').symm, TensorProduct.map_id⟩
-  exact TensorProduct.ext' fun v w => by rw [hφ, TensorProduct.map_tmul]
+    (TensorProduct.map_comp S T S' T').symm, TensorProduct.map_id, fun S₀ T₀ => ⟨?_, ?_⟩⟩
+  · exact TensorProduct.ext' fun v w => by rw [hφ, TensorProduct.map_tmul]
+  · exact TensorProduct.ext' fun v w => by simp
+  · exact TensorProduct.ext' fun v w => by simp
 
 /-! ### The Kronecker product -/
 
@@ -260,8 +290,9 @@ theorem tp_hom [FiniteDimensional F V] [FiniteDimensional F W] :
 /-- The tensor contraction of `V^* ⊗ V` is the linear map `c : V^* ⊗ V → F` with
 `c(α ⊗ v) = α(v)`.
 
-In Lean: this is Mathlib's `contractLeft F V`, and `tpContraction_tmul` gives the formula. The
-contraction of two factors in a longer tensor product is not defined here. -/
+In Lean: this is Mathlib's `contractLeft F V`, and `tpContraction_tmul` gives the formula.
+
+Partial: The contraction of two factors in a longer tensor product is left out. -/
 @[book "def:tp-contraction"]
 abbrev tpContraction (F V : Type*) [Field F] [AddCommGroup V] [Module F V] :
     Dual F V ⊗[F] V →ₗ[F] F :=
@@ -308,8 +339,9 @@ commutative. Form the seven products `M_1, ..., M_7`. Then the entries of `C = A
 `C_11 = M_1 + M_4 - M_5 + M_7`, `C_12 = M_3 + M_5`, `C_21 = M_2 + M_4` and
 `C_22 = M_1 - M_2 + M_3 + M_6`.
 
-In Lean: the indices run over `Fin 2`, so `A 0 0` is `A_11`. The bound on the rank of
-`⟨2, 2, 2⟩` is not stated here. -/
+In Lean: the indices run over `Fin 2`, so `A 0 0` is `A_11`.
+
+Partial: The bound on the rank of `⟨2, 2, 2⟩` is left out. -/
 @[book "prop:tp-strassen"]
 theorem tp_strassen {R : Type*} [Ring R] (A B : Matrix (Fin 2) (Fin 2) R) :
     let M₁ := (A 0 0 + A 1 1) * (B 0 0 + B 1 1)

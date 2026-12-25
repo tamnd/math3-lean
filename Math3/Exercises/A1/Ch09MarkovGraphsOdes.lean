@@ -43,7 +43,9 @@ theorem mkStochasticProof : MkStochasticProof := by
 3. Conclude that `e^{A+B} ≠ e^A e^B`. Then prove that `e^{t(A+B)} = e^{tA} e^{tB}` for all `t`
    when `AB = BA`.
 
-In Lean: the statement keeps the two claims of part 3. -/
+In Lean: the statement keeps the two claims of part 3.
+
+Partial: Task 3 is stated and proved. The matrices of tasks 1 and 2 are not computed in Lean. -/
 @[book "exr:dyn-exp-sum"]
 def DynExpSum : Prop :=
   matrixExp (!![0, 1; 0, 0] + !![0, 0; 1, 0]) ≠

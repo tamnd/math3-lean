@@ -78,7 +78,7 @@ theorem isSheaf_iff_equalizer {C : Type u} [Category.{v} C] [HasProducts.{v} C]
 
 /-- The presheaf `C(-, T)` of continuous maps into a space `T` is a sheaf.
 
-The sheaves of sections and of differentiable functions are not stated. -/
+Partial: The sheaves of sections and of differentiable functions are left out. -/
 @[book "prop:shv-continuous"]
 theorem continuousMaps_isSheaf {X : TopCat.{u}} (T : TopCat.{u}) :
     (presheafToTop X T).IsSheaf :=
@@ -140,8 +140,10 @@ def IsSheafificationBook {X : TopCat.{u}} {F : X.Presheaf (Type u)} {G : X.Sheaf
 /-- The sheafification `F.sheafify` by the continuous sections of the étalé space has the same
 stalks as `F`, and the sheaves form a reflective subcategory of the presheaves.
 
-The universal property of `F.sheafify` itself is not stated; the reflection is Mathlib's
-sheafification on the site of open sets. -/
+The reflection is Mathlib's sheafification on the site of open sets.
+
+Partial: The universal property of the sheaf of continuous sections of the étalé space is left
+out. -/
 @[book "thm:shv-sheafification"]
 theorem sheafification {X : TopCat.{u}} :
     (∀ (F : X.Presheaf (Type u)) (x : X), Nonempty (F.sheafify.presheaf.stalk x ≅ F.stalk x)) ∧
@@ -159,7 +161,7 @@ noncomputable abbrev SkyscraperBook {X : TopCat.{u}} (p₀ : X) [∀ U : Opens X
 
 /-- The sheaves of abelian groups on `X` form an abelian category.
 
-The formulas for kernels and cokernels and the exactness on stalks are not stated. -/
+Partial: The formulas for kernels and cokernels and the exactness on stalks are left out. -/
 @[book "thm:shv-abelian"]
 theorem sheaf_abelian (X : TopCat.{u}) : Nonempty (Abelian (X.Sheaf AddCommGrpCat.{u})) :=
   ⟨inferInstance⟩

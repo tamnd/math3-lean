@@ -133,6 +133,8 @@ Before the build, `scripts/ci.sh` also scans the text. It fails on an em dash or
 
 ## Continuous integration
 
+`python3 scripts/dupnames.py` reads the names of the declarations in the text, before the build. It fails when two modules declare the same name, because no module can import both. Lake builds each module alone, so the build of the chapters does not show this fault. Run it before each pull request.
+
 The workflow `.github/workflows/ci.yml` runs `scripts/ci.sh` on a GitHub-hosted runner with the Mathlib cache. The repository is public, so no job runs on a self-hosted machine. Each pull request also gives the result of `scripts/ci.sh` on server3.
 
 ## License

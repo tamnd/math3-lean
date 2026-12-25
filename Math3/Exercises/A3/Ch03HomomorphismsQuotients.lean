@@ -32,8 +32,11 @@ theorem homCenterCyclicQuotient : HomCenterCyclicQuotient := by
 /-- **Exercise (inner automorphisms).** Show that `Inn(G) ≅ G/Z(G)`. Find `Inn(D₄)` and
 `Inn(S₃)`.
 
-In Lean: `Inn(G)` is the image of conjugation `MulAut.conj : G →* MulAut G`. The statement is
-the isomorphism; the two examples are not stated. -/
+In Lean: `Inn(G)` is the image of conjugation `MulAut.conj : G →* MulAut G`. The statement is the
+isomorphism.
+
+Partial: The first task, the isomorphism, is stated and proved. The groups `Inn(D₄)` and `Inn(S₃)`
+are not found in Lean. -/
 @[book "exr:hom-inner-center"]
 def HomInnerCenter : Prop :=
   ∀ (G : Type) [Group G],

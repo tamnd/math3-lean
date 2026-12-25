@@ -174,8 +174,7 @@ theorem grp_hasLimits_preservesLimits :
 
 /-- The forgetful functor `Grp → Set` has a left adjoint.
 
-The construction of the solution sets by the size bound on generated subgroups is not stated
-here; the left adjoint is Mathlib's free group functor `GrpCat.free`. -/
+The left adjoint is Mathlib's free group functor `GrpCat.free`. -/
 @[book "prop:aft-free-group"]
 theorem forget_grp_isRightAdjoint : (forget GrpCat.{u}).IsRightAdjoint :=
   ⟨⟨_, ⟨GrpCat.adj⟩⟩⟩
@@ -196,8 +195,7 @@ theorem compHaus_hasLimits_preservesLimits :
 
 /-- The inclusion `CHaus → Top` has a left adjoint `β`.
 
-The construction of the solution sets by the size bound on Hausdorff spaces is not stated
-here; the left adjoint is Mathlib's reflector of the reflective inclusion. -/
+The left adjoint is Mathlib's reflector of the reflective inclusion. -/
 @[book "prop:aft-stone-cech"]
 theorem compHausToTop_isRightAdjoint : compHausToTop.{u}.IsRightAdjoint :=
   ⟨⟨_, ⟨reflectorAdjunction compHausToTop⟩⟩⟩
@@ -255,7 +253,7 @@ theorem isCoseparating_iff_ne (P : ObjectProperty C) :
 is complete and well-powered, and the pairs `(q, f)` with `q` in a coseparating set `P` of `D`
 form a coseparating set of `(X ↓ G)`.
 
-That this family of pairs is small is not stated here. -/
+Partial: That these pairs `(q, f)` form a set, not a proper class, is left out. -/
 @[book "lem:aft-comma-special"]
 theorem commaUnder_special [HasLimits D] [WellPowered.{v} D] (G : D ⥤ C) [PreservesLimits G]
     (X : C) {P : ObjectProperty D} (hP : P.IsCoseparating) :
@@ -288,9 +286,8 @@ theorem isRightAdjoint_iff_preservesLimits_of_coseparating [HasLimits D] [WellPo
 `x ∈ H(A)` gives the one pair `(A, x)` of the solution set: each `y ∈ H(B)` is `H(f)(x)` for
 some `f : A ⟶ B`.
 
-The converse, that such a functor on a complete category is corepresentable, is not stated
-here. -/
-@[book "thm:aft-representable"]
+Partial: The converse, that a functor with these properties on a complete category is representable,
+is left out. -/
 theorem preservesLimits_solutionSet_of_isCorepresentable (H : C ⥤ Type v)
     [H.IsCorepresentable] :
     PreservesLimits H ∧

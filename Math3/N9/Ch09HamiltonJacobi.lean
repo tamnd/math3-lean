@@ -29,9 +29,10 @@ variable {n : ℕ}
 
 /-- The distance function `d_K` is Lipschitz with the constant `1`.
 
-In Lean: the first claim only; the gradient of `d_K` at a point of differentiability outside `K`
-and the nearest point are not stated. -/
-@[book "prop:phj-distance"]
+In Lean: the first claim only.
+
+Partial: That `|∇d_K(x)| = 1` where `d_K` is differentiable outside `K`, and the formula for the
+gradient with the nearest point, are left out. -/
 theorem phj_distance (K : Set (EuclideanSpace ℝ (Fin n))) :
     LipschitzWith 1 (fun x => infDist x K) :=
   lipschitz_infDist_pt K

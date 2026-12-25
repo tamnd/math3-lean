@@ -233,8 +233,9 @@ def NpcComplete (B : NpcProblem) : Prop := NpcHard B ∧ NpcInNP B
 2. If `B ≤_p C` and `C ∈ NP`, then `C` is NP-complete.
 3. Any two NP-complete problems reduce to each other.
 
-In Lean: part 3. Parts 1 and 2 compose two machines and are not stated. -/
-@[book "thm:npc-complete-in-p"]
+In Lean: part 3.
+
+Partial: Parts 1 and 2, which compose two machines, are left out. -/
 theorem npc_complete_in_p {A B : NpcProblem} (hA : NpcComplete A) (hB : NpcComplete B) :
     NpcReduces A B ∧ NpcReduces B A :=
   ⟨hB.1 A hA.2, hA.1 B hB.2⟩
@@ -244,9 +245,11 @@ theorem npc_complete_in_p {A B : NpcProblem} (hA : NpcComplete A) (hB : NpcCompl
 /-- The map `(G, k) ↦ (Ḡ, k)` is a polynomial-time reduction from INDEPENDENT-SET to CLIQUE,
 and also from CLIQUE to INDEPENDENT-SET.
 
-In Lean: the graph part. `G` has an independent set of `k` vertices exactly when `Ḡ` has a
-clique of `k` vertices, and `G` has a clique of `k` vertices exactly when `Ḡ` has an
-independent set of `k` vertices. The time of the map is not stated. -/
+In Lean: the graph part. `G` has an independent set of `k` vertices exactly when `Ḡ` has a clique of
+`k` vertices, and `G` has a clique of `k` vertices exactly when `Ḡ` has an independent set of `k`
+vertices.
+
+Partial: The time of the map is left out. -/
 @[book "prop:npc-independent-clique"]
 theorem npc_independent_clique {V : Type*} (G : SimpleGraph V) (k : ℕ) :
     ((∃ s, G.IsNIndepSet k s) ↔ ∃ s, Gᶜ.IsNClique k s) ∧
@@ -259,8 +262,10 @@ theorem npc_independent_clique {V : Type*} (G : SimpleGraph V) (k : ℕ) :
 `(G, k) ↦ (G, n - k)` is a polynomial-time reduction from INDEPENDENT-SET to VERTEX-COVER, and
 back, where `n` is the number of vertices.
 
-In Lean: the first sentence, and that `G` has an independent set of `k ≤ n` vertices exactly
-when it has a vertex cover of `n - k` vertices. The time of the map is not stated. -/
+In Lean: the first sentence, and that `G` has an independent set of `k ≤ n` vertices exactly when it
+has a vertex cover of `n - k` vertices.
+
+Partial: The time of the map is left out. -/
 @[book "prop:npc-cover-independent"]
 theorem npc_cover_independent {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
     (∀ s : Finset V, G.IsIndepSet (s : Set V) ↔ G.IsVertexCover ((sᶜ : Finset V) : Set V)) ∧

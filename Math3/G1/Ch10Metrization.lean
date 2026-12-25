@@ -61,9 +61,10 @@ theorem necessary [MetrizableSpace X] :
 
 /-! ### The metrization theorem of Urysohn -/
 
-/-- **The metrization theorem of Urysohn.** A regular second countable space `X` embeds in a
-metric space, and so it is metrizable. Here the metric space is `ℓ^∞ = ℕ →ᵇ ℝ`. The embedding
-in the cube `[0, 1]^ℕ` of the book is not stated. -/
+/-- **The metrization theorem of Urysohn.** A regular second countable space `X` embeds in a metric
+space, and so it is metrizable. Here the metric space is `ℓ^∞ = ℕ →ᵇ ℝ`.
+
+Partial: The embedding in the cube `[0, 1]^ℕ` is left out. -/
 @[book "thm:metz-urysohn"]
 theorem urysohn_metrization (hX : IsRegularBook X) [SecondCountableTopology X] :
     (∃ f : X → ℕ →ᵇ ℝ, IsEmbedding f) ∧ MetrizableSpace X := by
@@ -71,8 +72,9 @@ theorem urysohn_metrization (hX : IsRegularBook X) [SecondCountableTopology X] :
   have : T3Space X := ⟨⟩
   exact ⟨exists_embedding_l_infty X, inferInstance⟩
 
-/-- A regular space is second countable exactly when it is metrizable and separable. The third
-property of the book, an embedding in `[0, 1]^ℕ`, is not stated. -/
+/-- A regular space is second countable exactly when it is metrizable and separable.
+
+Partial: The third property, an embedding in `[0, 1]^ℕ`, is left out. -/
 @[book "cor:metz-separable"]
 theorem secondCountable_iff (hX : IsRegularBook X) :
     SecondCountableTopology X ↔ MetrizableSpace X ∧ SeparableSpace X := by
@@ -82,8 +84,9 @@ theorem secondCountable_iff (hX : IsRegularBook X) :
   let _ := metrizableSpaceMetric X
   infer_instance
 
-/-- A countable product of metrizable spaces is metrizable. The metric `D` of the book is not
-stated here. In Mathlib it is `PiCountable.dist`. -/
+/-- A countable product of metrizable spaces is metrizable.
+
+Partial: The metric `D` of the product is left out. -/
 @[book "thm:metz-countable-product"]
 theorem countable_product {ι : Type*} [Countable ι] {Y : ι → Type*}
     [∀ i, TopologicalSpace (Y i)] [∀ i, MetrizableSpace (Y i)] : MetrizableSpace (∀ i, Y i) := by
@@ -182,9 +185,10 @@ def IsLocallyMetrizableBook (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ IsMetrizableBook U
 
 /-- **The theorem of Smirnov**, one direction. A metrizable space is Hausdorff, paracompact and
-locally metrizable. The converse, that a paracompact Hausdorff space that is locally metrizable is
-metrizable, is not stated. -/
-@[book "thm:metz-smirnov"]
+locally metrizable.
+
+Partial: The converse, that a paracompact Hausdorff space that is locally metrizable is metrizable,
+is left out. -/
 theorem smirnov_of_metrizable [MetrizableSpace X] :
     T2Space X ∧ ParacompactSpace X ∧ IsLocallyMetrizableBook X :=
   ⟨inferInstance, stone, fun x =>

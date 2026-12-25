@@ -29,8 +29,10 @@ theorem sylOrder45 : SylOrder45 := by
 
 /-- **Exercise (groups of order pq).** Show that every group of order 15, 33 or 35 is cyclic.
 
-In Lean: the statement is part 1. The order 21 of part 2 and the primes `q` of part 3 are not
-stated. -/
+In Lean: the statement is part 1.
+
+Partial: Task 1 is stated and proved. Tasks 2 and 3, on the order 21 and the primes `q`, are not
+proved in Lean. -/
 @[book "exr:syl-pq-examples"]
 def SylPqExamples : Prop :=
   ∀ (G : Type) [Group G], Nat.card G = 15 ∨ Nat.card G = 33 ∨ Nat.card G = 35 → IsCyclic G
@@ -56,8 +58,10 @@ theorem sylNormalizerOvergroup : SylNormalizerOvergroup := by
 /-- **Exercise (a `p`-subgroup in the normalizer).** Let `P` be a Sylow `p`-subgroup of `G` and
 `Q` a `p`-subgroup with `Q ⊆ N_G(P)`. Show that `Q ⊆ P`.
 
-In Lean: the statement is part 2. The product `QP` of part 1 and the second proof of
-`n_p ≡ 1 (mod p)` in part 3 are not stated. -/
+In Lean: the statement is part 2.
+
+Partial: Task 2 is stated and proved. Task 1, on the product `QP`, and task 3, the second proof of
+`n_p ≡ 1 (mod p)`, are not proved in Lean. -/
 @[book "exr:syl-p-subgroup-normalizer"]
 def SylPSubgroupNormalizer : Prop :=
   ∀ (G : Type) [Group G] (p : ℕ) (P : Sylow p G) (Q : Subgroup G), IsPGroup p Q →

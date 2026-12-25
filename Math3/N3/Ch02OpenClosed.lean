@@ -306,8 +306,11 @@ theorem isOpenFor_ball {d : Y → Y → ℝ} (hd : ∀ x y z, d x z ≤ d x y + 
 In particular, if there are constants `a, b > 0` with `a d ≤ d' ≤ b d`, then `d` and `d'` are
 equivalent.
 
-In Lean: the third condition of the book, on convergent sequences, is not stated. A metric is
-used here only through its triangle inequality and `d(x, x) = 0`. -/
+In Lean: the conditions 1 and 2 of the book are equivalent. A metric is used here only through its
+triangle inequality and `d(x, x) = 0`.
+
+Partial: Condition 3, that `d` and `d'` give the same convergent sequences with the same limits, is
+left out. -/
 @[book "prop:mtop-equivalent-same-open"]
 theorem equivalent_same_open {d d' : Y → Y → ℝ}
     (hd0 : ∀ x, d x x = 0) (hd'0 : ∀ x, d' x x = 0)

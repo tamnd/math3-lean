@@ -548,10 +548,12 @@ eigenvectors `v_1, …, v_p`. Then `w_j = L⁻ᵀ v_j` satisfies `B w_j = λ_j S
 `J(w_j) = λ_j`, and `w_j` is a `j`-th direction of Fisher's discriminant. At most `K - 1` of the
 `λ_j` are positive.
 
-In Lean: `L` is any invertible matrix with `S_W = L Lᵀ`, the eigenvectors are indexed by a
-finite linear order `n` with as many elements as the dimension, and the eigenvalues are
-antitone. The `j`-th direction maximizes `J` among the `w ≠ 0` that are `S_W`-orthogonal to the
-`w_i` with `i < j`. The count of positive eigenvalues is left out. -/
+In Lean: `L` is any invertible matrix with `S_W = L Lᵀ`, the eigenvectors are indexed by a finite
+linear order `n` with as many elements as the dimension, and the eigenvalues are antitone. The
+`j`-th direction maximizes `J` among the `w ≠ 0` that are `S_W`-orthogonal to the `w_i` with
+`i < j`.
+
+Partial: That at most `K - 1` of the `λ_j` are positive is left out. -/
 @[book "thm:clf-fisher"]
 theorem fisher_eigen_clf [LinearOrder n] {B SW L : Matrix n n ℝ} (hL : IsUnit L.det)
     (hSW : SW = L * Lᵀ) {v : n → n → ℝ} (hv : ∀ i j, v i ⬝ᵥ v j = if i = j then 1 else 0)
@@ -1552,10 +1554,11 @@ theorem var_form_clf {ι : Type*} [Fintype ι] [DecidableEq ι] (p c : ι → �
 semidefinite, so `ℓ` is concave.
 
 In Lean: the gradient is the derivative of `t ↦ ℓ(β + t D)` at `0`, which is `∑_k ∇_kᵀ D_k`, for
-every direction `D = (D_1, …, D_K)`. The Hessian is given by its blocks `multHessClf`, whose
-quadratic form is shown to be at most `0`; that these blocks are the second derivatives of `ℓ`
-is left out. The concavity of `ℓ` is proved directly from the convexity of `log ∑_l e^{η_l}`. -/
-@[book "prop:clf-softmax-hessian"]
+every direction `D = (D_1, …, D_K)`. The matrix with the blocks `multHessClf` has a quadratic form
+that is at most `0`. The concavity of `ℓ` is proved directly from the convexity of
+`log ∑_l e^{η_l}`.
+
+Partial: That the blocks of the formula are the second derivatives of `ℓ` is left out. -/
 theorem softmax_hessian_clf {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (X : Matrix o q ℝ) (y : o → ι) :
     (∀ β D : ι → q → ℝ, HasDerivAt (fun t : ℝ => multLogLikClf X y (β + t • D))

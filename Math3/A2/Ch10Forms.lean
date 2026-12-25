@@ -118,8 +118,10 @@ theorem formNondegenerate_iff (B : FormBilinear F V) :
 /-- Let `F` be a field with `1 + 1 ≠ 0`, and let `B` be a symmetric bilinear form on a
 finite-dimensional space `V` over `F`. Then `V` has an orthogonal basis for `B`.
 
-In Lean: the basis `v` is orthogonal when `B(v_i, v_j) = 0` for `i ≠ j`. The form in matrices,
-that a symmetric matrix is congruent to a diagonal matrix, is not stated here. -/
+In Lean: the basis `v` is orthogonal when `B(v_i, v_j) = 0` for `i ≠ j`.
+
+Partial: The form in matrices, that a symmetric matrix is congruent to a diagonal matrix, is left
+out. -/
 @[book "thm:form-orthogonal-basis"]
 theorem form_orthogonal_basis [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (B : FormBilinear F V)
     (hB : FormSymmetric B) :
@@ -135,8 +137,9 @@ theorem form_orthogonal_basis [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (B : 
 that `Q(av) = a² Q(v)` for every `a` in `F` and `v` in `V`, and such that
 `B_Q(u, v) = Q(u + v) - Q(u) - Q(v)` is a bilinear form.
 
-In Lean: by `formQuadratic_iff`, these are the maps of Mathlib's `QuadraticForm F V`. The
-equivalence of two quadratic forms is not defined here. -/
+In Lean: by `formQuadratic_iff`, these are the maps of Mathlib's `QuadraticForm F V`.
+
+Partial: The equivalence of two quadratic forms is left out. -/
 @[book "def:form-quadratic-field"]
 def FormQuadratic (Q : V → F) : Prop :=
   (∀ (a : F) (v : V), Q (a • v) = a ^ 2 * Q v) ∧

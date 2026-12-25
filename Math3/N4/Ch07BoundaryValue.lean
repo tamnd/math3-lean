@@ -58,8 +58,10 @@ def IsSeparatedBook (B₁ B₂ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ) : Prop :=
 /-- If the homogeneous problem has a solution `z`, and the problem has a solution `y`, then
 `y + c z` is a solution for each number `c`.
 
-In Lean: the last part of the alternative. -/
-@[book "thm:bvp-alternative"]
+In Lean: the last part of the alternative.
+
+Partial: Case 1, that the problem always has exactly one solution when the homogeneous problem has
+only the solution `0`, is left out. The data without a solution in case 2 are left out too. -/
 theorem bvp_alternative_book {p q g y z : ℝ → ℝ} {B₁ B₂ : (Fin 4 → ℝ) →ₗ[ℝ] ℝ} {γ₁ γ₂ a b : ℝ}
     (hy : IsBVPSolBook p q g B₁ B₂ γ₁ γ₂ a b y) (hz : IsBVPSolBook p q 0 B₁ B₂ 0 0 a b z)
     (c : ℝ) : IsBVPSolBook p q g B₁ B₂ γ₁ γ₂ a b (fun t => y t + c * z t) := by
@@ -82,8 +84,10 @@ theorem bvp_alternative_book {p q g y z : ℝ → ℝ} {B₁ B₂ : (Fin 4 → �
 if `∫_a^b g z = 0`.
 
 In Lean: the part "only if", for functions on `ℝ`. The function `y' z - y z'` has the derivative
-`g z`. -/
-@[book "prop:bvp-solvability"]
+`g z`.
+
+Partial: The part "if", that the problem has a solution when the integral of `g z` is `0`, is left
+out. -/
 theorem bvp_solvability_book {q g y y' z z' : ℝ → ℝ} {a b : ℝ} (hg : Continuous g)
     (hy : ∀ t, HasDerivAt y (y' t) t) (hy' : ∀ t, HasDerivAt y' (g t - q t * y t) t)
     (hz : ∀ t, HasDerivAt z (z' t) t) (hz' : ∀ t, HasDerivAt z' (-(q t * z t)) t)
@@ -120,8 +124,9 @@ noncomputable def greenMinMaxBook (u v : ℝ → ℝ) (C t s : ℝ) : ℝ :=
 /-- For `L` in self-adjoint form with separated conditions, the Green's function is
 `G(t, s) = u(min(t, s)) v(max(t, s)) / C`. In particular `G(t, s) = G(s, t)`.
 
-In Lean: the symmetry of the function `G` of this form. -/
-@[book "prop:bvp-green-symmetric"]
+In Lean: the symmetry of the function `G` of this form.
+
+Partial: That the Green's function has this form is left out. -/
 theorem green_symmetric_book (u v : ℝ → ℝ) (C t s : ℝ) :
     greenMinMaxBook u v C t s = greenMinMaxBook u v C s t := by
   unfold greenMinMaxBook

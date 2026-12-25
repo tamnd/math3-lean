@@ -281,9 +281,10 @@ is a closed term of `⊥` in λU⁻.
 In Lean: the Lean form of the chapter, `HurkensStatementUniv`. Lean has no `Type : Type`, so the
 type `U` is `El (code UT)` for a type `V : Type` with a code of each type, and `σ (τ t)` meets
 `t (λ y. p (τ (σ y)))` by the equation `dec_enc` and not by β. The proof is `ℓ₂ ℓ₁` with
-`omegaUniv_mem` for `ℓ₁`, and it uses no axiom, as `#print axioms` shows below. The system λU⁻
-is not modelled, so the statement on λU⁻ is not stated here. -/
-@[book "thm:univ-hurkens"]
+`omegaUniv_mem` for `ℓ₁`, and it uses no axiom, as `#print axioms` shows below. The system λU⁻ is
+not modelled.
+
+Partial: The statement on λU⁻ is left out. -/
 theorem hurkensUniv : HurkensStatementUniv := by
   intro V El code enc dec h
   let C : CodesUniv := ⟨V, El, code, enc, dec, h⟩
@@ -331,8 +332,9 @@ structure IndDeclUniv : Type where
 mutual block, allows subsingleton elimination if it has no constructor, or if it has one
 constructor whose arguments are all proofs or indices.
 
-In Lean: on the summary `IndDeclUniv` of a declaration, which records the kinds of the arguments
-and leaves out the mutual blocks. The recursor that Lean then gives is not modelled. -/
+In Lean: on the summary `IndDeclUniv` of a declaration, which records the kinds of the arguments.
+
+Partial: The mutual blocks and the recursor that Lean then gives are left out. -/
 @[book "def:univ-subsingleton-elim"]
 def SubsingletonElimUniv (d : IndDeclUniv) : Prop :=
   d.inProp = true ∧ (d.ctors = [] ∨ ∃ args, d.ctors = [args] ∧ ∀ k ∈ args, k ≠ .data)

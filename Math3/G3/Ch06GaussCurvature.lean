@@ -58,7 +58,8 @@ noncomputable def gcvMean (W : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := W.trace / 2
 `K = (eg - f^2)/(EG - F^2)` and `H = (eG - 2fF + gE)/(2(EG - F^2))`.
 
 In Lean: for the matrix `W = M⁻¹ B`, the negative of the matrix of `thm:gmap-weingarten`.
-The smoothness of `K` and `H` is not stated. -/
+
+Partial: The smoothness of `K` and `H` is left out. -/
 @[book "thm:gcv-formulas"]
 theorem gcv_formulas {E F G e f g : ℝ} (hD : E * G - F ^ 2 ≠ 0) :
     gcvGauss !![(e * G - f * F) / (E * G - F ^ 2), (f * G - g * F) / (E * G - F ^ 2);
@@ -79,8 +80,9 @@ theorem gcv_formulas {E F G e f g : ℝ} (hD : E * G - F ^ 2 ≠ 0) :
 /-- Principal curvatures from `K` and `H`: at each point `H^2 ≥ K`, with equality exactly at the
 umbilical points, and `k_{1,2} = H ± √(H^2 - K)`.
 
-In Lean: for `k₂ ≤ k₁`, `K = k₁ k₂` and `H = (k₁ + k₂)/2`. The continuity and smoothness of `k₁`
-and `k₂` are not stated. -/
+In Lean: for `k₂ ≤ k₁`, `K = k₁ k₂` and `H = (k₁ + k₂)/2`.
+
+Partial: The continuity and smoothness of `k₁` and `k₂` are left out. -/
 @[book "prop:gcv-principal-from-kh"]
 theorem gcv_principal_from_kh {k₁ k₂ : ℝ} (h : k₂ ≤ k₁) :
     k₁ * k₂ ≤ ((k₁ + k₂) / 2) ^ 2 ∧ (((k₁ + k₂) / 2) ^ 2 = k₁ * k₂ ↔ k₁ = k₂) ∧
@@ -114,11 +116,13 @@ noncomputable def gcvCurvaturesAlg (x : ℝ × ℝ → Fin 3 → ℝ) (u v h : �
 /-- Curvatures of a graph: let `h` be a smooth function on an open set of `ℝ^2`, and let
 `x(u, v) = (u, v, h(u, v))` with the chart normal `N = (-h_u, -h_v, 1)/w`, where
 `w = √(1 + h_u^2 + h_v^2)`. Then `K = (h_uu h_vv - h_uv^2)/w^4` and
-`H = ((1 + h_v^2) h_uu - 2 h_u h_v h_uv + (1 + h_u^2) h_vv)/(2w^3)`.
+`H = ((1 + h_v^2) h_uu - 2 h_u h_v h_uv + (1 + h_u^2) h_vv)/(2w^3)`. At a critical point of `h`,
+`K` is the determinant of the Hessian matrix of `h`, and `H` is half its trace.
 
 In Lean: at one point, with `h_u = p`, `h_v = q`, `h_uu = r`, `h_uv = s`, `h_vv = t`, so that
 `x_u = (1, 0, p)`, `x_v = (0, 1, q)`, `x_uu = (0, 0, r)`, `x_uv = (0, 0, s)` and
-`x_vv = (0, 0, t)`. The remark on critical points is not stated. -/
+`x_vv = (0, 0, t)`. A critical point has `p = q = 0`, and the Hessian matrix is
+`!![r, s; s, t]`. -/
 @[book "prop:gcv-graph"]
 theorem gcv_graph (p q r s t : ℝ) :
     let w := √(1 + p ^ 2 + q ^ 2)
@@ -133,7 +137,10 @@ theorem gcv_graph (p q r s t : ℝ) :
     let g := N ⬝ᵥ ![0, 0, t]
     (e * g - f ^ 2) / (E * G - F ^ 2) = (r * t - s ^ 2) / w ^ 4 ∧
       (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) =
-        ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) := by
+        ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) ∧
+      (p = 0 → q = 0 →
+        (e * g - f ^ 2) / (E * G - F ^ 2) = (!![r, s; s, t]).det ∧
+          (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) = (!![r, s; s, t]).trace / 2) := by
   intro w N xu xv E F G e f g
   have hpos : 0 < 1 + p ^ 2 + q ^ 2 := by positivity
   have hw : 0 < w := Real.sqrt_pos.2 hpos
@@ -166,10 +173,17 @@ theorem gcv_graph (p q r s t : ℝ) :
     simp only [G, xv, dotProduct, Fin.sum_univ_three]
     simp
     ring
-  rw [hD, he, hf, hg, hE, hF, hG]
-  refine ⟨?_, ?_⟩
-  · field_simp
-  · field_simp
+  have h1 : (e * g - f ^ 2) / (E * G - F ^ 2) = (r * t - s ^ 2) / w ^ 4 := by
+    rw [hD, he, hf, hg]
+    field_simp
+  have h2 : (e * G - 2 * f * F + g * E) / (2 * (E * G - F ^ 2)) =
+      ((1 + q ^ 2) * r - 2 * p * q * s + (1 + p ^ 2) * t) / (2 * w ^ 3) := by
+    rw [hD, he, hf, hg, hE, hF, hG]
+    field_simp
+  refine ⟨h1, h2, fun hp hq => ?_⟩
+  have hw1 : w = 1 := by simp [w, hp, hq]
+  rw [h1, h2, hw1, hp, hq, det_fin_two_of, trace_fin_two_of]
+  constructor <;> ring
 
 /-! ### Total curvature and the normal derivatives -/
 
@@ -209,9 +223,11 @@ def gcvParallel (S : Set (Fin 3 → ℝ)) (N : (Fin 3 → ℝ) → Fin 3 → ℝ
 /-- Curvatures of a parallel surface: in a chart with the chart normal,
 `x^t_u × x^t_v = (1 - 2Ht + Kt^2) x_u × x_v`.
 
-In Lean: at one point, with `x^t_u = x_u + t N_u`, `x^t_v = x_v + t N_v` and the matrix `W` of
-the shape operator. The principal curvatures `k_i/(1 - tk_i)` of `S^t` are not stated. -/
-@[book "prop:gcv-parallel"]
+In Lean: at one point, with `x^t_u = x_u + t N_u`, `x^t_v = x_v + t N_v` and the matrix `W` of the
+shape operator.
+
+Partial: The regularity of the parallel surface, its principal curvatures `k_i/(1 - tk_i)`, and the
+formulas for `K^t` and `H^t` are left out. -/
 theorem gcv_parallel {xu xv Nu Nv : Fin 3 → ℝ} {w₁₁ w₁₂ w₂₁ w₂₂ : ℝ} (t : ℝ)
     (hu : Nu = -(w₁₁ • xu + w₂₁ • xv)) (hv : Nv = -(w₁₂ • xu + w₂₂ • xv)) :
     (xu + t • Nu) ⨯₃ (xv + t • Nv) =
@@ -240,7 +256,8 @@ corners `x_l`, find the angle `θ` at `x_l`, subtract `θ` from `D_l`, and add a
 of the triangle to `A_l`. Return `A_i` and `D_i`. Then `D_i/A_i` approximates `K`.
 
 In Lean: the pair `(D_l, A_l)` at the vertex `l`, for the vertices `X` and a list of triangles.
-The vector `L_i` and the estimate of `H` are left out. -/
+
+Partial: The vector `L_i` and the estimate of `H` are left out. -/
 @[book "alg:gcv-discrete"]
 noncomputable def gcvDiscreteAlg {n : ℕ} (X : Fin n → Fin 3 → ℝ)
     (T : List (Fin n × Fin n × Fin n)) (l : Fin n) : ℝ × ℝ :=

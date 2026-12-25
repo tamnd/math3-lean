@@ -52,7 +52,7 @@ theorem ftr_fourier_transform_eq (f : V → ℂ) : ftrFourierTransform f = 𝓕 
 /-- The Riemann-Lebesgue lemma: for `f ∈ L¹`, `|f̂(ξ)| ≤ ‖f‖₁`, `f̂` is continuous and
 `f̂(ξ) → 0` as `|ξ| → ∞`.
 
-The uniform continuity of `f̂` is not stated, only its continuity. -/
+Partial: The uniform continuity of `f̂` is left out, only its continuity is there. -/
 @[book "thm:ftr-riemann-lebesgue"]
 theorem ftr_riemann_lebesgue {f : V → ℂ} (hf : Integrable f) :
     (∀ ξ, ‖𝓕 f ξ‖ ≤ ∫ x, ‖f x‖) ∧ Continuous (𝓕 f) ∧
@@ -65,8 +65,8 @@ theorem ftr_riemann_lebesgue {f : V → ℂ} (hf : Integrable f) :
 `e^{-2πi h · ξ} f̂(ξ)`, that of `e^{2πi x · η} f(x)` is `f̂(ξ - η)`, that of `f(-x)` is `f̂(-ξ)`
 and that of `conj f` is `conj (f̂(-ξ))`.
 
-The transform of `f(Ax)` for an invertible matrix `A`, and so the dilations `f(δx)`, are not
-stated. -/
+Partial: The transform of `f(Ax)` for an invertible matrix `A`, and so of the dilations `f(δx)`, is
+left out. -/
 @[book "prop:ftr-rules"]
 theorem ftr_rules (f : V → ℂ) (h η ξ : V) :
     𝓕 (fun x => f (x - h)) ξ = cexp (↑(-2 * π * ⟪h, ξ⟫) * I) * 𝓕 f ξ ∧
@@ -119,8 +119,7 @@ theorem ftr_convolution {f g : V → ℂ} (hf : Integrable f) (hg : Integrable g
 is `2πiξ f̂(ξ)`, and if `x f(x)` is integrable then `f̂` has the derivative the transform of
 `-2πix f(x)`.
 
-Only the case `n = 1` is stated. -/
-@[book "prop:ftr-derivative"]
+Partial: The case of `ℝⁿ` with `n > 1` and the partial derivatives is left out. -/
 theorem ftr_derivative {f : ℝ → ℂ} (hf : Integrable f) :
     (Differentiable ℝ f → Integrable (deriv f) →
       ∀ ξ : ℝ, 𝓕 (deriv f) ξ = 2 * π * I * ξ * 𝓕 f ξ) ∧
@@ -169,8 +168,7 @@ theorem ftr_gaussian :
 
 The bounds use the norm `|x|^k` and the full derivative `D^n f` of order `n` in place of the
 monomials `x^α` and the partial derivatives `∂^β`; they give the same functions and the same
-topology. The convergence in `𝓢` is the topology of Mathlib's `𝓢(V, ℂ)` and is not stated
-here. -/
+topology. The convergence in `𝓢` is the topology of Mathlib's `𝓢(V, ℂ)`. -/
 @[book "def:ftr-schwartz"]
 def FtrRapidlyDecreasing (f : V → ℂ) : Prop :=
   ContDiff ℝ ∞ f ∧ ∀ k n : ℕ, ∃ C : ℝ, ∀ x, ‖x‖ ^ k * ‖iteratedFDeriv ℝ n f x‖ ≤ C
@@ -185,7 +183,7 @@ theorem ftr_rapidly_decreasing_iff (f : V → ℂ) :
 /-- The transform keeps the Schwartz space: `f ↦ f̂` is a continuous linear map of `𝓢` into
 itself.
 
-The formula for `ξ^α ∂^β f̂` is not stated. -/
+Partial: The formula for `ξ^α ∂^β f̂` is left out. -/
 @[book "thm:ftr-schwartz-invariant"]
 theorem ftr_schwartz_invariant :
     ∃ T : 𝓢(V, ℂ) →L[ℂ] 𝓢(V, ℂ), ∀ f : 𝓢(V, ℂ), ⇑(T f) = 𝓕 (f : V → ℂ) :=
@@ -193,7 +191,7 @@ theorem ftr_schwartz_invariant :
 
 /-- For `1 ≤ p < ∞` the Schwartz space is dense in `Lᵖ`: the map `𝓢 → Lᵖ` has a dense range.
 
-The density of `C_c^∞` is not stated. -/
+Partial: The density of `C_c^∞` is left out. -/
 @[book "prop:ftr-schwartz-dense"]
 theorem ftr_schwartz_dense {p : ℝ≥0∞} (hp : p ≠ ⊤) [Fact (1 ≤ p)] :
     DenseRange (SchwartzMap.toLpCLM ℝ ℂ p (volume : Measure V)) :=
@@ -229,8 +227,9 @@ theorem ftr_multiplication {f g : V → ℂ} (hf : Integrable f) (hg : Integrabl
 itself with the inverse `𝓕⁻`; for `f ∈ L¹` with `f̂ ∈ L¹`, `𝓕⁻ f̂ = f` at each point where `f` is
 continuous.
 
-The continuity of the two maps of `𝓢` is `ftr_schwartz_invariant`. The equality almost everywhere
-for `f, f̂ ∈ L¹` is not stated. -/
+The continuity of the two maps of `𝓢` is `ftr_schwartz_invariant`.
+
+Partial: The equality almost everywhere for `f, f̂ ∈ L¹` is left out. -/
 @[book "thm:ftr-inversion"]
 theorem ftr_inversion :
     (∀ f : 𝓢(V, ℂ), 𝓕⁻ (𝓕 (f : V → ℂ)) = f) ∧

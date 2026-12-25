@@ -59,7 +59,10 @@ def ConformallyEquivalentBook (U V : Set ℂ) : Prop :=
 /-! ### Möbius maps and the cross-ratio -/
 
 /-- The Möbius map `T(z) = (az + b)/(cz + d)` with `ad - bc ≠ 0`, at the points `z ∈ ℂ` with
-`cz + d ≠ 0`. The values at `-d/c` and at `∞` are not part of this definition. -/
+`cz + d ≠ 0`.
+
+Partial: The values at `-d/c` and at `∞` are left out, so the map is not given on all of the
+extended plane. -/
 @[book "def:conf-mobius"]
 noncomputable def mobiusBook (a b c d z : ℂ) : ℂ :=
   (a * z + b) / (c * z + d)
@@ -83,11 +86,10 @@ def AreSymmetricBook (z zs z₁ z₂ z₃ : ℂ) : Prop :=
 noncomputable def cayleyBook (z : ℂ) : ℂ :=
   (z - I) / (z + I)
 
-/-- **Proposition (the half plane onto the disc), in part.** The Cayley transform maps the upper
+/-- **Proposition (the half plane onto the disc).** The Cayley transform maps the upper
 half plane into the unit disc, with `C(i) = 0`, `C(0) = -1` and `C(1) = -i`.
 
-That the map is onto, and the image of the real axis, are not stated here. -/
-@[book "prop:conf-cayley"]
+Partial: That the map is onto the unit disc, the image of `ℝ ∪ {∞}`, and `C(∞) = 1` are left out. -/
 theorem cayley_upper_half_plane {z : ℂ} (hz : 0 < z.im) :
     ‖cayleyBook z‖ < 1 ∧ cayleyBook I = 0 ∧ cayleyBook 0 = -1 ∧ cayleyBook 1 = -I := by
   have hI : (0 : ℂ) + I ≠ 0 := by rw [zero_add]; exact I_ne_zero
@@ -108,12 +110,13 @@ theorem cayley_upper_half_plane {z : ℂ} (hz : 0 < z.im) :
   · rw [cayleyBook, div_eq_iff h1]
     linear_combination I_sq
 
-/-- **Proposition (the maps `φ_a`), in part.** For `a` in the unit disc, the map
+/-- **Proposition (the maps `φ_a`).** For `a` in the unit disc, the map
 `φ_a(z) = (z - a)/(1 - āz)` maps the unit disc into itself, and `φ_a(a) = 0`.
 
-The key identity is `|1 - āz|² - |z - a|² = (1 - |a|²)(1 - |z|²)`. That `φ_a` is onto, its
-inverse `φ_{-a}`, and its derivatives are not stated here. -/
-@[book "prop:conf-phi"]
+The key identity is `|1 - āz|² - |z - a|² = (1 - |a|²)(1 - |z|²)`.
+
+Partial: That `φ_a` is a conformal map onto the disc, its inverse `φ_{-a}`, the image of the unit
+circle, and the two derivatives are left out. -/
 theorem disc_map_mapsTo {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) :
     ‖(z - a) / (1 - conj a * z)‖ < 1 ∧ (a - a) / (1 - conj a * a) = 0 := by
   refine ⟨?_, by rw [sub_self, zero_div]⟩
@@ -142,7 +145,9 @@ def IsDiscAutomorphismBook (f : ℂ → ℂ) : Prop :=
 closed unit disc, and with `f(0) = 0`. Then `|f(z)| ≤ |z|` on the disc, and `|f'(0)| ≤ 1`.
 
 In Lean: Mathlib's `Complex.norm_le_norm_of_mapsTo_ball` and
-`Complex.norm_deriv_le_one_of_mapsTo_ball`. The case of equality is not stated here. -/
+`Complex.norm_deriv_le_one_of_mapsTo_ball`.
+
+Partial: The case of equality, where `f` is a rotation `f(z) = e^{iθ} z`, is left out. -/
 @[book "thm:conf-schwarz-lemma"]
 theorem schwarz_lemma {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f (ball 0 1))
     (h_maps : MapsTo f (ball 0 1) (closedBall 0 1)) (h₀ : f 0 = 0) :
@@ -170,8 +175,8 @@ noncomputable def joukowskiBook (z : ℂ) : ℂ :=
 /-- **Proposition (Joukowski map), part 1.** For `z, w ≠ 0`, `J(z) = J(w)` exactly when `z = w`
 or `zw = 1`.
 
-Parts 2 to 4 are not stated here. -/
-@[book "prop:conf-joukowski"]
+Partial: Parts 2 to 4, on the images of the two sides of the unit circle, of the circles and of the
+lower half disc, are left out. -/
 theorem joukowski_eq_iff {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
     joukowskiBook z = joukowskiBook w ↔ z = w ∨ z * w = 1 := by
   have e1 : z * (1 / z) = 1 := mul_one_div_cancel hz
@@ -201,10 +206,11 @@ theorem mobiusBook_sub {a b c d z w : ℂ} (hz : c * z + d ≠ 0) (hw : c * w + 
 /-- **Theorem (the cross-ratio), part 1.** A Möbius map `T` keeps the cross-ratio:
 `(Tz, Tz₁, Tz₂, Tz₃) = (z, z₁, z₂, z₃)`.
 
-In Lean: `T(z) = (az + b)/(cz + d)` with `ad - bc ≠ 0`, and the four points are points of `ℂ`
-with `cz + d ≠ 0`. Part 2, that the cross-ratio is real exactly on circles, is not stated
-here. -/
-@[book "thm:conf-cross-ratio"]
+In Lean: `T(z) = (az + b)/(cz + d)` with `ad - bc ≠ 0`, and the four points are points of `ℂ` with
+`cz + d ≠ 0`.
+
+Partial: Part 2, that the cross-ratio is real or `∞` exactly on the circle through `z₁, z₂, z₃`, and
+the case where one of the points or one of the images is `∞`, are left out. -/
 theorem cross_ratio_invariant {a b c d z z₁ z₂ z₃ : ℂ} (hdet : a * d - b * c ≠ 0)
     (hz : c * z + d ≠ 0) (h₁ : c * z₁ + d ≠ 0) (h₂ : c * z₂ + d ≠ 0) (h₃ : c * z₃ + d ≠ 0) :
     crossRatioBook (mobiusBook a b c d z) (mobiusBook a b c d z₁) (mobiusBook a b c d z₂)
@@ -292,11 +298,12 @@ theorem conformal_inverse {f : ℂ → ℂ} {U V : Set ℂ} (hU : IsOpen U)
   exact mul_ne_zero (hg.2.2 _ (hb.mapsTo hz)) (hne z hz)
 
 open InnerProductSpace Topology in
-/-- **Proposition (harmonic functions and holomorphic maps), in part.** If `f` is holomorphic on
+/-- **Proposition (harmonic functions and holomorphic maps).** If `f` is holomorphic on
 `U` with values in `V`, and `u` is harmonic on `V`, then `u ∘ f` is harmonic on `U`.
 
-In Lean: only the conclusion that `u ∘ f` is harmonic is stated. The formula
-`Δ(u ∘ f) = |f'|² (Δu) ∘ f` is not stated here. -/
+In Lean: the conclusion that `u ∘ f` is harmonic when `u` is harmonic.
+
+Partial: The formula `Δ(u ∘ f) = |f'|² (Δu) ∘ f` for a function `u` of class `C²` is left out. -/
 @[book "prop:conf-harmonic-composition"]
 theorem harmonic_comp {f : ℂ → ℂ} {u : ℂ → ℝ} {U V : Set ℂ} (hU : IsOpen U)
     (hf : DifferentiableOn ℂ f U) (hmaps : MapsTo f U V) (hu : HarmonicOnNhd u V) :
@@ -459,12 +466,13 @@ theorem hasDerivAt_mobiusBook {a b c d z : ℂ} (hz : c * z + d ≠ 0) :
   convert this using 1
   ring
 
-/-- **Proposition (the automorphisms of the half plane), in part.** If `a, b, c, d` are real with
+/-- **Proposition (the automorphisms of the half plane).** If `a, b, c, d` are real with
 `ad - bc = 1`, then `(az + b)/(cz + d)` is a conformal map of the upper half plane onto itself,
 and the matrices `M` and `-M` give the same map.
 
-In Lean: that every automorphism of the upper half plane has this form is not stated here. -/
-@[book "prop:conf-half-plane-automorphisms"]
+In Lean: these maps are automorphisms of the upper half plane, and `M` and `-M` give the same map.
+
+Partial: That every automorphism of the upper half plane has this form is left out. -/
 theorem half_plane_automorphism {a b c d : ℝ} (h : a * d - b * c = 1) :
     IsConformalOntoBook (mobiusBook a b c d) {z | 0 < z.im} {z | 0 < z.im} ∧
       ∀ z, mobiusBook (-a : ℝ) (-b : ℝ) (-c : ℝ) (-d : ℝ) z = mobiusBook a b c d z := by
@@ -538,13 +546,15 @@ theorem norm_one_sub_conj_mul_self {x : ℂ} (hx : ‖x‖ < 1) : ‖1 - conj x 
   nlinarith [norm_nonneg x]
 
 open Filter Topology in
-/-- **Theorem (Schwarz-Pick lemma), in part.** Let `f` be holomorphic on the unit disc with
+/-- **Theorem (Schwarz-Pick lemma).** Let `f` be holomorphic on the unit disc with
 values in the unit disc. Then for `z, w` in the disc,
 `|f(z) - f(w)| / |1 - \overline{f(w)} f(z)| ≤ |z - w| / |1 - w̄z|`, and
 `|f'(z)| / (1 - |f(z)|²) ≤ 1 / (1 - |z|²)`.
 
-In Lean: the first inequality is stated with the pseudo-hyperbolic distance. The case of
-equality, when `f` is an automorphism of the disc, is not stated here. -/
+In Lean: the first inequality is stated with the pseudo-hyperbolic distance.
+
+Partial: The case of equality, which holds only when `f` is an automorphism of the disc, is left
+out. -/
 @[book "thm:conf-schwarz-pick"]
 theorem schwarz_pick {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f (ball 0 1))
     (hmaps : MapsTo f (ball 0 1) (ball 0 1)) :

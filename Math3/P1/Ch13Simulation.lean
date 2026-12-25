@@ -1331,7 +1331,10 @@ In Lean: `S` is finite and `π(i) > 0` with `∑ π(i) = 1`. The draws `(W t, V 
 are independent, `W t` and `V t` are independent, the proposal `propose i (W t)` has the law
 `Q(i, ·)`, and `V t` is uniform on `[0, 1)`. The averages are those of the ergodic theorem of
 Chapter 12 in its weaker form: the Cesàro means of `E[f(X_t)]` tend to `∑ π(i) f(i)`. That form
-needs an aperiodic chain, so it is stated under the hypothesis `P(i, i) > 0` for some `i`. -/
+needs an aperiodic chain, so it is stated under the hypothesis `P(i, i) > 0` for some `i`.
+
+Partial: That the averages along the path converge with probability `1` to the means under `π`, for
+each irreducible `Q`, is left out. -/
 @[book "thm:metropolis-stationary"]
 theorem sim_metropolis_stationary {S γ : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] [MeasurableSpace γ] (P : Measure Ω) [IsProbabilityMeasure P]

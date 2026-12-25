@@ -277,7 +277,6 @@ In Lean: the sign of `d_K` is `(-1) ^ r₂`, with `r₂` the number of complex p
 
 Partial: The sign for a general basis is left out. The statement is for `d_K`, and the
 discriminant of a basis is `d_K` times a square by the proposition on the change of basis. -/
-@[book "prop:nrmd-sign"]
 theorem sign_fieldDiscr :
     (fieldDiscrBook K).sign = (-1) ^ InfinitePlace.nrComplexPlaces K :=
   NumberField.sign_discr K

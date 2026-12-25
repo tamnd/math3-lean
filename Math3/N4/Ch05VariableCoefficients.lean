@@ -89,8 +89,10 @@ solutions of a homogeneous equation of order `n`, `W(t) = W(s) exp(-∫_s^t p_{n
 
 In Lean: the second formula for `n = 2`, that is, for two solutions `y_1`, `y_2` of
 `y'' + p y' + q y = 0` on `ℝ` with a continuous `p`. The functions `d₁`, `d₂` are the derivatives
-`y_1'`, `y_2'`. -/
-@[book "thm:lvar-abel"]
+`y_1'`, `y_2'`.
+
+Partial: The formula `W(t) = W(s) exp ∫ tr A` for a linear system, and the formula for `n` solutions
+of an equation of order `n`, are left out. -/
 theorem abel_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Continuous p)
     (h₁ : ∀ t, HasDerivAt y₁ (d₁ t) t) (h₁' : ∀ t, HasDerivAt d₁ (-(p t * d₁ t) - q t * y₁ t) t)
     (h₂ : ∀ t, HasDerivAt y₂ (d₂ t) t) (h₂' : ∀ t, HasDerivAt d₂ (-(p t * d₂ t) - q t * y₂ t) t)
@@ -114,8 +116,9 @@ theorem abel_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Continuous p)
 all of `J`, or `W ≠ 0` at each point of `J`. The same holds for `n` solutions of a homogeneous
 equation of order `n`.
 
-In Lean: the alternative for two solutions of `y'' + p y' + q y = 0` on `ℝ`, from `abel_book`. -/
-@[book "prop:lvar-wronskian-zero"]
+In Lean: the alternative for two solutions of `y'' + p y' + q y = 0` on `ℝ`, from `abel_book`.
+
+Partial: The case of `n` solutions of a system and of an equation of order `n` is left out. -/
 theorem wronskian_zero_book {p q y₁ y₂ d₁ d₂ : ℝ → ℝ} (hp : Continuous p)
     (h₁ : ∀ t, HasDerivAt y₁ (d₁ t) t) (h₁' : ∀ t, HasDerivAt d₁ (-(p t * d₁ t) - q t * y₁ t) t)
     (h₂ : ∀ t, HasDerivAt y₂ (d₂ t) t) (h₂' : ∀ t, HasDerivAt d₂ (-(p t * d₂ t) - q t * y₂ t) t) :

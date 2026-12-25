@@ -53,12 +53,14 @@ theorem pbw_universal {A : Type w} [Ring A] [Algebra k A] (f : L →ₗ⁅k⁆ A
   ⟨UniversalEnvelopingAlgebra.lift k f, UniversalEnvelopingAlgebra.ι_comp_lift k f,
     fun g hg => (UniversalEnvelopingAlgebra.lift_unique k f g).mp hg⟩
 
-/-- **Proposition (modules over `L` and over `U(L)`), first part in part.** For every `L`-module
-`V` there is exactly one homomorphism of algebras `U(L) → End V`, that is one structure of a
-`U(L)`-module on `V`, with `ι(x) v = x v`. That every `U(L)`-module arises in this way and the
-second part are not stated.
+/-- **Proposition (modules over `L` and over `U(L)`).** For every `L`-module `V` there is exactly
+one homomorphism of algebras `U(L) → End V`, that is one structure of a `U(L)`-module on `V`,
+with `ι(x) v = x v`.
 
-In Lean: Mathlib's `UniversalEnvelopingAlgebra.lift` of `LieModule.toEnd`. -/
+In Lean: Mathlib's `UniversalEnvelopingAlgebra.lift` of `LieModule.toEnd`.
+
+Partial: That every `U(L)`-module comes from an `L`-module in this way is left out, and so is the
+second part. -/
 @[book "prop:pbw-modules"]
 theorem pbw_modules (V : Type w) [AddCommGroup V] [Module k V] [LieRingModule L V]
     [LieModule k L V] :
@@ -105,11 +107,12 @@ theorem pbw_free_universal {X : Type w} {M : Type v} [LieRing M] [LieAlgebra k M
   ⟨FreeLieAlgebra.lift k g, FreeLieAlgebra.of_comp_lift g,
     fun F hF => (FreeLieAlgebra.lift_unique g F).mp hF⟩
 
-/-- **Theorem (the enveloping algebra of a free Lie algebra), first part.** There is an
-isomorphism of algebras `U(𝓛(X)) ≅ k⟨X⟩` that sends the class of `x` to `x`. The second part is
-not stated.
+/-- **Theorem (the enveloping algebra of a free Lie algebra).** There is an isomorphism of algebras
+`U(𝓛(X)) ≅ k⟨X⟩` that sends the class of `x` to `x`.
 
-In Lean: Mathlib's `FreeLieAlgebra.universalEnvelopingEquivFreeAlgebra`. -/
+In Lean: Mathlib's `FreeLieAlgebra.universalEnvelopingEquivFreeAlgebra`.
+
+Partial: The second part is left out. -/
 @[book "thm:pbw-free-envelope"]
 theorem pbw_free_envelope (X : Type w) :
     ∃ e : UniversalEnvelopingAlgebra k (FreeLieAlgebra k X) ≃ₐ[k] FreeAlgebra k X,

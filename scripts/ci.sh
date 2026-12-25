@@ -36,6 +36,16 @@ if grep -rnE '\bsorry\b|\badmit\b|^\s*(private |protected )?(axiom|opaque) |nati
   exit 1
 fi
 
+step "text: no two modules declare the same name"
+# Lake builds each module alone, so only a module that imports both would show it, at the end.
+python3 scripts/dupnames.py Math3
+python3 scripts/dupnames.py tests/dupnames/good
+if python3 scripts/dupnames.py tests/dupnames/bad > build/dupnames-bad.log; then
+  echo "dupnames passed the files that break the rule" >&2
+  exit 1
+fi
+grep -q ", 3 problem(s)" build/dupnames-bad.log || { cat build/dupnames-bad.log; exit 1; }
+
 step "Mathlib cache"
 timed lake exe cache get
 

@@ -37,8 +37,9 @@ def PfoTransport (b : E → E) (U : E × ℝ → ℝ) : Prop :=
 /-- Constant velocity: `u(x, t) = g(x - bt)` solves `u_t + b · ∇u = 0` with `u(x, 0) = g(x)`, and
 every differentiable solution with these initial values is this function.
 
-In Lean: the solutions on `E × ℝ`; the solutions on the half space `t ≥ 0` of the book are not
-stated. -/
+In Lean: the solutions on `E × ℝ`.
+
+Partial: The uniqueness for solutions that are given only on the half space `t ≥ 0` is left out. -/
 @[book "prop:pfo-constant"]
 theorem pfo_constant {b : E} {g : E → ℝ} (hg : Differentiable ℝ g) :
     PfoTransport (fun _ => b) (fun p => g (p.1 - p.2 • b)) ∧
@@ -126,8 +127,9 @@ noncomputable def pfoUpwind (lam h : ℝ) (g : ℝ → ℝ) : ℕ → ℤ → �
 /-- The upwind scheme with `0 ≤ λ ≤ 1` keeps the bounds `m ≤ g ≤ M` of the data, and for `λ = 1`
 it is exact: `U_j^k = g((j - k)h) = u(jh, t_k)`.
 
-In Lean: part 1 and the case `λ = 1`. The error bound of part 2 is not stated. -/
-@[book "thm:pfo-upwind"]
+In Lean: part 1 and the case `λ = 1`.
+
+Partial: The error bound of part 2, which gives the convergence of the scheme, is left out. -/
 theorem pfo_upwind {lam h m M : ℝ} {g : ℝ → ℝ} (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (hg : ∀ x, m ≤ g x ∧ g x ≤ M) :
     (∀ k j, m ≤ pfoUpwind lam h g k j ∧ pfoUpwind lam h g k j ≤ M) ∧
@@ -161,7 +163,9 @@ noncomputable def pfoCentered (lam θ : ℝ) : ℕ → ℤ → ℂ
 /-- The centered scheme grows: for the data `e^{ijθ}` it gives
 `U_j^k = (1 - iλ sin θ)^k e^{ijθ}`, of modulus `(1 + λ² sin² θ)^{k/2}`.
 
-In Lean: the first part. The lower bound for the data `cos(jπ/2)` is not stated. -/
+In Lean: the first part.
+
+Partial: The lower bound for the data `cos(jπ/2)` is left out. -/
 @[book "prop:pfo-centered"]
 theorem pfo_centered (lam θ : ℝ) (k : ℕ) (j : ℤ) :
     pfoCentered lam θ k j = (1 - I * lam * (Real.sin θ : ℂ)) ^ k * cexp (j * θ * I) ∧

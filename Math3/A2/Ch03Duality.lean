@@ -252,8 +252,9 @@ theorem dual_row_rank {m n : Type*} [Finite m] [Finite n] (A : Matrix m n F) :
 /-- Let `H` be a subspace of `V`. Then `H` is the kernel of a nonzero functional exactly when
 `H` has codimension 1.
 
-In Lean: the codimension is `finrank F (V ⧸ H)`. The second sentence, on two functionals with
-the same kernel, is not stated. -/
+In Lean: the codimension is `finrank F (V ⧸ H)`.
+
+Partial: The second sentence, on two functionals with the same kernel, is left out. -/
 @[book "prop:dual-hyperplane"]
 theorem dual_hyperplane (H : Submodule F V) :
     (∃ φ : Dual F V, φ ≠ 0 ∧ ker φ = H) ↔ finrank F (V ⧸ H) = 1 := by
@@ -297,7 +298,10 @@ open Polynomial Finset in
 /-- Let `t_0, ..., t_n` be distinct elements of `F`. For every `p` in `P_n`,
 `p = ∑ p(t_i) l_i`.
 
-In Lean: the sum is `Lagrange.interpolate`. The expansion of a functional is not stated. -/
+In Lean: the sum is `Lagrange.interpolate`.
+
+Partial: That the evaluations form the dual basis, and the expansion of a functional, are left
+out. -/
 @[book "prop:dual-lagrange"]
 theorem dual_lagrange {n : ℕ} {t : Fin (n + 1) → F} (ht : Function.Injective t) {p : F[X]}
     (hp : p.degree ≤ n) : p = Lagrange.interpolate univ t (fun i => p.eval (t i)) := by

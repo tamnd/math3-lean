@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.CategoryTheory.CommSq
+import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import Mathlib.CategoryTheory.Comma.Over.Basic
 import Mathlib.CategoryTheory.Discrete.Basic
 import Mathlib.CategoryTheory.EpiMono
@@ -17,6 +18,7 @@ import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.Algebra.Category.ModuleCat.EpiMono
 import Mathlib.Algebra.Category.Ring.Basic
+import Mathlib.Algebra.Category.Ring.Limits
 import Mathlib.Data.Matrix.Mul
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Topology.Algebra.Order.Archimedean
@@ -62,8 +64,8 @@ theorem category_axioms {C : Type u} [Category.{v} C] {W X Y Z : C} (f : W ⟶ X
 end have the same composite.
 
 In Lean: the commutative square, Mathlib's `CommSq f g h i`, which says `f ≫ h = g ≫ i`.
-Diagrams of other shapes are not stated. -/
-@[book "def:cat-commutative-diagram"]
+
+Partial: The commutative diagrams of other shapes are left out. -/
 abbrev CommSquareBook {C : Type u} [Category.{v} C] {W X Y Z : C} (f : W ⟶ X) (g : W ⟶ Y)
     (h : X ⟶ Z) (i : Y ⟶ Z) : Prop :=
   CommSq f g h i
@@ -248,20 +250,22 @@ theorem mono_epi_iff {C : Type u} [Category.{v} C] {X Y : C} (f : X ⟶ Y) :
   ⟨⟨fun h _ => h.right_cancellation, fun h => ⟨fun g k => h _ g k⟩⟩,
     ⟨fun h _ => h.left_cancellation, fun h => ⟨fun g k => h _ g k⟩⟩⟩
 
-/-- **Theorem (monomorphisms are injective maps).** In `Set`, `Grp`, `Ab`, `Mod_R` and `Top`, a
-morphism is a monomorphism exactly when it is injective.
+/-- **Theorem (monomorphisms are injective maps).** In `Set`, `Grp`, `Ab`, `Ring`, `Vect_K`, `Mod_R`
+and `Top`, a morphism is a monomorphism exactly when it is injective.
 
 In Lean: `Set` is the category of the types of a universe, `Ab` is `AddCommGrpCat` and `Mod_R` is
-`ModuleCat R`, which contains `Vect_K` for a field. The case of `Ring` is not stated. -/
+`ModuleCat R`. The category `Vect_K` is the case of a field `R = K`. -/
 @[book "thm:cat-mono-concrete"]
 theorem mono_iff_injective_concrete :
     (∀ {X Y : Type u} (f : X ⟶ Y), Mono f ↔ Function.Injective f) ∧
       (∀ {A B : GrpCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
       (∀ {A B : AddCommGrpCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
+      (∀ {A B : RingCat.{u}} (f : A ⟶ B), Mono f ↔ Function.Injective f) ∧
       (∀ (R : Type u) [Ring R] {M N : ModuleCat.{v} R} (f : M ⟶ N),
         Mono f ↔ Function.Injective f) ∧
       ∀ {X Y : TopCat.{u}} (f : X ⟶ Y), Mono f ↔ Function.Injective f :=
   ⟨mono_iff_injective, GrpCat.mono_iff_injective, AddCommGrpCat.mono_iff_injective,
+    fun f => ConcreteCategory.mono_iff_injective_of_preservesPullback f,
     fun _ _ _ _ => ModuleCat.mono_iff_injective, TopCat.mono_iff_injective⟩
 
 /-- The inclusion `ℤ → ℚ` as a morphism of `Ring`. -/
@@ -330,8 +334,9 @@ theorem isSplit_iff {C : Type u} [Category.{v} C] {X Y : C} (f : X ⟶ Y) :
 /-- **Proposition (splitting in `Set`).** In `Set`, every injective function with a nonempty
 source is a split monomorphism, and every surjective function is a split epimorphism.
 
-In Lean: the axiom of choice is part of the logic of Lean, so the equivalence of the second part
-with the axiom of choice is not stated. -/
+In Lean: the second statement holds, since the axiom of choice is part of the logic of Lean.
+
+Partial: The equivalence of the second statement with the axiom of choice is left out. -/
 @[book "prop:cat-split-choice"]
 theorem types_split {X Y : Type u} (f : X ⟶ Y) :
     (Function.Injective f → Nonempty X → IsSplitMono f) ∧
@@ -428,7 +433,9 @@ abbrev FullSubcategoryBook {C : Type u} [Category.{v} C] (P : ObjectProperty C) 
 /-- **Proposition (the sets do not form a set).** The objects of `Set` do not form a set.
 
 In Lean: the types of the universe `u` do not form a type of the universe `u`, Mathlib's
-`not_small_type`. The cases of `Grp`, `Ring`, `Vect_K` and `Top` are not stated. -/
+`not_small_type`.
+
+Partial: The cases of `Grp`, `Ring`, `Vect_K` and `Top` are left out. -/
 @[book "prop:cat-no-set-of-sets"]
 theorem not_small_types : ¬Small.{u} (Type u) :=
   not_small_type.{u, u}

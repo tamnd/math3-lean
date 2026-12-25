@@ -117,11 +117,12 @@ noncomputable def incGodelNumber {S : Type u} (num : S → ℕ) (s : List S) : �
 and `aᵢ = bᵢ` for each `i`. Different strings have different Gödel numbers. In particular
 different terms have different Gödel numbers.
 
-In Lean: the first part says that `incSeqCode` is injective on lists. The exponent of the
-`i`-th prime in the code is `aᵢ + 1`, read off with `Nat.factorization`. For the second part
-the numbering of the symbols is injective. For terms, Mathlib's `Term.listEncode` writes a
-term as a string of symbols, and `Term.listEncode_injective` says that it is injective. The
-second part of the book, which says which numbers are codes, is not tied. -/
+In Lean: the first part says that `incSeqCode` is injective on lists. The exponent of the `i`-th
+prime in the code is `aᵢ + 1`, read off with `Nat.factorization`. For the second part the numbering
+of the symbols is injective. For terms, Mathlib's `Term.listEncode` writes a term as a string of
+symbols, and `Term.listEncode_injective` says that it is injective.
+
+Partial: Part 2, which says which numbers are codes of a sequence, is left out. -/
 @[book "prop:inc-coding-injective"]
 theorem inc_coding_injective :
     Function.Injective incSeqCode ∧

@@ -62,8 +62,9 @@ def TfrqTightFrame {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ 
 /-- The Gabor system of `g` with the steps `a` and `b`, the functions
 `g_{na, mb} t = e^{2πimbt} g (t - na)` for `n, m ∈ ℤ`.
 
-In Lean: the functions. That the system is a frame of `L²(ℝ)`, a Gabor frame, is not
-stated. -/
+In Lean: the functions.
+
+Partial: The condition that the system is a frame of `L²(ℝ)`, a Gabor frame, is left out. -/
 @[book "def:tfrq-gabor"]
 noncomputable def tfrqGabor (g : ℝ → ℂ) (a b : ℝ) (n m : ℤ) (t : ℝ) : ℂ :=
   exp (2 * Real.pi * I * m * b * t) * g (t - n * a)
@@ -76,7 +77,9 @@ noncomputable def tfrqWigner (f : ℝ → ℂ) (x ξ : ℝ) : ℂ :=
 /-- The ridge of a chirp: for `f t = e^{πict²}` the value `|V_g f (x, ξ)|` depends only on
 `ξ - c x`.
 
-In Lean: part 1, for every window `g : ℝ → ℂ`. Part 2, the Gaussian window, is not stated. -/
+In Lean: part 1, for every window `g : ℝ → ℂ`.
+
+Partial: Part 2, the Gaussian window, is left out. -/
 @[book "prop:tfrq-chirp"]
 theorem tfrq_chirp (c : ℝ) (g : ℝ → ℂ) :
     ∃ F : ℝ → ℝ, ∀ x ξ : ℝ,

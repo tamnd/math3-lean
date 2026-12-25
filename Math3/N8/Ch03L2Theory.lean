@@ -34,7 +34,7 @@ local notation "𝕋" => AddCircle (2 * π)
 /-- Parseval's identity `‖f‖₂² = ∑ |f̂(n)|²` for `f ∈ L²(𝕋)`, and the completeness of the system
 `(e_n)`: a function of `L²(𝕋)` with all coefficients `0` is `0`.
 
-Part 1, the bound by the Fejér means, is not stated. -/
+Partial: Part 1, the bound of `‖f - S_N f‖₂` by the Fejér means and the limits `0`, is left out. -/
 @[book "thm:ltwo-parseval-fejer"]
 theorem ltwo_parseval_fejer (f : Lp ℂ 2 (haarAddCircle (T := 2 * π))) :
     ∑' n : ℤ, ‖fourierCoeff f n‖ ^ 2 = ∫ t, ‖f t‖ ^ 2 ∂haarAddCircle ∧
@@ -49,7 +49,7 @@ theorem ltwo_parseval_fejer (f : Lp ℂ 2 (haarAddCircle (T := 2 * π))) :
 /-- Parseval's identity for inner products:
 `1 / 2π ∫ conj f g = ∑ conj (f̂(n)) ĝ(n)` for `f, g ∈ L²(𝕋)`.
 
-The bound `∑ |f̂(n)| |ĝ(n)| ≤ ‖f‖₂ ‖g‖₂` is not stated. -/
+Partial: The bound `∑ |f̂(n)| |ĝ(n)| ≤ ‖f‖₂ ‖g‖₂` is left out. -/
 @[book "prop:ltwo-polarized"]
 theorem ltwo_polarized (f g : Lp ℂ 2 (haarAddCircle (T := 2 * π))) :
     HasSum (fun n : ℤ => conj (fourierCoeff f n) * fourierCoeff g n)
@@ -111,7 +111,7 @@ The coefficients of `B_k` on `[0, 1]` are `0` at `n = 0` and `-k! / (2πin)^k` a
 `k ≥ 2` and `0 ≤ x ≤ 1`, `B_k(x) = -k! / (2πi)^k ∑_{n ≠ 0} e^{2πinx} / n^k`. In Lean the term of
 `n = 0` is `1 / 0 = 0`, and the sum is written as `∑ e^{2πinx} / n^k = -(2πi)^k / k! B_k(x)`.
 
-The uniform convergence of the series is not stated. -/
+Partial: The uniform convergence of the series is left out. -/
 @[book "prop:ltwo-bernoulli"]
 theorem ltwo_bernoulli {k : ℕ} (hk : k ≠ 0) :
     fourierCoeffOn zero_lt_one (fun x => (bernoulliFun k x : ℂ)) 0 = 0 ∧

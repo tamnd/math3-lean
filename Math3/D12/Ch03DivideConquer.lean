@@ -172,9 +172,10 @@ noncomputable def dacKara {R : Type*} [CommRing R] : ℕ → R[X] → R[X] → R
 /-- With `s = 1`, Karatsuba's method makes exactly `3^k = n^{log₂ 3}` digit products for
 `n = 2^k`. For every `n` it takes `Θ(n^{log₂ 3})` steps, and `log₂ 3 ≈ 1.585`.
 
-In Lean: `dacKara k A B` multiplies two polynomials, as the method multiplies the polynomials
-before it carries. It is correct and makes `3^k` products of coefficients. The bound for
-every `n` is not stated here. -/
+In Lean: `dacKara k A B` multiplies two polynomials, as the method multiplies the polynomials before
+it carries. It is correct and makes `3^k` products of coefficients.
+
+Partial: The bound for every `n` is left out. -/
 @[book "thm:dac-karatsuba"]
 theorem dac_karatsuba {R : Type*} [CommRing R] (k : ℕ) (A B : R[X]) :
     (dacKara k A B).1 = A * B ∧ (dacKara k A B).2 = 3 ^ k ∧
@@ -398,7 +399,9 @@ transforms of length `N`. Then the coefficients of `C = AB` are `1/N` times the 
 vector `(â_k b̂_k)_{k<N}` with the root `ω^{-1}`. They take `O(n log n)` operations.
 
 In Lean: `N` is any length with `N ≥ 2n - 1` and a primitive `N`-th root `ω` in a field of
-characteristic zero. The count of operations follows from `dac_fft` and is not stated here. -/
+characteristic zero.
+
+Partial: The count of operations is left out. -/
 @[book "thm:dac-convolution"]
 theorem dac_convolution {F : Type*} [Field F] [CharZero F] {n N : ℕ} {ω : F}
     (hω : IsPrimitiveRoot ω N) (hN : 2 * n - 1 ≤ N) (A B : F[X]) (hA : A.natDegree < n)

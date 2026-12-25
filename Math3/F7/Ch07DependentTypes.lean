@@ -559,11 +559,11 @@ theorem typedDept_type {Γ : List (TmDept S)} {t C : TmDept S} (h : TypedDept P 
 3. types are typed: if `Γ ⊢ t : C`, then `C` is a sort or `Γ ⊢ C : s` for a sort `s`;
 4. Π-injectivity.
 
-In Lean: substitution is stated in the simultaneous form (first conjunct), for a substitution
-`σ` from `Γ` to a well formed context `Δ`, and in the form of the book with `Δ` empty (second
-conjunct). Generation is stated for a Π-type only (third conjunct), and part 3 is the fourth
-conjunct. Generation for the other forms and Π-injectivity are not stated. -/
-@[book "lem:dept-pts-basic"]
+In Lean: substitution is stated in the simultaneous form (first conjunct), for a substitution `σ`
+from `Γ` to a well formed context `Δ`, and in the form of the book with `Δ` empty (second conjunct).
+Generation is stated for a Π-type only (third conjunct), and part 3 is the fourth conjunct.
+
+Partial: Generation for the other forms of a term and Π-injectivity are left out. -/
 theorem ptsBasicDept (P : PtsDept S) :
     (∀ {Γ Δ : List (TmDept S)} {t C : TmDept S} {σ : ℕ → TmDept S},
       TypedDept P Γ t C → WfDept P Δ →
@@ -588,9 +588,11 @@ def arrDept (A B : TmDept S) : TmDept S := .pi A (shiftDept B)
 the rules →I and →E are their instances.
 
 In Lean: in every pure type system, ΠE for `arrDept A B` gives `f a : B` (→E), ΠI gives
-`λx:A.b : A → B` from `Γ, x : A ⊢ b : B` (→I), and ΠF gives `A → B` a sort from `Γ ⊢ B : s₂`
-by weakening. That the premise of ΠF holds only if `Γ ⊢ B : s₂`, which needs strengthening, is
-not stated. -/
+`λx:A.b : A → B` from `Γ, x : A ⊢ b : B` (→I), and ΠF gives `A → B` a sort from `Γ ⊢ B : s₂` by
+weakening.
+
+Partial: That the premise of ΠF holds only if `Γ ⊢ B : s₂`, which needs strengthening, is left
+out. -/
 @[book "prop:dept-arrow"]
 theorem arrowDept (P : PtsDept S) {Γ : List (TmDept S)} {A B : TmDept S} :
     (∀ {f a : TmDept S}, TypedDept P Γ f (arrDept A B) → TypedDept P Γ a A →
@@ -709,12 +711,12 @@ theorem cubeDept_op (b₁ b₂ : Bool) :
    `(□, *)`, the term `λx:A. A` exactly in those with `(*, □)`, and the term `λB:*. B → B`
    exactly in those with `(□, □)`.
 
-In Lean: part 1 is the first conjunct, with the inclusion of rule sets read on the three
-flags. Of part 2 the theorem states the half that gives the three terms the types
-`ΠB:*. B → B`, `A → *` and `* → *` in each system with the rule; that they have no type in the
-other systems, and so that the eight systems type eight different sets of terms, is not
-stated. -/
-@[book "thm:dept-cube"]
+In Lean: part 1 is the first conjunct, with the inclusion of rule sets read on the three flags. Of
+part 2 the theorem states the half that gives the three terms the types `ΠB:*. B → B`, `A → *` and
+`* → *` in each system with the rule.
+
+Partial: That the three terms have no type in the other systems, and so that the eight systems type
+eight different sets of terms, is left out. -/
 theorem lambdaCubeDept :
     (∀ {b₁ b₂ b₃ b₁' b₂' b₃' : Bool}, (b₁ = true → b₁' = true) → (b₂ = true → b₂' = true) →
       (b₃ = true → b₃' = true) → ∀ {Γ : List (TmDept SortDept)} {t C : TmDept SortDept},
@@ -799,11 +801,11 @@ theorem elabDept_sound {m : Bool} {Γ : List (TmDept S)} {e : BtmDept S} {e' A :
 2. Completeness: a term `t` in normal form with `Γ ⊢ t : A` checks against each `A' ≡ A` once
    the domains of its λ are removed.
 
-In Lean: part 1 for any pure type system and a well formed context, for the terms without
-Σ-types, pairs and projections, with `≡` the β-equality. The premises `e ⇒ Πx:A.B` and
-`A ⇒ s` ask for a Π-type and a sort literally, in place of a type that normalizes to one.
-Part 2 is not stated. -/
-@[book "thm:dept-bidirectional"]
+In Lean: part 1 for any pure type system and a well formed context, for the terms without Σ-types,
+pairs and projections, with `≡` the β-equality. The premises `e ⇒ Πx:A.B` and `A ⇒ s` ask for a
+Π-type and a sort literally, in place of a type that normalizes to one.
+
+Partial: Part 2, that the algorithm finds a type for each typable term, is left out. -/
 theorem bidirectionalDept (P : PtsDept S) {Γ : List (TmDept S)} (hΓ : WfDept P Γ) :
     (∀ {e : BtmDept S} {e' A : TmDept S}, ElabDept P true Γ e e' A → TypedDept P Γ e' A) ∧
     (∀ {c : BtmDept S} {c' A : TmDept S} {s : S}, ElabDept P false Γ c c' A →

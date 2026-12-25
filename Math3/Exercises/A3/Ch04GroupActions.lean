@@ -21,8 +21,10 @@ open scoped Pointwise
 /-- **Exercise (groups of order p cubed).** Let `G` be a group of order `p³`, with `p` prime, that
 is not abelian. Show that `|Z(G)| = p`.
 
-In Lean: the statement is part 1. The quotient `G/Z(G)` of part 2 and the examples of part 3 are
-not stated. -/
+In Lean: the statement is part 1.
+
+Partial: Task 1 is stated and proved. Tasks 2 and 3, on `G/Z(G)` and on the examples, are not proved
+in Lean. -/
 @[book "exr:act-order-p-cubed"]
 def ActOrderPCubed : Prop :=
   ∀ (p : ℕ) (G : Type) [Group G], p.Prime → Nat.card G = p ^ 3 → ¬IsAbelian G →
@@ -48,8 +50,10 @@ theorem actSmallestPrimeProof : ActSmallestPrimeProof := by
 /-- **Exercise (stabilizers and fixed points of conjugates).** Let `G` act on `X`. Show that
 `G_{g • x} = g G_x g⁻¹`, and that `X^{hgh⁻¹} = h • X^g`.
 
-In Lean: the statement is parts 1 and 2; part 3, on the kernel of a transitive action, is not
-stated. -/
+In Lean: the statement is parts 1 and 2.
+
+Partial: Tasks 1 and 2 are stated and proved. Task 3, on the kernel of a transitive action, is not
+proved in Lean. -/
 @[book "exr:act-stabilizer-conjugate"]
 def ActStabilizerConjugate : Prop :=
   ∀ (G X : Type) [Group G] [MulAction G X] (x : X) (g h : G),
@@ -63,8 +67,10 @@ theorem actStabilizerConjugate : ActStabilizerConjugate := by
 /-- **Exercise (the probability that two elements commute).** Let `k` be the number of conjugacy
 classes of a finite group `G`. Show that the number of pairs `(x, y)` with `xy = yx` is `k |G|`.
 
-In Lean: the statement is part 1, for every group, with `Nat.card` equal to 0 for an infinite
-set. The bound `5/8` of part 3 and the examples are not stated. -/
+In Lean: the statement is part 1, for every group, with `Nat.card` equal to 0 for an infinite set.
+
+Partial: Task 1 is stated and proved. Tasks 2 to 4, with the bound `5/8` and the examples, are not
+proved in Lean. -/
 @[book "exr:act-commuting-probability"]
 def ActCommutingProbability : Prop :=
   ∀ (G : Type) [Group G],

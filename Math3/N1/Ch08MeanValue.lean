@@ -529,7 +529,8 @@ theorem mvt_jensen_finite {f : ℝ → ℝ} {I : Set ℝ} (hI : I.OrdConnected) 
 `c` is an inflection point of `f` when there is a `δ > 0` such that `f` is convex on
 `(c - δ, c]` and concave on `[c, c + δ)`, or concave on the first and convex on the second.
 
-In Lean: the differentiability of `f` is left out of the definition. -/
+In Lean: the definition has a meaning for each function `f`, and the book uses it for a
+differentiable `f`. -/
 @[book "def:mvt-inflection-point"]
 def MvtInflection (f : ℝ → ℝ) (c : ℝ) : Prop :=
   ∃ δ > 0, (MvtConvex f (Ioc (c - δ) c) ∧ MvtConcave f (Ico c (c + δ))) ∨

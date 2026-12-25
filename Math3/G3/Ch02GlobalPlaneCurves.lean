@@ -98,8 +98,9 @@ def GpcAngleFunction {X : Type*} [TopologicalSpace X] (φ : X → ℝ × ℝ) (K
 `φ : K → S^1` be continuous, let `p₀ ∈ K` and let `θ₀` be an angle with `φ(p₀) = e(θ₀)`. Then
 `φ` has exactly one angle function `θ` with `θ(p₀) = θ₀`.
 
-In Lean: the uniqueness, for a preconnected set `K` of any topological space. -/
-@[book "thm:gpc-lifting"]
+In Lean: the uniqueness of the angle function, for a preconnected set `K` of any topological space.
+
+Partial: The existence of the angle function is left out. -/
 theorem gpc_lifting {X : Type*} [TopologicalSpace X] {φ : X → ℝ × ℝ} {K : Set X}
     (hK : IsPreconnected K) {θ₁ θ₂ : X → ℝ} (h₁ : GpcAngleFunction φ K θ₁)
     (h₂ : GpcAngleFunction φ K θ₂) {p₀ : X} (hp₀ : p₀ ∈ K) (h0 : θ₁ p₀ = θ₂ p₀) :
@@ -157,9 +158,11 @@ noncomputable def gpcRebuild (κ : ℝ → ℝ) (s₀ : ℝ) (p₀ : ℝ × ℝ)
 curvature `κ`, `β(s₀) = p₀` and `T(s₀) = e(θ₀)`. Every unit speed curve on `I` with signed
 curvature `κ` is the image of `β` under one proper rigid motion.
 
-In Lean: the existence part, for `I = ℝ`. The curve has the tangent `e(θ)`, unit speed, signed
-curvature `κ` and the initial values `p₀` and `e(θ₀)`. -/
-@[book "thm:gpc-plane-fundamental"]
+In Lean: the existence, for `I = ℝ`. The curve has the tangent `e(θ)`, unit speed, signed curvature
+`κ` and the initial values `p₀` and `e(θ₀)`.
+
+Partial: That every other such curve is the image of `β` under one proper rigid motion is left
+out. -/
 theorem gpc_plane_fundamental {κ : ℝ → ℝ} (hκ : Continuous κ) (s₀ : ℝ) (p₀ : ℝ × ℝ) (θ₀ : ℝ) :
     deriv (gpcRebuild κ s₀ p₀ θ₀) = (fun s => gpcE (gpcRebuildAngle κ s₀ θ₀ s)) ∧
     (∀ s, gpcLen (deriv (gpcRebuild κ s₀ p₀ θ₀) s) = 1) ∧
@@ -234,7 +237,9 @@ noncomputable def gpcPolygonArea (n : ℕ) : ℝ := n / 2 * sin (2 * π / n)
 ratio increases with `n` and tends to `1`.
 
 In Lean: the formula for `Q_n`, from the length `2n sin(π/n)` and the area `(n/2) sin(2π/n)` of
-the regular `n`-gon inscribed in the unit circle. -/
+the regular `n`-gon inscribed in the unit circle.
+
+Partial: That the ratio increases with `n` and tends to `1` is left out. -/
 @[book "prop:gpc-polygons"]
 theorem gpc_polygons {n : ℕ} (hn : 3 ≤ n) :
     gpcIsoRatio (gpcPolygonLength n) (gpcPolygonArea n) = π / (n * tan (π / n)) := by

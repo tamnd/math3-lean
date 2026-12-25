@@ -111,8 +111,7 @@ theorem fser_symmetries (f : 𝕋 → ℂ) (a : ℝ) (k n : ℤ) :
 /-- If `f` has a derivative `f'` at every point of `[-π, π]`, with `f'` integrable and
 `f(-π) = f(π)`, then `f'` has the coefficients `in f̂(n)`.
 
-The case of a function that is only piecewise `C¹` is not stated. -/
-@[book "prop:fser-derivative"]
+Partial: The case of a function that is only piecewise `C¹` is left out. -/
 theorem fser_derivative {f f' : ℝ → ℂ} (hf : ∀ x ∈ uIcc (-π) π, HasDerivAt f (f' x) x)
     (hf' : IntervalIntegrable f' volume (-π) π) (hper : f (-π) = f π) (n : ℤ) :
     fserFourierCoefficient f' n = n * I * fserFourierCoefficient f n := by
@@ -177,8 +176,8 @@ theorem fser_riemann_lebesgue (f : 𝕋 → ℂ) : Tendsto (fourierCoeff f) cofi
 /-- If the coefficients of a continuous function `f` on the circle are summable, then the partial
 sums `S_N f` converge to `f` uniformly, that is in the sup norm of `C(𝕋, ℂ)`.
 
-The case of an integrable `f`, with the limit equal to `f` almost everywhere, is not stated. -/
-@[book "thm:fser-absolute-convergence"]
+Partial: The case of an integrable `f`, with the limit equal to `f` almost everywhere, is left
+out. -/
 theorem fser_absolute_convergence (f : C(𝕋, ℂ)) (h : Summable (fourierCoeff f)) :
     Tendsto (fserPartialSum f) atTop (𝓝 f) :=
   (hasSum_fourier_series_of_summable h).comp Finset.tendsto_Icc_neg

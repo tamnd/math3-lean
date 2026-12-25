@@ -29,9 +29,10 @@ def SolvAbelianClass : Prop :=
 theorem solvAbelianClass : SolvAbelianClass := by
   sorry
 
-/-- **Exercise (maximal subgroups are normal), parts 1 and 2.** Let `G` be a finite nilpotent
-group, and let `M` be a maximal subgroup of `G`. Show that `M` is normal in `G`, and that `G/M`
-has prime order. -/
+/-- **Exercise (maximal subgroups are normal).** Let `G` be a finite nilpotent group, and let `M` be
+a maximal subgroup of `G`. Show that `M` is normal in `G`, and that `G/M` has prime order.
+
+Partial: These are tasks 1 and 2. Task 3, the example in `S_3`, is not proved in Lean. -/
 @[book "exr:solv-maximal-normal"]
 def SolvMaximalNormal : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [Group.IsNilpotent G] (M : Subgroup G), IsCoatom M →
@@ -41,8 +42,11 @@ def SolvMaximalNormal : Prop :=
 theorem solvMaximalNormal : SolvMaximalNormal := by
   sorry
 
-/-- **Exercise (subgroups of every order), first part.** Let `G` be a finite nilpotent group, and
-let `d` divide `|G|`. Show that `G` has a subgroup of order `d`. -/
+/-- **Exercise (subgroups of every order).** Let `G` be a finite nilpotent group, and let `d` divide
+`|G|`. Show that `G` has a subgroup of order `d`.
+
+Partial: This is the first task. The example `A_4`, which has no subgroup of order 6, is not proved
+in Lean. -/
 @[book "exr:solv-every-order"]
 def SolvEveryOrder : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [Group.IsNilpotent G] (d : ℕ), d ∣ Nat.card G →

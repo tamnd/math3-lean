@@ -85,9 +85,10 @@ def basinBook (W : Set E) (J : E → Set ℝ) (φ : ℝ → E → E) (p : E) : S
 
 In Lean: the key identity in the linear case `f(x) = A x` with `p = 0`. The derivative of
 `V(y) = y · P y` along `y' = A y` is `V̇(y) = (A y) · (P y) + y · (P A y)`, and it equals `-|y|²`.
-The condition on the eigenvalues is not needed for this identity, and the nonlinear case is not
-stated. -/
-@[book "cor:lyap-linearization"]
+The condition on the eigenvalues is not needed for this identity.
+
+Partial: The nonlinear case is left out, that is, that `V` is a strict Lyapunov function for `f`
+near `p` and that `p` is asymptotically stable. -/
 theorem lyap_linear_identity_book {n : ℕ} (A P : Matrix (Fin n) (Fin n) ℝ)
     (hP : Aᵀ * P + P * A = -1) (y : Fin n → ℝ) :
     (A *ᵥ y) ⬝ᵥ (P *ᵥ y) + y ⬝ᵥ (P *ᵥ (A *ᵥ y)) = -(y ⬝ᵥ y) := by
@@ -116,8 +117,10 @@ noncomputable def gradientFieldBook (V : F → ℝ) (x : F) : F :=
 strictly decreasing.
 
 In Lean: a part of the first statement, for a differentiable `V`. Along each solution, the
-derivative of `V(x(t))` is `-‖∇V(x(t))‖²`. The strict decrease is not stated. -/
-@[book "prop:lyap-gradient"]
+derivative of `V(x(t))` is `-‖∇V(x(t))‖²`.
+
+Partial: The strict decrease of `V` along a solution that is not an equilibrium is left out. Part 2
+on strict local minima and part 3 on limit points are left out too. -/
 theorem gradient_deriv_book (V : F → ℝ) (hV : ∀ z, DifferentiableAt ℝ V z) (x : ℝ → F)
     (hx : ∀ t, HasDerivAt x (gradientFieldBook V (x t)) t) (t : ℝ) :
     HasDerivAt (fun s => V (x s)) (-‖gradient V (x t)‖ ^ 2) t := by
@@ -127,7 +130,6 @@ theorem gradient_deriv_book (V : F → ℝ) (hV : ∀ z, DifferentiableAt ℝ V 
     real_inner_self_eq_norm_sq]
 
 /-- Along each solution of `x' = -∇V(x)`, the function `V` does not increase. -/
-@[book "prop:lyap-gradient"]
 theorem gradient_antitone_book (V : F → ℝ) (hV : ∀ z, DifferentiableAt ℝ V z) (x : ℝ → F)
     (hx : ∀ t, HasDerivAt x (gradientFieldBook V (x t)) t) :
     Antitone (fun s => V (x s)) :=
@@ -142,8 +144,9 @@ end Gradient
 is `u' = ∂H/∂v` and `v' = -∂H/∂u`, is the Hamiltonian system of `H`.
 
 In Lean: the case `m = 1` on `ℝ × ℝ`, with `x = (u, v)`. The partial derivatives are the values of
-`fderiv ℝ H x` on `(1, 0)` and `(0, 1)`. The conditions on `H` are not part of the definition. -/
-@[book "def:lyap-hamiltonian"]
+`fderiv ℝ H x` on `(1, 0)` and `(0, 1)`. The conditions on `H` are not part of the definition.
+
+Partial: The case of a general `m`, on `ℝ^(2m)`, is left out. -/
 noncomputable def hamiltonianFieldBook (H : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (fderiv ℝ H x (0, 1), -fderiv ℝ H x (1, 0))
 
@@ -151,8 +154,10 @@ noncomputable def hamiltonianFieldBook (H : ℝ × ℝ → ℝ) (x : ℝ × ℝ)
 every solution.
 
 In Lean: the first statement, for `m = 1` and a differentiable `H`. Along each solution the
-derivative of `H(x(t))` is `0`. The second statement is not stated. -/
-@[book "prop:lyap-hamiltonian"]
+derivative of `H(x(t))` is `0`.
+
+Partial: Part 2, that a strict local minimum or maximum of `H` is a stable equilibrium that is not
+asymptotically stable, is left out. The case of a general `m` is left out too. -/
 theorem hamiltonian_deriv_book (H : ℝ × ℝ → ℝ) (hH : ∀ z, DifferentiableAt ℝ H z)
     (x : ℝ → ℝ × ℝ) (hx : ∀ t, HasDerivAt x (hamiltonianFieldBook H (x t)) t) (t : ℝ) :
     HasDerivAt (fun s => H (x s)) 0 t := by
@@ -164,7 +169,6 @@ theorem hamiltonian_deriv_book (H : ℝ × ℝ → ℝ) (hH : ∀ z, Differentia
   ring
 
 /-- So `H(x(t)) = H(x(0))` along each solution defined on `ℝ`. -/
-@[book "prop:lyap-hamiltonian"]
 theorem hamiltonian_const_book (H : ℝ × ℝ → ℝ) (hH : ∀ z, DifferentiableAt ℝ H z)
     (x : ℝ → ℝ × ℝ) (hx : ∀ t, HasDerivAt x (hamiltonianFieldBook H (x t)) t) (t : ℝ) :
     H (x t) = H (x 0) :=

@@ -67,13 +67,15 @@ functions on `U`: the maps whose extension by `0` to `ℂ` is holomorphic on `U`
 def holomorphicCMapsBook (U : Set ℂ) : Set C(U, ℂ) :=
   {f | DifferentiableOn ℂ (Function.extend Subtype.val f 0) U}
 
-/-- **Theorem (completeness), in part.** The space `C(U)` of the continuous functions on the open
+/-- **Theorem (completeness).** The space `C(U)` of the continuous functions on the open
 set `U` is complete, and the set `H(U)` of the holomorphic functions on `U` is a closed subset.
 So `H(U)` is complete as well.
 
-In Lean: `C(U)` is Mathlib's `C(U, ℂ)` with its uniformity of compact convergence, not with the
-metric `ρ` of `prop:rmt-metric`, which is not stated here. Both have the locally uniformly
-convergent sequences as their convergent sequences. `H(U)` is `holomorphicCMapsBook U`. -/
+In Lean: `C(U)` is Mathlib's `C(U, ℂ)` with its uniformity of compact convergence. `H(U)` is
+`holomorphicCMapsBook U`.
+
+Partial: The metric `ρ` on `C(U)` is left out. The completeness is stated for the uniform structure
+of compact convergence, which has the same convergent sequences. -/
 @[book "thm:rmt-complete"]
 theorem continuousMap_complete_holomorphic_closed {U : Set ℂ} (hU : IsOpen U) :
     CompleteSpace C(U, ℂ) ∧ IsClosed (holomorphicCMapsBook U) ∧
@@ -147,13 +149,13 @@ theorem locally_bounded_equicontinuous {U K : Set ℂ} (hU : IsOpen U) (hKU : K 
 
 end CompleteEquicontinuous
 
-/-- **Theorem (Montel's theorem), second part.** A locally uniform limit on an open set `U` of
+/-- **Theorem (Montel's theorem).** A locally uniform limit on an open set `U` of
 holomorphic functions on `U` is holomorphic on `U`. So the limits of the convergent sequences of
 a family of holomorphic functions are holomorphic.
 
-In Lean: Mathlib's `TendstoLocallyUniformlyOn.differentiableOn`. That a locally bounded family is
-normal is not stated here. -/
-@[book "thm:rmt-montel"]
+In Lean: Mathlib's `TendstoLocallyUniformlyOn.differentiableOn`.
+
+Partial: The main claim, that a locally bounded family is normal, is left out. -/
 theorem montel_limit {F : Set (ℂ → ℂ)} {U : Set ℂ} (hU : IsOpen U)
     (hF : ∀ f ∈ F, DifferentiableOn ℂ f U) {u : ℕ → ℂ → ℂ} (hu : ∀ n, u n ∈ F) {g : ℂ → ℂ}
     (hg : TendstoLocallyUniformlyOn u g atTop U) : DifferentiableOn ℂ g U :=
@@ -381,10 +383,9 @@ end RiemannMap
 noncomputable def koebeBook (z : ℂ) : ℂ :=
   z / (1 - z) ^ 2
 
-/-- **Proposition (the image of the Koebe function), in part.** `k(0) = 0` and `k'(0) = 1`.
+/-- **Proposition (the image of the Koebe function).** `k(0) = 0` and `k'(0) = 1`.
 
-That `k` is univalent on the disc with the image `ℂ \ (-∞, -1/4]` is not stated here. -/
-@[book "prop:rmt-koebe-image"]
+Partial: That `k` is univalent on the disc and has the image `ℂ \ (-∞, -1/4]` is left out. -/
 theorem koebe_zero : koebeBook 0 = 0 ∧ HasDerivAt koebeBook 1 0 := by
   refine ⟨by rw [koebeBook, zero_div], ?_⟩
   have h1 : HasDerivAt (fun z : ℂ => (1 - z) ^ 2) (-2) 0 := by

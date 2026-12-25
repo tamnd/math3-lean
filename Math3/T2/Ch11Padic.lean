@@ -134,9 +134,9 @@ $\lvert x \rvert = \lvert x \rvert_\infty^s$ for all $x \in \mathbb{Q}$; (2) the
 prime $p$ and one $s > 0$ with $\lvert x \rvert = \lvert x \rvert_p^s$ for all
 $x \in \mathbb{Q}$. So the places of $\mathbb{Q}$ are $\infty$ and the primes.
 
-In Lean: the first part is the disjunction, with `∃!` for the prime `p`, and the second part
-says that the two cases do not both hold. Here `|x|_p` is `padicNorm p x`. The last sentence is
-read off the disjunction and is not stated with `PlaceBook`. -/
+In Lean: the first part is the disjunction, with `∃!` for the prime `p`, and the second part says
+that the two cases do not both hold. Here `|x|_p` is `padicNorm p x`. The last sentence of the book
+is read off the disjunction. -/
 @[book "thm:padl-ostrowski"]
 theorem ostrowski_book (f : AbsoluteValue ℚ ℝ) (hf : f.IsNontrivial) :
     ((∃ s : ℝ, 0 < s ∧ s ≤ 1 ∧ ∀ x : ℚ, f x = |(x : ℝ)| ^ s) ∨

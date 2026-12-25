@@ -381,9 +381,10 @@ theorem match_switch [Finite V] {G : SimpleGraph V} {M : Set (Sym2 V)} {P : List
 /-- A matching `M` in a graph `G` is a maximum matching if and only if `G` has no augmenting
 path for `M`.
 
-In Lean: only the direction from a maximum matching to no augmenting path, from
-`match_switch`. The converse direction is not proved here. -/
-@[book "thm:berge"]
+In Lean: only the direction from a maximum matching to no augmenting path, from `match_switch`.
+
+Partial: The converse direction, that a matching with no augmenting path is a maximum matching, is
+left out. -/
 theorem match_berge [Finite V] {G : SimpleGraph V} {M : Set (Sym2 V)} (hM : MatchIsMatching G M)
     (hmax : ∀ M', MatchIsMatching G M' → M'.ncard ≤ M.ncard) (P : List V) :
     ¬MatchIsAugmentingPath G M P := by

@@ -48,8 +48,9 @@ function field `K`: `ord_p f = n` when `f = u tⁿ` with a unit `u` of `R` and a
 an irreducible element of `R`.
 
 In Lean: `R` is any discrete valuation ring with field of fractions `K`, and the order is the
-relation `CdivOrder R K f n`. The convention `ord_p 0 = ∞` and the words zero and pole are not
-stated. -/
+relation `CdivOrder R K f n`.
+
+Partial: The convention `ord_p 0 = ∞` and the words zero and pole are left out. -/
 @[book "def:cdiv-order"]
 def CdivOrder (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] (K : Type*)
     [Field K] [Algebra R K] [IsFractionRing R K] (f : K) (m : ℤ) : Prop :=
@@ -96,7 +97,9 @@ def cdivPrincipal : AddSubgroup (CdivDivisor P) where
 and `E` are linearly equivalent if `D - E ∈ cdivPrincipal ord`, that is if they have the same
 class.
 
-In Lean: the subgroup `Cl⁰(C)` of the classes of degree `0` is not stated. -/
+In Lean: the quotient of the group of all divisors by the subgroup `cdivPrincipal ord`.
+
+Partial: The subgroup `Cl⁰(C)` of the classes of degree `0` is left out. -/
 @[book "def:cdiv-class-group"]
 abbrev cdivClassGroup : Type _ := CdivDivisor P ⧸ cdivPrincipal ord
 
@@ -130,8 +133,9 @@ noncomputable def cdivL (hk : ∀ p (c : k), 0 ≤ ord p (algebraMap k K c)) (D 
 
 /-- One more point: `L(D) ⊆ L(D + p)`.
 
-In Lean: only this inclusion; the bounds `l(D) ≤ l(D + p) ≤ l(D) + 1` are not stated. -/
-@[book "lem:cdiv-one-step"]
+In Lean: the inclusion `L(D) ⊆ L(D + p)`.
+
+Partial: The bounds `l(D) ≤ l(D + p) ≤ l(D) + 1` are left out. -/
 theorem cdiv_one_step (hk : ∀ p (c : k), 0 ≤ ord p (algebraMap k K c)) (D : CdivDivisor P)
     (p : P) : cdivSpace ord hk D ≤ cdivSpace ord hk (D + Finsupp.single p 1) := by
   classical
@@ -193,8 +197,10 @@ def cdivD (f : K) : CdivDifferential k K where
 /-- The residue `Res_p ω = a₋₁` of `ω = h dt`: the coefficient of `t⁻¹` in the Laurent series
 `h = ∑ aₙtⁿ`.
 
-In Lean: the residue of the Laurent series `h ∈ k((t))`; the Laurent series of `h` at `p` in a
-uniformizer `t` and the hypothesis `char k = 0` are not stated. -/
+In Lean: the residue is the coefficient of `t⁻¹` of a given Laurent series `h ∈ k((t))`.
+
+Partial: The expansion of a rational function `h` at `p` as a Laurent series in a uniformizer `t` is
+left out. -/
 @[book "def:cdiv-residue"]
 def cdivResidue (h : LaurentSeries k) : k :=
   h.coeff (-1)

@@ -182,7 +182,10 @@ convergent. Then `∑ u_k` converges uniformly on `X` to a bounded function `f`,
 `‖f - ∑_{k ≤ n} u_k‖_∞ ≤ ∑_{k > n} M_k` for each `n`. If `X` is a metric space and each `u_k` is
 continuous, then `f` is continuous.
 
-In Lean: the uniform convergence and the continuity; the bound on the tail is left out. -/
+In Lean: the uniform convergence and the continuity.
+
+Partial: The bound `∑_{k > n} M_k` for the norm of the tail, and that the sum `f` is bounded, are
+left out. -/
 @[book "prop:nsp-m-test"]
 theorem m_test {α : Type*} (u : ℕ → α → ℝ) (M : ℕ → ℝ) (hM : Summable M)
     (hu : ∀ k x, ‖u k x‖ ≤ M k) :

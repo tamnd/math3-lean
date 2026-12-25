@@ -467,10 +467,10 @@ theorem finiteModelTstr (X : Type u) [Fintype X] (b : ℕ) {m n : ℕ} (hmn : m 
 exactly, Lean with `n + 2` universes proves `Con(ZFC_n)`.
 
 In Lean: stated by the facts of Mathlib on which the proof rests: the cardinal
-`Cardinal.univ.{u, u + 1}` of the universe `Type u` is inaccessible, and it is the cardinal of
-the type `Cardinal.{u}`. The model `ZFSet.{u}` of ZFC lives in `Type (u + 1)`. The statement
-`Con(ZFC)` itself is not stated. -/
-@[book "prop:tstr-lean-zfc"]
+`Cardinal.univ.{u, u + 1}` of the universe `Type u` is inaccessible, and it is the cardinal of the
+type `Cardinal.{u}`. The model `ZFSet.{u}` of ZFC lives in `Type (u + 1)`.
+
+Partial: The statement `Con(ZFC)` itself, that ZFC is consistent, is left out. -/
 theorem leanZfcTstr : Cardinal.IsInaccessible Cardinal.univ.{u, u + 1} ∧
     Cardinal.mk Cardinal.{u} = Cardinal.univ.{u, u + 1} :=
   ⟨Cardinal.IsInaccessible.univ, Cardinal.mk_cardinal⟩

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Topology.Connected.LocallyConnected
+import Mathlib.Topology.Connected.LocallyPathConnected
 import Mathlib.Topology.Connected.PathConnected
 import Math3.Core
 
@@ -16,11 +17,9 @@ connected set of the book is a set with `IsPreconnected s`; `ConnectedSpace` and
 Mathlib also ask for a point. A path is `Path x y` of Mathlib, a continuous map from the unit
 interval.
 
-These statements are not stated here: the box topology `prop:tcon-box`, the third part of
-`prop:tcon-components-partition` (finitely many components are open), the partition into
-quasi-components and the example of `prop:tcon-quasi`, the comb space `prop:tcon-comb`, the second
-part of `thm:tcon-open-path-connected` (path components of open sets), and `ℝ` against `ℝ^n`
-`prop:tcon-r-r2`.
+These statements are not stated here: the box topology `prop:tcon-box`, the partition into
+quasi-components and the example of `prop:tcon-quasi`, the comb space `prop:tcon-comb`, and `ℝ`
+against `ℝ^n` `prop:tcon-r-r2`.
 -/
 
 namespace Math3.G1
@@ -64,13 +63,23 @@ theorem isConnectedSpaceBook_iff : IsConnectedSpaceBook X ↔ PreconnectedSpace 
 /-- For a topological space `X`, the following are equivalent:
 
 1. the space `X` is connected;
-2. the only subsets of `X` that are both open and closed are `∅` and `X`.
+2. the only subsets of `X` that are both open and closed are `∅` and `X`;
+3. each continuous map from `X` to the discrete space `{0, 1}` is constant.
 
-In Lean: the third form, with maps to the discrete space `{0, 1}`, is not stated here. -/
+In Lean: the first form is equivalent to the second and to the third. The discrete space `{0, 1}`
+is `Bool`. -/
 @[book "prop:tcon-clopen"]
 theorem connected_iff_clopen :
-    PreconnectedSpace X ↔ ∀ s : Set X, IsClopen s → s = ∅ ∨ s = univ :=
-  preconnectedSpace_iff_clopen
+    (PreconnectedSpace X ↔ ∀ s : Set X, IsClopen s → s = ∅ ∨ s = univ) ∧
+      (PreconnectedSpace X ↔ ∀ f : X → Bool, Continuous f → ∀ x y, f x = f y) := by
+  refine ⟨preconnectedSpace_iff_clopen, fun _ f hf => hf.isConst_of_preconnectedSpace,
+    fun h => preconnectedSpace_iff_clopen.mpr fun s hs => ?_⟩
+  rcases s.eq_empty_or_nonempty with h0 | ⟨x, hx⟩
+  · exact Or.inl h0
+  · refine Or.inr (eq_univ_of_forall fun y => ?_)
+    have hxy := h s.boolIndicator ((continuous_boolIndicator_iff_isClopen s).mpr hs) x y
+    rw [(s.mem_iff_boolIndicator x).mp hx] at hxy
+    exact (s.mem_iff_boolIndicator y).mpr hxy.symm
 
 /-- Let `f : X → Y` be continuous and let `A ⊆ X` be connected. Then `f(A)` is connected. -/
 @[book "thm:tcon-image"]
@@ -118,19 +127,34 @@ theorem componentBook_eq (x : X) : componentBook x = connectedComponent x :=
 1. Each component `C(x)` is connected and closed, and it is the largest connected subset of `X`
 that contains `x`.
 2. Two components are equal or disjoint, so the components partition `X`.
-
-In Lean: the third part, on finitely many components, is not stated here. -/
+3. If `X` has finitely many components, then each of them is open. -/
 @[book "prop:tcon-components-partition"]
 theorem components_partition (x : X) :
     IsConnected (connectedComponent x) ∧ IsClosed (connectedComponent x) ∧
       (∀ A, IsPreconnected A → x ∈ A → A ⊆ connectedComponent x) ∧
-        ∀ y, connectedComponent x = connectedComponent y ∨
-          Disjoint (connectedComponent x) (connectedComponent y) := by
+        (∀ y, connectedComponent x = connectedComponent y ∨
+          Disjoint (connectedComponent x) (connectedComponent y)) ∧
+          ((range (connectedComponent : X → Set X)).Finite → IsOpen (connectedComponent x)) := by
   refine ⟨isConnected_connectedComponent, isClosed_connectedComponent,
-    fun A hA hx => hA.subset_connectedComponent hx, fun y => ?_⟩
-  by_cases h : connectedComponent x = connectedComponent y
-  · exact Or.inl h
-  · exact Or.inr (connectedComponent_disjoint h)
+    fun A hA hx => hA.subset_connectedComponent hx, fun y => ?_, fun hfin => ?_⟩
+  · by_cases h : connectedComponent x = connectedComponent y
+    · exact Or.inl h
+    · exact Or.inr (connectedComponent_disjoint h)
+  · have hcompl : (connectedComponent x)ᶜ =
+        ⋃ s ∈ range (connectedComponent : X → Set X) \ {connectedComponent x}, s := by
+      ext y
+      simp only [mem_compl_iff, mem_iUnion, mem_sdiff, mem_range, mem_singleton_iff, exists_prop]
+      constructor
+      · intro hy
+        refine ⟨connectedComponent y, ⟨⟨y, rfl⟩, fun h => hy ?_⟩, mem_connectedComponent⟩
+        rw [← h]
+        exact mem_connectedComponent
+      · rintro ⟨_, ⟨⟨z, rfl⟩, hz⟩, hy⟩ hyx
+        exact hz ((connectedComponent_eq hy).trans (connectedComponent_eq hyx).symm)
+    rw [← isClosed_compl_iff, hcompl]
+    refine hfin.sdiff.isClosed_biUnion ?_
+    rintro _ ⟨⟨z, rfl⟩, -⟩
+    exact isClosed_connectedComponent
 
 /-- Let `X` be a topological space and let `x ∈ X`. The quasi-component of `x` is the
 intersection `Q(x)` of all clopen subsets of `X` that contain `x`. -/
@@ -141,8 +165,9 @@ def quasiComponentBook (x : X) : Set X :=
 /-- Let `X` be a topological space. Each quasi-component is closed, and the component `C(x)` lies
 in the quasi-component `Q(x)`.
 
-In Lean: the partition into quasi-components and the example where the two differ are not stated
-here. -/
+In Lean: the statement is on the component and the quasi-component of a point `x`.
+
+Partial: The partition into quasi-components and the example where the two differ are left out. -/
 @[book "prop:tcon-quasi"]
 theorem quasi_component (x : X) :
     IsClosed (quasiComponentBook x) ∧ connectedComponent x ⊆ quasiComponentBook x :=
@@ -213,14 +238,41 @@ neighbourhood `N` of `x` there is a path-connected open set `V` with `x ∈ V �
 def IsLocallyPathConnectedBook (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ x : X, ∀ N ∈ 𝓝 x, ∃ V, IsOpen V ∧ IsPathConnected V ∧ x ∈ V ∧ V ⊆ N
 
-/-- The space `X` is locally connected exactly when, for each open set `U` of `X`, each component
-of `U` is open.
+/-- Locally path-connected in the book is `LocallyPathConnectedSpace X` of Mathlib. -/
+theorem isLocallyPathConnectedBook_iff :
+    IsLocallyPathConnectedBook X ↔ LocallyPathConnectedSpace X := by
+  constructor
+  · intro h
+    refine ⟨fun x => Filter.hasBasis_self.mpr fun N hN => ?_⟩
+    obtain ⟨V, hV, hc, hx, hVN⟩ := h x N hN
+    exact ⟨V, hV.mem_nhds hx, hc, hVN⟩
+  · intro h x N hN
+    obtain ⟨W, hWN, hW, hx⟩ := mem_nhds_iff.mp hN
+    exact ⟨pathComponentIn W x, hW.pathComponentIn x, isPathConnected_pathComponentIn hx,
+      mem_pathComponentIn_self hx, pathComponentIn_subset.trans hWN⟩
 
-In Lean: the component of `x` in `U` is `connectedComponentIn U x`. This is the first part of the
-theorem; the second part, on path components, is not stated here. -/
+/-- 1. The space `X` is locally connected exactly when, for each open set `U` of `X`, each
+component of `U` is open.
+2. Let `X` be locally path-connected and let `U` be open in `X`. Then the path components of `U`
+are open, and they are the components of `U`. In particular, each open connected subset of `X` is
+path-connected.
+
+In Lean: the component of `x` in `U` is `connectedComponentIn U x`, and the path component is
+`pathComponentIn U x`. -/
 @[book "thm:tcon-open-path-connected"]
 theorem locallyConnected_iff_components_open :
-    LocallyConnectedSpace X ↔ ∀ U : Set X, IsOpen U → ∀ x ∈ U, IsOpen (connectedComponentIn U x) :=
-  locallyConnectedSpace_iff_connectedComponentIn_open
+    (LocallyConnectedSpace X ↔
+      ∀ U : Set X, IsOpen U → ∀ x ∈ U, IsOpen (connectedComponentIn U x)) ∧
+    (LocallyPathConnectedSpace X → ∀ U : Set X, IsOpen U →
+      (∀ x ∈ U, IsOpen (pathComponentIn U x) ∧ pathComponentIn U x = connectedComponentIn U x) ∧
+        (IsConnected U → IsPathConnected U)) := by
+  refine ⟨locallyConnectedSpace_iff_connectedComponentIn_open, fun _ U hU =>
+    ⟨fun x hx => ⟨hU.pathComponentIn x, Subset.antisymm ?_ ?_⟩,
+      hU.isConnected_iff_isPathConnected.mp⟩⟩
+  · have hP := (isPathConnected_pathComponentIn hx).isConnected.isPreconnected
+    exact hP.subset_connectedComponentIn (mem_pathComponentIn_self hx) pathComponentIn_subset
+  · have hC : IsConnected (connectedComponentIn U x) := isConnected_connectedComponentIn_iff.mpr hx
+    exact (hU.connectedComponentIn.isConnected_iff_isPathConnected.mp hC).subset_pathComponentIn
+      (mem_connectedComponentIn hx) (connectedComponentIn_subset U x)
 
 end Math3.G1

@@ -175,7 +175,9 @@ inductive SubtermUlc : DbUlc → DbUlc → Prop
 `Γ, x : A ⊢ M : B`.
 4. Every subterm of a typable term is typable.
 
-In Lean: in the style of Curry; the remark on the style of Church in part 3 is not stated. -/
+In Lean: in the style of Curry.
+
+Partial: The remark on the style of Church in part 3 is left out. -/
 @[book "prop:stlc-generation"]
 theorem generationStlc :
     (∀ (Γ : ContextStlc) (i : ℕ) (A : TyStlc), HasTypeStlc Γ (.idx i) A → Γ[i]? = some A) ∧
@@ -528,7 +530,9 @@ theorem strongNormalizationStlc :
 
 /-- **Theorem (weak normalization).** Every term of the simply typed λ-calculus has a normal form.
 
-In Lean: from strong normalization; the strategy that reaches the normal form is not stated. -/
+In Lean: from strong normalization.
+
+Partial: The strategy that reaches the normal form is left out. -/
 @[book "thm:stlc-weak-normalization"]
 theorem weakNormalizationStlc {Γ : ContextStlc} {M : DbUlc} {A : TyStlc}
     (h : HasTypeStlc Γ M A) : WNUlc M := by

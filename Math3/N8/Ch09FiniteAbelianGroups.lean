@@ -93,8 +93,8 @@ abbrev FagrDualGroup (G : Type*) [AddCommGroup G] : Type _ :=
 
 /-- `|Ĝ| = |G|`, and for each `x ≠ 0` there is a character with `χ(x) ≠ 1`.
 
-The restriction of the characters to a subgroup `H`, with `|G|/|H|` extensions of each character
-of `H`, is not stated. -/
+Partial: That each character of a subgroup `H` is the restriction of exactly `|G|/|H|` characters of
+`G` is left out. -/
 @[book "thm:fagr-dual-size"]
 theorem fagr_dual_size :
     Fintype.card (FagrDualGroup G) = Fintype.card G ∧
@@ -152,9 +152,10 @@ theorem fagr_plancherel (f g : G → ℂ) :
 noncomputable def fagrConv (f g : G → ℂ) (x : G) : ℂ :=
   (Fintype.card G : ℂ)⁻¹ * ∑ y, f (x - y) * g y
 
-/-- The transform of the translate `f(x - a)` is `conj(χ(a)) f̂(χ)`, and the transform of `f * g`
-is `f̂ ĝ`. The commutativity `f * g = g * f` and the transform of the product `fg` are not
-stated. -/
+/-- The transform of the translate `f(x - a)` is `conj(χ(a)) f̂(χ)`, and the transform of `f * g` is
+`f̂ ĝ`.
+
+Partial: The commutativity `f * g = g * f` and the transform of the product `fg` are left out. -/
 @[book "prop:fagr-convolution"]
 theorem fagr_convolution (f g : G → ℂ) (a : G) (χ : AddChar G ℂ) :
     fagrFourier (fun x => f (x - a)) χ = conj (χ a) * fagrFourier f χ ∧
@@ -205,7 +206,8 @@ homomorphism to `ℂˣ`; its values have absolute value `1`, since `(ℤ/qℤ)ˣ
 noncomputable def fagrDirichletCharacter {q : ℕ} (χ : (ZMod q)ˣ →* ℂˣ) (n : ℤ) : ℂ :=
   if h : IsUnit (n : ZMod q) then (χ h.unit : ℂ) else 0
 
-/-- A residue class as a sum of characters: for `a` prime to `q`,
+/-- The indicator function of a residue class as a linear combination of characters: for `a` prime
+to `q`,
 `(1/φ(q)) ∑_χ conj(χ(a)) χ(n)` is `1` if `n ≡ a (mod q)` and `0` otherwise. The sum runs over
 Mathlib's `DirichletCharacter ℂ q`, and `conj(χ(a))` is written `χ(a⁻¹)`, its value for a
 unit `a`. -/

@@ -146,11 +146,12 @@ theorem grdSchedule_max (L : List (α × α)) (hs : L.Pairwise (fun a b => a.2 �
 intervals, with `f_{j_1} ≤ ... ≤ f_{j_m}`. Then `f_{i_r} ≤ f_{j_r}` for `r = 1, ..., min(k, m)`,
 and `m ≤ k`. So `A` is a largest compatible set.
 
-In Lean: the requests are a list `L` sorted by finish time, each with `s < f`, and the
-output is `grdSchedule ⊥ L`. It is a sublist of `L`, it is pairwise compatible, and each
-pairwise compatible sublist of `L` has at most as many requests. The inequalities
-`f_{i_r} ≤ f_{j_r}` are not stated; the proof replaces the first request of `O` by the first
-request of the output. -/
+In Lean: the requests are a list `L` sorted by finish time, each with `s < f`, and the output is
+`grdSchedule ⊥ L`. It is a sublist of `L`, it is pairwise compatible, and each pairwise compatible
+sublist of `L` has at most as many requests. The proof replaces the first request of `O` by the
+first request of the output.
+
+Partial: The inequalities `f_{i_r} ≤ f_{j_r}` are left out. -/
 @[book "thm:grd-interval-scheduling"]
 theorem grd_interval_scheduling (L : List (α × α)) (hs : L.Pairwise (fun a b => a.2 ≤ b.2))
     (hv : ∀ x ∈ L, x.1 < x.2) :
@@ -223,7 +224,9 @@ theorem grd_card_words (m : ℕ) : #(grdWords m) = 2 ^ m := by
 for any positive integers `ℓ_1, ..., ℓ_n` with `∑_i 2^{-ℓ_i} ≤ 1` there is a prefix code with
 these lengths.
 
-In Lean: the first sentence. The converse is not stated. -/
+In Lean: the first sentence.
+
+Partial: The converse, that a prefix code with given lengths exists, is left out. -/
 @[book "prop:grd-kraft"]
 theorem grd_kraft {ι : Type*} [Fintype ι] (c : ι → List Bool) (hc : GrdIsPrefixCode c) :
     ∑ i, (1 / 2 : ℝ) ^ (c i).length ≤ 1 := by

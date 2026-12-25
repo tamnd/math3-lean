@@ -36,8 +36,9 @@ noncomputable def pgnPhi (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
 
 /-- The Newtonian potential `u(x) = ∫ Φ(x - y) f(y) dy` of `f`.
 
-In Lean: the conditions on `f` (continuous, `0` outside a ball) are not part of the definition,
-and the second form `∫ Φ(z) f(x - z) dz` is not stated. -/
+In Lean: the conditions on `f` (continuous, `0` outside a ball) are not part of the definition.
+
+Partial: The second form `∫ Φ(z) f(x - z) dz` is left out. -/
 @[book "def:pgn-newtonian"]
 noncomputable def pgnNewtonian (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -52,8 +53,8 @@ def PgnCorrector (U : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- The Green's function of the Laplacian, `G(x, y) = Φ(y - x) - h_x(y)`.
 
-In Lean: the functions `h_x` are given as `h x`, and the condition on them is
-`PgnCorrector U h`; the boundedness of `U` is not stated. -/
+In Lean: the functions `h_x` are given as `h x`, and the condition on them is `PgnCorrector U h`.
+The boundedness of `U` is not part of the definition. -/
 @[book "def:pgn-green"]
 noncomputable def pgnGreen (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -69,7 +70,7 @@ noncomputable def pgnPoissonKernel (n : ℕ) (r : ℝ) (x y : EuclideanSpace ℝ
 
 /-- The Kelvin transform `𝒦u(x) = |x|^{2-n} u(x / |x|²)`.
 
-In Lean: the function is defined on all of `ℝⁿ`; the open sets `U` and `U°` are not stated. -/
+In Lean: the function is defined on all of `ℝⁿ`, and the book takes it on the open set `U°` only. -/
 @[book "def:pgn-kelvin"]
 noncomputable def pgnKelvin (n : ℕ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -77,9 +78,10 @@ noncomputable def pgnKelvin (n : ℕ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- The Kelvin transform is an involution: `𝒦(𝒦u) = u` away from `0`.
 
-In Lean: the formula `Δ(𝒦u)(x) = |x|^{-n-2} (Δu)(x / |x|²)` and the claim that `𝒦u` is harmonic
-if and only if `u` is are not stated. -/
-@[book "prop:pgn-kelvin"]
+In Lean: only the last claim, `𝒦(𝒦u) = u`, at each `x ≠ 0`.
+
+Partial: The formula `Δ(𝒦u)(x) = |x|^{-n-2} (Δu)(x / |x|²)`, and that `𝒦u` is harmonic if and only
+if `u` is, are left out. -/
 theorem pgn_kelvin (u : EuclideanSpace ℝ (Fin n) → ℝ) {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ≠ 0) : pgnKelvin n (pgnKelvin n u) x = u x := by
   have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx

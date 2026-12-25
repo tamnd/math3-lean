@@ -117,7 +117,9 @@ theorem gronwall_differential_book {u u' β : ℝ → ℝ} {a b : ℝ} (hu : Con
 
 In Lean: the part for `t ≥ t₀`, on `J = [t₀, b]`, through
 `dist_le_of_approx_trajectories_ODE_of_mem`. The solutions are continuous on `[t₀, b]` and have
-their derivatives within `[t, ∞)` at each `t ∈ [t₀, b)`. -/
+their derivatives within `[t, ∞)` at each `t ∈ [t₀, b)`.
+
+Partial: The bound for the times `t < t₀` is left out. -/
 @[book "thm:dep-continuous"]
 theorem continuous_dependence_book {f g : ℝ → E → E} {x y : ℝ → E} {t₀ b L ε : ℝ}
     {D : Set (ℝ × E)} (hL : 0 < L)
@@ -169,16 +171,16 @@ def IsLipschitzIncrementBook (Φ : ℝ → E → ℝ → E) (t₀ T h₀ Λ : �
 
 /-- The local error of the method at the time `t` with the step `h` is
 `τ(t, h) = x(t + h) - x(t) - h Φ(t, x(t), h)`. -/
-@[book "def:dep-order"]
 def localErrorBook (Φ : ℝ → E → ℝ → E) (x : ℝ → E) (t h : ℝ) : E :=
   x (t + h) - x t - h • Φ t (x t) h
 
 /-- The method has the order `p` if for each `f` of class `C^p` there are numbers `C` and `h₀ > 0`
 with `‖τ(t, h)‖ ≤ C h^{p+1}` for all `t ∈ [t₀, T - h]` and `h ∈ (0, h₀]`.
 
-In Lean: the bound of the local error along one solution `x`. The quantifier over all fields `f`
-of class `C^p` is not part of the definition. -/
-@[book "def:dep-order"]
+In Lean: the bound of the local error along one solution `x`.
+
+Partial: The bound is for one field and one solution, and the condition that it holds for each field
+`f` of class `C^p` is left out. -/
 def HasLocalErrorOrderBook (Φ : ℝ → E → ℝ → E) (x : ℝ → E) (t₀ T : ℝ) (p : ℕ) : Prop :=
   ∃ C h₀ : ℝ, 0 < h₀ ∧
     ∀ h ∈ Ioc 0 h₀, ∀ t ∈ Icc t₀ (T - h), ‖localErrorBook Φ x t h‖ ≤ C * h ^ (p + 1)
@@ -274,8 +276,10 @@ theorem global_error_book {Φ : ℝ → E → ℝ → E} {x : ℝ → E} {y : �
 `x' = σ(y - x)`, `y' = x(ρ - z) - y`, `z' = xy - βz`,
 `dV/dt = -2(σx^2 + y^2 + βz^2 - β(σ + ρ)z)`.
 
-In Lean: the first part of the proposition, at one time `t`. -/
-@[book "prop:dep-lorenz-bounded"]
+In Lean: the first part of the proposition, at one time `t`.
+
+Partial: The bound `V(x(t)) ≤ max(V(x(0)), M)`, and with it that each solution exists for all
+`t ≥ 0` and stays bounded, is left out. -/
 theorem lorenz_deriv_book {σ ρ β : ℝ} {x y z : ℝ → ℝ} {t : ℝ}
     (hx : HasDerivAt x (σ * (y t - x t)) t) (hy : HasDerivAt y (x t * (ρ - z t) - y t) t)
     (hz : HasDerivAt z (x t * y t - β * z t) t) :

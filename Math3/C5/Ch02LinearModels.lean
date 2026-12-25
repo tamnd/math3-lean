@@ -377,9 +377,10 @@ squares estimator has the breakdown point `1/n` at every data set. If `y_i` is r
 `y_i + t`, then `β̂` changes by `t (XᵀX)⁻¹ x_i`. The sample median of `n` numbers has the
 breakdown point `⌈n/2⌉/n` at every data set.
 
-In Lean: part 1 is stated, with the change formula for every `X`, and the breakdown point is
-computed for the data set of the pairs `(x_i, y_i)`. Part 2 on the median is not stated. -/
-@[book "thm:linm-breakdown"]
+In Lean: part 1, with the change formula for every `X`, and the breakdown point is computed for the
+data set of the pairs `(x_i, y_i)`.
+
+Partial: Part 2, that the sample median has the breakdown point `⌈n/2⌉ / n`, is left out. -/
 theorem breakdown_linm {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (hX : X.rank = p) (j₀ : Fin p)
     (h1 : ∀ i, X i j₀ = 1) (y : Fin n → ℝ) :
     (∀ (i : Fin n) (t : ℝ),
@@ -819,7 +820,10 @@ theorem sum_slope_linm {n : ℕ} (τ : ℝ) (P : Fin n → Prop) [DecidablePred 
 not an integer it is the only minimizer, and if `nτ = k` is an integer the minimizers are the
 interval `[y_(k), y_(k+1)]`.
 
-In Lean: part 1 is stated, for every real `τ`. Part 2 on the order statistics is not stated. -/
+In Lean: part 1, for every real `τ`.
+
+Partial: Part 2, that the sample quantile minimizes `f`, and the full set of the minimizers in terms
+of the order statistics, is left out. -/
 @[book "thm:linm-quantile-minimizer"]
 theorem quantile_minimizer_linm {n : ℕ} (τ : ℝ) (y : Fin n → ℝ) (q : ℝ) :
     IsMinOn (fun q' => ∑ i, checkLossLinm τ (y i - q')) Set.univ q ↔
@@ -954,9 +958,11 @@ theorem lp_parts_linm {n p : ℕ} (τ : ℝ) (X : Matrix (Fin n) (Fin p) ℝ) (y
 and the parts are taken entrywise. `F_τ` has a minimizer `β` for which `y_i = x_iᵀ β` holds for
 `p` indices `i` whose rows `x_i` are linearly independent.
 
-In Lean: part 1 is stated, for every `X` and every real `τ`, as three facts: `F_τ(β)` is at most
-the objective at every feasible point with this `β`; `(β, r⁺, r⁻)` is feasible with the objective
-`F_τ(β)`; and the equivalence of the two minimizations. Part 2 is not stated. -/
+In Lean: part 1, for every `X` and every real `τ`, as three facts: `F_τ(β)` is at most the objective
+at every feasible point with this `β`; `(β, r⁺, r⁻)` is feasible with the objective `F_τ(β)`; and
+the equivalence of the two minimizations.
+
+Partial: Part 2, that some minimizer `β` fits `p` of the points exactly, is left out. -/
 @[book "thm:linm-quantile-lp"]
 theorem quantile_lp_linm {n p : ℕ} (τ : ℝ) (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     (∀ β u v, IsLpFeasibleLinm X y β u v → quantileObjLinm τ X y β ≤ lpObjLinm τ u v) ∧

@@ -86,10 +86,12 @@ of `A = X_c`. Then `X_c V_k V_kᵀ = A_k`, and
 `∑_{i=1}^n ‖x_i - x̂_i‖² = ‖X_c - A_k‖_F² = ∑_{j > k} σ_j² = (n - 1) ∑_{j > k} λ_j`.
 
 In Lean: let the columns of `V` be orthonormal eigenvectors of `X_cᵀ X_c`, with the eigenvalues
-`d_1, …, d_k`. Then the error of the reconstruction is the sum of all the eigenvalues of
-`X_cᵀ X_c` minus `d_1 + ⋯ + d_k`. The eigenvalues of `X_cᵀ X_c` are `σ_1², …, σ_r²` and zeros, so
-for `V = V_k`, with `d_j = σ_j²`, this is `∑_{j > k} σ_j²`. The identity `X_c V_k V_kᵀ = A_k` and
-the form with the `λ_j` are not stated. -/
+`d_1, …, d_k`. Then the error of the reconstruction is the sum of all the eigenvalues of `X_cᵀ X_c`
+minus `d_1 + ⋯ + d_k`. The eigenvalues of `X_cᵀ X_c` are `σ_1², …, σ_r²` and zeros, so for
+`V = V_k`, with `d_j = σ_j²`, this is `∑_{j > k} σ_j²`.
+
+Partial: The identity `X_c V_k V_kᵀ = A_k` with the truncated SVD, and the form
+`(n - 1) ∑_{j > k} λ_j` of the error, are left out. -/
 @[book "prop:eym-reconstruction-error"]
 theorem eym_reconstruction_error_book {n p k : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (V : Matrix (Fin p) (Fin k) ℝ) (hV : Vᵀ * V = 1) (d : Fin k → ℝ)
@@ -138,9 +140,10 @@ loadings and scores are `v_j = (1/σ_j) X_cᵀ u_j` and `X_c v_j = σ_j u_j`. Fo
 eigenvalues costs `O(n² p + n³)` operations, against `O(n p² + p³)` for `S`.
 
 In Lean: for any `A = U Σ Vᵀ` with `Uᵀ U = I` and `Vᵀ V = I`, the identity `G = U Σ² Uᵀ`,
-`G u_j = σ_j² u_j`, the score matrix `A V = U Σ`, and the two formulas for each `j` with
-`σ_j ≠ 0`. The claim that these are all the nonzero eigenvalues and the cost claim are not
-stated. -/
+`G u_j = σ_j² u_j`, the score matrix `A V = U Σ`, and the two formulas for each `j` with `σ_j ≠ 0`.
+
+Partial: That `σ_1², …, σ_r²` are all the nonzero eigenvalues of `G`, and the count of the
+operations, are left out. -/
 @[book "prop:eym-gram-trick"]
 theorem eym_gram_trick_book {n p r : ℕ} (A : Matrix (Fin n) (Fin p) ℝ)
     (U : Matrix (Fin n) (Fin r) ℝ) (V : Matrix (Fin p) (Fin r) ℝ) (σ : Fin r → ℝ)
@@ -227,9 +230,10 @@ Conversely, for every symmetric gauge function `Φ` on `ℝ^ν`, the function `A
 unitarily invariant norm.
 
 In Lean: for square matrices, `m = n = ν`. The first claim, and `‖A‖ = Φ(s)` for every
-`A = Q diag(s) Z` with orthogonal `Q` and `Z`, such as a full SVD with `s = σ(A)`. The existence of
-the SVD and the converse are not stated. -/
-@[book "prop:eym-ui-gauge"]
+`A = Q diag(s) Z` with orthogonal `Q` and `Z`, such as a full SVD with `s = σ(A)`.
+
+Partial: The converse, that each symmetric gauge function gives a unitarily invariant norm, and the
+case of matrices that are not square, are left out. -/
 theorem eym_ui_gauge_book {ν : ℕ} {N : Matrix (Fin ν) (Fin ν) ℝ → ℝ} (hN : EymUINormBook N) :
     EymSymmetricGaugeBook (fun x => N (diagonal x)) ∧
       ∀ Q Z : Matrix (Fin ν) (Fin ν) ℝ, ∀ s : Fin ν → ℝ, Qᵀ * Q = 1 → Zᵀ * Z = 1 →
@@ -352,12 +356,13 @@ theorem eym_gauge_monotone_book {ν : ℕ} {Φ : (Fin ν → ℝ) → ℝ} (hΦ 
 unitarily invariant norm with the gauge function `Φ` and every `m × n` matrix `B` with
 `rank B ≤ k`, `‖A - B‖ ≥ ‖A - A_k‖ = Φ(σ_{k+1}, …, σ_ν, 0, …, 0)`.
 
-In Lean: only the equality, for square matrices. For `A = Q diag(s) Z` with orthogonal `Q` and
-`Z` and its truncation `A_k = Q diag(s_1, …, s_k, 0, …, 0) Z`, the norm `‖A - A_k‖` is
-`Φ(0, …, 0, s_{k+1}, …, s_ν)`, which is `Φ(s_{k+1}, …, s_ν, 0, …, 0)` by the permutation
-invariance of `Φ` (`eym_ui_gauge_book`). The inequality for `B` of rank at most `k` is not
-stated. -/
-@[book "thm:eym-mirsky-approximation"]
+In Lean: the equality, for square matrices. For `A = Q diag(s) Z` with orthogonal `Q` and `Z` and
+its truncation `A_k = Q diag(s_1, …, s_k, 0, …, 0) Z`, the norm `‖A - A_k‖` is
+`Φ(0, …, 0, s_{k+1}, …, s_ν)`, which is `Φ(s_{k+1}, …, s_ν, 0, …, 0)` by the permutation invariance
+of `Φ` (`eym_ui_gauge_book`).
+
+Partial: The inequality `‖A - B‖ ≥ ‖A - A_k‖` for each `B` of rank at most `k`, and the case of
+matrices that are not square, are left out. -/
 theorem eym_mirsky_approximation_book {ν : ℕ} {N : Matrix (Fin ν) (Fin ν) ℝ → ℝ}
     (hN : EymUINormBook N) (Q Z : Matrix (Fin ν) (Fin ν) ℝ) (hQ : Qᵀ * Q = 1) (hZ : Zᵀ * Z = 1)
     (s : Fin ν → ℝ) (k : ℕ) :
@@ -442,8 +447,10 @@ semidefinite. In that case the least `k` for which points in `ℝ^k` exist is `r
 the rows of `Y = Q_r Λ_r^{1/2}`, where `B = Q Λ Qᵀ` with the eigenvalues in decreasing order and
 `r = rank B`.
 
-In Lean: the equivalence. The claims on the least `k` and on the points `Q_r Λ_r^{1/2}` are not
-stated. -/
+In Lean: the equivalence.
+
+Partial: That the least dimension `k` is the rank of `B`, and that the rows of `Q_r Λ_r^{1/2}` are
+such points, are left out. -/
 @[book "thm:eym-torgerson"]
 theorem eym_torgerson_book {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) (hD : Dᵀ = D)
     (h0 : ∀ i, D i i = 0) : EymEdmBook D ↔ (eymDoubleCentreBook D).PosSemidef := by

@@ -65,9 +65,10 @@ def prodSizeBook {α β : Type*} (sa : α → ℕ) (sb : β → ℕ) : α × β 
 /-- Let `𝒜` and `ℬ` be classes with the generating functions `A(x)` and `B(x)`. Then `𝒜 + ℬ` and
 `𝒜 × ℬ` are classes, and their generating functions are `A(x) + B(x)` and `A(x) B(x)`.
 
-In Lean: classes with finitely many objects, with each generating function written as the sum
-over the objects. The case of infinite classes is not stated. -/
-@[book "thm:smb-sum-product"]
+In Lean: classes with finitely many objects, with each generating function written as the sum over
+the objects.
+
+Partial: The case of classes with infinitely many objects is left out. -/
 theorem sum_product_book {α β : Type*} [Fintype α] [Fintype β] (sa : α → ℕ) (sb : β → ℕ) :
     ∑ x, (X : PowerSeries ℕ) ^ sumSizeBook sa sb x = ∑ a, X ^ sa a + ∑ b, X ^ sb b ∧
       ∑ p, (X : PowerSeries ℕ) ^ prodSizeBook sa sb p = (∑ a, X ^ sa a) * ∑ b, X ^ sb b := by
@@ -97,9 +98,10 @@ abbrev CompositionBook (n : ℕ) : Type := Composition n
 with all parts in `S`. Then `∑ c_S(n) x^n = 1/(1 - ∑_{s ∈ S} x^s)`. For `S` the set of all
 positive integers, `n ≥ 1` has `2^{n-1}` compositions, and `C(n-1, k-1)` of them have `k` parts.
 
-In Lean: the count `2^{n-1}`, which is `composition_card`. The generating function and the count
-with `k` parts are not stated. -/
-@[book "prop:smb-compositions"]
+In Lean: the count `2^{n-1}`, which is `composition_card`.
+
+Partial: The generating function for a set `S` of allowed parts, and the count of the compositions
+with `k` parts, are left out. -/
 theorem compositions_book (n : ℕ) : Fintype.card (CompositionBook n) = 2 ^ (n - 1) :=
   composition_card n
 
@@ -125,9 +127,9 @@ def psetSizeBook {β : Type*} (size : β → ℕ) : Finset β → ℕ :=
 /-- Let `ℬ` be a class with `b_0 = 0`. Then
 `PSET(ℬ)(x) = ∏_{n ≥ 1} (1 + x^n)^{b_n} = exp(∑_{k ≥ 1} (-1)^{k-1} B(x^k)/k)`.
 
-In Lean: a class `ℬ` with finitely many objects, with one factor `1 + x^{|β|}` for each object
-`β`. The case of infinite classes and the form with `exp` are not stated. -/
-@[book "thm:smb-powerset"]
+In Lean: a class `ℬ` with finitely many objects, with one factor `1 + x^{|β|}` for each object `β`.
+
+Partial: The case of classes with infinitely many objects and the form with `exp` are left out. -/
 theorem powerset_book {β : Type*} [Fintype β] (size : β → ℕ) :
     ∑ t ∈ (univ : Finset β).powerset, (X : PowerSeries ℕ) ^ psetSizeBook size t =
       ∏ b, (1 + X ^ size b) := by
@@ -145,8 +147,10 @@ The bivariate generating function of `𝒜` and `χ` is
 `A(x, u) = ∑_{α ∈ 𝒜} x^{|α|} u^{χ(α)} = ∑_{n, k ≥ 0} a_{n,k} x^n u^k`.
 
 In Lean: a class with finitely many objects, and a power series in `x` whose coefficients are
-polynomials in `u`. The case of infinite classes is not defined here. -/
-@[book "def:smb-bgf"]
+polynomials in `u`.
+
+Partial: A class with infinitely many objects is left out, and most classes of the chapter are of
+this kind. -/
 noncomputable def bgfBook {α : Type*} [Fintype α] (size χ : α → ℕ) : PowerSeries (Polynomial ℕ) :=
   ∑ a, C (Polynomial.X ^ χ a) * X ^ size a
 
@@ -155,10 +159,11 @@ with the values `1, 2, 6, 22, 90, 394, 1806`. Let `s_n` be the number of plane t
 leaves in which each vertex that is not a leaf has at least two children. Then `r_n = 2 s_n` for
 `n ≥ 1`.
 
-In Lean: `largeSchroderSeries` and `Nat.largeSchroder`, with the first three values, and
-Mathlib's small Schröder numbers `Nat.smallSchroder (n + 1)` for `s_n`. The closed form of `R`, the
-paths and the trees are not stated. -/
-@[book "prop:smb-schroeder"]
+In Lean: `largeSchroderSeries` and `Nat.largeSchroder`, with the first three values, and Mathlib's
+small Schröder numbers `Nat.smallSchroder (n + 1)` for `s_n`.
+
+Partial: The closed form of `R`, the values from `22` on, the paths that the numbers `r_n` count,
+and the plane trees that the numbers `s_n` count are left out. -/
 theorem schroeder_book :
     largeSchroderSeries = 1 + X * largeSchroderSeries + X * largeSchroderSeries ^ 2 ∧
       Nat.largeSchroder 0 = 1 ∧ Nat.largeSchroder 1 = 2 ∧ Nat.largeSchroder 2 = 6 ∧
@@ -241,11 +246,11 @@ theorem coeff_bgfBook {α : Type*} [Fintype α] (size χ : α → ℕ) (n : ℕ)
 `E χ = [x^n] A_u(x, 1) / a_n` and `E(χ(χ - 1)) = [x^n] A_{uu}(x, 1) / a_n`, and
 `Var χ = E(χ(χ - 1)) + E χ - (E χ)^2`.
 
-In Lean: a class with finitely many objects, and the objects of size `n` with the uniform
-distribution. The first two parts are the sums `∑ χ(α)` and `∑ χ(α)(χ(α) - 1)` over the objects of
-size `n`, before the division by `a_n`. The third part is the formula for the variance
-`(1/a_n) ∑ (χ(α) - E χ)^2` when `a_n ≠ 0`. -/
-@[book "thm:smb-mean-variance"]
+In Lean: the objects of size `n` have the uniform distribution. The first two parts are the sums
+`∑ χ(α)` and `∑ χ(α)(χ(α) - 1)` over the objects of size `n`, before the division by `a_n`. The
+third part is the formula for the variance `(1/a_n) ∑ (χ(α) - E χ)^2` when `a_n ≠ 0`.
+
+Partial: The case of classes with infinitely many objects is left out. -/
 theorem mean_variance_book {α : Type*} [Fintype α] (size χ : α → ℕ) (n : ℕ) :
     (Polynomial.derivative (coeff n (bgfBook size χ))).eval 1 =
         ∑ a ∈ univ.filter (size · = n), χ a ∧

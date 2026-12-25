@@ -52,10 +52,11 @@ theorem harmonic_re_im {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hf : Dif
 /-- **Theorem (existence of a harmonic conjugate).** Let `u` be harmonic on a disc `D(a, R)`.
 Then `u = Re f` on the disc for a holomorphic function `f`.
 
-In Lean: Mathlib's `InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq`. The book
-states it on a simply connected region, and the disc is the case that Mathlib proves. The
-uniqueness of `f` up to an imaginary constant is not stated here. -/
-@[book "thm:harm-conjugate-exists"]
+In Lean: Mathlib's `InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq`. The set is a
+disc, which is the case that Mathlib proves.
+
+Partial: The case of a general simply connected region, and the uniqueness of `f` up to an imaginary
+constant, are left out. -/
 theorem harmonic_conjugate_exists {u : ℂ → ℝ} {a : ℂ} {R : ℝ}
     (hu : HarmonicOnNhd u (ball a R)) :
     ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f (ball a R) ∧ EqOn (fun z => (f z).re) u (ball a R) :=
@@ -95,8 +96,8 @@ noncomputable def poissonKernelBook (r t : ℝ) : ℝ :=
 /-- **Proposition (properties of the kernel), part 1.** For `0 ≤ r < 1`, `P_r(t) > 0`,
 `P_r(-t) = P_r(t)`, and `(1 - r)/(1 + r) ≤ P_r(t) ≤ (1 + r)/(1 - r)`.
 
-The integral and the limit of parts 2 and 3 are not stated here. -/
-@[book "prop:harm-kernel-properties"]
+Partial: Part 2, that the mean of `P_r` is `1`, and part 3, that `P_r(t) → 0` uniformly for
+`δ ≤ |t| ≤ π` as `r → 1`, are left out. -/
 theorem poissonKernel_properties {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (t : ℝ) :
     0 < poissonKernelBook r t ∧ poissonKernelBook r (-t) = poissonKernelBook r t ∧
       (1 - r) / (1 + r) ≤ poissonKernelBook r t ∧ poissonKernelBook r t ≤ (1 + r) / (1 - r) := by

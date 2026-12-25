@@ -50,17 +50,16 @@ open scoped Manifold ContDiff ComplexConjugate UpperHalfPlane
 
 section Models
 
-/-- **Proposition (the models), in part.** 1. `P¹`, `C` and `D` are simply connected, and no
+/-- **Proposition (the models).** 1. `P¹`, `C` and `D` are simply connected, and no
 two of them are biholomorphic. 2. The upper half plane `H = {Im z > 0}` is biholomorphic to `D`
 by `z ↦ (z - i)/(z + i)`. 3. Each automorphism of `P¹` has a fixed point. The automorphisms of
 `C` without a fixed point are the translations `z ↦ z + b` with `b ≠ 0`.
 
-In Lean: `C` and `D` are simply connected, and no holomorphic injection of `C` takes its values
-in `D`, so `C` and `D` are not biholomorphic. The Cayley map `z ↦ (z - i)/(z + i)` of N5 is
-holomorphic and injective on `H` and maps `H` into `D`; that it is onto `D` is not stated.
-The statements about `P¹` and part 3 are not stated, since Mathlib has no complex structure on
-`P¹`. -/
-@[book "prop:unfm-models"]
+In Lean: `C` and `D` are simply connected, and no holomorphic injection of `C` takes its values in
+`D`, so `C` and `D` are not biholomorphic. The Cayley map `z ↦ (z - i)/(z + i)` of N5 is holomorphic
+and injective on `H` and maps `H` into `D`.
+
+Partial: That the Cayley map is onto `D`, the statements about `P¹`, and part 3 are left out. -/
 theorem models_book :
     SimplyConnectedSpace ℂ ∧ SimplyConnectedSpace (ball (0 : ℂ) 1) ∧
       (¬ ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ Function.Injective f ∧ ∀ z, f z ∈ ball (0 : ℂ) 1) ∧

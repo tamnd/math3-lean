@@ -40,8 +40,10 @@ def IsCompositionalInverseBook {K : Type*} [CommRing K] (F G : PowerSeries K) : 
 /-- Let `F` be a formal power series with `F(0) = 0` and `f_1 ≠ 0`. Then exactly one series `G`
 with `G(0) = 0` satisfies `F(G(x)) = x`. It also satisfies `G(F(x)) = x`.
 
-In Lean: part 2 only, over a field `K`. Part 1, on the equation `T = x φ(T)`, is not stated. -/
-@[book "thm:lgi-unique-solution"]
+In Lean: part 2, over a field `K`.
+
+Partial: Part 1, that the equation `T = x φ(T)` has exactly one solution with `T(0) = 0`, is left
+out. -/
 theorem unique_solution_book {K : Type*} [Field K] (F : PowerSeries K)
     (hF : constantCoeff F = 0) (h1 : coeff 1 F ≠ 0) :
     (∃! G : PowerSeries K, IsCompositionalInverseBook F G) ∧

@@ -206,9 +206,7 @@ theorem eilenbergMoore_kleisli_adjunctions (T : Monad C) :
 /-- The comparison functor `K : D ⥤ C^T` of `F ⊣ G` sends `Y` to `(G(Y), G(ε_Y))`, and it
 satisfies `U^T K = G` and `K F = F^T`.
 
-The uniqueness of `K`, and the comparison functor from the Kleisli category, are not stated
-here. -/
-@[book "thm:mnd-initial-terminal"]
+Partial: The uniqueness of `K` and the comparison functor from the Kleisli category are left out. -/
 theorem comparison_spec {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (Y : D) :
     ((Monad.comparison adj).obj Y).A = G.obj Y ∧
       ((Monad.comparison adj).obj Y).a = G.map (adj.counit.app Y) ∧
@@ -270,8 +268,7 @@ theorem isMonadicBook_iff_creates {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) :
 
 /-- The forgetful functor `Top → Set` has a left adjoint, the discrete topology.
 
-That this functor is not monadic is not stated here. -/
-@[book "prop:mnd-top-not-monadic"]
+Partial: That this functor is not monadic is left out. -/
 theorem forget_top_isRightAdjoint : (forget TopCat.{u}).IsRightAdjoint :=
   ⟨⟨_, ⟨TopCat.adj₁⟩⟩⟩
 

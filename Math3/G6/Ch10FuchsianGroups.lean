@@ -63,7 +63,7 @@ theorem eq_one_or_neg_one_of_scalarBook (g : SL(2, ℝ)) (h1 : g ≠ 1) (h2 : g 
     rw [← ha, map_neg, map_one, Matrix.SpecialLinearGroup.coe_neg,
       Matrix.SpecialLinearGroup.coe_one]
 
-/-- **Proposition (types by the trace), in part.** Let `T ≠ 1` in `PSL(2, ℝ)` have the trace
+/-- **Proposition (types by the trace).** Let `T ≠ 1` in `PSL(2, ℝ)` have the trace
 `±τ`. 1. If `|τ| < 2`, then `T` is elliptic. It has exactly one fixed point `p` in `H`, and it
 is conjugate to a rotation about `p`. 2. If `|τ| = 2`, then `T` is parabolic. It has exactly
 one fixed point at infinity and none in `H`, and it is conjugate in `PSL(2, ℝ)` to
@@ -71,12 +71,13 @@ one fixed point at infinity and none in `H`, and it is conjugate in `PSL(2, ℝ)
 infinity and none in `H`, and it is conjugate to `z ↦ λz` with `λ > 1` and
 `√λ + 1/√λ = |τ|`.
 
-In Lean: `T` is a matrix `g` of `SL(2, ℝ)` with `g ≠ 1` and `g ≠ -1`, and the three types are
-those of Mathlib, by the sign of the discriminant `tr² - 4 det`, where parabolic also asks that
-the matrix is not scalar. The statement is that `|tr g| < 2`, `|tr g| = 2` and `|tr g| > 2`
-hold exactly for the elliptic, parabolic and hyperbolic `g`. The fixed points, the rotation
-and the normal forms `z ↦ z ± 1` and `z ↦ λz` are not stated. -/
-@[book "prop:fuch-trace-types"]
+In Lean: `T` is a matrix `g` of `SL(2, ℝ)` with `g ≠ 1` and `g ≠ -1`, and the three types are those
+of Mathlib, by the sign of the discriminant `tr² - 4 det`, where parabolic also asks that the matrix
+is not scalar. The statement is that `|tr g| < 2`, `|tr g| = 2` and `|tr g| > 2` hold exactly for
+the elliptic, parabolic and hyperbolic `g`.
+
+Partial: The fixed points, the rotation and the normal forms `z ↦ z ± 1` and `z ↦ λz` are left
+out. -/
 theorem trace_types_book (g : SL(2, ℝ)) (h1 : g ≠ 1) (h2 : g ≠ -1) :
     (|(g : Matrix (Fin 2) (Fin 2) ℝ).trace| < 2 ↔ (g : Matrix (Fin 2) (Fin 2) ℝ).IsElliptic) ∧
     (|(g : Matrix (Fin 2) (Fin 2) ℝ).trace| = 2 ↔
@@ -134,17 +135,17 @@ the image of `Γ` in `PSL(2, ℝ)`, which is half the number of matrices in `Γ`
 noncomputable def ellipticOrderBook (Γ : Subgroup SL(2, ℝ)) (p : ℍ) : ℕ :=
   Nat.card (MulAction.stabilizer Γ p) / 2
 
-/-- **Theorem (discrete groups), in part.** Let `Γ` be a subgroup of `PSL(2, ℝ)`. Then `Γ` is
+/-- **Theorem (discrete groups).** Let `Γ` be a subgroup of `PSL(2, ℝ)`. Then `Γ` is
 discrete if and only if for each compact `K ⊂ H` there are only finitely many `g ∈ Γ` with
 `gK ∩ K ≠ ∅`. In this case: 1. each stabilizer `Γ_p` with `p ∈ H` is a finite cyclic group;
 2. each `p ∈ H` has arbitrarily small open discs `U` with `gU = U` for `g ∈ Γ_p` and
 `gU ∩ U = ∅` for the other `g ∈ Γ`.
 
-In Lean: the direction from discrete to the finiteness, for a discrete subgroup `Γ` of
-`SL(2, ℝ)`. Mathlib's `ProperlyDiscontinuousSMul` asks that for compact `K` and `L` only
-finitely many `g ∈ Γ` have `gK ∩ L ≠ ∅`, which contains the case `L = K`. The converse and
-the parts 1 and 2 are not stated. -/
-@[book "thm:fuch-discrete"]
+In Lean: the direction from discrete to the finiteness, for a discrete subgroup `Γ` of `SL(2, ℝ)`.
+Mathlib's `ProperlyDiscontinuousSMul` asks that for compact `K` and `L` only finitely many `g ∈ Γ`
+have `gK ∩ L ≠ ∅`, which contains the case `L = K`.
+
+Partial: The converse and the parts 1 and 2 are left out. -/
 theorem discrete_book (Γ : Subgroup SL(2, ℝ)) [DiscreteTopology Γ] :
     ProperlyDiscontinuousSMul Γ ℍ :=
   inferInstance
@@ -171,15 +172,15 @@ end Discrete
 
 section Modular
 
-/-- **Proposition (the modular group), in part.** `F` is the Dirichlet domain of
+/-- **Proposition (the modular group).** `F` is the Dirichlet domain of
 `PSL(2, ℤ)` with centre `2i`, and `S` and `T` generate `PSL(2, ℤ)`. In `F` the elliptic points
 are `i`, of order 2, and `ρ` and `ρ + 1`, of order 3.
 
-In Lean: `S` and `T` generate `SL(2, ℤ)`, so their images generate `PSL(2, ℤ)`, and every
-point of `ℍ` has a translate by `SL(2, ℤ)` in `F = {|Re z| ≤ 1/2, |z| ≥ 1}`, Mathlib's
-`ModularGroup.fd`. That `F` is the Dirichlet domain with centre `2i` and the elliptic points
-are not stated. -/
-@[book "prop:fuch-modular-domain"]
+In Lean: `S` and `T` generate `SL(2, ℤ)`, so their images generate `PSL(2, ℤ)`, and every point of
+`ℍ` has a translate by `SL(2, ℤ)` in `F = {|Re z| ≤ 1/2, |z| ≥ 1}`, Mathlib's `ModularGroup.fd`.
+
+Partial: That `F` is the Dirichlet domain with centre `2i`, and the elliptic points, are left
+out. -/
 theorem modular_domain_book :
     Subgroup.closure {ModularGroup.S, ModularGroup.T} = ⊤ ∧
       ∀ z : ℍ, ∃ g : SL(2, ℤ), g • z ∈ ModularGroup.fd :=
@@ -206,9 +207,10 @@ noncomputable def reduceLoopBook : ℕ → ℍ → SL(2, ℤ) → ℍ × SL(2, �
 integer nearest to `Re w`. Replace `w` by `w - n` and `M` by `T^{-n} M`. 3. If `|w| ≥ 1`,
 return `w` and `M`. Otherwise replace `w` by `-1/w` and `M` by `SM`, and go to step 2.
 
-In Lean: the steps run at most `k` rounds; `n` is `round (Re w)`. The theorem
-`reduceBook_spec` shows that the output always has `w = Mz`. That the loop stops and that `w`
-then lies in `F` is not proved, so the bound `k` stays an input. -/
+In Lean: the steps run at most `k` rounds; `n` is `round (Re w)`. The theorem `reduceBook_spec`
+shows that the output always has `w = Mz`. The bound `k` stays an input.
+
+Partial: That the loop stops and that `w` then lies in `F` is left out. -/
 @[book "alg:fuch-reduce"]
 noncomputable def reduceBook (z : ℍ) (k : ℕ) : ℍ × SL(2, ℤ) :=
   reduceLoopBook k z 1
@@ -271,9 +273,10 @@ number. 2. Let `ν₂` and `ν₃` be the numbers of points with `(d : -c) = (c 
 `(d : d - c) = (c : d)`. 3. Let `ν∞` be the number of cycles of `(c : d) ↦ (c : c + d)`.
 4. Return these numbers and `g` from `g = 1 + μ/12 - ν₂/4 - ν₃/3 - ν∞/2`.
 
-In Lean: the output is `(μ, ν₂, ν₃, ν∞, g)`, with `g = (12 + μ - 3ν₂ - 4ν₃ - 6ν∞) / 12`. The
-theorem `x0DataBook_spec` checks the values for `N = 1`, `2` and `11` by evaluation; that the
-numbers are those of `X₀(N)` and that `g` is its genus is not proved here. -/
+In Lean: the output is `(μ, ν₂, ν₃, ν∞, g)`, with `g = (12 + μ - 3ν₂ - 4ν₃ - 6ν∞) / 12`. The theorem
+`x0DataBook_spec` checks the values for `N = 1`, `2` and `11` by evaluation.
+
+Partial: That the numbers are those of `X₀(N)` and that `g` is its genus is left out. -/
 @[book "alg:fuch-genus"]
 def x0DataBook (N : ℕ) : ℕ × ℕ × ℕ × ℕ × ℤ :=
   let P := projLineBook N

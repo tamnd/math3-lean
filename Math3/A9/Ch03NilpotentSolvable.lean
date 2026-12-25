@@ -119,15 +119,28 @@ def NsolAdNilpotent (k : Type u) [Field k] {L : Type v} [LieRing L] [LieAlgebra 
     Prop :=
   IsNilpotent (ad k L x)
 
-/-- **Lemma (the adjoint of a nilpotent matrix).** A nilpotent operator `x` on `V` is
-ad-nilpotent in `gl(V)`.
+/-- **Lemma (the adjoint of a nilpotent matrix).** Let `x ∈ gl(V)` be a nilpotent operator with
+`x^n = 0`. Then `(ad x)^(2n - 1) = 0` on `gl(V)`. So `x` is an ad-nilpotent element of `gl(V)`, and
+of every subalgebra of `gl(V)` that contains it.
 
-In Lean: Mathlib's `LieAlgebra.ad_nilpotent_of_nilpotent`. The bound `2 n - 1` on the exponent is
-not stated. -/
+In Lean: `gl(V)` is `Module.End k V`. The operator `ad x` is the difference of the left and the
+right multiplication by `x`, which commute. -/
 @[book "lem:nsol-ad-of-nilpotent"]
 theorem nsol_ad_of_nilpotent {V : Type w} [AddCommGroup V] [Module k V] {x : Module.End k V}
-    (hx : IsNilpotent x) : NsolAdNilpotent k x :=
-  ad_nilpotent_of_nilpotent hx
+    {n : ℕ} (hx : x ^ n = 0) :
+    ad k (Module.End k V) x ^ (2 * n - 1) = 0 ∧ NsolAdNilpotent k x ∧
+      ∀ (K : LieSubalgebra k (Module.End k V)) (hK : x ∈ K),
+        NsolAdNilpotent k (⟨x, hK⟩ : K) := by
+  have h : ad k (Module.End k V) x ^ (2 * n - 1) = 0 := by
+    rw [ad_eq_lmul_left_sub_lmul_right, Pi.sub_apply, sub_eq_add_neg]
+    have hc : Commute (LinearMap.mulLeft k x) (LinearMap.mulRight k x) :=
+      LinearMap.commute_mulLeft_right x x
+    refine hc.neg_right.add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero (m := n) (n := n)
+      ?_ ?_ (by omega)
+    · rw [LinearMap.pow_mulLeft, hx, LinearMap.mulLeft_zero_eq_zero]
+    · rw [neg_pow, LinearMap.pow_mulRight, hx, LinearMap.mulRight_zero_eq_zero, mul_zero]
+  have hn : NsolAdNilpotent k x := ⟨_, h⟩
+  exact ⟨h, hn, fun K hK => LieSubalgebra.isNilpotent_ad_of_isNilpotent_ad K hn⟩
 
 /-- **Theorem (a common vector killed by nilpotent operators).** Let `V ≠ 0` have finite dimension
 and let `L` be a Lie algebra acting on `V` by nilpotent operators. Then some `v ≠ 0` is killed by

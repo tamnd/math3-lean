@@ -148,7 +148,9 @@ end OneWay
 the two-sided `t` test give the same p-value.
 
 In Lean: the first sentence, with `T = (Ȳ_1· - Ȳ_2·) / (s_p √(1/n_1 + 1/n_2))` and the pooled
-variance `s_p² = MSW`, for nonempty groups. The second sentence is not stated. -/
+variance `s_p² = MSW`, for nonempty groups.
+
+Partial: That the `F` test and the two-sided `t` test give the same p-value is left out. -/
 @[book "prop:anova-f-two-groups"]
 theorem anova_f_two_groups {m : Fin 2 → ℕ} (y : (i : Fin 2) → Fin (m i) → ℝ) (h0 : 0 < m 0)
     (h1 : 0 < m 1) :

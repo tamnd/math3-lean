@@ -22,10 +22,11 @@ paths, and swap the tails of the two paths with the least indices through `v`. S
 an involution that keeps the weight and reverses the sign.
 
 In Lean: the core step. Two paths `p` and `q` through `v` are lists of vertices. The swap at the
-first visit to `v` gives `p.takeWhile (· ≠ v) ++ q.dropWhile (· ≠ v)` and `q.takeWhile (· ≠ v) ++
-p.dropWhile (· ≠ v)`, and the swap of these two lists at `v` gives `p` and `q` back. The choice of
-`v`, the weights and the signs are not stated. -/
-@[book "exr:lgv-other-involution"]
+first visit to `v` gives `p.takeWhile (· ≠ v) ++ q.dropWhile (· ≠ v)` and
+`q.takeWhile (· ≠ v) ++ p.dropWhile (· ≠ v)`, and the swap of these two lists at `v` gives `p` and
+`q` back.
+
+Partial: The choice of `v`, the weights and the signs are left out. -/
 def LgvOtherInvolution : Prop :=
   ∀ (V : Type) [DecidableEq V] (v : V) (p q : List V), v ∈ p → v ∈ q →
     (p.takeWhile (· ≠ v) ++ q.dropWhile (· ≠ v)).takeWhile (· ≠ v) ++

@@ -165,9 +165,9 @@ theorem cklLit_eval_eq {x : ℕ → Bool} {l l' : CklLit} (h : l.eval x = true)
 /-- `φ` is satisfiable if and only if `G_φ` has an independent set of `m` vertices. So
 INDEPENDENT-SET is NP-complete.
 
-In Lean: the first sentence, for any CNF formula with `m` clauses. The second sentence is not
-stated. -/
-@[book "prop:ckl-independent-set"]
+In Lean: the first sentence, for any CNF formula with `m` clauses.
+
+Partial: The second sentence, that INDEPENDENT-SET is NP-complete, is left out. -/
 theorem ckl_independent_set (φ : CklCnf) :
     CklSatisfiable φ ↔ ∃ S, (cklGraph φ).IsNIndepSet φ.length S := by
   classical

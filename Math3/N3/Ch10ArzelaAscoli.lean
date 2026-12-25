@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
@@ -77,7 +78,9 @@ theorem isUniformlyEquicontinuousBook_iff {ι : Type*} (F : ι → X → Y) :
 /-- Let `L ≥ 0`, and let each map `f ∈ 𝓕` satisfy `d(f(x), f(x')) ≤ L d(x, x')` for all
 `x, x' ∈ X`. Then `𝓕` is uniformly equicontinuous.
 
-In Lean: the first part. The family of differentiable functions is left out. -/
+In Lean: the first part.
+
+Partial: The case of differentiable functions on an interval with `|f'| ≤ L` is left out. -/
 @[book "prop:asc-lipschitz-family"]
 theorem lipschitz_family {ι : Type*} (F : ι → X → Y) (K : NNReal)
     (h : ∀ i, LipschitzWith K (F i)) : UniformEquicontinuous F :=
@@ -130,18 +133,37 @@ compact. -/
 def IsRelativelyCompact (A : Set X) : Prop :=
   IsCompact (closure A)
 
+/-- If each sequence in `A` has a subsequence that converges in `X`, then `A` is relatively
+compact. -/
+theorem isRelativelyCompact_of_seq (A : Set X) (h : ∀ u : ℕ → X, (∀ n, u n ∈ A) →
+    ∃ a, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (u ∘ φ) atTop (𝓝 a)) :
+    IsRelativelyCompact A := by
+  refine IsSeqCompact.isCompact fun v hv => ?_
+  have hu : ∀ n : ℕ, ∃ b ∈ A, dist (v n) b < 1 / ((n : ℝ) + 1) := fun n =>
+    Metric.mem_closure_iff.1 (hv n) _ Nat.one_div_pos_of_nat
+  choose u huA hud using hu
+  obtain ⟨a, φ, hφ, ha⟩ := h u huA
+  have h0 : Tendsto (fun n => dist (u (φ n)) (v (φ n))) atTop (𝓝 0) := by
+    refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_)
+      ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp hφ.tendsto_atTop)
+    rw [dist_comm]
+    exact (hud (φ n)).le
+  have h1 : Tendsto (v ∘ φ) atTop (𝓝 a) := (tendsto_iff_of_dist h0).1 ha
+  exact ⟨a, mem_closure_of_tendsto ha (Eventually.of_forall fun n => huA (φ n)), φ, hφ, h1⟩
+
 /-- Let `A` be a subset of a metric space `X`.
 1. The set `A` is relatively compact exactly when each sequence in `A` has a subsequence that
    converges in `X`.
 2. If `X` is complete, then `A` is relatively compact exactly when it is totally bounded.
 
-In Lean: the forward direction of part 1, and part 2. -/
+In Lean: the limit in part 1 need not lie in `A`. -/
 @[book "prop:asc-relatively-compact"]
 theorem relatively_compact (A : Set X) :
-    (IsRelativelyCompact A → ∀ u : ℕ → X, (∀ n, u n ∈ A) →
+    (IsRelativelyCompact A ↔ ∀ u : ℕ → X, (∀ n, u n ∈ A) →
       ∃ a, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (u ∘ φ) atTop (𝓝 a)) ∧
     (CompleteSpace X → (IsRelativelyCompact A ↔ TotallyBounded A)) := by
-  refine ⟨fun hA u hu => ?_, fun _ => ⟨fun hA => hA.totallyBounded.subset subset_closure,
+  refine ⟨⟨fun hA u hu => ?_, isRelativelyCompact_of_seq A⟩, fun _ =>
+    ⟨fun hA => hA.totallyBounded.subset subset_closure,
     fun hA => hA.closure.isCompact_of_isClosed isClosed_closure⟩⟩
   obtain ⟨a, -, φ, hφ, h⟩ := hA.isSeqCompact fun n => subset_closure (hu n)
   exact ⟨a, φ, hφ, h⟩
@@ -154,7 +176,10 @@ following are equivalent.
 2. `𝓕` is bounded and equicontinuous.
 3. `𝓕` is pointwise bounded and equicontinuous.
 
-In Lean: the step from 2 to 1, for bounded continuous functions on `K`. -/
+In Lean: the step from 2 to 1, for bounded continuous functions on `K`.
+
+Partial: The step from 3 to 2 and the converse, that a relatively compact set is bounded and
+equicontinuous, are left out. -/
 @[book "thm:asc-arzela-ascoli"]
 theorem arzela_ascoli [CompactSpace X] (A : Set (X →ᵇ ℝ)) (hb : Bornology.IsBounded A)
     (he : Equicontinuous ((↑) : A → X → ℝ)) : IsCompact (closure A) := by

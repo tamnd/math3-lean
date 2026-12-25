@@ -58,8 +58,9 @@ theorem inv_direct_sum_family {ι : Type*} [DecidableEq ι] (Vs : ι → Submodu
 `v_1 + ... + v_k = 0` with `v_j` in `V_j` gives `v_j = 0` for each `j`. For two subspaces of
 finite dimension, it is direct exactly when `dim (V_1 + V_2) = dim V_1 + dim V_2`.
 
-In Lean: the tests 1 and 2 for a family, and the test 4 for two subspaces. -/
-@[book "thm:inv-direct-sum-many"]
+In Lean: the tests 1 and 2 for a family, and the test 4 for two subspaces.
+
+Partial: Test 3 is left out, and test 4 is proved only for two subspaces. -/
 theorem inv_direct_sum_many {ι : Type*} (Vs : ι → Submodule F V) (U W : Submodule F V)
     [FiniteDimensional F U] [FiniteDimensional F W] :
     (iSupIndep Vs ↔ ∀ (s : Finset ι) (v : ι → V),
@@ -257,7 +258,9 @@ theorem inv_block_det {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [Dec
 the characteristic polynomials of `T|_U` and of `T/U`.
 
 In Lean: the form for the block matrix of `T`, with the blocks `A` of `T|_U` and `D` of
-`T/U`. -/
+`T/U`.
+
+Partial: That a basis of `V` that begins with a basis of `U` gives this block matrix is left out. -/
 @[book "cor:inv-charpoly-factors"]
 theorem inv_charpoly_factors {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] (A : Matrix m m F) (B : Matrix m k F) (D : Matrix k k F) :

@@ -164,10 +164,11 @@ def monoPentStep (x : Fin 5 → ℤ) (i : Fin 5) : Fin 5 → ℤ :=
 def monoPentF (x : Fin 5 → ℤ) : ℤ := ∑ i, (x (i + 1) - x (i - 1)) ^ 2
 
 /-- **Proposition (The pentagon must stop).** A step at a vertex with the number `y < 0` changes
-`f` by exactly `2 y S`. Since `S ≥ 1` and `y ≤ -1`, every step lowers `f` by at least 2.
+`f` by exactly `2 y S`. Since `S ≥ 1` and `y ≤ -1`, every step lowers `f` by at least 2, and the
+process stops after at most `f / 2` steps, where `f` is its value at the start.
 
 In Lean: the step keeps the sum `S`, it changes `f` by `2 y S`, and it lowers `f` by at least 2
-when `y < 0` and `S > 0`. -/
+when `y < 0` and `S > 0`. The number of steps is in `mono_pentagon_stops`. -/
 @[book "prop:mono-pentagon"]
 theorem mono_pentagon (x : Fin 5 → ℤ) (i : Fin 5) :
     ∑ j, monoPentStep x i j = ∑ j, x j ∧
@@ -180,6 +181,32 @@ theorem mono_pentagon (x : Fin 5 → ℤ) (i : Fin 5) :
   refine ⟨hS, hF, fun hy hpos => ?_⟩
   rw [hF]
   nlinarith
+
+/-- **Proposition (The pentagon must stop).** The process stops after at most `f / 2` steps, where
+`f` is its value at the start.
+
+In Lean: `n` steps in a row, each at a vertex with a negative number, have `2 n ≤ f`. -/
+@[book "prop:mono-pentagon"]
+theorem mono_pentagon_stops (x : ℕ → Fin 5 → ℤ) (i : ℕ → Fin 5) (n : ℕ) (hS : 0 < ∑ j, x 0 j)
+    (h : ∀ k < n, x k (i k) < 0 ∧ x (k + 1) = monoPentStep (x k) (i k)) :
+    2 * (n : ℤ) ≤ monoPentF (x 0) := by
+  have key : ∀ k ≤ n, ∑ j, x k j = ∑ j, x 0 j ∧
+      monoPentF (x k) + 2 * (k : ℤ) ≤ monoPentF (x 0) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro hk
+      obtain ⟨h1, h2⟩ := ih (by omega)
+      obtain ⟨h3, h4⟩ := h k (by omega)
+      obtain ⟨h5, -, h6⟩ := mono_pentagon (x k) (i k)
+      rw [h4]
+      refine ⟨h5.trans h1, ?_⟩
+      have := h6 h3 (h1 ▸ hS)
+      push_cast
+      linarith
+  have h0 : 0 ≤ monoPentF (x n) := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  linarith [(key n le_rfl).2]
 
 /-! ### The lexicographic order -/
 

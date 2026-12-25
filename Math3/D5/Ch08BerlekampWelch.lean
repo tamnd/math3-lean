@@ -179,8 +179,9 @@ theorem welch_book (α y : Fin n → F) (hα : Function.Injective α) {f : F[X]}
 are the pairs `(E, fE)` with `E = E₁ ∏_{i ∈ I} (x - α_i)`, `E₁` monic of degree `t - w`. So `E`
 is zero at every wrong point, and there are `q^(t-w)` solutions.
 
-In Lean: the setting of `welch_book`, with `t = ⌊(n - k)/2⌋`. The count `q^(t-w)` of the
-solutions is not stated. -/
+In Lean: the setting of `welch_book`, with `t = ⌊(n - k)/2⌋`.
+
+Partial: That there are `q^(t-w)` solutions is left out. -/
 @[book "prop:bwd-welch-locator"]
 theorem welch_locator_book (α y : Fin n → F) (hα : Function.Injective α) {f : F[X]} {k : ℕ}
     (hkn : k ≤ n) (hf : f.degree < k) {I : Finset (Fin n)}

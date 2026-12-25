@@ -271,7 +271,10 @@ def nlmGlsS (X : Matrix (Fin n) (Fin p) ℝ) (V : Matrix (Fin n) (Fin n) ℝ) (y
 /-- In the model with `Cov ε = σ² V`, the **generalized least squares** estimator is the vector
 `β̂_GLS` that minimizes `(y - X b)ᵀ V⁻¹ (y - X b)`, namely `β̂_GLS = (XᵀV⁻¹X)⁻¹XᵀV⁻¹Y`.
 
-In Lean: the formula. That it minimizes `nlmGlsS` is not stated. -/
+In Lean: the formula.
+
+Partial: That this vector minimizes `(y - Xb)ᵀ V⁻¹ (y - Xb)`, and the weighted sum of squares for a
+diagonal `V`, is left out. -/
 @[book "def:nlm-gls"]
 def nlmGls (X : Matrix (Fin n) (Fin p) ℝ) (V : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ) :
     Fin p → ℝ :=

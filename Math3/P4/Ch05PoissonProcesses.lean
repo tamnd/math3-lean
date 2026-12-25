@@ -87,7 +87,6 @@ In Lean: Only part 1 for `f ≥ 0` is proved, with `f` in `[0, ∞]` and the sum
 the integral `∫⁻ x, f x ∂N ω`.
 
 Partial: The integrable case and parts 2 to 4 are left out. -/
-@[book "thm:ppp-campbell"]
 theorem campbell_book {μ : Measure Ω} {N : Ω → Measure E} (hN : Measurable N) {f : E → ℝ≥0∞}
     (hf : Measurable f) : ∫⁻ ω, ∫⁻ x, f x ∂N ω ∂μ = ∫⁻ x, f x ∂intensityBook μ N :=
   (Measure.lintegral_bind hN.aemeasurable hf.aemeasurable).symm

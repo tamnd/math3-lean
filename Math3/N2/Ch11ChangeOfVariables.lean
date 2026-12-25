@@ -182,7 +182,9 @@ theorem covOmega_eq {n : ℕ} (hn : 0 < n) : covOmega n = √π ^ n / Gamma (n /
 `ω_n = (2π / n) ω_{n-2}` for `n ≥ 3`. Hence, for `k ≥ 1`, `ω_{2k} = π^k / k!` and
 `ω_{2k+1} = 2^{k+1} π^k / (1 · 3 · 5 ⋯ (2k+1))`.
 
-In Lean: the first two values and the recursion, written for `n + 2` with `n ≥ 1`. -/
+In Lean: the first two values and the recursion, written for `n + 2` with `n ≥ 1`.
+
+Partial: The formulas for `ω_{2k}` and `ω_{2k+1}` that follow from the recursion are left out. -/
 @[book "thm:volume-ball"]
 theorem volume_ball_rec :
     covOmega 1 = 2 ∧ covOmega 2 = π ∧
@@ -205,8 +207,10 @@ theorem volume_ball_rec :
 `∫_{ℝ^n} e^{-x · Ax} dx = π^{n/2} / √(det A)`.
 
 In Lean: the case `A = b I` with `b > 0`, where `x · Ax = b ‖x‖^2` and
-`π^{n/2} / √(det A) = (π / b)^{n/2}`. -/
-@[book "prop:gaussian-integral-rn"]
+`π^{n/2} / √(det A) = (π / b)^{n/2}`.
+
+Partial: The integral for a symmetric positive definite matrix `A` that is not a multiple of `I` is
+left out. -/
 theorem gaussian_integral_rn {b : ℝ} (hb : 0 < b) :
     ∫ x : EuclideanSpace ℝ (Fin n), exp (-b * ‖x‖ ^ 2) = (π / b) ^ (n / 2 : ℝ) := by
   simpa [finrank_euclideanSpace_fin] using

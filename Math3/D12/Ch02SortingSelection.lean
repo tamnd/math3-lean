@@ -45,9 +45,12 @@ the same order as in the input. An algorithm is an **in-place algorithm** if it 
 its input array, only `O(1)` extra words of memory, or `O(log n)` words for a stack of
 recursive calls.
 
-In Lean: a sorting method is a function on lists of records with a key. It sorts if its result
-is a permutation of the input that is sorted by the keys, and it is stable if, for each key,
-the records with that key keep their order. The memory of a method is not modelled here. -/
+In Lean: a sorting method is a function on lists of records with a key. It sorts if its result is a
+permutation of the input that is sorted by the keys, and it is stable if, for each key, the records
+with that key keep their order.
+
+Partial: The definition of an in-place algorithm is left out, since the memory of a method is not
+modelled. -/
 @[book "def:srt-stable"]
 def SrtIsStableSort {ρ κ : Type*} [LinearOrder κ] (key : ρ → κ) (sort : List ρ → List ρ) :
     Prop :=

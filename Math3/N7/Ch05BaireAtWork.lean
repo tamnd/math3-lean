@@ -249,8 +249,8 @@ private theorem omap_core {X : Type v} [AddCommGroup X] [Module 𝕜 X] (p : Sem
 /-- **Proposition (two complete norms).** Let `p` and `q` be norms on a vector space `X`, and let
 `X` be complete for both. If `q(x) ≤ C p(x)` for all `x`, then the two norms are equivalent.
 
-In Lean: a norm is a seminorm `p` with `p(x) = 0` only for `x = 0`. By the hypothesis, the missing
-half of the equivalence is a bound `p(x) ≤ C' q(x)`. -/
+In Lean: a norm is a seminorm `p` with `p(x) = 0` only for `x = 0`. One half of the equivalence is
+the hypothesis `q(x) ≤ C p(x)`, so the statement gives the other half, a bound `p(x) ≤ C' q(x)`. -/
 @[book "prop:omap-equivalent-norms"]
 theorem omap_equivalent_norms {X : Type v} [AddCommGroup X] [Module 𝕜 X] (p q : Seminorm 𝕜 X)
     (hp : ∀ x, p x = 0 → x = 0) (hq : ∀ x, q x = 0 → x = 0) (hpc : OmapCompleteNorm p)
