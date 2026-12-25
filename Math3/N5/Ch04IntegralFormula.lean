@@ -92,15 +92,23 @@ theorem holomorphic_smooth {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
   ((hf.analyticOnNhd hU).iterated_deriv n).differentiableOn
 
 /-- **Theorem (Cauchy's estimates).** Let `f` be holomorphic on the closed disc `D̄(a, r)` with
-`r > 0`, and let `|f| ≤ M` on the circle `C(a, r)`. Then `|f⁽ⁿ⁾(a)| ≤ n! M / r^n`.
+`r > 0`, and let `|f| ≤ M` on the circle `C(a, r)`. Then `|f⁽ⁿ⁾(a)| ≤ n! M / r^n` and
+`|a_n| ≤ M / r^n`.
 
-In Lean: Mathlib's `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`. -/
+In Lean: Mathlib's `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`. The Taylor
+coefficient `a_n` is `f⁽ⁿ⁾(a) / n!`. -/
 @[book "thm:cif-estimates"]
 theorem cauchy_estimates {f : ℂ → ℂ} {a : ℂ} {r M : ℝ} (hr : 0 < r)
     (hf : DifferentiableOn ℂ f (closedBall a r)) (hM : ∀ z ∈ sphere a r, ‖f z‖ ≤ M) (n : ℕ) :
-    ‖iteratedDeriv n f a‖ ≤ n.factorial * M / r ^ n :=
-  Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hr
+    ‖iteratedDeriv n f a‖ ≤ n.factorial * M / r ^ n ∧
+      ‖iteratedDeriv n f a / n.factorial‖ ≤ M / r ^ n := by
+  have h := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hr
     (hf.mono closure_ball_subset_closedBall).diffContOnCl hM
+  refine ⟨h, ?_⟩
+  have hn : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn]
+  calc ‖iteratedDeriv n f a‖ ≤ n.factorial * M / r ^ n := h
+    _ = M / r ^ n * n.factorial := by ring
 
 /-- **Theorem (Liouville's theorem).** A bounded entire function is constant.
 
@@ -122,19 +130,26 @@ theorem fundamental_theorem_algebra {p : Polynomial ℂ} (hp : 0 < p.degree) :
     ∃ z, p.IsRoot z :=
   Complex.exists_root hp
 
-/-- **Theorem (Morera's theorem).** Let `f` be continuous on a disc, and let the integral of `f`
-over the boundary of each closed figure in the disc be `0`. Then `f` is holomorphic on the disc.
+/-- **Theorem (Morera's theorem).** Let `U` be open and `f` continuous on `U`, and let the
+integral of `f` over the boundary of each closed figure in `U` be `0`. Then `f` is holomorphic on
+`U`.
 
-In Lean: the figures are the rectangles of Mathlib's `Complex.IsConservativeOn`, and the proof is
-Mathlib's `Complex.IsConservativeOn.isExactOn_ball` with `holomorphic_smooth`. Holomorphy is a
-local property, so the form on a disc gives the form on each open set. -/
+In Lean: the figures are the rectangles of Mathlib's `Complex.IsConservativeOn`. On each disc in
+`U` the proof is Mathlib's `Complex.IsConservativeOn.isExactOn_ball` with `holomorphic_smooth`.
+
+Partial: The form with closed triangles is left out. The hypothesis here is for rectangles, and
+the step from triangles to rectangles is not proved. -/
 @[book "thm:cif-morera"]
-theorem morera {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hc : ContinuousOn f (ball c r))
-    (hf : Complex.IsConservativeOn f (ball c r)) : DifferentiableOn ℂ f (ball c r) := by
-  obtain ⟨g, hg⟩ := hf.isExactOn_ball hc
-  have hgd : DifferentiableOn ℂ g (ball c r) := fun z hz =>
-    (hg z hz).differentiableAt.differentiableWithinAt
-  exact (holomorphic_smooth isOpen_ball hgd 1).congr fun z hz => ((hg z hz).deriv).symm
+theorem morera {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hc : ContinuousOn f U)
+    (hf : Complex.IsConservativeOn f U) : DifferentiableOn ℂ f U := by
+  intro z hz
+  obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU z hz
+  obtain ⟨g, hg⟩ := (hf.mono hrU).isExactOn_ball (hc.mono hrU)
+  have hgd : DifferentiableOn ℂ g (ball z r) := fun w hw =>
+    (hg w hw).differentiableAt.differentiableWithinAt
+  have hfd : DifferentiableOn ℂ f (ball z r) :=
+    (holomorphic_smooth isOpen_ball hgd 1).congr fun w hw => ((hg w hw).deriv).symm
+  exact (hfd.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hr))).differentiableWithinAt
 
 /-- **Theorem (Cauchy's formula for derivatives).** Let `f` be holomorphic on an open set that
 contains `D̄(a, r)`. Then for each `n ≥ 0` and each `z` with `|z - a| < r`, `f^{(n)}(z) =
@@ -180,7 +195,7 @@ theorem polynomial_growth {f : ℂ → ℂ} (hf : Differentiable ℂ f) {A B : �
               exact add_le_add (le_abs_self A)
                 (mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity))
           _ ≤ (|A| + |B|) * R ^ N := by linarith
-      have hc := cauchy_estimates hR0 hf.differentiableOn hM n
+      have hc := (cauchy_estimates hR0 hf.differentiableOn hM n).1
       have hpow : R ^ N * R ≤ R ^ n := by
         rw [← pow_succ]
         exact pow_le_pow_right₀ hR hn
@@ -268,41 +283,69 @@ and it is the exponent `m` of the factorization `f(z) = (z - a)^m g(z)` with `g(
 noncomputable abbrev orderOfZeroBook (f : ℂ → ℂ) (a : ℂ) : ℕ∞ :=
   analyticOrderAt f a
 
-/-- **Proposition (factoring out a zero).** Let `f` have a zero of order `m` at `a`. Then
-`f(z) = (z - a)^m g(z)` near `a` with `g` analytic at `a` and `g(a) ≠ 0`, and `f` has no zero
-near `a` other than `a`.
+/-- **Proposition (factoring out a zero).** Let `f` be holomorphic on `U` with a zero of order `m`
+at `a`. Then `f(z) = (z - a)^m g(z)` with `g` holomorphic on `U` and `g(a) ≠ 0`. There is a disc
+`D(a, r)` on which `f` has no zero except `a`.
 
-In Lean: Mathlib's `AnalyticAt.analyticOrderAt_eq_natCast`. -/
+In Lean: `U` is open. Near `a` the function `g` comes from Mathlib's
+`AnalyticAt.analyticOrderAt_eq_natCast`, and away from `a` it is `f(z) / (z - a)^m`. -/
 @[book "prop:cif-factor"]
-theorem factor_zero {f : ℂ → ℂ} {a : ℂ} {m : ℕ} (hf : AnalyticAt ℂ f a)
-    (hm : orderOfZeroBook f a = m) :
-    ∃ g : ℂ → ℂ, AnalyticAt ℂ g a ∧ g a ≠ 0 ∧ (∀ᶠ z in 𝓝 a, f z = (z - a) ^ m * g z) ∧
-      ∀ᶠ z in 𝓝[≠] a, f z ≠ 0 := by
-  obtain ⟨g, hg, hga, h⟩ := hf.analyticOrderAt_eq_natCast.mp hm
-  have hfg : ∀ᶠ z in 𝓝 a, f z = (z - a) ^ m * g z := h.mono fun z hz => by
+theorem factor_zero {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) {a : ℂ} (ha : a ∈ U) {m : ℕ}
+    (hf : DifferentiableOn ℂ f U) (hm : orderOfZeroBook f a = m) :
+    ∃ g : ℂ → ℂ, DifferentiableOn ℂ g U ∧ g a ≠ 0 ∧ (∀ z ∈ U, f z = (z - a) ^ m * g z) ∧
+      ∃ r > 0, ∀ z ∈ ball a r, z ≠ a → f z ≠ 0 := by
+  obtain ⟨g₀, hg₀, hga, h⟩ := (hf.analyticAt (hU.mem_nhds ha)).analyticOrderAt_eq_natCast.mp hm
+  have hfg : ∀ᶠ z in 𝓝 a, f z = (z - a) ^ m * g₀ z := h.mono fun z hz => by
     rwa [smul_eq_mul] at hz
-  refine ⟨g, hg, hga, hfg, ?_⟩
-  filter_upwards [nhdsWithin_le_nhds (hfg.and (hg.continuousAt.eventually_ne hga)),
-    self_mem_nhdsWithin] with z hz hza
-  rw [hz.1]
-  exact mul_ne_zero (pow_ne_zero _ (sub_ne_zero.2 hza)) hz.2
+  obtain ⟨g, hgz, hga'⟩ : ∃ g : ℂ → ℂ, (∀ z, z ≠ a → g z = f z / (z - a) ^ m) ∧ g a = g₀ a :=
+    ⟨Function.update (fun z => f z / (z - a) ^ m) a (g₀ a), fun z hz =>
+      Function.update_of_ne hz _ _, Function.update_self _ _ _⟩
+  have hpow : ∀ z, z ≠ a → (z - a) ^ m ≠ 0 := fun z hz => pow_ne_zero _ (sub_ne_zero.2 hz)
+  have hgg₀ : g =ᶠ[𝓝 a] g₀ := by
+    filter_upwards [hfg] with z hz
+    rcases eq_or_ne z a with rfl | hza
+    · exact hga'
+    · rw [hgz z hza, hz, mul_div_cancel_left₀ _ (hpow z hza)]
+  refine ⟨g, fun z hz => ?_, by rw [hga']; exact hga, fun z hz => ?_, ?_⟩
+  · rcases eq_or_ne z a with rfl | hza
+    · exact (hg₀.differentiableAt.congr_of_eventuallyEq hgg₀).differentiableWithinAt
+    · have hd : DifferentiableAt ℂ (fun w => f w / (w - a) ^ m) z :=
+        (hf.differentiableAt (hU.mem_nhds hz)).div (by fun_prop) (hpow z hza)
+      exact (hd.congr_of_eventuallyEq ((eventually_ne_nhds hza).mono fun w hw =>
+        hgz w hw)).differentiableWithinAt
+  · rcases eq_or_ne z a with rfl | hza
+    · rw [hga']
+      exact hfg.self_of_nhds
+    · rw [hgz z hza, mul_div_assoc', mul_div_cancel_left₀ _ (hpow z hza)]
+  · obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp
+      (hfg.and (hg₀.continuousAt.eventually_ne hga))
+    refine ⟨r, hr, fun z hz hza => ?_⟩
+    obtain ⟨h1, h2⟩ := hball hz
+    rw [h1]
+    exact mul_ne_zero (hpow z hza) h2
 
 /-- **Proposition (zeros are isolated).** Let `f` be holomorphic on a region `U`, and not `0` at
-some point of `U`. Then each point of `U` has a punctured neighbourhood with no zero of `f`, so
-the set of zeros has no limit point in `U`.
+some point of `U`. Then each zero of `f` has a finite order, and each point of `U` has a punctured
+neighbourhood with no zero of `f`, so the set of zeros has no limit point in `U`.
 
 In Lean: Mathlib's `AnalyticAt.eventually_eq_zero_or_eventually_ne_zero` and
 `AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero`. -/
 @[book "prop:cif-zeros-isolated"]
 theorem zeros_isolated {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U)
     (hf : DifferentiableOn ℂ f U) (hne : ∃ z ∈ U, f z ≠ 0) :
-    ∀ b ∈ U, ∀ᶠ z in 𝓝[≠] b, f z ≠ 0 := by
-  intro b hb
-  rcases (hf.analyticOnNhd hU b hb).eventually_eq_zero_or_eventually_ne_zero with h | h
-  · obtain ⟨z, hz, hfz⟩ := hne
-    exact (hfz ((hf.analyticOnNhd hU).eqOn_zero_of_preconnected_of_eventuallyEq_zero hc hb h
-      hz)).elim
-  · exact h
+    (∀ b ∈ U, orderOfZeroBook f b ≠ ⊤) ∧ ∀ b ∈ U, ∀ᶠ z in 𝓝[≠] b, f z ≠ 0 := by
+  have hiso : ∀ b ∈ U, ∀ᶠ z in 𝓝[≠] b, f z ≠ 0 := by
+    intro b hb
+    rcases (hf.analyticOnNhd hU b hb).eventually_eq_zero_or_eventually_ne_zero with h | h
+    · obtain ⟨z, hz, hfz⟩ := hne
+      exact (hfz ((hf.analyticOnNhd hU).eqOn_zero_of_preconnected_of_eventuallyEq_zero hc hb h
+        hz)).elim
+    · exact h
+  refine ⟨fun b hb htop => ?_, hiso⟩
+  have h0 : ∀ᶠ z in 𝓝 b, f z = 0 := analyticOrderAt_eq_top.mp htop
+  have h1 : ∀ᶠ z in 𝓝[≠] b, f z = 0 := nhdsWithin_le_nhds h0
+  obtain ⟨z, hz1, hz2⟩ := (h1.and (hiso b hb)).exists
+  exact hz2 hz1
 
 /-- **Theorem (identity theorem).** Let `f` and `g` be holomorphic on a region `U`, and let
 `f = g` on a set with a limit point `a ∈ U`. Then `f = g` on `U`.

@@ -122,16 +122,6 @@ theorem gamma_integral_holomorphic {z : ℂ} (hz : 0 < z.re) :
   ⟨(hasDerivAt_GammaIntegral hz).differentiableAt,
     Gamma_add_one z (ne_of_apply_ne re (by rw [zero_re]; exact hz.ne')), Gamma_conj z⟩
 
-/-- **Theorem (continuation of the gamma function).** The gamma function is holomorphic on
-`ℂ \ {0, -1, -2, …}`, and equal to Euler's integral on the half plane `Re z > 0`.
-
-In Lean: Mathlib's `Complex.differentiableAt_Gamma` and `Complex.Gamma_eq_integral`. -/
-@[book "thm:gz-gamma-continuation"]
-theorem gamma_continuation :
-    (∀ z : ℂ, (∀ m : ℕ, z ≠ -m) → DifferentiableAt ℂ Gamma z) ∧
-      ∀ z : ℂ, 0 < z.re → Gamma z = GammaIntegral z :=
-  ⟨differentiableAt_Gamma, fun _ hz => Gamma_eq_integral hz⟩
-
 /-- `Γ(z) z (z + 1) ⋯ (z + n - 1) = Γ(z + n)` when none of the factors is `0`. -/
 theorem gamma_mul_prod_range_book (z : ℂ) (n : ℕ) (hz : ∀ j < n, z + j ≠ 0) :
     Gamma z * ∏ j ∈ Finset.range n, (z + j) = Gamma (z + n) := by
@@ -140,6 +130,30 @@ theorem gamma_mul_prod_range_book (z : ℂ) (n : ℕ) (hz : ∀ j < n, z + j ≠
   | succ n ih =>
     rw [Finset.prod_range_succ, ← mul_assoc, ih fun j hj => hz j (by omega), Nat.cast_succ,
       ← add_assoc, Gamma_add_one _ (hz n (by omega)), mul_comm]
+
+/-- **Theorem (continuation of the gamma function).** The gamma function is holomorphic on
+`ℂ \ {0, -1, -2, …}`, and equal to Euler's integral on the half plane `Re z > 0`. It satisfies
+`Γ(z + 1) = z Γ(z)` on this set, and `Γ(z) = Γ(z + n + 1) / (z (z + 1) ⋯ (z + n))` for each
+`n ≥ 0`.
+
+In Lean: Mathlib's `Complex.differentiableAt_Gamma` and `Complex.Gamma_eq_integral`. The formula
+for `Γ(z)` holds for each `z` in the set, so the condition `Re z > -n - 1` is not needed.
+
+Partial: The uniqueness of the continuation is left out. -/
+@[book "thm:gz-gamma-continuation"]
+theorem gamma_continuation :
+    (∀ z : ℂ, (∀ m : ℕ, z ≠ -m) → DifferentiableAt ℂ Gamma z) ∧
+      (∀ z : ℂ, 0 < z.re → Gamma z = GammaIntegral z) ∧
+      (∀ z : ℂ, (∀ m : ℕ, z ≠ -m) → Gamma (z + 1) = z * Gamma z) ∧
+      ∀ (n : ℕ) (z : ℂ), (∀ m : ℕ, z ≠ -m) →
+        Gamma z = Gamma (z + n + 1) / ∏ j ∈ Finset.range (n + 1), (z + j) := by
+  refine ⟨differentiableAt_Gamma, fun _ hz => Gamma_eq_integral hz,
+    fun z hz => Gamma_add_one z (by simpa using hz 0), fun n z hz => ?_⟩
+  have hj : ∀ j < n + 1, z + j ≠ 0 := fun j _ h => hz j (eq_neg_of_add_eq_zero_left h)
+  rw [eq_div_iff (Finset.prod_ne_zero_iff.mpr fun j hj' => hj j (Finset.mem_range.mp hj')),
+    gamma_mul_prod_range_book z (n + 1) hj]
+  congr 1
+  simp only [Nat.cast_add, Nat.cast_one, add_assoc]
 
 /-- `(-n)(-n + 1) ⋯ (-1) = (-1)^n n!`. -/
 theorem prod_range_neg_nat_add_book (n : ℕ) :
@@ -244,12 +258,19 @@ theorem gamma_gauss_limit (z : ℂ) :
       atTop (𝓝 (Gamma z)) :=
   GammaSeq_tendsto_Gamma z
 
-/-- **Corollary (the gamma function has no zeros).** `Γ(z) ≠ 0` for `z ∉ {0, -1, -2, …}`.
+/-- **Corollary (the gamma function has no zeros).** `Γ(z) ≠ 0` for `z ∉ {0, -1, -2, …}`. So
+`1/Γ` is an entire function whose zeros are the simple zeros `0, -1, -2, …`.
 
-In Lean: Mathlib's `Complex.Gamma_ne_zero`. -/
+In Lean: Mathlib's `Complex.Gamma_ne_zero`, `Complex.differentiable_one_div_Gamma` and
+`Complex.Gamma_eq_zero_iff`. In Lean `1/Γ` is `fun z => (Γ z)⁻¹`, with `0⁻¹ = 0`.
+
+Partial: The claim that the zeros of `1/Γ` are simple is left out. -/
 @[book "cor:gz-gamma-no-zeros"]
-theorem gamma_ne_zero {z : ℂ} (hz : ∀ m : ℕ, z ≠ -m) : Gamma z ≠ 0 :=
-  Complex.Gamma_ne_zero hz
+theorem gamma_ne_zero {z : ℂ} (hz : ∀ m : ℕ, z ≠ -m) :
+    Gamma z ≠ 0 ∧ Differentiable ℂ (fun w : ℂ => (Gamma w)⁻¹) ∧
+      ∀ w : ℂ, (Gamma w)⁻¹ = 0 ↔ ∃ m : ℕ, w = -m :=
+  ⟨Complex.Gamma_ne_zero hz, differentiable_one_div_Gamma, fun w => by
+    rw [inv_eq_zero, Complex.Gamma_eq_zero_iff]⟩
 
 /-- **Theorem (reflection formula).** `Γ(z) Γ(1 - z) = π / sin πz`.
 
@@ -294,21 +315,37 @@ noncomputable abbrev zetaBook (s : ℂ) : ℂ :=
 theorem zetaBook_eq_tsum {s : ℂ} (hs : 1 < s.re) : zetaBook s = ∑' n : ℕ, 1 / (n : ℂ) ^ s :=
   zeta_eq_tsum_one_div_nat_cpow hs
 
-/-- **Theorem (Euler product).** For `Re s > 1`, `ζ(s) = ∏_p (1 - p^{-s})⁻¹`.
+/-- **Theorem (Euler product).** For `Re s > 1`, `ζ(s) = ∏_p (1 - p^{-s})⁻¹`, and this is the
+limit of the products over the primes `p ≤ N` as `N → ∞`. Moreover `ζ(s) ≠ 0` for `Re s > 1`.
 
-In Lean: Mathlib's `riemannZeta_eulerProduct_tprod`. -/
+In Lean: Mathlib's `riemannZeta_eulerProduct_tprod`, `riemannZeta_eulerProduct` and
+`riemannZeta_ne_zero_of_one_lt_re`. The primes `p ≤ N` are `Nat.primesBelow (N + 1)`. -/
 @[book "thm:gz-euler-product"]
 theorem euler_product {s : ℂ} (hs : 1 < s.re) :
-    ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ = riemannZeta s :=
-  riemannZeta_eulerProduct_tprod hs
+    ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ = riemannZeta s ∧
+      Tendsto (fun N : ℕ => ∏ p ∈ Nat.primesBelow (N + 1), (1 - (p : ℂ) ^ (-s))⁻¹) atTop
+        (𝓝 (riemannZeta s)) ∧
+      riemannZeta s ≠ 0 :=
+  ⟨riemannZeta_eulerProduct_tprod hs,
+    (riemannZeta_eulerProduct hs).comp (tendsto_add_atTop_nat 1),
+    riemannZeta_ne_zero_of_one_lt_re hs⟩
 
-/-- **Theorem (continuation of the zeta function).** `ζ` is holomorphic at each `s ≠ 1`.
+/-- **Theorem (continuation of the zeta function).** The function `ζ(s) - 1/(s - 1)` extends to
+a holomorphic function on the half plane `Re s > 0`. So `ζ` extends to a meromorphic function on
+`Re s > 0` whose only pole is a simple pole at `1` with the residue `1`.
 
-In Lean: Mathlib's `differentiableAt_riemannZeta`. The book continues `ζ` to `Re s > 0`, and
-Mathlib to all of `ℂ \ {1}`. -/
+In Lean: the extension is Mathlib's `riemannZeta₀`, which is entire. Mathlib continues `ζ` to all
+of `ℂ \ {1}` (`differentiableAt_riemannZeta`), and the residue is `riemannZeta_residue_one`. -/
 @[book "thm:gz-zeta-continuation"]
-theorem zeta_continuation {s : ℂ} (hs : s ≠ 1) : DifferentiableAt ℂ riemannZeta s :=
-  differentiableAt_riemannZeta hs
+theorem zeta_continuation :
+    (∃ F : ℂ → ℂ, DifferentiableOn ℂ F {s | 0 < s.re} ∧
+      ∀ s, s ≠ 1 → F s = riemannZeta s - 1 / (s - 1)) ∧
+      (∀ s : ℂ, s ≠ 1 → DifferentiableAt ℂ riemannZeta s) ∧
+      Tendsto (fun s => (s - 1) * riemannZeta s) (𝓝[≠] 1) (𝓝 1) := by
+  refine ⟨⟨riemannZeta₀, differentiable_riemannZeta₀.differentiableOn, fun s hs => ?_⟩,
+    fun s hs => differentiableAt_riemannZeta hs, riemannZeta_residue_one⟩
+  rw [riemannZeta_eq_inv_sub_add hs, one_div]
+  ring
 
 /-- The theta function `θ(t) = ∑_{n ∈ ℤ} e^{-πn²t}`, as Mathlib's `jacobiTheta` at `τ = it`. -/
 @[book "def:gz-theta"]
@@ -324,15 +361,52 @@ theorem theta_transform (τ : UpperHalfPlane) :
     jacobiTheta ↑(ModularGroup.S • τ) = (-I * (τ : ℂ)) ^ (1 / 2 : ℂ) * jacobiTheta τ :=
   jacobiTheta_S_smul τ
 
-/-- **Theorem (functional equation).** For `s ∉ {0, -1, -2, …}` and `s ≠ 1`,
-`ζ(1 - s) = 2 (2π)^{-s} Γ(s) cos(πs/2) ζ(s)`.
+/-- **Theorem (functional equation).** The function `Λ(s) = π^{-s/2} Γ(s/2) ζ(s)` extends to a
+meromorphic function on `ℂ` with simple poles at `0` and `1` only, with the residues `-1` and `1`,
+and `Λ(s) = Λ(1 - s)`. The zeta function extends to a meromorphic function on `ℂ` whose only pole
+is the simple pole at `1`. For every `s ≠ 0, 1`,
+`ζ(1 - s) = 2 (2π)^{-s} cos(πs/2) Γ(s) ζ(s)`.
 
-In Lean: Mathlib's `riemannZeta_one_sub`. -/
+In Lean: `Λ` is Mathlib's `completedRiemannZeta`, and it agrees with `π^{-s/2} Γ(s/2) ζ(s)` for
+`Re s > 1`. A simple pole with a residue `r` is stated as a limit of `(s - s₀) f(s)`. The formula
+for `ζ(1 - s)` is Mathlib's `riemannZeta_one_sub`.
+
+Partial: The formula for `ζ(1 - s)` at `s = -1, -2, …` is left out. At these points `Γ(s)` has a
+pole, and in Lean `Γ(s)` is `0` there. -/
 @[book "thm:gz-functional-equation"]
-theorem functional_equation {s : ℂ} (hs : ∀ n : ℕ, s ≠ -n) (hs' : s ≠ 1) :
-    riemannZeta (1 - s) =
-      2 * (2 * Real.pi) ^ (-s) * Gamma s * cos (Real.pi * s / 2) * riemannZeta s :=
-  riemannZeta_one_sub hs hs'
+theorem functional_equation :
+    (∀ s : ℂ, 1 < s.re →
+        completedRiemannZeta s = (Real.pi : ℂ) ^ (-s / 2) * Gamma (s / 2) * riemannZeta s) ∧
+      (∀ s : ℂ, s ≠ 0 → s ≠ 1 → DifferentiableAt ℂ completedRiemannZeta s) ∧
+      Tendsto (fun s => s * completedRiemannZeta s) (𝓝[≠] 0) (𝓝 (-1)) ∧
+      Tendsto (fun s => (s - 1) * completedRiemannZeta s) (𝓝[≠] 1) (𝓝 1) ∧
+      (∀ s, completedRiemannZeta (1 - s) = completedRiemannZeta s) ∧
+      (∀ s : ℂ, s ≠ 1 → DifferentiableAt ℂ riemannZeta s) ∧
+      Tendsto (fun s => (s - 1) * riemannZeta s) (𝓝[≠] 1) (𝓝 1) ∧
+      ∀ s : ℂ, (∀ n : ℕ, s ≠ -n) → s ≠ 1 → riemannZeta (1 - s) =
+        2 * (2 * Real.pi) ^ (-s) * Gamma s * cos (Real.pi * s / 2) * riemannZeta s := by
+  have hmap : Tendsto (fun s : ℂ => 1 - s) (𝓝[≠] 0) (𝓝[≠] 1) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have h : Tendsto (fun s : ℂ => 1 - s) (𝓝 0) (𝓝 (1 - 0)) :=
+        tendsto_const_nhds.sub tendsto_id
+      rw [sub_zero] at h
+      exact h.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with s hs
+      simpa [sub_eq_self] using hs
+  have h0 : Tendsto (fun s => s * completedRiemannZeta s) (𝓝[≠] 0) (𝓝 (-1)) := by
+    refine Tendsto.congr (fun s => ?_) (completedRiemannZeta_residue_one.comp hmap).neg
+    change -((1 - s - 1) * completedRiemannZeta (1 - s)) = s * completedRiemannZeta s
+    rw [completedRiemannZeta_one_sub]
+    ring
+  refine ⟨fun s hs => ?_, fun s h0 h1 => differentiableAt_completedZeta h0 h1, h0,
+    completedRiemannZeta_residue_one, completedRiemannZeta_one_sub,
+    fun s hs => differentiableAt_riemannZeta hs, riemannZeta_residue_one,
+    fun s hs hs' => riemannZeta_one_sub hs hs'⟩
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    norm_num at hs
+  rw [riemannZeta_def_of_ne_zero hs0, ← Gammaℝ_def, mul_comm,
+    div_mul_cancel₀ _ (Gammaℝ_ne_zero_of_re_pos (by linarith))]
 
 /-- **Proposition (zeta at the negative integers).** `ζ(-k) = (-1)^k B_{k+1}/(k + 1)`.
 

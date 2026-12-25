@@ -162,7 +162,11 @@ noncomputable def poleOrderBook (f : ℂ → ℂ) (a : ℂ) : ℤ :=
 2. `a` is a pole exactly when `|f(z)| → ∞` as `z → a`.
 
 In Lean: Mathlib's `meromorphicOrderAt_eq_int_iff` and
-`tendsto_cobounded_iff_meromorphicOrderAt_neg`. -/
+`tendsto_cobounded_iff_meromorphicOrderAt_neg`.
+
+Partial: The hypothesis here is that `f` is meromorphic at `a`, which is more than an isolated
+singularity. So the claim that `|f(z)| → ∞` makes `a` a pole when `a` can also be an essential
+singularity is left out. In part 1, `g` is given only near `a`, not on all of `D(a, r)`. -/
 @[book "thm:laur-pole-order"]
 theorem pole_order {f : ℂ → ℂ} {a : ℂ} (hf : MeromorphicAt f a) (m : ℕ) :
     (meromorphicOrderAt f a = ((-m : ℤ) : WithTop ℤ) ↔ ∃ g : ℂ → ℂ, AnalyticAt ℂ g a ∧

@@ -151,13 +151,22 @@ theorem prod_one_add_holomorphic_of_summable {U : Set ℂ} (hU : IsOpen U) {g : 
   · simp only [Pi.mul_apply, Pi.inv_apply, logDeriv_apply, div_eq_mul_inv]
 
 /-- **Proposition (partial fractions of the cotangent).** For `z ∈ ℂ \ ℤ`,
-`π cot πz = 1/z + ∑_{n ≥ 1} (1/(z - n) + 1/(z + n))`.
+`π cot πz = 1/z + ∑_{n ≥ 1} (1/(z - n) + 1/(z + n))`, and this is the limit of the symmetric
+sums `∑_{n=-N}^{N} 1/(z - n)`.
 
-In Lean: Mathlib's `cot_series_rep`. The sum of the two terms for `n` is `2z/(z² - n²)`. -/
+In Lean: Mathlib's `cot_series_rep` and `tendsto_logDeriv_euler_cot_sub`. The sum of the two
+terms for `n` is `2z/(z² - n²)`. The symmetric sum `∑_{n=-N}^{N} 1/(z - n)` is written as
+`1/z + ∑_{n=1}^{N} (1/(z - n) + 1/(z + n))`.
+
+Partial: The claim that the series converges locally uniformly on `ℂ \ ℤ` is left out. -/
 @[book "prop:ent-cotangent"]
 theorem cotangent_partial_fractions {z : ℂ} (hz : z ∈ Complex.integerComplement) :
-    Real.pi * Complex.cot (Real.pi * z) = 1 / z + ∑' n : ℕ+, (1 / (z - n) + 1 / (z + n)) :=
-  cot_series_rep hz
+    Real.pi * Complex.cot (Real.pi * z) = 1 / z + ∑' n : ℕ+, (1 / (z - n) + 1 / (z + n)) ∧
+      Tendsto (fun N : ℕ => 1 / z + ∑ j ∈ Finset.range N, (1 / (z - (j + 1)) + 1 / (z + (j + 1))))
+        atTop (𝓝 (Real.pi * Complex.cot (Real.pi * z))) := by
+  refine ⟨cot_series_rep hz, ?_⟩
+  have h := (tendsto_logDeriv_euler_cot_sub hz).const_add (1 / z)
+  rwa [add_sub_cancel] at h
 
 /-- **Theorem (the sine product).** For all `z ∈ ℂ`, the partial products
 `πz ∏_{n=1}^{N} (1 - z²/n²)` tend to `sin πz`.
