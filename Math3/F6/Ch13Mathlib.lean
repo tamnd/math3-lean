@@ -93,7 +93,7 @@ theorem monotone_functor {α β : Type u} [Preorder α] [Preorder β] {f : α �
 /-- A Galois connection `gc : GaloisConnection l u` gives the adjunction
 `gc.adjunction : gc.monotone_l.functor ⊣ gc.monotone_u.functor`. -/
 @[book "thm:ctml-galois-adjunction"]
-theorem galoisConnection_adjunction {α β : Type u} [PartialOrder α] [Preorder β] {l : α → β}
+theorem galoisConnection_adjunction {α β : Type u} [Preorder α] [Preorder β] {l : α → β}
     {u : β → α} (gc : GaloisConnection l u) :
     Nonempty (gc.monotone_l.functor ⊣ gc.monotone_u.functor) :=
   ⟨gc.adjunction⟩

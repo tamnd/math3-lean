@@ -21,7 +21,7 @@ These statements are not stated here: `prop:lcalc-substitution`, `thm:lcalc-chur
 `thm:lcalc-unique-normal-form`, `thm:lcalc-standardization`, `prop:lcalc-arithmetic`,
 `prop:lcalc-predecessor`, `lem:lcalc-head`, `prop:lcalc-recursive-definable` and
 `thm:lcalc-equivalence`. They have a reason in the handbook. Of `prop:lcalc-y-combinator`,
-part 1 is not stated.
+the claim that `Y g` does not reduce to `g (Y g)` is not stated.
 -/
 
 namespace Math3.F5
@@ -162,10 +162,15 @@ def lcalcTuringA : LcalcDB := lam (lam (app (var 0) (app (app (var 1) (var 1)) (
 /-- Turing's term `Θ = A A`. -/
 def lcalcTheta : LcalcDB := app lcalcTuringA lcalcTuringA
 
-/-- Part 2: `Θ F ↠_β F (Θ F)` in two steps, for every term `F`. -/
+/-- Two fixed point combinators: `Y F =_β F (Y F)` for every term `F`, and `Θ F ↠_β F (Θ F)` in
+two steps, for every term `F`.
+
+Partial: That `Y g` does not reduce to `g (Y g)` for a variable `g` is left out. -/
 @[book "prop:lcalc-y-combinator"]
-theorem lcalc_y_combinator (F : LcalcDB) :
-    ∃ M, Step (app lcalcTheta F) M ∧ Step M (app F (app lcalcTheta F)) := by
+theorem lcalc_y_combinator :
+    (∀ F, Conv (app F (app lcalcY F)) (app lcalcY F)) ∧
+      ∀ F, ∃ M, Step (app lcalcTheta F) M ∧ Step M (app F (app lcalcTheta F)) := by
+  refine ⟨lcalc_fixed_point, fun F => ?_⟩
   refine ⟨app (lam (app (var 0) (app lcalcTheta (var 0)))) F, Step.appL F (Step.beta _ _), ?_⟩
   exact Step.beta _ _
 

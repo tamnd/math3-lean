@@ -137,7 +137,10 @@ theorem hasTypeStlc_renUlc {Γ Δ : ContextStlc} {M : DbUlc} {A : TyStlc} {ρ : 
 
 In Lean: with indices, part 2 is stated for a context `Δ` that extends `Γ` at the end, the
 variables of `Γ` keeping their indices, and part 3 for the first `k` entries of `Γ` when every
-free index of `M` is below `k`. -/
+free index of `M` is below `k`.
+
+Partial: Part 2 for any `Δ` that contains `Γ`, and part 3 for the part of `Γ` with the variables
+in `FV(M)` wherever they stand, are left out. -/
 @[book "prop:stlc-weakening"]
 theorem weakeningStlc {Γ : ContextStlc} {M : DbUlc} {A : TyStlc} (h : HasTypeStlc Γ M A) :
     ClosedInUlc Γ.length M ∧ (∀ Δ : ContextStlc, Γ <+: Δ → HasTypeStlc Δ M A) ∧

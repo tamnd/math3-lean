@@ -383,7 +383,6 @@ theorem subjectReductionCic_rtg {E : EnvCic} (hE : WfEnvCic E) {t t' : TmCic}
 /-- **Proposition (uniqueness of types).** If `E; Γ ⊢ t : A` and `E; Γ ⊢ t : B`, then `A ≡ B`.
 
 In Lean: for the fragment, where `A ≡ B` is the equality `A = B` of simple types. -/
-@[book "prop:cic-unique-type"]
 theorem uniqueTypeCic {E : EnvCic} {Γ : CtxCic} {t : TmCic} {A B : TyCic}
     (hA : HasTypeCic E Γ t A) (hB : HasTypeCic E Γ t B) : A = B := by
   induction hA generalizing B with
@@ -412,7 +411,6 @@ body, and an application `f a` the codomain of the type of `f`, when the type of
 In Lean: for the fragment, where the test of conversion in step 5 is equality of simple types, so
 no weak head normal form is needed. The kernel returns `none` where the book prints the rule that
 fails, and it prints no judgements. -/
-@[book "alg:cic-kernel"]
 def inferCic (E : EnvCic) : CtxCic → TmCic → Option TyCic
   | Γ, .var i => Γ[i]?
   | _, .const c => (lookupCic E c).map DeclCic.ty
@@ -533,7 +531,6 @@ In Lean: for the fragment, as Boolean tests that are correct, one for the judgem
 the well-formedness of an environment, which tests each declaration in the environment before it.
 The fragment needs no normalization: its types have no redexes, so the hypotheses of strong
 normalization and confluence of the book are not used. -/
-@[book "thm:cic-decidable"]
 theorem decidableCic :
     (∃ f : EnvCic → CtxCic → TmCic → TyCic → Bool,
       ∀ E Γ t A, f E Γ t A = true ↔ HasTypeCic E Γ t A) ∧
@@ -547,7 +544,6 @@ theorem decidableCic :
 environment `E` and then accepts `t : A`, then `E` is well formed and `E; · ⊢ t : A`.
 
 In Lean: for the kernel `inferCic` of the fragment, with `checkEnvCic` for the declarations. -/
-@[book "prop:cic-kernel-sound"]
 theorem kernelSoundCic {E : EnvCic} {t : TmCic} {A : TyCic} (hE : checkEnvCic E = true)
     (ht : inferCic E [] t = some A) : WfEnvCic E ∧ HasTypeCic E [] t A :=
   ⟨(checkEnvCic_iff E).1 hE, inferCic_sound ht⟩
@@ -897,7 +893,10 @@ In Lean: `whnfCic E δ n t` for the fragment, where `T.rec` is `natRec A` and th
 δ at the head is `δ = false`. The result is `some (t', l)`, where `l` is the list of the terms
 after each step; the steps that put the major premise in weak head normal form are steps inside
 the term. The bound `n` on the depth of the recursion makes the algorithm end, with `none` when
-it runs out. -/
+it runs out.
+
+Partial: The algorithm is for the fragment, where `natRec` is the one recursor; the steps for the
+recursors `T.rec` of other inductive types are left out. -/
 @[book "alg:cic-whnf"]
 def whnfCic (E : EnvCic) (δ : Bool) : ℕ → TmCic → Option (TmCic × List TmCic)
   | 0, _ => none
@@ -947,7 +946,10 @@ steps of its list, and the head of `t'` is not a redex.
 
 In Lean: `StepsCic E t l t'` says that `l` lists the terms of a sequence of steps from `t` to
 `t'`, and `¬ HeadRedexCic E δ t'` that the head of `t'` is not a redex, with the δ-redexes only
-when `δ = true`. -/
+when `δ = true`.
+
+Partial: The algorithm is for the fragment, where `natRec` is the one recursor; the steps for the
+recursors `T.rec` of other inductive types are left out. -/
 @[book "alg:cic-whnf"]
 theorem whnfCic_sound {E : EnvCic} {δ : Bool} :
     ∀ (n : ℕ) {t t' : TmCic} {l : List TmCic}, whnfCic E δ n t = some (t', l) →

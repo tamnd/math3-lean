@@ -18,8 +18,7 @@ subtraction of `ℕ`, which does not change the equation, since its value is `1`
 
 These statements are not stated here: `thm:mrdp-ce`, `thm:mrdp-mrdp`, `thm:mrdp-tenth`,
 `prop:mrdp-primes`, `prop:mrdp-binomial`, `thm:mrdp-bounded`, `cor:mrdp-bounded` and
-`prop:mrdp-register`. They have a reason in the handbook. Part 3 of `prop:mrdp-closure`, the first
-relation of `thm:mrdp-exponential` and its last sentence are not stated either.
+`prop:mrdp-register`. They have a reason in the handbook.
 -/
 
 namespace Math3.F5
@@ -63,6 +62,37 @@ theorem mrdp_closure_proj {n : ℕ} {R : Set (Fin (n + 1) → ℕ)} (hR : MrdpDi
     induction i using Fin.lastCases <;> simp
   exact (Dioph.ex1_dioph h1).ext fun a =>
     exists_congr fun y => iff_of_eq (congrArg (· ∈ R) (key a y))
+
+/-- Part 3 of the closure properties: if `R ⊆ ℕ^m` is Diophantine and `q_1, …, q_m` are
+polynomials in `a`, then `{a : (q_1(a), …, q_m(a)) ∈ R}` is Diophantine. A function `q_i` of `a`
+with values in `ℕ` is a polynomial when its values, read in `ℤ`, are those of a polynomial with
+integer coefficients; every polynomial with natural coefficients is one. -/
+@[book "prop:mrdp-closure"]
+theorem mrdp_closure_comp {n m : ℕ} {R : Set (Fin m → ℕ)} (hR : MrdpDiophantine R)
+    (q : Fin m → (Fin n → ℕ) → ℕ) (hq : ∀ i, ∃ p : Poly (Fin n), ∀ a, (q i a : ℤ) = p a) :
+    MrdpDiophantine {a | (fun i => q i a) ∈ R} := by
+  choose p hp using hq
+  have hE : Dioph {v : Fin n ⊕ Fin m → ℕ | ∀ i, v (Sum.inr i) = q i (v ∘ Sum.inl)} := by
+    refine Dioph.of_no_dummies _
+      (Poly.sumsq (List.ofFn fun i => Poly.proj (Sum.inr i) - (p i).map Sum.inl)) fun v => ?_
+    change (∀ i, v (Sum.inr i) = q i (v ∘ Sum.inl)) ↔ _
+    simp only [Poly.sumsq_eq_zero, List.forall_iff_forall_mem, List.forall_mem_ofFn_iff,
+      FunLike.coe_sub, Pi.sub_apply, Poly.proj_apply, Poly.map_apply, ← hp, sub_eq_zero,
+      Nat.cast_inj]
+  have hT := (Dioph.reindex_dioph (S := R) (Fin n ⊕ Fin m) Sum.inr hR).inter hE
+  refine (Dioph.ex_dioph hT).ext fun a => ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨x, h1, h2⟩ := h
+    change Sum.elim a x ∘ Sum.inr ∈ R at h1
+    change ∀ i, Sum.elim a x (Sum.inr i) = q i (Sum.elim a x ∘ Sum.inl) at h2
+    rw [Sum.elim_comp_inr] at h1
+    simp only [Sum.elim_inr, Sum.elim_comp_inl] at h2
+    change (fun i => q i a) ∈ R
+    rwa [show (fun i => q i a) = x from funext fun i => (h2 i).symm]
+  · refine ⟨fun i => q i a, Set.mem_inter ?_ fun i => ?_⟩
+    · change Sum.elim a (fun i => q i a) ∘ Sum.inr ∈ R
+      rw [Sum.elim_comp_inr]
+      exact h
+    · rw [Sum.elim_inr, Sum.elim_comp_inl]
 
 /-! ### The Pell equation -/
 
@@ -175,9 +205,53 @@ def MrdpExpDiophantine {n : ℕ} (R : Set (Fin n → ℕ)) : Prop :=
     ∀ a, a ∈ R ↔ ∃ x : Fin k → ℕ, E.eval (Sum.elim a x) = F.eval (Sum.elim a x)
 
 /-- The relation `m = n^k` is Diophantine. -/
-@[book "thm:mrdp-exponential"]
 theorem mrdp_pow_dioph : MrdpDiophantine {v : Fin 3 → ℕ | v 0 = v 1 ^ v 2} :=
   Dioph.eq_dioph (Dioph.proj_dioph 0)
     (Dioph.pow_dioph (Dioph.proj_dioph 1) (Dioph.proj_dioph 2))
+
+/-- The places of `a`, `k`, `x` and `y` of Mathlib's Diophantine relation `x = x_k(a)`,
+`y = y_k(a)` among the three parameters `a`, `k`, `y` and one unknown `x`. -/
+def mrdpPellIndex : Fin2 4 → Option (Fin 3)
+  | .fz => some 0
+  | .fs .fz => some 1
+  | .fs (.fs .fz) => none
+  | .fs (.fs (.fs .fz)) => some 2
+
+/-- The relation `{(a, k, y) : a ≥ 2, k ≥ 1, y = y_k(a)}` is Diophantine. -/
+theorem mrdp_yn_dioph :
+    MrdpDiophantine {v : Fin 3 → ℕ | ∃ h : 1 < v 0, 1 ≤ v 1 ∧ v 2 = mrdpY h (v 1)} := by
+  have h1 := Dioph.ex1_dioph (Dioph.reindex_dioph (Option (Fin 3)) mrdpPellIndex Dioph.pell_dioph)
+  have hk : Dioph {v : Fin 3 → ℕ | Function.const (Fin 3 → ℕ) 1 v ≤ v 1} :=
+    Dioph.le_dioph (Dioph.const_dioph 1) (Dioph.proj_dioph 1)
+  refine (h1.inter hk).ext fun v => ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨⟨x, ha, -, hy⟩, hk⟩ := h
+    exact ⟨ha, hk, hy.symm⟩
+  · obtain ⟨ha, hk, hy⟩ := h
+    exact Set.mem_inter ⟨Pell.xn ha (v 1), ha, rfl, hy.symm⟩ hk
+
+/-- The value of an expression is a Diophantine function of the values of its variables. -/
+theorem mrdp_expr_dioph {α : Type} : ∀ e : MrdpExpr α, Dioph.DiophFn fun v => e.eval v
+  | .var i => Dioph.proj_dioph i
+  | .const c => Dioph.const_dioph c
+  | .add e f => Dioph.add_dioph (mrdp_expr_dioph e) (mrdp_expr_dioph f)
+  | .mul e f => Dioph.mul_dioph (mrdp_expr_dioph e) (mrdp_expr_dioph f)
+  | .pow e f => Dioph.pow_dioph (mrdp_expr_dioph e) (mrdp_expr_dioph f)
+
+/-- Every exponential Diophantine relation is Diophantine. -/
+theorem mrdp_exp_dioph {n : ℕ} {R : Set (Fin n → ℕ)} (h : MrdpExpDiophantine R) :
+    MrdpDiophantine R := by
+  obtain ⟨k, E, F, hR⟩ := h
+  exact (Dioph.ex_dioph (Dioph.eq_dioph (mrdp_expr_dioph E) (mrdp_expr_dioph F))).ext
+    fun a => (hR a).symm
+
+/-- Exponentiation is Diophantine (`thm:mrdp-exponential`): the relation
+`{(a, k, y) : a ≥ 2, k ≥ 1, y = y_k(a)}` and the relation `{(m, n, k) : m = n^k}` are
+Diophantine. Hence every exponential Diophantine relation is Diophantine. -/
+@[book "thm:mrdp-exponential"]
+theorem mrdp_exponential :
+    MrdpDiophantine {v : Fin 3 → ℕ | ∃ h : 1 < v 0, 1 ≤ v 1 ∧ v 2 = mrdpY h (v 1)} ∧
+      MrdpDiophantine {v : Fin 3 → ℕ | v 0 = v 1 ^ v 2} ∧
+      ∀ {n : ℕ} (R : Set (Fin n → ℕ)), MrdpExpDiophantine R → MrdpDiophantine R :=
+  ⟨mrdp_yn_dioph, mrdp_pow_dioph, fun _ h => mrdp_exp_dioph h⟩
 
 end Math3.F5

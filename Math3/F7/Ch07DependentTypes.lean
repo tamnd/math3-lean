@@ -65,7 +65,10 @@ over a type `A`. Read `∀x:A. P x` as `Πx:A. P x`. Then the rule ∀E is ΠE, 
 with its eigenvariable condition, is ΠI.
 
 In Lean: `∀ x, P x` is the Π-type `PiDept A P` itself, by `rfl`; ∀E is the application `f a`
-and ∀I is the abstraction `fun x => b x`. The eigenvariable condition is not expressed. -/
+and ∀I is the abstraction `fun x => b x`.
+
+Partial: The eigenvariable condition of ∀I, and that it is the side condition of ΠI, is left
+out. -/
 @[book "prop:dept-forall-rules"]
 theorem forallRulesDept (A : Sort u) (P : A → Prop) :
     (∀ x, P x) = PiDept A P ∧ (∀ a : A, PiDept A P → P a) ∧

@@ -177,11 +177,29 @@ action of `G` on `F(∗)`.
 In Lean: `BG` is Mathlib's `SingleObj G`. The two constructions are `actionOfFunctor` and
 `functorOfAction`, and this theorem shows that the action of the functor of an action is the
 action. -/
-@[book "prop:fnt-actions"]
 theorem functorOfAction_actionOfFunctor (G : Type u) [Group G] (X : Type v) [MulAction G X]
     (g : G) (x : X) :
     (actionOfFunctor (functorOfAction G X)).smul g x = g • x :=
   rfl
+
+/-- **Proposition (actions are functors).** A functor `F : BG → Set` is the same as an action of
+`G` on `F(∗)`: the action of the functor of an action is the action, and the functor of the
+action of a functor `F` has the set `F(∗)` and the maps `F(g)`.
+
+In Lean: `BG` is Mathlib's `SingleObj G`, and the two constructions are `actionOfFunctor` and
+`functorOfAction`. -/
+@[book "prop:fnt-actions"]
+theorem fnt_actions_book (G : Type u) [Group G] :
+    (∀ (X : Type v) [MulAction G X] (g : G) (x : X),
+      (actionOfFunctor (functorOfAction G X)).smul g x = g • x) ∧
+      ∀ F : SingleObj G ⥤ Type v,
+        (@functorOfAction G _ _ (actionOfFunctor F)).obj (SingleObj.star G) =
+            F.obj (SingleObj.star G) ∧
+          ∀ (g : G) (x : F.obj (SingleObj.star G)),
+            (@functorOfAction G _ _ (actionOfFunctor F)).map (X := SingleObj.star G)
+              (Y := SingleObj.star G) g x =
+              F.map (X := SingleObj.star G) (Y := SingleObj.star G) g x :=
+  ⟨fun _ _ _ _ => rfl, fun _ => ⟨rfl, fun _ _ => rfl⟩⟩
 
 /-! ### Natural transformations -/
 
@@ -340,7 +358,10 @@ satisfy `L_{X'}(g) ∘ M_Y(f) = M_{Y'}(f) ∘ L_X(g)` come from exactly one func
 In Lean: the data `L_X` and `M_Y` with the condition are a functor `L : C ⥤ D ⥤ E`, with
 `L_X = L.obj X` and `M_Y(f) = (L.map f).app Y`. The functor `F` is Mathlib's
 `Functor.uncurry.obj L`, with the formula of the book. Each functor on `C × D` has the value
-`F(f, 1) ∘ F(1, g)` at `(f, g)`, which gives the uniqueness. -/
+`F(f, 1) ∘ F(1, g)` at `(f, g)`, which gives the uniqueness.
+
+Partial: The uniqueness is stated only as this splitting of each functor on `C × D`; the claim
+that `F` is the only functor with `F(X, -) = L_X` and `F(-, Y) = M_Y` is left out. -/
 @[book "thm:fnt-bifunctor"]
 theorem bifunctor {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     {E : Type u''} [Category.{v''} E] (L : C ⥤ D ⥤ E) {X X' : C} {Y Y' : D} (f : X ⟶ X')

@@ -198,11 +198,14 @@ theorem no_prefix {φ φ' : PropForm σ} (h : toStr φ' <+: toStr φ) : φ' = φ
     (by rw [List.append_nil]; exact hl)).1
 
 /-- **Theorem (Unique readability).** Each formula `φ` is of exactly one of the four forms of
-the lemma on forms. Moreover, if `φ = (ψ ∘ χ)`, then the formulas `ψ` and `χ` and the binary
-connective `∘` are unique.
+the lemma on forms. Moreover, if `φ = ¬ψ`, then the formula `ψ` is unique, and if `φ = (ψ ∘ χ)`,
+then the formulas `ψ` and `χ` and the binary connective `∘` are unique.
 
 In Lean: a formula is a value of an inductive type, so the content of the theorem is that a
-formula is determined by its string: the map `toStr` is injective. -/
+formula is determined by its string: the map `toStr` is injective.
+
+Partial: The four forms and the uniqueness of the parts are left out as statements about strings;
+the theorem gives them only through the injectivity of `toStr`. -/
 @[book "thm:plf-unique-readability"]
 theorem toStr_injective : Function.Injective (toStr (σ := σ)) := fun _ _ h =>
   (toStr_append_inj (l := []) (l' := []) (by simpa using h)).1
