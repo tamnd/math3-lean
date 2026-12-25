@@ -55,13 +55,16 @@ sets and $x \in U \cap V$. There is an open set $W$ with $x \in W \subseteq U \c
 basic open set of $U$ and also a basic open set of $V$.
 
 In Lean: `X.affineOpens` and Mathlib's `exists_basicOpen_le_affine_inter`. Part (2) is the
-construction `U.toScheme` of Mathlib. -/
+scheme `U.toScheme` of Mathlib with the open immersion `U.ι : U.toScheme ⟶ X`, whose image is
+`U`. -/
 @[book "prop:schm-basis"]
 theorem schm_basis (X : Scheme.{u}) :
     Opens.IsBasis X.affineOpens ∧
+      (∀ U : X.Opens, IsOpenImmersion U.ι ∧ Set.range U.ι = (U : Set X)) ∧
       ∀ U V : X.affineOpens, ∀ x ∈ (U : X.Opens) ⊓ V, ∃ (f : Γ(X, U)) (g : Γ(X, V)),
         X.basicOpen f = X.basicOpen g ∧ x ∈ X.basicOpen f :=
-  ⟨X.isBasis_affineOpens, fun U V x hx => exists_basicOpen_le_affine_inter U.2 V.2 x hx⟩
+  ⟨X.isBasis_affineOpens, fun U => ⟨inferInstance, U.range_ι⟩,
+    fun U V x hx => exists_basicOpen_le_affine_inter U.2 V.2 x hx⟩
 
 /-- **Every irreducible closed set has one generic point.** Let $X$ be a scheme and
 $Z \subseteq X$ an irreducible closed subset. There is exactly one point $\eta \in Z$ with

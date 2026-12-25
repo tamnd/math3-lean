@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Math3.G3.Ch08Geodesics
 
 /-!
@@ -22,13 +23,17 @@ This module states and proves the results of Chapter 12 of the volume G3.
 * The algorithms that solve the sine-Gordon equation on a grid and build the surface of a
   solution.
 
-Not stated here: the theorem of Minding (`thm:ccs-minding`), charts by lines of curvature and
-by asymptotic curves (`lem:ccs-special-charts`), the lemma of Hilbert (`thm:ccs-hilbert-lemma`),
-the theorem of Liebmann (`thm:ccs-liebmann`), compact surfaces with constant mean curvature
-(`thm:ccs-constant-mean`), the theorem of Hopf and Rinow (`thm:ccs-hopf-rinow`), the exponential
-map for `K ≤ 0` (`thm:ccs-hadamard`), the asymptotic Chebyshev net (`thm:ccs-chebyshev`), the
-global asymptotic net (`lem:ccs-global-net`), the theorem of Hilbert (`thm:ccs-hilbert`), the
-theorem of Efimov (`thm:ccs-efimov`) and the theorem of Nash and Kuiper (`thm:ccs-nash-kuiper`).
+Not stated here: the profiles of all surfaces of revolution with constant curvature
+(`thm:ccs-revolution`, only the equation of each listed profile is checked), the claim that all
+geodesics of `ℍ` lie on vertical half-lines and half-circles (`thm:ccs-hyperbolic-geodesics`, only
+the curves on the half-circles are checked), the area formula of a quadrilateral of a Chebyshev net
+(`prop:ccs-net-area`), the theorem of Minding (`thm:ccs-minding`), charts by lines of curvature and
+by asymptotic curves (`lem:ccs-special-charts`), the lemma of Hilbert (`thm:ccs-hilbert-lemma`), the
+theorem of Liebmann (`thm:ccs-liebmann`), compact surfaces with constant mean curvature
+(`thm:ccs-constant-mean`), the theorem of Hopf and Rinow (`thm:ccs-hopf-rinow`), the exponential map
+for `K ≤ 0` (`thm:ccs-hadamard`), the asymptotic Chebyshev net (`thm:ccs-chebyshev`), the global
+asymptotic net (`lem:ccs-global-net`), the theorem of Hilbert (`thm:ccs-hilbert`), the theorem of
+Efimov (`thm:ccs-efimov`) and the theorem of Nash and Kuiper (`thm:ccs-nash-kuiper`).
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -40,17 +45,14 @@ open Set Real Matrix
 
 /-! ### Surfaces of revolution -/
 
-/-- Surfaces of revolution with constant curvature: let `S` be a surface of revolution whose
-profile `(φ, ψ)` is parametrized by arc length on an interval, with `φ > 0`, and let `K` be
-constant on `S`. After a shift of `s` and, if needed, the change `s ↦ -s`, the function `φ` is
-one of the following, and `ψ = ∫ √(1 - φ'^2)`.
-1. If `K = 0`, then `φ = as + b` with `|a| ≤ 1`.
-2. If `K = 1`, then `φ = C cos s` with `C > 0`.
-3. If `K = -1`, then `φ = C cosh s` or `φ = C sinh s` with `C > 0`, or `φ = e^{-s}`.
+/-- The profiles of the surfaces of revolution with constant curvature solve their equation:
+each of the functions `as + b` (for `K = 0`), `C cos s` (for `K = 1`), and `C cosh s`,
+`C sinh s` and `e^{-s}` (for `K = -1`) solves `φ'' + Kφ = 0`, so the surface has `K = -φ''/φ`
+constant.
 
-In Lean: each function of the list solves `φ'' + Kφ = 0`, so the surface has `K = -φ''/φ`
-constant. -/
-@[book "thm:ccs-revolution"]
+This is not the statement of `thm:ccs-revolution`: Lean checks only that each listed function
+solves the equation of the profile, not that the profile of a surface of revolution with
+constant curvature must be one of these functions. -/
 theorem ccs_revolution (a b C s : ℝ) :
     deriv (deriv fun t => a * t + b) s = 0 ∧
       deriv (deriv fun t => C * cos t) s + C * cos s = 0 ∧
@@ -104,15 +106,21 @@ def CcsPseudosphere : Set (Fin 3 → ℝ) :=
 
 In Lean: the velocity of the tractrix is `(cos v, cos^2 v / sin v)`. The point of the tangent
 line with the parameter `-sin v / cos v` lies on the `z`-axis at the distance `1`. For
-`π/2 < v < π` the speed is `ds/dv = -cos v / sin v > 0`, `s > 0` and `e^{-s} = sin v`. The
-curvature `K = -1` of `φ = e^{-s}` is `ccs_revolution`. -/
+`π/2 < v < π` the speed is `ds/dv = -cos v / sin v > 0`, `s > 0` and `e^{-s} = sin v`, and each
+`s > 0` is `-log sin w` for some `w` in `(π/2, π)`. The function `φ = e^{-s}` solves
+`φ'' - φ = 0` by `ccs_revolution`.
+
+Partial: The chart of revolution of the pseudosphere and its coefficients `E = 1`, `F = 0`,
+`G = e^{-2s}` and `K = -1` are not computed here; only the profile `φ = e^{-s} = sin v` is
+given. -/
 @[book "prop:ccs-pseudosphere"]
 theorem ccs_pseudosphere {v : ℝ} (h0 : 0 < v) (hπ : v < π) :
     HasDerivAt (fun w => cos w + log (tan (w / 2))) (cos v ^ 2 / sin v) v ∧
       (cos v ≠ 0 → sin v + -(sin v / cos v) * cos v = 0 ∧
         (-(sin v / cos v) * cos v) ^ 2 + (-(sin v / cos v) * (cos v ^ 2 / sin v)) ^ 2 = 1) ∧
       (π / 2 < v → cos v ^ 2 + (cos v ^ 2 / sin v) ^ 2 = (-(cos v / sin v)) ^ 2 ∧
-        0 < -(cos v / sin v) ∧ 0 < -log (sin v) ∧ exp (-(-log (sin v))) = sin v) := by
+        0 < -(cos v / sin v) ∧ 0 < -log (sin v) ∧ exp (-(-log (sin v))) = sin v) ∧
+      ∀ s > 0, ∃ w ∈ Ioo (π / 2) π, -log (sin w) = s := by
   have hs : 0 < sin v := sin_pos_of_pos_of_lt_pi h0 hπ
   have hs2 : 0 < sin (v / 2) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
   have hc2 : 0 < cos (v / 2) := cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
@@ -120,7 +128,7 @@ theorem ccs_pseudosphere {v : ℝ} (h0 : 0 < v) (hπ : v < π) :
     rw [← sin_two_mul]
     ring_nf
   have hsc := sin_sq_add_cos_sq v
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, fun s hs => ?_⟩
   · have h1 : HasDerivAt (fun w : ℝ => w / 2) (1 / 2) v := (hasDerivAt_id v).div_const 2
     have h2' : HasDerivAt (tan ∘ fun w : ℝ => w / 2) (1 / cos (v / 2) ^ 2 * (1 / 2)) v :=
       (hasDerivAt_tan hc2.ne').comp v h1
@@ -151,6 +159,16 @@ theorem ccs_pseudosphere {v : ℝ} (h0 : 0 < v) (hπ : v < π) :
     · exact neg_pos.2 (div_neg_of_neg_of_pos hc hs)
     · exact neg_pos.2 (log_neg hs hs1)
     · rw [neg_neg, exp_log hs]
+  · have he0 : 0 < exp (-s) := exp_pos _
+    have he1 : exp (-s) < 1 := by
+      have := exp_lt_exp.2 (show -s < 0 by linarith)
+      rwa [exp_zero] at this
+    refine ⟨π - arcsin (exp (-s)), ⟨?_, ?_⟩, ?_⟩
+    · have := arcsin_lt_pi_div_two.2 he1
+      linarith
+    · have := arcsin_pos.2 he0
+      linarith
+    · rw [sin_pi_sub, sin_arcsin (by linarith) he1.le, log_exp, neg_neg]
 
 /-! ### The hyperbolic plane -/
 
@@ -169,17 +187,44 @@ translations `z ↦ z + b` with `b ∈ ℝ`, the dilations `z ↦ cz` with `c > 
 In Lean: the formula of Brioschi with `λ = 1/v^2`, `λ_v = -2/v^3` and `λ_vv = 6/v^4` gives
 `K = -1`. For the inversion, with `r = u^2 + v^2`, the image has the height `v/r` and the
 partial derivatives `(a, b)` and `(b, -a)` with `a = (v^2 - u^2)/r^2` and `b = -2uv/r^2`. The
-metric at the image takes them to `E = G = 1/v^2` and `F = 0`. -/
+metric at the image takes them to `E = G = 1/v^2` and `F = 0`, and the inversion is its own
+inverse, so it maps `ℍ` onto itself. The translation, the dilation and the reflection keep
+`v > 0`, and with their partial derivatives `(1, 0), (0, 1)`, `(c, 0), (0, c)` and
+`(-1, 0), (0, 1)` the metric at the image gives `E = G = 1/v^2` and `F = 0`; the terms of `F`
+are `0` since the two columns are orthogonal.
+
+Partial: The partial derivatives of the four maps are written out by hand and are not derived
+in Lean. -/
 @[book "thm:ccs-hyperbolic-curvature"]
 theorem ccs_hyperbolic_curvature {u v : ℝ} (hv : 0 < v) :
     egrBrioschi (1 / v ^ 2) 0 (1 / v ^ 2) 0 (-2 / v ^ 3) 0 0 0 (-2 / v ^ 3) (6 / v ^ 4) 0 0 =
         -1 ∧
       ccsHyperbolicMetric (u / (u ^ 2 + v ^ 2), v / (u ^ 2 + v ^ 2)) *
           (((v ^ 2 - u ^ 2) / (u ^ 2 + v ^ 2) ^ 2) ^ 2 +
-            (-2 * u * v / (u ^ 2 + v ^ 2) ^ 2) ^ 2) = ccsHyperbolicMetric (u, v) := by
+            (-2 * u * v / (u ^ 2 + v ^ 2) ^ 2) ^ 2) = ccsHyperbolicMetric (u, v) ∧
+      (0 < v / (u ^ 2 + v ^ 2) ∧
+        (u / (u ^ 2 + v ^ 2)) / ((u / (u ^ 2 + v ^ 2)) ^ 2 + (v / (u ^ 2 + v ^ 2)) ^ 2) = u ∧
+        (v / (u ^ 2 + v ^ 2)) / ((u / (u ^ 2 + v ^ 2)) ^ 2 + (v / (u ^ 2 + v ^ 2)) ^ 2) = v) ∧
+      (∀ b : ℝ, ccsHyperbolicMetric (u + b, v) * (1 ^ 2 + 0 ^ 2) = ccsHyperbolicMetric (u, v)) ∧
+      (∀ c : ℝ, 0 < c → 0 < c * v ∧
+        ccsHyperbolicMetric (c * u, c * v) * (c ^ 2 + 0 ^ 2) = ccsHyperbolicMetric (u, v)) ∧
+      ccsHyperbolicMetric (-u, v) * ((-1) ^ 2 + 0 ^ 2) = ccsHyperbolicMetric (u, v) := by
   have hv0 : v ≠ 0 := hv.ne'
   have hr : u ^ 2 + v ^ 2 ≠ 0 := by positivity
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ⟨by positivity, ?_, ?_⟩, fun b => by simp [ccsHyperbolicMetric],
+    fun c hc => ⟨by positivity, ?_⟩, by simp [ccsHyperbolicMetric]⟩
+  rotate_left 2
+  · have hinv : (u / (u ^ 2 + v ^ 2)) ^ 2 + (v / (u ^ 2 + v ^ 2)) ^ 2 = 1 / (u ^ 2 + v ^ 2) := by
+      rw [div_pow, div_pow, ← add_div, pow_two (u ^ 2 + v ^ 2), ← div_div, div_self hr]
+    rw [hinv]
+    field_simp
+  · have hinv : (u / (u ^ 2 + v ^ 2)) ^ 2 + (v / (u ^ 2 + v ^ 2)) ^ 2 = 1 / (u ^ 2 + v ^ 2) := by
+      rw [div_pow, div_pow, ← add_div, pow_two (u ^ 2 + v ^ 2), ← div_div, div_self hr]
+    rw [hinv]
+    field_simp
+  · have hc0 : c ≠ 0 := hc.ne'
+    simp only [ccsHyperbolicMetric, zero_pow two_ne_zero, add_zero]
+    field_simp
   · rw [egr_isothermal (by positivity)]
     field_simp
     ring
@@ -187,15 +232,15 @@ theorem ccs_hyperbolic_curvature {u v : ℝ} (hv : 0 < v) :
     field_simp
     ring
 
-/-- Geodesics of the hyperbolic plane: the geodesics of `ℍ` with unit speed run along the
-vertical half-lines `u = a` and along the half-circles `(u - a)^2 + v^2 = r^2`, `v > 0`. Through
-each point in each direction passes exactly one of these curves, and the geodesic with unit
-speed on it is defined for all `t ∈ ℝ`.
+/-- The half-circles of the hyperbolic plane carry geodesics: the curve `u = a + r tanh t`,
+`v = r / cosh t` on the half-circle `(u - a)^2 + v^2 = r^2`, with its derivatives written out,
+solves the geodesic equations `u'' - 2u'v'/v = 0` and `v'' + (u'^2 - v'^2)/v = 0` of `ℍ` and has
+unit speed, for each `t ∈ ℝ`.
 
-In Lean: the curve `u = a + r tanh t`, `v = r / cosh t` on the half-circle, with its derivatives
-written out, solves the geodesic equations `u'' - 2u'v'/v = 0` and `v'' + (u'^2 - v'^2)/v = 0`
-of `ℍ` and has unit speed, for each `t ∈ ℝ`. -/
-@[book "thm:ccs-hyperbolic-geodesics"]
+This is not the statement of `thm:ccs-hyperbolic-geodesics`: Lean checks only that the curves
+on the half circles solve the geodesic equations with unit speed, not that each geodesic runs
+along a vertical half line or a half circle, nor that exactly one of these curves passes through
+each point in each direction. -/
 theorem ccs_hyperbolic_geodesics {a r t u v u' v' u'' v'' : ℝ} (hr : r ≠ 0)
     (hu : u = a + r * sinh t / cosh t) (hv : v = r / cosh t) (hu' : u' = r / cosh t ^ 2)
     (hv' : v' = -(r * sinh t / cosh t ^ 2)) (hu'' : u'' = -(2 * r * sinh t / cosh t ^ 3))
@@ -220,7 +265,10 @@ has the area `π - (α + β + γ)`. In particular `α + β + γ < π`, and the a
 less than `π`.
 
 In Lean: the area `A > 0` and the angles in `(0, π)` satisfy the theorem of Gauss and Bonnet with
-`K = -1` and geodesic sides, `-A + (π - α) + (π - β) + (π - γ) = 2π`. -/
+`K = -1` and geodesic sides, `-A + (π - α) + (π - β) + (π - γ) = 2π`.
+
+Partial: There is no geodesic triangle in `ℍ` here. The relation of Gauss and Bonnet for the
+triangle, with `K = -1` and geodesic sides, is a hypothesis. -/
 @[book "prop:ccs-hyperbolic-area"]
 theorem ccs_hyperbolic_area {A α β γ : ℝ} (hA : 0 < A) (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ)
     (hgb : -A + ((π - α) + (π - β) + (π - γ)) = 2 * π) :
@@ -271,14 +319,13 @@ theorem ccs_sine_gordon {θ θu θv θuv : ℝ} (hs : sin θ ≠ 0) :
   · field_simp at hK
     linarith
 
-/-- Quadrilaterals of the net: let `x` be an asymptotic Chebyshev chart of a surface with
-`K = -1`, and let `R = [u₁, u₂] × [v₁, v₂]` lie in its domain. Then the area of `x(R)` is
-`A = θ(u₂, v₂) - θ(u₁, v₂) - θ(u₂, v₁) + θ(u₁, v₁)`, and `A < 2π`.
+/-- Two steps for the quadrilaterals of a Chebyshev net: the area element `√(EG - F^2)` is
+`sin θ` for `0 < θ < π`, which is `θ_uv` by the sine-Gordon equation, and the sum of four angles
+in `(0, π)` with these signs is less than `2π`.
 
-In Lean: the area element `√(EG - F^2)` is `sin θ` for `0 < θ < π`, which is `θ_uv` by the
-sine-Gordon equation, and the sum of four angles in `(0, π)` with these signs is less than
-`2π`. -/
-@[book "prop:ccs-net-area"]
+This is not the statement of `prop:ccs-net-area`: Lean shows only that the area element is the
+sine of the angle and that the four angles give a sum less than `2π`, not the area formula of
+the quadrilateral. -/
 theorem ccs_net_area {θ a b c d : ℝ} (h0 : 0 < θ) (hπ : θ < π) (hb : 0 < b) (hc : 0 < c)
     (ha : a < π) (hd : d < π) :
     √(1 * 1 - cos θ ^ 2) = sin θ ∧ a - b - c + d < 2 * π := by

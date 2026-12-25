@@ -83,7 +83,10 @@ theorem ggb_genus_total (g : ℤ) (χ total : ℝ) (hgb : total = 2 * π * χ) (
 `F` triangles, and let `D_1, ..., D_V` be its angle defects. Then `Σ D_i = 2π(V - E + F)`.
 
 In Lean: `θ_i` is the sum of the angles at the vertex `i`, so that `D_i = 2π - θ_i`. The angles of
-each triangle add up to `π`, so `Σ θ_i = πF`, and a closed mesh has `3F = 2E`. -/
+each triangle add up to `π`, so `Σ θ_i = πF`, and a closed mesh has `3F = 2E`.
+
+Partial: There is no mesh here. That the angles of the triangles add up to `πF` and that a
+closed mesh has `3F = 2E` are hypotheses. -/
 @[book "thm:ggb-discrete-gauss-bonnet"]
 theorem ggb_discrete_gauss_bonnet (V E F : ℕ) (D θ : Fin V → ℝ) (hD : ∀ i, D i = 2 * π - θ i)
     (hθ : ∑ i, θ i = π * F) (hEF : 3 * F = 2 * E) :
@@ -113,8 +116,9 @@ add `1` to a count for `{i, j}`. The mesh is closed if every count is `2`. The n
 number of edges with a count. Return `χ = V - E + F`, and the sum of the angle defects `D_i` of
 `alg:gcv-discrete`. For a closed mesh, check that `|Σ_i D_i - 2πχ|` is `0` up to rounding.
 
-In Lean: the triple of `χ`, `Σ D_i` and the test that the mesh is closed. The check of the last
-step is `ggb_discrete_gauss_bonnet`. -/
+In Lean: the triple of `χ`, `Σ D_i` and the test that the mesh is closed, for steps 1 to 3. The
+check of step 4 is `ggbDiscreteCheck`, and the theorem behind it is
+`ggb_discrete_gauss_bonnet`. -/
 @[book "alg:ggb-discrete"]
 noncomputable def ggbDiscreteAlg {n : ℕ} (X : Fin n → Fin 3 → ℝ)
     (T : List (Fin n × Fin n × Fin n)) : ℤ × ℝ × Bool :=
@@ -123,5 +127,16 @@ noncomputable def ggbDiscreteAlg {n : ℕ} (X : Fin n → Fin 3 → ℝ)
       (min c.1 c.2.2, max c.1 c.2.2)]
   ((n : ℤ) - edges.dedup.length + T.length, ∑ l, (gcvDiscreteAlg X T l).1,
     edges.all fun e => edges.count e = 2)
+
+/-- Step 4 of the Euler characteristic and total defect of a mesh: for a closed mesh, check that
+`|Σ_i D_i - 2πχ|` is `0` up to rounding.
+
+In Lean: the rounding bound is `ε`. The check is true when the mesh is closed and
+`|Σ_i D_i - 2πχ| ≤ ε`, with `χ` and `Σ_i D_i` from `ggbDiscreteAlg`. -/
+@[book "alg:ggb-discrete"]
+noncomputable def ggbDiscreteCheck {n : ℕ} (X : Fin n → Fin 3 → ℝ)
+    (T : List (Fin n × Fin n × Fin n)) (ε : ℝ) : Bool :=
+  let r := ggbDiscreteAlg X T
+  r.2.2 && decide (|r.2.1 - 2 * π * (r.1 : ℝ)| ≤ ε)
 
 end Math3.G3

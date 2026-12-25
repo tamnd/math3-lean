@@ -73,7 +73,8 @@ abbrev identityComponent (G : Type*) [TopologicalSpace G] [Group G] [IsTopologic
 /-- **Components and normal subgroups.** Let $G$ be a Lie group.
 1. $G_0$ is open and closed in $G$, and it is a normal subgroup. The components of $G$ are the
    cosets $gG_0$.
-2. Each open subgroup of $G$ is closed, and it contains $G_0$.
+2. Each open subgroup of $G$ is closed, and it contains $G_0$. So a connected Lie group has no
+   open subgroup except itself.
 3. Let $G$ be connected and let $N$ be a normal subgroup of $G$ that is discrete. Then $N$ lies
    in the center $Z(G)$.
 
@@ -87,10 +88,11 @@ theorem gliea_components {G : Type*} [TopologicalSpace G] [Group G] [IsTopologic
       (identityComponent G).Normal ∧
       ∀ g : G, connectedComponent g = (g * ·) '' (identityComponent G : Set G)) ∧
     (∀ H : Subgroup G, IsOpen (H : Set G) → IsClosed (H : Set G) ∧ identityComponent G ≤ H) ∧
+    (ConnectedSpace G → ∀ H : Subgroup G, IsOpen (H : Set G) → H = ⊤) ∧
     (ConnectedSpace G → ∀ N : Subgroup G, N.Normal → DiscreteTopology N →
       N ≤ Subgroup.center G) := by
   have hc : (identityComponent G : Set G) = connectedComponent (1 : G) := rfl
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · rw [hc]
     exact isOpen_connectedComponent
   · rw [hc]
@@ -115,6 +117,13 @@ theorem gliea_components {G : Type*} [TopologicalSpace G] [Group G] [IsTopologic
   · intro H hH
     have hcl := H.isClosed_of_isOpen hH
     exact ⟨hcl, fun x hx => IsClopen.connectedComponent_subset ⟨hcl, hH⟩ H.one_mem hx⟩
+  · intro _ H hH
+    have h0 : identityComponent G ≤ H := fun x hx =>
+      IsClopen.connectedComponent_subset ⟨H.isClosed_of_isOpen hH, hH⟩ H.one_mem hx
+    refine top_le_iff.1 (le_trans (fun x _ => ?_) h0)
+    change x ∈ connectedComponent (1 : G)
+    rw [PreconnectedSpace.connectedComponent_eq_univ]
+    exact Set.mem_univ x
   · intro _ N hN _ n hn
     rw [Subgroup.mem_center_iff]
     intro g

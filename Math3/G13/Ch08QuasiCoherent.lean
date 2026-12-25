@@ -133,7 +133,10 @@ $\operatorname{Hom}_{\mathcal{O}_X}(\widetilde{M}, \mathcal{F}) \to \operatornam
 $\operatorname{Hom}_{\mathcal{O}_X}(\widetilde{M}, \widetilde{N}) = \operatorname{Hom}_A(M, N)$.
 
 In Lean: Mathlib's adjunction `tilde.adjunction` of `M ↦ M^~` with the global sections, and
-`tilde.fullyFaithfulFunctor`. -/
+`tilde.fullyFaithfulFunctor`.
+
+Partial: The adjunction is given only as an element of `Nonempty`, so it is not shown that its
+bijection is the map `φ ↦ φ_X`. -/
 @[book "prop:qcoh-tilde-functor"]
 theorem qcoh_tilde_functor :
     Nonempty (tilde.functor R ⊣ moduleSpecΓFunctor) ∧
