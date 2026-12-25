@@ -17,18 +17,18 @@ This file states the chapter on smooth manifolds. It covers:
 
 * the transition map of two charts, smoothly compatible charts and smooth atlases;
 * two charts that are compatible with a smooth atlas are compatible with each other;
-* maximal atlases, smooth structures, smooth manifolds and smooth charts;
+* maximal atlases, the maximal atlas that contains a given atlas, smooth structures, smooth
+  manifolds and smooth charts;
 * open subsets and products of smooth manifolds;
 * the real projective space and the Grassmannian;
 * the closed upper half-space, manifolds with boundary, and the boundary and interior of a
   manifold.
 
-Not stated here: the transition map of the stereographic charts, the maximal atlas that contains
-a given atlas, the chart `t³` of the line, the line with two origins, the chart lemma, the charts
-of a graph, the charts from the ambient space, the spheres and the projective spaces as
-manifolds, the dimension of the Grassmannian, the axis of a rotation, the rotations near the
-identity, the Cayley map, the group `SO(3)` as a manifold, the boundary as a manifold and the
-regular surfaces. The handbook gives the reasons.
+Not stated here: the transition map of the stereographic charts, the chart `t³` of the line, the
+line with two origins, the chart lemma, the charts of a graph, the charts from the ambient space,
+the spheres and the projective spaces as manifolds, the dimension of the Grassmannian, the axis of a
+rotation, the rotations near the identity, the Cayley map, the group `SO(3)` as a manifold, the
+boundary as a manifold and the regular surfaces. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -139,6 +139,68 @@ theorem IsMaximalAtlas.mem_of_compatible {A : Set (OpenPartialHomeomorph M H)}
       · exact hA.1.2 c hc c' hc'
   rw [← hA.2 _ hB (subset_insert e A)]
   exact mem_insert e A
+
+/-- The family of all charts of `M` that are smoothly compatible with each chart of `A`. When `A`
+is a smooth atlas, this is the maximal atlas that contains `A`, by `maximal_atlas`. -/
+def compatibleCharts (A : Set (OpenPartialHomeomorph M H)) : Set (OpenPartialHomeomorph M H) :=
+  {e | ∀ c ∈ A, SmoothlyCompatible I e c}
+
+theorem subset_compatibleCharts {A : Set (OpenPartialHomeomorph M H)} (hA : IsSmoothAtlas I A) :
+    A ⊆ compatibleCharts I A :=
+  fun e he c hc => hA.2 e he c hc
+
+theorem isSmoothAtlas_compatibleCharts {A : Set (OpenPartialHomeomorph M H)}
+    (hA : IsSmoothAtlas I A) : IsSmoothAtlas I (compatibleCharts I A) :=
+  ⟨eq_univ_of_subset (biUnion_mono (subset_compatibleCharts I hA) fun _ _ => subset_rfl) hA.1,
+    fun _ he _ he' => SmoothlyCompatible.of_atlas I hA he he'⟩
+
+theorem isMaximalAtlas_compatibleCharts {A : Set (OpenPartialHomeomorph M H)}
+    (hA : IsSmoothAtlas I A) : IsMaximalAtlas I (compatibleCharts I A) :=
+  ⟨isSmoothAtlas_compatibleCharts I hA, fun _ hB hsub =>
+    Subset.antisymm (fun e he c hc => hB.2 e he c (hsub (subset_compatibleCharts I hA hc))) hsub⟩
+
+theorem IsMaximalAtlas.eq_compatibleCharts {A B : Set (OpenPartialHomeomorph M H)}
+    (hA : IsSmoothAtlas I A) (hB : IsMaximalAtlas I B) (hAB : A ⊆ B) :
+    B = compatibleCharts I A :=
+  (hB.2 _ (isSmoothAtlas_compatibleCharts I hA) fun e he c hc => hB.1.2 e he c (hAB hc)).symm
+
+theorem compatibleCharts_eq_iff {A B : Set (OpenPartialHomeomorph M H)}
+    (hA : IsSmoothAtlas I A) (hB : IsSmoothAtlas I B) :
+    compatibleCharts I A = compatibleCharts I B ↔ IsSmoothAtlas I (A ∪ B) := by
+  constructor
+  · intro h
+    have hsub : A ∪ B ⊆ compatibleCharts I A :=
+      union_subset (subset_compatibleCharts I hA) (h ▸ subset_compatibleCharts I hB)
+    refine ⟨eq_univ_of_subset ?_ hA.1, fun e he e' he' => ?_⟩
+    · exact biUnion_mono subset_union_left fun _ _ => subset_rfl
+    · exact (isSmoothAtlas_compatibleCharts I hA).2 e (hsub he) e' (hsub he')
+  · intro hAB
+    have hC := isMaximalAtlas_compatibleCharts I hAB
+    have hsub := subset_compatibleCharts I hAB
+    rw [← hC.eq_compatibleCharts I hA (subset_union_left.trans hsub),
+      ← hC.eq_compatibleCharts I hB (subset_union_right.trans hsub)]
+
+/-- **The maximal atlas of an atlas.** Let $\mathcal{A}$ be a smooth atlas of a topological
+manifold $M$.
+
+1. The family $\bar{\mathcal{A}}$ of all charts of $M$ that are smoothly compatible with each
+   chart of $\mathcal{A}$ is a maximal smooth atlas. It is the only maximal smooth atlas that
+   contains $\mathcal{A}$.
+2. Two smooth atlases $\mathcal{A}$ and $\mathcal{B}$ give the same maximal atlas exactly when
+   $\mathcal{A} \cup \mathcal{B}$ is a smooth atlas.
+
+In Lean: the family $\bar{\mathcal{A}}$ is `compatibleCharts I A`. The four parts of the
+conjunction are `isMaximalAtlas_compatibleCharts`, `subset_compatibleCharts`,
+`IsMaximalAtlas.eq_compatibleCharts` and `compatibleCharts_eq_iff`. The proof that
+$\bar{\mathcal{A}}$ is smooth uses `SmoothlyCompatible.of_atlas`. -/
+@[book "thm:smf-maximal-atlas"]
+theorem maximal_atlas {A : Set (OpenPartialHomeomorph M H)} (hA : IsSmoothAtlas I A) :
+    IsMaximalAtlas I (compatibleCharts I A) ∧ A ⊆ compatibleCharts I A ∧
+      (∀ B, IsMaximalAtlas I B → A ⊆ B → B = compatibleCharts I A) ∧
+      ∀ B, IsSmoothAtlas I B →
+        (compatibleCharts I A = compatibleCharts I B ↔ IsSmoothAtlas I (A ∪ B)) :=
+  ⟨isMaximalAtlas_compatibleCharts I hA, subset_compatibleCharts I hA,
+    fun _ hB hAB => hB.eq_compatibleCharts I hA hAB, fun _ hB => compatibleCharts_eq_iff I hA hB⟩
 
 /-- **Smooth structure.** A smooth structure on a topological manifold $M$ is a maximal smooth
 atlas of $M$.
