@@ -135,9 +135,8 @@ end Analytic
 /-- **Proposition (separable spaces).** Let `X` be a separable normed space, let `M` be a subspace,
 and let `f ∈ M*`. Then there is an `F ∈ X*` with `F = f` on `M` and `‖F‖ = ‖f‖`.
 
-In Lean: the last sentence of the book is about its own proof, which uses no form of the axiom of
-choice. It is not a part of the statement here. The proof here is that of the general case, and it
-does not use that `X` is separable. -/
+Partial: The claim that the proof uses no form of the axiom of choice is left out. The proof here
+is that of the general case. It uses choice, and it does not use that `X` is separable. -/
 @[book "prop:hahn-separable-case"]
 theorem hahn_separable_case {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] [TopologicalSpace.SeparableSpace X] (M : Submodule 𝕜 X)

@@ -869,7 +869,7 @@ variable (p : ℝ≥0∞) [Fact (1 ≤ p)]
 Fredholm operator with `ind S = -1`, and the left shift `S*` is a Fredholm operator with
 `ind S* = 1`.
 
-In Lean: the sequences are real. -/
+Partial: The case of complex sequences is left out. Here the sequences are real. -/
 @[book "prop:fred-shift-index"]
 theorem fred_shift_index :
     (FredOperator (bopRightShift p).toContinuousLinearMap ∧
