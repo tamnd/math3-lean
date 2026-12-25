@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.InnerProductSpace.Convex
 import Math3.Core
 
 /-!
@@ -56,9 +57,31 @@ theorem plane_modulus_rules (z w : ℂ) :
     abs_im_le_norm z⟩
 
 /-- `|z + w| ≤ |z| + |w|`. -/
-@[book "thm:plane-triangle"]
 theorem plane_triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ :=
   norm_add_le z w
+
+/-- **Theorem (Triangle inequality).** For all complex numbers `z` and `w`,
+`|z + w| ≤ |z| + |w|`. Equality holds exactly when `z = 0`, or when `w = t z` for a real number
+`t ≥ 0`.
+
+In Lean: the modulus `|z|` is the norm `‖z‖`. The case of equality comes from Mathlib's
+`sameRay_iff_norm_add`, since `ℂ` is a strictly convex space. -/
+@[book "thm:plane-triangle"]
+theorem plane_triangle_eq (z w : ℂ) :
+    ‖z + w‖ ≤ ‖z‖ + ‖w‖ ∧
+      (‖z + w‖ = ‖z‖ + ‖w‖ ↔ z = 0 ∨ ∃ t : ℝ, 0 ≤ t ∧ w = t * z) := by
+  refine ⟨norm_add_le z w, ?_⟩
+  rw [← sameRay_iff_norm_add]
+  constructor
+  · intro h
+    by_cases hz : z = 0
+    · exact Or.inl hz
+    · obtain ⟨t, ht, e⟩ := h.exists_nonneg_left hz
+      exact Or.inr ⟨t, ht, by rw [← e, Complex.real_smul]⟩
+  · rintro (rfl | ⟨t, ht, rfl⟩)
+    · exact SameRay.zero_left w
+    · rw [← Complex.real_smul]
+      exact SameRay.sameRay_nonneg_smul_right z ht
 
 /-- For `z = x + yi` and `c = p + qi`, `|z - c| = r` is the equation
 `(x - p)² + (y - q)² = r²`. -/

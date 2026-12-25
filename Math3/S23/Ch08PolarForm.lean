@@ -148,9 +148,36 @@ theorem polar_quotient (r s α β : ℝ) (hs : s ≠ 0) :
   field_simp
 
 /-- The turn about `c` through `α` keeps the distance to `c`. -/
-@[book "prop:polar-rotate-about"]
 theorem polar_rotate_about (c z : ℂ) (α : ℝ) :
     ‖(c + (cos α + sin α * I) * (z - c)) - c‖ = ‖z - c‖ := by
   rw [add_sub_cancel_left, norm_mul, ← exp_mul_I, norm_exp_ofReal_mul_I, one_mul]
+
+/-- **Proposition (Rotation about a centre).** The rotation about the point `c` through the angle
+`α` sends `z` to `z' = c + u (z - c)`, `u = cos α + i sin α`.
+
+In Lean: as in the proof of the book, the rotation about `c` through `α` keeps the distance to
+`c` and turns the arrow from `c` to `z` through `α`. For `z ≠ c` the point `c + u (z - c)` has
+these two properties, and it is the only point that has them. An angle is an argument up to whole
+turns, a `Real.Angle`. The rotation fixes `c`, since `c + u (c - c) = c`. -/
+@[book "prop:polar-rotate-about"]
+theorem polar_rotate_about_unique (c : ℂ) {z : ℂ} (hz : z ≠ c) (α : ℝ) :
+    ‖(c + (cos α + sin α * I) * (z - c)) - c‖ = ‖z - c‖ ∧
+      (arg ((c + (cos α + sin α * I) * (z - c)) - c) : Real.Angle) = arg (z - c) + α ∧
+      ∀ w : ℂ, ‖w - c‖ = ‖z - c‖ → (arg (w - c) : Real.Angle) = arg (z - c) + α →
+        w = c + (cos α + sin α * I) * (z - c) := by
+  have hu0 : (cos α + sin α * I : ℂ) ≠ 0 := by
+    rw [← exp_mul_I]
+    exact exp_ne_zero _
+  have hzc : z - c ≠ 0 := sub_ne_zero.mpr hz
+  have hua : (arg (cos (α : ℂ) + sin α * I) : Real.Angle) = α := by
+    have h := arg_cos_add_sin_mul_I_coe_angle (α : Real.Angle)
+    rwa [Real.Angle.cos_coe, Real.Angle.sin_coe, ofReal_cos, ofReal_sin] at h
+  have harg : (arg ((c + (cos α + sin α * I) * (z - c)) - c) : Real.Angle) =
+      arg (z - c) + α := by
+    rw [add_sub_cancel_left, arg_mul_coe_angle hu0 hzc, hua, add_comm]
+  refine ⟨polar_rotate_about c z α, harg, fun w hw hwa => ?_⟩
+  have h := ext_norm_arg (x := w - c) (y := (c + (cos α + sin α * I) * (z - c)) - c)
+    (by rw [hw, polar_rotate_about]) (arg_coe_angle_eq_iff.mp (by rw [hwa, harg]))
+  linear_combination h
 
 end Math3.S23

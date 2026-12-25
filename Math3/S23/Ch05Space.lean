@@ -112,10 +112,34 @@ theorem space_two_lines {a b d e : E} (hd : d ≠ 0) (he : e ≠ 0) :
 
 /-- A point `p` lies on the plane through `a` with the normal
 vector `n` exactly when `n · (p - a) = 0`, that is `n · p = c` with `c = n · a`. -/
-@[book "prop:space-plane-equation"]
 theorem space_plane_equation (n a p : E) :
     ⟪n, p - a⟫_ℝ = 0 ↔ ⟪n, p⟫_ℝ = ⟪n, a⟫_ℝ := by
   rw [inner_sub_right, sub_eq_zero]
+
+/-- **Proposition (Equation of a plane).** Let `A` be a point and `n = (n₁, n₂, n₃)` a nonzero
+vector. A point `P` lies on the plane through `A` with the normal vector `n` if and only if
+`n · (p - a) = 0`. With `p = (x, y, z)` and `c = n · a`, this is the equation
+`n₁ x + n₂ y + n₃ z = c`. Conversely, for each nonzero `n` and each number `c`, the points with
+`n₁ x + n₂ y + n₃ z = c` form a plane with the normal vector `n`.
+
+In Lean: as in the book, the plane through `a` with the normal `n` is the set of the points `p`
+with `n · (p - a) = 0`. -/
+@[book "prop:space-plane-equation"]
+theorem space_plane_equation_iff {n : R3} (hn : n ≠ 0) :
+    (∀ a p : R3, ⟪n, p - a⟫_ℝ = 0 ↔ n 0 * p 0 + n 1 * p 1 + n 2 * p 2 = ⟪n, a⟫_ℝ) ∧
+      ∀ c : ℝ, ∃ a : R3,
+        {p : R3 | n 0 * p 0 + n 1 * p 1 + n 2 * p 2 = c} = {p | ⟪n, p - a⟫_ℝ = 0} := by
+  have hdot : ∀ p : R3, ⟪n, p⟫_ℝ = n 0 * p 0 + n 1 * p 1 + n 2 * p 2 := by
+    intro p
+    simp only [PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
+    ring
+  have hcomp : ∀ a p : R3, ⟪n, p - a⟫_ℝ = 0 ↔ n 0 * p 0 + n 1 * p 1 + n 2 * p 2 = ⟪n, a⟫_ℝ := by
+    intro a p
+    rw [space_plane_equation, hdot]
+  have hnn : ⟪n, n⟫_ℝ ≠ 0 := fun h => hn (inner_self_eq_zero.mp h)
+  refine ⟨hcomp, fun c => ⟨(c / ⟪n, n⟫_ℝ) • n, ?_⟩⟩
+  ext p
+  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hcomp, real_inner_smul_right, div_mul_cancel₀ c hnn]
 
 /-- The distance from `p` to the plane `n · x = c`, `n ≠ 0`, is
 `|n · p - c| / ‖n‖`. -/

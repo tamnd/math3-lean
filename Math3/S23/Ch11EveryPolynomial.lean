@@ -49,7 +49,6 @@ theorem poly_spec (a : ℕ → ℂ) (n : ℕ) :
   exact ⟨hd, by rw [leadingCoeff, hd, hc n le_rfl]⟩
 
 /-- `p(c) = 0` exactly when `p(z) = (z - c) q(z)` for a polynomial `q`. -/
-@[book "thm:fta-factor"]
 theorem fta_factor (p : ℂ[X]) (c : ℂ) : p.IsRoot c ↔ ∃ q : ℂ[X], p = (X - C c) * q :=
   dvd_iff_isRoot.symm
 
@@ -63,6 +62,24 @@ theorem fta_factor_degree {p q : ℂ[X]} (c : ℂ) (h : p = (X - C c) * q) :
   · simp
   · rw [natDegree_mul (X_sub_C_ne_zero c) hq, natDegree_X_sub_C]
     omega
+
+/-- **Theorem (Factor theorem).** Let `p` be a polynomial of degree `n ≥ 1` with complex
+coefficients, and let `c` be a complex number. Then `p(c) = 0` exactly when `p(z) = (z - c) q(z)`
+for a polynomial `q` of degree `n - 1`. The leading coefficient of `q` is the leading coefficient
+of `p`.
+
+In Lean: the degree is `natDegree`. The statement holds for each polynomial `p`, so the
+condition `n ≥ 1` is left out. -/
+@[book "thm:fta-factor"]
+theorem fta_factor_quotient (p : ℂ[X]) (c : ℂ) :
+    p.IsRoot c ↔ ∃ q : ℂ[X], p = (X - C c) * q ∧ q.natDegree = p.natDegree - 1 ∧
+      q.leadingCoeff = p.leadingCoeff := by
+  constructor
+  · intro h
+    obtain ⟨q, hq⟩ := (fta_factor p c).mp h
+    exact ⟨q, hq, fta_factor_degree c hq⟩
+  · rintro ⟨q, hq, -⟩
+    exact (fta_factor p c).mpr ⟨q, hq⟩
 
 /-- A polynomial `p ≠ 0` of degree `n` has at most `n` different roots. -/
 @[book "cor:fta-at-most-n"]

@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Complex.Angle
 import Math3.Core
 
 /-!
@@ -66,7 +67,6 @@ theorem omega_isPrimitiveRoot {n : ℕ} (hn : 0 < n) : IsPrimitiveRoot (omega n)
 
 /-- `zⁿ = 1` has exactly the `n` solutions `ωᵏ` with `0 ≤ k < n`,
 and they lie on the unit circle. -/
-@[book "thm:uni-roots-of-unity"]
 theorem uni_roots_of_unity {n : ℕ} (hn : 0 < n) :
     (∀ z : ℂ, z ^ n = 1 ↔ ∃ k < n, z = omega n ^ k) ∧
       (∀ j < n, ∀ k < n, omega n ^ j = omega n ^ k → j = k) ∧
@@ -79,6 +79,54 @@ theorem uni_roots_of_unity {n : ℕ} (hn : 0 < n) :
   · rintro ⟨k, -, rfl⟩
     rw [← pow_mul, mul_comm, pow_mul, hp.pow_eq_one, one_pow]
   · rw [norm_pow, hp.norm'_eq_one hn.ne', one_pow]
+
+/-- The points `z₀ ωᵏ` are the vertices of a regular polygon, in order: the vertex after
+`z₀ ωⁿ⁻¹` is `z₀ ωⁿ = z₀`, each side has the length of the side from `z₀` to `z₀ ω`, and the
+angle at each vertex is the angle at the vertex `z₀ ω`. The angle is Mathlib's unoriented angle
+`InnerProductGeometry.angle` between the arrows from a vertex to its two neighbours. -/
+theorem omega_mul_pow_polygon {n : ℕ} (hn : 0 < n) (z₀ : ℂ) (k : ℕ) :
+    z₀ * omega n ^ (k + n) = z₀ * omega n ^ k ∧
+      ‖z₀ * omega n ^ (k + 1) - z₀ * omega n ^ k‖ = ‖z₀ * omega n - z₀‖ ∧
+      InnerProductGeometry.angle (z₀ * omega n ^ k - z₀ * omega n ^ (k + 1))
+          (z₀ * omega n ^ (k + 2) - z₀ * omega n ^ (k + 1)) =
+        InnerProductGeometry.angle (z₀ - z₀ * omega n) (z₀ * omega n ^ 2 - z₀ * omega n) := by
+  have hp := omega_isPrimitiveRoot hn
+  have h1 : ‖omega n ^ k‖ = 1 := by rw [norm_pow, hp.norm'_eq_one hn.ne', one_pow]
+  have h0 : omega n ^ k ≠ 0 := pow_ne_zero _ (hp.ne_zero hn.ne')
+  refine ⟨by rw [pow_add, hp.pow_eq_one, mul_one], ?_, ?_⟩
+  · rw [show z₀ * omega n ^ (k + 1) - z₀ * omega n ^ k = omega n ^ k * (z₀ * omega n - z₀) by
+      ring, norm_mul, h1, one_mul]
+  · rw [show z₀ * omega n ^ k - z₀ * omega n ^ (k + 1) = omega n ^ k * (z₀ - z₀ * omega n) by
+        ring,
+      show z₀ * omega n ^ (k + 2) - z₀ * omega n ^ (k + 1) =
+        omega n ^ k * (z₀ * omega n ^ 2 - z₀ * omega n) by ring,
+      Complex.angle_mul_left h0]
+
+/-- **Theorem (The n-th roots of unity).** Let `n ≥ 1` be a whole number, and let `ω` be as in
+`eq:uni-omega`. The equation `zⁿ = 1` has exactly `n` solutions,
+`ωᵏ = cos(2πk/n) + i sin(2πk/n)`, `k = 0, 1, …, n - 1`. They lie on the unit circle. For `n ≥ 3`
+they are the vertices of a regular polygon with `n` sides and one vertex at `1`.
+
+In Lean: `ω` is `omega n`. The vertices of the polygon, in order, are `ω⁰ = 1, ω, …, ωⁿ⁻¹`, and
+the vertex after `ωⁿ⁻¹` is `ωⁿ = ω⁰`. The polygon is regular: its vertices are different, all
+sides have the same length and all angles are the same, as in `omega_mul_pow_polygon` with
+`z₀ = 1`. These facts hold for each `n ≥ 1`; for `n ≥ 3` they make a polygon. -/
+@[book "thm:uni-roots-of-unity"]
+theorem uni_roots_of_unity_polygon {n : ℕ} (hn : 0 < n) :
+    (∀ z : ℂ, z ^ n = 1 ↔ ∃ k < n, z = omega n ^ k) ∧
+      (∀ j < n, ∀ k < n, omega n ^ j = omega n ^ k → j = k) ∧
+      (∀ k : ℕ, omega n ^ k = cos (2 * π * k / n) + sin (2 * π * k / n) * I) ∧
+      (∀ k : ℕ, ‖omega n ^ k‖ = 1) ∧ omega n ^ 0 = 1 ∧
+      ∀ k : ℕ, omega n ^ (k + n) = omega n ^ k ∧
+        ‖omega n ^ (k + 1) - omega n ^ k‖ = ‖omega n - 1‖ ∧
+        InnerProductGeometry.angle (omega n ^ k - omega n ^ (k + 1))
+            (omega n ^ (k + 2) - omega n ^ (k + 1)) =
+          InnerProductGeometry.angle (1 - omega n) (omega n ^ 2 - omega n) := by
+  obtain ⟨h1, h2, h3⟩ := uni_roots_of_unity hn
+  refine ⟨h1, h2, omega_pow n, h3, pow_zero _, fun k => ?_⟩
+  have h := omega_mul_pow_polygon hn 1 k
+  simp only [one_mul] at h
+  exact h
 
 /-- `ωʲ = 1` exactly when `n ∣ j`; a product of `n`-th roots of unity is one;
 and for an `n`-th root of unity `z`, `1/z = z̄` is one too. -/
@@ -98,7 +146,6 @@ theorem uni_powers {n : ℕ} (hn : 0 < n) :
 
 /-- For `ρ > 0` the number `w = ρ(cos φ + i sin φ)` has exactly the `n`-th
 roots `z₀ωᵏ`, `0 ≤ k < n`, with `z₀ = ρ^{1/n}(cos(φ/n) + i sin(φ/n))`. -/
-@[book "thm:uni-nth-roots"]
 theorem uni_nth_roots {n : ℕ} (hn : 0 < n) {ρ : ℝ} (hρ : 0 < ρ) (φ : ℝ) (z : ℂ) :
     z ^ n = ρ * (cos φ + sin φ * I) ↔
       ∃ k < n, z = ((ρ ^ (n : ℝ)⁻¹ : ℝ) * (cos (φ / n) + sin (φ / n) * I)) * omega n ^ k := by
@@ -122,13 +169,62 @@ theorem uni_nth_roots {n : ℕ} (hn : 0 < n) {ρ : ℝ} (hρ : 0 < ρ) (φ : ℝ
   · rintro ⟨k, -, rfl⟩
     rw [mul_pow, ← pow_mul, mul_comm k n, pow_mul, hp.pow_eq_one, one_pow, mul_one]
 
+/-- **Theorem (The n-th roots of a complex number).** Let `w ≠ 0` have the polar form
+`w = ρ(cos φ + i sin φ)`, and let `n ≥ 1`. Then `w` has exactly `n` different `n`-th roots,
+`z_k = ρ^{1/n}(cos((φ + 2πk)/n) + i sin((φ + 2πk)/n))`, `k = 0, 1, …, n - 1`. They are
+`z_k = z₀ ωᵏ`. For `n ≥ 3` they are the vertices of a regular polygon with centre `0` on the
+circle of radius `ρ^{1/n}`.
+
+In Lean: `w ≠ 0` is `ρ > 0`, and `ω` is `omega n`. The vertices of the polygon, in order, are
+`z₀, z₁, …, z_{n-1}`, and the vertex after `z_{n-1}` is `z_n = z₀`. The polygon is regular: its
+vertices are different, all sides have the same length and all angles are the same, as in
+`omega_mul_pow_polygon`. These facts hold for each `n ≥ 1`; for `n ≥ 3` they make a polygon. -/
+@[book "thm:uni-nth-roots"]
+theorem uni_nth_roots_polygon {n : ℕ} (hn : 0 < n) {ρ : ℝ} (hρ : 0 < ρ) (φ : ℝ) :
+    let z : ℕ → ℂ := fun k =>
+      (ρ ^ (n : ℝ)⁻¹ : ℝ) * (cos ((φ + 2 * π * k) / n) + sin ((φ + 2 * π * k) / n) * I)
+    (∀ w : ℂ, w ^ n = ρ * (cos φ + sin φ * I) ↔ ∃ k < n, w = z k) ∧
+      (∀ j < n, ∀ k < n, z j = z k → j = k) ∧
+      (∀ k : ℕ, z k = z 0 * omega n ^ k) ∧
+      (∀ k : ℕ, ‖z k‖ = ρ ^ (n : ℝ)⁻¹) ∧
+      ∀ k : ℕ, z (k + n) = z k ∧ ‖z (k + 1) - z k‖ = ‖z 1 - z 0‖ ∧
+        InnerProductGeometry.angle (z k - z (k + 1)) (z (k + 2) - z (k + 1)) =
+          InnerProductGeometry.angle (z 0 - z 1) (z 2 - z 1) := by
+  intro z
+  have hp := omega_isPrimitiveRoot hn
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have hz0 : z 0 = (ρ ^ (n : ℝ)⁻¹ : ℝ) * (cos (φ / n) + sin (φ / n) * I) := by
+    simp only [z, Nat.cast_zero, mul_zero, add_zero]
+  have hzk : ∀ k : ℕ, z k = z 0 * omega n ^ k := by
+    intro k
+    rw [omega_pow, hz0]
+    simp only [z]
+    rw [← exp_mul_I, ← exp_mul_I, ← exp_mul_I, mul_assoc ((ρ ^ (n : ℝ)⁻¹ : ℝ) : ℂ), ← exp_add]
+    congr 2
+    ring
+  have hnorm0 : ‖z 0‖ = ρ ^ (n : ℝ)⁻¹ := by
+    rw [hz0, show (φ : ℂ) / n = ((φ / n : ℝ) : ℂ) by push_cast; rfl, norm_mul,
+      norm_cos_add_sin_mul_I, mul_one, norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.rpow_pos_of_pos hρ _)]
+  have hz0ne : z 0 ≠ 0 := by
+    rw [← norm_ne_zero_iff, hnorm0]
+    exact (Real.rpow_pos_of_pos hρ _).ne'
+  refine ⟨fun w => ?_, fun j hj k hk h => ?_, hzk, fun k => ?_, fun k => ?_⟩
+  · rw [uni_nth_roots hn hρ φ w, ← hz0]
+    exact exists_congr fun k => and_congr_right fun _ => by rw [hzk k]
+  · rw [hzk j, hzk k] at h
+    exact hp.pow_inj hj hk (mul_left_cancel₀ hz0ne h)
+  · rw [hzk k, norm_mul, norm_pow, hp.norm'_eq_one hn.ne', one_pow, mul_one, hnorm0]
+  · rw [hzk (k + n), hzk (k + 1), hzk (k + 2), hzk k, hzk 1, hzk 2, pow_one]
+    exact omega_mul_pow_polygon hn (z 0) k
+
 /-- For `n ≥ 2`, `1 + ω + ω² + ⋯ + ωⁿ⁻¹ = 0`. -/
 @[book "thm:uni-sum-zero"]
 theorem uni_sum_zero {n : ℕ} (hn : 2 ≤ n) : ∑ k ∈ Finset.range n, omega n ^ k = 0 :=
   (omega_isPrimitiveRoot (by omega)).geom_sum_eq_zero (by omega)
 
-/-- `1 + ωᵐ + ω²ᵐ + ⋯ + ω^{(n-1)m}` is `n` if `n ∣ m`, and `0` if not. -/
-@[book "prop:uni-power-sums"]
+/-- `1 + ωᵐ + ω²ᵐ + ⋯ + ω^{(n-1)m}` is `n` if `n ∣ m`, and `0` if not, for a whole number
+`m`. -/
 theorem uni_power_sums {n : ℕ} (hn : 0 < n) (m : ℕ) :
     ∑ k ∈ Finset.range n, omega n ^ (k * m) = if n ∣ m then (n : ℂ) else 0 := by
   have hp := omega_isPrimitiveRoot hn
@@ -141,6 +237,24 @@ theorem uni_power_sums {n : ℕ} (hn : 0 < n) (m : ℕ) :
   · have h1 : omega n ^ m ≠ 1 := fun h' => h ((hp.pow_eq_one_iff_dvd m).mp h')
     rw [geom_sum_eq h1, ← pow_mul, mul_comm, pow_mul, hp.pow_eq_one, one_pow, sub_self,
       zero_div]
+
+/-- **Proposition (Sums of powers).** Let `n ≥ 1` and let `m` be an integer. Then
+`1 + ωᵐ + ω²ᵐ + ⋯ + ω^{(n-1)m}` is `n` if `n` divides `m`, and `0` otherwise.
+
+In Lean: `ω` is `omega n`, and the powers `ω^{km}` are integer powers. -/
+@[book "prop:uni-power-sums"]
+theorem uni_power_sums_int {n : ℕ} (hn : 0 < n) (m : ℤ) :
+    ∑ k ∈ Finset.range n, omega n ^ ((k : ℤ) * m) = if (n : ℤ) ∣ m then (n : ℂ) else 0 := by
+  have hp := omega_isPrimitiveRoot hn
+  have e : ∀ k : ℕ, omega n ^ ((k : ℤ) * m) = (omega n ^ m) ^ k := fun k => by
+    rw [mul_comm, zpow_mul, zpow_natCast]
+  simp_rw [e]
+  split_ifs with h
+  · rw [(hp.zpow_eq_one_iff_dvd m).mpr h]
+    simp
+  · have h1 : omega n ^ m ≠ 1 := fun h' => h ((hp.zpow_eq_one_iff_dvd m).mp h')
+    rw [geom_sum_eq h1, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
+      hp.pow_eq_one, one_zpow, sub_self, zero_div]
 
 /-- For `n ≥ 1` the product of the `n` different `n`-th roots of unity `1, ω, …, ωⁿ⁻¹` is
 `(-1)ⁿ⁻¹`. -/

@@ -29,10 +29,27 @@ def line (a d : E) : Set E := {r | ∃ t : ℝ, r = a + t • d}
 
 /-- The line `a + t (b - a)` passes through `a` at `t = 0`, through
 `b` at `t = 1`, and through the midpoint at `t = 1/2`. -/
-@[book "prop:line-two-points"]
 theorem line_two_points (a b : E) :
     a ∈ line a (b - a) ∧ b ∈ line a (b - a) ∧ (1 / 2 : ℝ) • (a + b) ∈ line a (b - a) :=
   ⟨⟨0, by simp⟩, ⟨1, by simp⟩, ⟨1 / 2, by module⟩⟩
+
+/-- **Proposition (Line through two points).** Let `A` and `B` be different points with position
+vectors `a` and `b`. The line `AB` has the vector equation `r = a + t (b - a)`. The value `t = 0`
+gives `A`, the value `t = 1` gives `B`, and the values `0 ≤ t ≤ 1` give the points of the segment
+`AB`. The value `t = 1/2` gives the midpoint of `AB`.
+
+In Lean: the line is `line a (b - a)`, the segment is Mathlib's `segment ℝ a b`, and the midpoint
+is Mathlib's `midpoint ℝ a b`. The statement holds for `a = b` too. -/
+@[book "prop:line-two-points"]
+theorem line_two_points_segment (a b : E) :
+    a ∈ line a (b - a) ∧ b ∈ line a (b - a) ∧ a + (0 : ℝ) • (b - a) = a ∧
+      a + (1 : ℝ) • (b - a) = b ∧
+      segment ℝ a b = (fun t : ℝ => a + t • (b - a)) '' Set.Icc 0 1 ∧
+      a + (1 / 2 : ℝ) • (b - a) = midpoint ℝ a b := by
+  refine ⟨⟨0, by simp⟩, ⟨1, by simp⟩, by simp, by simp, segment_eq_image' ℝ a b, ?_⟩
+  rw [midpoint_eq_smul_add]
+  simp only [invOf_eq_inv]
+  module
 
 /-- For nonzero `d` and `e`, the lines `a + t d` and `b + s e` are
 equal exactly when `e` is a multiple of `d` and `b` lies on the first line. -/
@@ -59,7 +76,6 @@ theorem line_same_line {a b d e : E} (_hd : d ≠ 0) (he : e ≠ 0) :
 
 /-- A point `p` lies on the line through `a` with the normal
 vector `n = (n₁, n₂) ≠ 0` exactly when `n · (p - a) = 0`. The line runs along `(-n₂, n₁)`. -/
-@[book "prop:line-normal-equation"]
 theorem line_normal_equation {n : R2} (hn : n ≠ 0) (a p : R2) :
     p ∈ line a (!₂[-n 1, n 0]) ↔ ⟪n, p - a⟫_ℝ = 0 := by
   rw [dot_coordinates]
@@ -80,6 +96,30 @@ theorem line_normal_equation {n : R2} (hn : n ≠ 0) (a p : R2) :
       · simp; field_simp; ring
       · simp; field_simp; linarith
 
+/-- **Proposition (Normal equation of a line).** Let `ℓ` be the line through the point `A` with a
+normal vector `n = (n₁, n₂)`. A point `P` lies on `ℓ` if and only if `n · (p - a) = 0`. In
+components, with `p = (x, y)` and `c = n · a`, this is the equation `n₁ x + n₂ y = c`.
+Conversely, for each nonzero vector `n` and each number `c`, the points `(x, y)` with
+`n₁ x + n₂ y = c` form a line with the normal vector `n`.
+
+In Lean: the line through `a` with the normal `n ≠ 0` is `line a (-n₂, n₁)`, and its direction
+`(-n₂, n₁)` is at right angles to `n`. -/
+@[book "prop:line-normal-equation"]
+theorem line_normal_equation_iff {n : R2} (hn : n ≠ 0) :
+    ⟪n, !₂[-n 1, n 0]⟫_ℝ = 0 ∧
+      (∀ a p : R2, p ∈ line a (!₂[-n 1, n 0]) ↔ ⟪n, p - a⟫_ℝ = 0) ∧
+      (∀ a p : R2, ⟪n, p - a⟫_ℝ = 0 ↔ n 0 * p 0 + n 1 * p 1 = ⟪n, a⟫_ℝ) ∧
+      ∀ c : ℝ, ∃ a : R2, {p : R2 | n 0 * p 0 + n 1 * p 1 = c} = line a (!₂[-n 1, n 0]) := by
+  have hcomp : ∀ a p : R2, ⟪n, p - a⟫_ℝ = 0 ↔ n 0 * p 0 + n 1 * p 1 = ⟪n, a⟫_ℝ := by
+    intro a p
+    rw [inner_sub_right, sub_eq_zero, dot_coordinates n p]
+  have hnn : ⟪n, n⟫_ℝ ≠ 0 := fun h => hn (inner_self_eq_zero.mp h)
+  refine ⟨by rw [dot_coordinates]; simp; ring, line_normal_equation hn, hcomp, fun c => ?_⟩
+  refine ⟨(c / ⟪n, n⟫_ℝ) • n, ?_⟩
+  ext p
+  rw [Set.mem_ofPred_eq, line_normal_equation hn, hcomp, real_inner_smul_right,
+    div_mul_cancel₀ c hnn]
+
 /-- The angle `θ` between two lines with directions `d` and `e` has
 `cos θ = |d · e| / (‖d‖ ‖e‖)`, the absolute value of the cosine of the angle between `d` and
 `e`; the lines are perpendicular exactly when `d · e = 0`. -/
@@ -92,7 +132,6 @@ theorem line_angle {d e : E} (hd : d ≠ 0) (he : e ≠ 0) :
     abs_of_pos (mul_pos (norm_pos_iff.mpr hd) (norm_pos_iff.mpr he))]
 
 /-- In the plane, lines with directions that are not parallel meet in exactly one point. -/
-@[book "thm:lines-meet-plane"]
 theorem lines_meet_plane (a b : R2) {d e : R2} (hd : d ≠ 0)
     (hnp : ∀ k : ℝ, e ≠ k • d) : ∃! r, r ∈ line a d ∧ r ∈ line b e := by
   have hdet : d 0 * e 1 - d 1 * e 0 ≠ 0 := by
@@ -133,6 +172,21 @@ theorem parallel_lines_same_or_apart {a b d e : E} (hd : d ≠ 0) (he : e ≠ 0)
     rintro r ⟨t, rfl⟩ ⟨s, hs⟩
     obtain ⟨k, rfl⟩ := hpar
     exact h ⟨t - s * k, by rw [sub_smul, ← smul_smul, ← add_sub_assoc, hs]; abel⟩
+
+/-- **Theorem (Two lines in the plane).** Let `ℓ` be the line `r = a + t d` and `m` the line
+`r = b + s e` in the plane.
+
+(a) If `d` and `e` are not parallel, the lines meet in exactly one point.
+
+(b) If `d` and `e` are parallel, the lines are the same line or they have no common point.
+
+In Lean: the directions `d` and `e` are nonzero, and `e` is parallel to `d` when `e = k d` for a
+number `k`. Part (a) is `lines_meet_plane` and part (b) is `parallel_lines_same_or_apart`. -/
+@[book "thm:lines-meet-plane"]
+theorem two_lines_plane (a b : R2) {d e : R2} (hd : d ≠ 0) (he : e ≠ 0) :
+    ((∀ k : ℝ, e ≠ k • d) → ∃! r, r ∈ line a d ∧ r ∈ line b e) ∧
+      ((∃ k : ℝ, e = k • d) → line a d = line b e ∨ Disjoint (line a d) (line b e)) :=
+  ⟨lines_meet_plane a b hd, parallel_lines_same_or_apart hd he⟩
 
 /-- The foot `F = a + t₀ d` with `t₀ = d · (p - a) / (d · d)` makes `FP`
 perpendicular to `d`, and every other point of the line is farther from `P`. -/
