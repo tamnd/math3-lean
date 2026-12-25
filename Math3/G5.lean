@@ -11,6 +11,10 @@ import Math3.G5.Ch05CWComplexesSurfaces
 import Math3.G5.Ch06SingularHomology
 import Math3.G5.Ch07ExactSequencesExcision
 import Math3.G5.Ch08CellularHomology
+import Math3.G5.Ch09Cohomology
+import Math3.G5.Ch10CupProducts
+import Math3.G5.Ch11PoincareDuality
+import Math3.G5.Ch12Lefschetz
 
 /-!
 # G5 Algebraic Topology
