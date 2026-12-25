@@ -595,7 +595,10 @@ noncomputable def lambda2LapSpc (W : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
 `f_i = √(|Ā| / |A|)` for `i ∈ A` and `f_i = -√(|A| / |Ā|)` for `i ∈ Ā`. Then `fᵀ 1 = 0`,
 `‖f‖² = n` and `fᵀ L f = n RatioCut(A, Ā)`. So `RatioCut(A, Ā) ≥ λ₂(L)` for every such `A`.
 
-In Lean: `λ₂(L)` is `lambda2LapSpc W`, the least Rayleigh quotient over `f ⊥ 1`. -/
+In Lean: `λ₂(L)` is `lambda2LapSpc W`, the least Rayleigh quotient over `f ⊥ 1`.
+
+Partial: That this least Rayleigh quotient is the second eigenvalue of `L`, which the book takes
+from the minimax principle, is left out. -/
 @[book "thm:spc-ratio-cut-relaxation"]
 theorem ratio_cut_relaxation_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (A : Finset (Fin n)) (hA : A.Nonempty) (hA' : Aᶜ.Nonempty) :
@@ -665,7 +668,10 @@ let `f_i = √(vol Ā / vol A)` for `i ∈ A` and `f_i = -√(vol A / vol Ā)` f
 every such `A`.
 
 In Lean: `fᵀ D 1` and `fᵀ D f` are written as the sums `∑ d_i f_i` and `∑ d_i f_i²`, and
-`λ₂(L_sym)` is `lambda2SymSpc W`, the least Rayleigh quotient of the book. -/
+`λ₂(L_sym)` is `lambda2SymSpc W`, the least Rayleigh quotient of the book.
+
+Partial: That this least Rayleigh quotient is the second eigenvalue of `L_sym`, which the book takes
+from the minimax principle, is left out. -/
 @[book "thm:spc-ncut-relaxation"]
 theorem ncut_relaxation_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (A : Finset (Fin n)) (ha : 0 < volSpc W A) (hb : 0 < volSpc W Aᶜ) :
@@ -760,7 +766,10 @@ theorem lambda2_le_conductance_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimi
 /-- **Lemma (the easy half).** `λ₂(L_sym) ≤ 2 φ(G)`.
 
 In Lean: the graph has at least two vertices and all degrees positive, as in the setting of the
-section. -/
+section. Here `λ₂(L_sym)` is `lambda2SymSpc W`, the least Rayleigh quotient of the book.
+
+Partial: That this least Rayleigh quotient is the second eigenvalue of `L_sym`, which the book takes
+from the minimax principle, is left out. -/
 @[book "lem:spc-cheeger-easy"]
 theorem cheeger_easy_spc {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSimilaritySpc W)
     (hd : ∀ i, 0 < degSpc W i) (hn : 2 ≤ n) : lambda2SymSpc W ≤ 2 * phiSpc W := by

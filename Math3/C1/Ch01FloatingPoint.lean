@@ -457,7 +457,10 @@ discriminant `d (1 + ε)`, a rounded square root and a rounded sum.
 In Lean: the book's bound `ε_d / 2 + 3 u + O(u² + ε_d²)` is given as a bound without the
 `O` term. With `P = (1 + ε_d / (2 - ε_d)) (1 + u)² - 1 = ε_d / 2 + 2 u + O(u² + ε_d²)`, the
 relative error of `x̂₁` is at most `(1 + P) (1 + u) - 1`, and, if `P < 1`, the relative error of
-`x̂₂` is at most `(u + P) / (1 - P)`. Both bounds are `ε_d / 2 + 3 u` to first order. -/
+`x̂₂` is at most `(u + P) / (1 - P)`. Both bounds are `ε_d / 2 + 3 u` to first order.
+
+Partial: The bounds in the form `ε_d / 2 + 3 u + O(u² + ε_d²)` are left out, and so is a bound for
+`x̂₂` when `P ≥ 1`. -/
 @[book "prop:flp-quadratic-stable"]
 theorem flp_quadratic_stable {a b c d q P ε εd u δ₁ δ₂ δ₃ δ₄ qh x₁ x₂ : ℝ} (ha : a ≠ 0)
     (hb : b ≠ 0) (hd : d = b ^ 2 - 4 * a * c) (hd0 : 0 < d) (hε : |ε| ≤ εd) (hεd : εd < 1)
@@ -549,7 +552,10 @@ noncomputable def flpCondSup (f : ℝ → ℝ) (x ε : ℝ) : ℝ :=
 
 /-- The relative condition number: `κ` is the limit of `flpCondSup f x ε` as `ε → 0⁺`.
 
-In Lean: the definition is the property that `κ` is this limit, for a real function. -/
+In Lean: the definition is the property that `κ` is this limit, for a real function.
+
+Partial: The definition for data in `ℝ^n` and results in `ℝ^m`, with norms in place of absolute
+values, is left out. -/
 @[book "def:flp-condition-number"]
 def FlpCondNumber (f : ℝ → ℝ) (x κ : ℝ) : Prop :=
   Tendsto (flpCondSup f x) (𝓝[>] 0) (𝓝 κ)
@@ -620,7 +626,10 @@ noncomputable def flpBackwardError (f : ℝ → ℝ) (x yhat : ℝ) : ENNReal :=
 `|Δ| ≤ η |x|`, the value `ŷ = f (x + Δ)` has the relative forward error at most
 `κ_f(x) η + C η²`, where `κ_f(x) = |x f'(x) / f(x)|`.
 
-In Lean: `f` is twice continuously differentiable on all of `ℝ`. -/
+In Lean: `f` is twice continuously differentiable on all of `ℝ`.
+
+Partial: The case of a function that is twice continuously differentiable only on an interval
+around `x` is left out. -/
 @[book "thm:flp-forward-backward"]
 theorem flp_forward_backward {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {x : ℝ} (hx : x ≠ 0)
     (hfx : f x ≠ 0) : ∃ C η₀ : ℝ, 0 < η₀ ∧ ∀ η, 0 ≤ η → η < η₀ → ∀ Δ, |Δ| ≤ η * |x| →

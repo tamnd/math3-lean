@@ -49,7 +49,10 @@ theorem one_le_evcCond {n : ℕ} {x y : EuclideanSpace ℂ (Fin n)} (h : inner �
 /-- The quadratic accuracy of the Rayleigh quotient (`thm:evc-rayleigh-symmetric`): let `T` be
 symmetric with an orthonormal basis of eigenvectors `v i` and eigenvalues `μ i` in `[m, M]`. For
 `x ≠ 0` with `cos θ = ⟪v j, x⟫ / ‖x‖`, the Rayleigh quotient `R(x) = ⟪T x, x⟫ / ‖x‖²` satisfies
-`|R(x) - μ j| ≤ (M - m) sin² θ`. -/
+`|R(x) - μ j| ≤ (M - m) sin² θ`.
+
+Partial: The bound for the power method,
+`|R(x_k) - λ_1| ≤ (λ_max - λ_min) tan² ∠(x_0, v_1) |λ_2 / λ_1|^{2k}`, is left out. -/
 @[book "thm:evc-rayleigh-symmetric"]
 theorem evc_rayleigh_symmetric {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [Fintype ι] {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (v : OrthonormalBasis ι ℝ E)
@@ -188,7 +191,9 @@ noncomputable def evcSturmCount (a b : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℕ :=
 
 /-- Roots as eigenvalues (`prop:evc-companion`): for a monic `p` with a root `r`, the row vector
 `w_r = (1, r, r², ..., r^{n-1})` is a left eigenvector of the companion matrix `C` of `p`:
-`w_r C = r w_r`. -/
+`w_r C = r w_r`.
+
+Partial: That the characteristic polynomial of `C` is `p` is left out. -/
 @[book "prop:evc-companion"]
 theorem evc_companion {F : Type*} [Field F] {p : Polynomial F} (hp : p.Monic) {r : F}
     (hr : p.IsRoot r) :

@@ -1141,7 +1141,9 @@ theorem momentum_generator {P : Set (Cot E)} (hP : IsOpen P) {h : ℝ × E → E
 /-- **Proposition (the momentum map), part 2.** `{M_ξ, M_η} = M_[ξ, η]`.
 
 In Lean: the action enters through its generators `ρ ξ = ξ_Q`. For a left action they satisfy
-`[ξ_Q, η_Q] = -[ξ, η]_Q`, and this is the hypothesis `hρ`. -/
+`[ξ_Q, η_Q] = -[ξ, η]_Q`, and this is the hypothesis `hρ`.
+
+Partial: That the generators of the action satisfy `[ξ_Q, η_Q] = -[ξ, η]_Q` is left out. -/
 @[book "prop:cano-momentum-map"]
 theorem momentum_bracket {𝔤 : Type*} [LieRing 𝔤] {P : Set (Cot E)} (hP : IsOpen P)
     {ρ : 𝔤 → E → E} (hs : ∀ ξ, ∀ z ∈ P, DifferentiableAt ℝ (ρ ξ) z.1)

@@ -408,7 +408,9 @@ and for each `i` let `A_{-i} = A - x_i x_iᵀ` be invertible. Let `b̂_{-i}` min
 
 In Lean: `b̂_{-i}` is given by its normal equations `A_{-i} b = Xᵀ y - y_i x_i`. Since `A_{-i}`
 is positive definite, these characterize the minimizer. The penalty matrix `Ω` is symmetric with
-a nonnegative quadratic form, and `λ ≥ 0`. -/
+a nonnegative quadratic form, and `λ ≥ 0`.
+
+Partial: That the minimizer `b̂_{-i}` satisfies these normal equations is left out. -/
 @[book "thm:msel-smoother-loocv"]
 theorem loocv_shortcut_msel {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (Ω : Matrix (Fin p) (Fin p) ℝ) (lam : ℝ) (y : Fin n → ℝ) (i : Fin n) (b : Fin p → ℝ)

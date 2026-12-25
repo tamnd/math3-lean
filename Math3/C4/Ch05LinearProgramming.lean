@@ -428,12 +428,8 @@ theorem single_mem_mixed {n : ℕ} (j : Fin n) : Pi.single j (1 : ℝ) ∈ mixed
   rw [Pi.single_apply]
   split_ifs <;> norm_num
 
-/-- **Theorem (minimax theorem).** For every real `m × n` matrix `P` there are `y* ∈ Δ_m`,
-`x* ∈ Δ_n` and a number `v` with `min_j (Pᵀ y*)_j = v = max_i (P x*)_i`.
-
-In Lean: `(Pᵀ y*)_j` is `(y* ᵥ* P) j`. The second claim of the theorem, the equality of the
-max min and the min max of `⟨y, Px⟩`, is `Ldual.von_neumann`. -/
-@[book "thm:lpsx-minimax"]
+/-- For every real `m × n` matrix `P` there are `y* ∈ Δ_m`, `x* ∈ Δ_n` and a number `v` with
+`min_j (Pᵀ y*)_j = v = max_i (P x*)_i`. Here `(Pᵀ y*)_j` is `(y* ᵥ* P) j`. -/
 theorem minimax {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (P : Matrix (Fin m) (Fin n) ℝ) :
     ∃ y ∈ mixed m, ∃ x ∈ mixed n, ∃ v : ℝ,
       IsLeast (range fun j => (y ᵥ* P) j) v ∧ IsGreatest (range fun i => (P *ᵥ x) i) v := by
@@ -476,6 +472,42 @@ theorem minimax {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (P : Matrix (Fin m) (Fin n
     exact hcol j
   · rintro _ ⟨i, rfl⟩
     exact hrow i
+
+/-- **Theorem (minimax theorem).** For every real `m × n` matrix `P` there are `y* ∈ Δ_m`,
+`x* ∈ Δ_n` and a number `v` with `min_j (Pᵀ y*)_j = v = max_i (P x*)_i`. Hence
+`max_{y ∈ Δ_m} min_{x ∈ Δ_n} ⟨y, Px⟩ = v = min_{x ∈ Δ_n} max_{y ∈ Δ_m} ⟨y, Px⟩`.
+
+In Lean: `(Pᵀ y*)_j` is `(y* ᵥ* P) j`. The second claim says that `v` is the greatest of the
+minima `min_x ⟨y, Px⟩` and the least of the maxima `max_y ⟨y, Px⟩`, and that these minima and
+maxima exist for `y = y*` and `x = x*`. -/
+@[book "thm:lpsx-minimax"]
+theorem minimax_value {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (P : Matrix (Fin m) (Fin n) ℝ) :
+    ∃ y ∈ mixed m, ∃ x ∈ mixed n, ∃ v : ℝ,
+      (IsLeast (range fun j => (y ᵥ* P) j) v ∧ IsGreatest (range fun i => (P *ᵥ x) i) v) ∧
+      IsGreatest {w | ∃ y ∈ mixed m, IsLeast ((fun x => y ⬝ᵥ P *ᵥ x) '' mixed n) w} v ∧
+      IsLeast {w | ∃ x ∈ mixed n, IsGreatest ((fun y => y ⬝ᵥ P *ᵥ x) '' mixed m) w} v := by
+  obtain ⟨y, hy, x, hx, v, hv1, hv2⟩ := minimax hm hn P
+  have h1 : ∀ x' ∈ mixed n, v ≤ y ⬝ᵥ P *ᵥ x' := fun x' hx' => by
+    rw [Matrix.dotProduct_mulVec]
+    calc v = ∑ j, v * x' j := by rw [← Finset.mul_sum, hx'.2, mul_one]
+      _ ≤ ∑ j, (y ᵥ* P) j * x' j :=
+        Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hv1.2 ⟨j, rfl⟩) (hx'.1 j)
+  have h2 : ∀ y' ∈ mixed m, y' ⬝ᵥ P *ᵥ x ≤ v := fun y' hy' => by
+    calc y' ⬝ᵥ P *ᵥ x = ∑ i, y' i * (P *ᵥ x) i := rfl
+      _ ≤ ∑ i, y' i * v :=
+        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hv2.2 ⟨i, rfl⟩) (hy'.1 i)
+      _ = v := by rw [← Finset.sum_mul, hy'.2, one_mul]
+  have h3 : y ⬝ᵥ P *ᵥ x = v := le_antisymm (h2 y hy) (h1 x hx)
+  refine ⟨y, hy, x, hx, v, ⟨hv1, hv2⟩, ⟨⟨y, hy, ⟨x, hx, h3⟩, ?_⟩, ?_⟩,
+    ⟨⟨x, hx, ⟨y, hy, h3⟩, ?_⟩, ?_⟩⟩
+  · rintro _ ⟨x', hx', rfl⟩
+    exact h1 x' hx'
+  · rintro w ⟨y', hy', hw⟩
+    exact (hw.2 ⟨x, hx, rfl⟩).trans (h2 y' hy')
+  · rintro _ ⟨y', hy', rfl⟩
+    exact h2 y' hy'
+  · rintro w ⟨x', hx', hw⟩
+    exact (h1 x' hx').trans (hw.2 ⟨y, hy, rfl⟩)
 
 end Game
 
