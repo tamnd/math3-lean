@@ -263,7 +263,10 @@ noncomputable abbrev InducedBook (H : Subgroup G) (V : Rep.{u} k H) : Rep.{u} k 
 /-- **Proposition (Frobenius reciprocity).**
 `Hom_{k[G]}(Ind_H^G V, W) ≅ Hom_{k[H]}(V, Res W)`, `f ↦ (v ↦ f(1 ⊗ v))`.
 
-In Lean: the equivalence `Rep.indResHomEquiv`. -/
+In Lean: the equivalence `Rep.indResHomEquiv`.
+
+Partial: The isomorphism is shown to exist. The formula `f ↦ (v ↦ f(1 ⊗ v))` for it is left
+out. -/
 @[book "prop:hadj-frobenius-reciprocity"]
 theorem frobenius_reciprocity_book (H : Subgroup G) (V : Rep.{u} k H) (W : Rep.{u} k G) :
     Nonempty ((InducedBook H V ⟶ W) ≃ₗ[k] (V ⟶ Rep.res H.subtype W)) :=

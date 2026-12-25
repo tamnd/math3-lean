@@ -356,7 +356,10 @@ theorem principal_eq (a : A) : principal a = (Ideal.span {a} : Set A) := by
 /-- The sum, the intersection and the product of two ideals. The sum is the set of the
 `a + b`; the product is the smallest ideal that holds each `ab`, the ideal of the finite sums
 `a_1 b_1 + ... + a_k b_k`. Then `IJ ⊆ I ∩ J ⊆ I ⊆ I + J`, and `I + J` is the smallest ideal
-that contains `I` and `J`. -/
+that contains `I` and `J`.
+
+Partial: The statement is proved for a commutative ring, where an ideal is an `Ideal` of Mathlib.
+The case of a ring that is not commutative, with two-sided ideals, is left out. -/
 @[book "prop:rng-ideal-operations"]
 theorem ideal_operations (I J : Ideal A) :
     (∀ x, x ∈ I ⊔ J ↔ ∃ a ∈ I, ∃ b ∈ J, a + b = x) ∧

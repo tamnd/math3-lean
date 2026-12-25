@@ -132,7 +132,10 @@ simple modules.
 
 In Lean: `ρ.asModule` is `V` as a `k[G]`-module, on which `g` acts by `ρ g`; Mathlib's
 `equivLinearMapAsModule`, `subrepresentationSubmoduleOrderIso`,
-`irreducible_iff_isSimpleModule_asModule` and `ofMulActionSelfAsModuleEquiv` give the rest. -/
+`irreducible_iff_isSimpleModule_asModule` and `ofMulActionSelfAsModuleEquiv` give the rest.
+
+Partial: The action is given on the elements `g` of `G`, which span `k[G]`. The statement that
+equivalent representations are isomorphic modules is left out. -/
 @[book "thm:rgal-modules"]
 theorem rgal_modules {k G V W : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
     [AddCommGroup W] [Module k W] (ρ : Representation k G V) (σ : Representation k G W) :

@@ -96,6 +96,22 @@ theorem five_book (f₁ : A₁ →ₗ[R] A₂) (f₂ : A₂ →ₗ[R] A₃) (f�
       (AddMonoidHom.ext fun x => LinearMap.congr_fun hc₃ x)
       (AddMonoidHom.ext fun x => LinearMap.congr_fun hc₄ x) hf₃ hg₂ hg₃ hβ hδ hε
 
+/-- **Theorem (the five lemma), the closing sentence.** In the diagram of `five_book`, if `α`,
+`β`, `δ` and `ε` are isomorphisms, then `γ` is an isomorphism. -/
+@[book "thm:exsq-five"]
+theorem five_iso_book (f₁ : A₁ →ₗ[R] A₂) (f₂ : A₂ →ₗ[R] A₃) (f₃ : A₃ →ₗ[R] A₄)
+    (f₄ : A₄ →ₗ[R] A₅) (g₁ : B₁ →ₗ[R] B₂) (g₂ : B₂ →ₗ[R] B₃) (g₃ : B₃ →ₗ[R] B₄)
+    (g₄ : B₄ →ₗ[R] B₅) (α : A₁ →ₗ[R] B₁) (β : A₂ →ₗ[R] B₂) (γ : A₃ →ₗ[R] B₃)
+    (δ : A₄ →ₗ[R] B₄) (ε : A₅ →ₗ[R] B₅)
+    (hc₁ : g₁ ∘ₗ α = β ∘ₗ f₁) (hc₂ : g₂ ∘ₗ β = γ ∘ₗ f₂) (hc₃ : g₃ ∘ₗ γ = δ ∘ₗ f₃)
+    (hc₄ : g₄ ∘ₗ δ = ε ∘ₗ f₄)
+    (hf₁ : Exact f₁ f₂) (hf₂ : Exact f₂ f₃) (hf₃ : Exact f₃ f₄)
+    (hg₁ : Exact g₁ g₂) (hg₂ : Exact g₂ g₃) (hg₃ : Exact g₃ g₄) :
+    Function.Bijective α → Function.Bijective β → Function.Bijective δ →
+      Function.Bijective ε → Function.Bijective γ := fun hα hβ hδ hε =>
+  have h := five_book f₁ f₂ f₃ f₄ g₁ g₂ g₃ g₄ α β γ δ ε hc₁ hc₂ hc₃ hc₄ hf₁ hf₂ hf₃ hg₁ hg₂ hg₃
+  ⟨h.1 hβ.1 hδ.1 hα.2, h.2 hβ.2 hδ.2 hε.1⟩
+
 variable {A B C A' B' C' : Type*} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
   [AddCommGroup C] [Module R C] [AddCommGroup A'] [Module R A'] [AddCommGroup B'] [Module R B']
   [AddCommGroup C'] [Module R C']

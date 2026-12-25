@@ -255,8 +255,11 @@ theorem mem_normalizerOf_iff (H : Subgroup G) (g : G) :
     g ∈ normalizerOf H ↔ H.map (MulAut.conj g).toMonoidHom = H :=
   Subgroup.mem_normalizer_iff_map_conj_eq
 
-/-- **Proposition (Counting conjugates).** The class of `x` has `[G : C_G(x)]` elements, and its
-size divides `|G|`. -/
+/-- **Proposition (Counting conjugates).** Let `G` be a finite group. (1) The class of `x` has
+`[G : C_G(x)]` elements. In particular its size divides `|G|`. (2) A subgroup `H` has
+`[G : N_G(H)]` conjugates `gHg⁻¹`.
+
+Partial: Item 1 is proved. Item 2, the count of the conjugates of a subgroup, is left out. -/
 @[book "prop:act-class-size"]
 theorem class_size (x : G) :
     Nat.card (conjClass x) = (centralizerOf x).index ∧ Nat.card (conjClass x) ∣ Nat.card G := by

@@ -122,16 +122,21 @@ theorem quotient_smul (T : Submodule R M) (r : R) (m : M) :
   rw [Submodule.Quotient.mk_smul]
   exact ⟨rfl, rfl⟩
 
-/-- The isomorphism theorems: `M / ker φ ≅ im φ`, `(A + B)/B ≅ A/(A ∩ B)`,
-`(M/N)/(L/N) ≅ M/L`, and the submodules of `M/N` match the submodules of `M` that contain `N`. -/
+/-- The isomorphism theorems: `M / ker φ ≅ im φ` by `m + ker φ ↦ φ(m)`, `(A + B)/B ≅ A/(A ∩ B)`,
+`(M/N)/(L/N) ≅ M/L`, and `L ↦ π(L)` is a bijection, which keeps inclusions, from the
+submodules of `M` that contain `N` to the submodules of `M/N`, with inverse `L' ↦ π⁻¹(L')`. In
+Lean `N` is `T`, and the bijection is an order isomorphism written from `M/N` to `M`. -/
 @[book "thm:modh-isomorphism-theorems"]
 theorem isomorphism_theorems (φ : M →ₗ[R] N) (A B T L : Submodule R M) (hTL : T ≤ L) :
     (∀ m, (φ.quotKerEquivRange (Submodule.Quotient.mk m) : N) = φ m) ∧
       Nonempty ((↥(A ⊔ B) ⧸ B.comap (A ⊔ B).subtype) ≃ₗ[R] ↥A ⧸ B.comap A.subtype) ∧
       Nonempty (((M ⧸ T) ⧸ L.map T.mkQ) ≃ₗ[R] M ⧸ L) ∧
-      Nonempty (Submodule R (M ⧸ T) ≃o Set.Ici T) := by
+      ∃ e : Submodule R (M ⧸ T) ≃o Set.Ici T,
+        (∀ L' : Submodule R (M ⧸ T), (e L' : Submodule R M) = L'.comap T.mkQ) ∧
+          ∀ L' : Set.Ici T, e.symm L' = (L' : Submodule R M).map T.mkQ := by
   refine ⟨fun m => by rw [LinearMap.quotKerEquivRange_apply_mk], ?_,
-    ⟨Submodule.quotientQuotientEquivQuotient T L hTL⟩, ⟨Submodule.comapMkQRelIso T⟩⟩
+    ⟨Submodule.quotientQuotientEquivQuotient T L hTL⟩,
+    ⟨Submodule.comapMkQRelIso T, fun _ => rfl, fun _ => rfl⟩⟩
   have e := (LinearMap.quotientInfEquivSupQuotient A B).symm
   rw [Submodule.comap_subtype_self, top_inf_eq] at e
   exact ⟨e⟩
@@ -226,11 +231,11 @@ theorem quotient_of_fin (n : ℕ) (m : Fin n → M) (hm : Submodule.span R (Set.
 theorem free_matrices (n m : ℕ) :
     (∃ e : Matrix (Fin n) (Fin m) R ≃ₗ[R] ((Fin m → R) →ₗ[R] (Fin n → R)),
         ∀ A v, e A v = A *ᵥ v) ∧
-      (∀ (A : Matrix (Fin n) (Fin m) R) (B : Matrix (Fin m) (Fin m) R) v,
+      (∀ (l : ℕ) (A : Matrix (Fin n) (Fin m) R) (B : Matrix (Fin m) (Fin l) R) v,
         A *ᵥ (B *ᵥ v) = (A * B) *ᵥ v) ∧
       ∀ A : Matrix (Fin n) (Fin n) R, Bijective A.mulVec ↔ IsUnit A.det := by
   refine ⟨⟨Matrix.toLin', fun A v => Matrix.toLin'_apply A v⟩,
-    fun A B v => Matrix.mulVec_mulVec v A B, fun A => ?_⟩
+    fun _ A B v => Matrix.mulVec_mulVec v A B, fun A => ?_⟩
   rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_surjective_iff_isUnit]
   refine ⟨fun h => h.2, fun h => ⟨fun v w hvw => ?_, h⟩⟩
   have hA : IsUnit A.det :=

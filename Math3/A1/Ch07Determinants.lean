@@ -252,6 +252,18 @@ theorem det_eq_sum_perm (A : Matrix (Fin n) (Fin n) K) :
   rw [← det_transpose, det_apply']
   simp [transpose_apply, permSign_eq_sign]
 
+/-- The function that sends `A` to the sum over all permutations `σ` of
+`sgn(σ) a_{1σ(1)} ... a_{nσ(n)}` satisfies the three rules of `def:determinant`. -/
+@[book "thm:det-formula"]
+theorem isDetLike_sum_perm :
+    IsDetLike (fun A : Matrix (Fin n) (Fin n) K =>
+      ∑ σ : Perm (Fin n), (permSign σ : K) * ∏ i, A i (σ i)) := by
+  have h : (fun A : Matrix (Fin n) (Fin n) K =>
+      ∑ σ : Perm (Fin n), (permSign σ : K) * ∏ i, A i (σ i)) = Matrix.det :=
+    funext fun A => (det_eq_sum_perm A).symm
+  rw [h]
+  exact isDetLike_det
+
 /-- A matrix and its transpose have the same determinant. -/
 @[book "prop:det-transpose"]
 theorem det_transpose' (A : Matrix (Fin n) (Fin n) K) : Aᵀ.det = A.det :=
@@ -357,13 +369,15 @@ theorem mulVec_eq_iff_cramer {A : Matrix (Fin n) (Fin n) K} (hA : A.det ≠ 0)
 /-! ### Volume -/
 
 /-- The map `x ↦ A x` of `ℝⁿ` multiplies the volume of each set by `|det A|`. In particular the
-parallelepiped built on the columns of `A` has volume `|det A|`. -/
+parallelepiped built on the columns of `A`, and so also the parallelepiped on its rows, has volume
+`|det A|`. -/
 @[book "thm:det-volume"]
 theorem volume_image_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (s : Set (Fin n → ℝ)) :
     MeasureTheory.volume (Matrix.toLin' A '' s) =
       ENNReal.ofReal |A.det| * MeasureTheory.volume s := by
   rw [MeasureTheory.Measure.addHaar_image_linearMap, LinearMap.det_toLin']
 
+/-- The parallelepiped built on the columns of `A` has volume `|det A|`. -/
 @[book "thm:det-volume"]
 theorem volume_parallelepipedOf_cols (A : Matrix (Fin n) (Fin n) ℝ) :
     MeasureTheory.volume (parallelepipedOf fun j => A.col j) = ENNReal.ofReal |A.det| := by
@@ -380,6 +394,14 @@ theorem volume_parallelepipedOf_cols (A : Matrix (Fin n) (Fin n) ℝ) :
     simp [Set.mem_Icc, Pi.le_def, forall_and]
   rw [h, volume_image_mulVec, hbox, Real.volume_Icc_pi]
   simp
+
+/-- The parallelepiped built on the rows of `A` has volume `|det A|`. -/
+@[book "thm:det-volume"]
+theorem volume_parallelepipedOf_rows (A : Matrix (Fin n) (Fin n) ℝ) :
+    MeasureTheory.volume (parallelepipedOf fun i => A i) = ENNReal.ofReal |A.det| := by
+  have h := volume_parallelepipedOf_cols Aᵀ
+  rw [det_transpose] at h
+  simpa [Matrix.col, Matrix.transpose_transpose] using h
 
 /-! ### Exercises
 

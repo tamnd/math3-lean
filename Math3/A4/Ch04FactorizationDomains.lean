@@ -347,10 +347,14 @@ end Euclidean
 irreducible, they are maximal, and each has exactly one monic generator. -/
 @[book "cor:ufd-polynomial-field"]
 theorem polynomial_field_ideals (F : Type*) [Field F] :
-    IsPID F[X] ∧ ∀ P : Ideal F[X], P ≠ ⊥ → P.IsPrime →
-      (∃ f : F[X], Irreducible f ∧ P = Ideal.span {f}) ∧ P.IsMaximal ∧
-        ∃! f : F[X], f.Monic ∧ P = Ideal.span {f} := by
-  refine ⟨isPID_iff.mpr ⟨inferInstance, inferInstance⟩, fun P hP hprime => ?_⟩
+    IsPID F[X] ∧
+      (∀ f : F[X], Irreducible f → (Ideal.span {f}).IsPrime ∧ Ideal.span {f} ≠ ⊥) ∧
+      ∀ P : Ideal F[X], P ≠ ⊥ → P.IsPrime →
+        (∃ f : F[X], Irreducible f ∧ P = Ideal.span {f}) ∧ P.IsMaximal ∧
+          ∃! f : F[X], f.Monic ∧ P = Ideal.span {f} := by
+  refine ⟨isPID_iff.mpr ⟨inferInstance, inferInstance⟩, fun f hf =>
+    ⟨(Ideal.span_singleton_prime hf.ne_zero).2 hf.prime,
+      by rw [Ne, Ideal.span_singleton_eq_bot]; exact hf.ne_zero⟩, fun P hP hprime => ?_⟩
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal P).principal
   rw [Ideal.submodule_span_eq] at hg
   have hg0 : g ≠ 0 := by
@@ -525,7 +529,11 @@ theorem gaussian_prime_of_norm_prime (x : GaussianInt) (h : (x.norm.natAbs).Prim
 
 /-- The Gaussian primes over a prime `p`: `2 = -i(1 + i)²` with `1 + i` a Gaussian prime; `p`
 is a Gaussian prime when `p ≡ 3 (mod 4)`; and when `p ≡ 1 (mod 4)`, `p = π π̄` for a Gaussian
-prime `π` of norm `p` that is not an associate of `π̄`. -/
+prime `π` of norm `p` that is not an associate of `π̄`. Every Gaussian prime is an associate of
+exactly one of the primes in this list.
+
+Partial: The three items over `p` are proved. The closing sentence, that every Gaussian prime is
+an associate of exactly one prime of the list, is left out. -/
 @[book "thm:ufd-gaussian-primes"]
 theorem gaussian_primes (p : ℕ) [hp : Fact p.Prime] :
     ((2 : GaussianInt) = -⟨0, 1⟩ * ⟨1, 1⟩ ^ 2 ∧ Prime (⟨1, 1⟩ : GaussianInt)) ∧
@@ -568,7 +576,10 @@ theorem gaussian_primes (p : ℕ) [hp : Fact p.Prime] :
         · have := Nat.le_of_dvd ha h
           nlinarith
 
-/-- An odd prime is a sum of two squares exactly when `p ≡ 1 (mod 4)`. -/
+/-- An odd prime `p` is a sum of two squares `a² + b²` exactly when `p ≡ 1 (mod 4)`. Then the
+pair `a², b²` is unique.
+
+Partial: The equivalence is proved. The uniqueness of the pair `a², b²` is left out. -/
 @[book "thm:ufd-two-squares"]
 theorem two_squares (p : ℕ) [hp : Fact p.Prime] (hodd : p ≠ 2) :
     (∃ a b : ℕ, a ^ 2 + b ^ 2 = p) ↔ p % 4 = 1 := by

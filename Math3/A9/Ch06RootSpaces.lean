@@ -125,7 +125,8 @@ theorem rtsp_centralizer : rootSpace H 0 = H.toLieSubmodule :=
 
 omit [CharZero K] [IsTriangularizable K H L] in
 /-- **Corollary (the form on `H`).** The restriction of `κ` to `H` is nondegenerate, and for each
-`λ ∈ H^*` there is exactly one `t_λ ∈ H` with `λ(h) = κ(t_λ, h)` for all `h ∈ H`.
+`λ ∈ H^*` there is exactly one `t_λ ∈ H` with `λ(h) = κ(t_λ, h)` for all `h ∈ H`. The map
+`λ ↦ t_λ` is a linear isomorphism `H^* → H`.
 
 In Lean: the restriction of `κ` to `H` is Mathlib's `LieModule.traceForm K H L`, by
 `LieAlgebra.restrict_killingForm`. Its nondegeneracy is
@@ -134,11 +135,15 @@ isomorphism `LieAlgebra.IsKilling.cartanEquivDual H`. -/
 @[book "cor:rtsp-form-on-h"]
 theorem rtsp_form_on_h :
     (traceForm K H L).Nondegenerate ∧
-    ∀ l : Module.Dual K H, ∃! t : H, ∀ h : H, l h = traceForm K H L t h := by
-  refine ⟨traceForm_cartan_nondegenerate K L H,
-    fun l => ⟨(cartanEquivDual H).symm l, fun h => ?_, fun t ht => ?_⟩⟩
-  · exact (LinearMap.BilinForm.apply_toDual_symm_apply
+    (∀ l : Module.Dual K H, ∃! t : H, ∀ h : H, l h = traceForm K H L t h) ∧
+    ∃ e : Module.Dual K H ≃ₗ[K] H,
+      ∀ (l : Module.Dual K H) (h : H), l h = traceForm K H L (e l) h := by
+  have key : ∀ (l : Module.Dual K H) (h : H),
+      l h = traceForm K H L ((cartanEquivDual H).symm l) h := fun l h =>
+    (LinearMap.BilinForm.apply_toDual_symm_apply
       (hB := traceForm_cartan_nondegenerate K L H) l h).symm
+  refine ⟨traceForm_cartan_nondegenerate K L H,
+    fun l => ⟨(cartanEquivDual H).symm l, key l, fun t ht => ?_⟩, (cartanEquivDual H).symm, key⟩
   · apply (cartanEquivDual H).injective
     rw [LinearEquiv.apply_symm_apply]
     refine LinearMap.ext fun h => ?_
@@ -166,7 +171,10 @@ abbrev rtspRootSpace (α : H → K) : LieSubmodule K H L :=
 
 In Lean: Mathlib's `LieAlgebra.IsKilling.cartan_sup_iSup_rootSpace_eq_top`,
 `LieModule.iSupIndep_genWeightSpace'`, `LieAlgebra.IsKilling.lie_eq_smul_of_mem_rootSpace` and
-`LieAlgebra.lie_mem_genWeightSpace_of_mem_genWeightSpace`. -/
+`LieAlgebra.lie_mem_genWeightSpace_of_mem_genWeightSpace`.
+
+Partial: The consequences of item 2, that `⁅L_α, L_{-α}⁆ ⊆ H` and that the bracket is `0` when
+`α + β` is neither a root nor `0`, are left out, and so is `κ(H, L_α) = 0`. -/
 @[book "prop:rtsp-decomposition"]
 theorem rtsp_decomposition :
     Finite (Weight K H L) ∧
@@ -196,12 +204,14 @@ theorem rtsp_form_sum (h h' : H) :
   simp
 
 /-- **Lemma (first facts on roots).** The weights span `H^*`; if `α` is a root, so is `-α`; for
-`x ∈ L_α` and `y ∈ L_{-α}`, `⁅x, y⁆ = κ(x, y) t_α`; and `α(t_α) ≠ 0` for a root `α`. That
-`α(t_α) = κ(t_α, t_α)` is the corollary on the form on `H`.
+`x ∈ L_α` and `y ∈ L_{-α}`, `⁅x, y⁆ = κ(x, y) t_α`; and `α(t_α) ≠ 0` for a root `α`.
 
 In Lean: Mathlib's `LieAlgebra.IsKilling.span_weight_eq_top`, `LieModule.Weight.IsNonZero.neg`,
 `LieAlgebra.IsKilling.lie_eq_killingForm_smul_of_mem_rootSpace_of_mem_rootSpace_neg` and
-`LieAlgebra.IsKilling.root_apply_cartanEquivDual_symm_ne_zero`. -/
+`LieAlgebra.IsKilling.root_apply_cartanEquivDual_symm_ne_zero`.
+
+Partial: The equality `⁅L_α, L_{-α}⁆ = ℂ t_α` and the formula `α(t_α) = κ(t_α, t_α)`, which is
+the corollary on the form on `H`, are left out. -/
 @[book "lem:rtsp-root-facts"]
 theorem rtsp_root_facts :
     Submodule.span K (Set.range (Weight.toLinear K H L)) = ⊤ ∧

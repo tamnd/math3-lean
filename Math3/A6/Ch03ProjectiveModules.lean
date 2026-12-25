@@ -159,7 +159,9 @@ theorem not_free_of_smul_book {R M : Type*} [Semiring R] [AddCommMonoid M] [Modu
 
 In Lean: `3R` and `4R` are the spans of `3` and `4` in `ZMod 6`. They are complements, so each
 is a summand of the free module `R` and is projective. The scalar `2` kills `3R` and the
-scalar `3` kills `4R`, so neither is free. -/
+scalar `3` kills `4R`, so neither is free.
+
+Partial: The isomorphisms `3R ≅ Z/2` and `4R ≅ Z/3` are left out. -/
 @[book "prop:proj-crt-summands"]
 theorem crt_summands_book :
     IsCompl (Submodule.span (ZMod 6) {(3 : ZMod 6)}) (Submodule.span (ZMod 6) {(4 : ZMod 6)}) ∧

@@ -58,7 +58,10 @@ noncomputable abbrev wgrpSimpleReflection {P : RootPairing ι R M N} (b : P.Base
 `α_i` to `-α_i`, and it sends every positive root `β ≠ α_i` to a positive root.
 
 In Lean: Mathlib's `RootPairing.reflection_apply_self` and
-`RootPairing.Base.IsPos.reflectionPerm`. -/
+`RootPairing.Base.IsPos.reflectionPerm`.
+
+Partial: The statement shows that `s_i` sends each positive root other than `α_i` to a positive
+root. That `s_i` permutes the set of these roots, which follows from `s_i^2 = 1`, is left out. -/
 @[book "lem:wgrp-simple-permutes"]
 theorem wgrp_simple_permutes [Finite ι] [CharZero R] {P : RootPairing ι R M N}
     [P.IsCrystallographic] [P.IsReduced] (b : P.Base) {i j : ι} (hj : j ∈ b.support) :

@@ -70,18 +70,20 @@ theorem product_inter {ι : Type*} :
     (areCoprimeIdeals_iff _ _).mp (h hi hj hij)
 
 /-- The Chinese remainder theorem: for pairwise coprime `I_1, …, I_k`, the map
-`R → R/I_1 × ⋯ × R/I_k` is onto, `I_1 ⋯ I_k = I_1 ∩ ⋯ ∩ I_k`, and
-`R/(I_1 ⋯ I_k) ≅ R/I_1 × ⋯ × R/I_k`. -/
+`φ : R → R/I_1 × ⋯ × R/I_k` is onto, `I_1 ⋯ I_k = I_1 ∩ ⋯ ∩ I_k`, and `φ` induces an
+isomorphism `R/(I_1 ⋯ I_k) ≅ R/I_1 × ⋯ × R/I_k`. -/
 @[book "thm:rcrt-crt"]
 theorem crt {ι : Type*} [Fintype ι] (I : ι → Ideal R) (hI : PairwiseCoprimeIdeals I) :
     Function.Surjective (fun x : R => fun i => Ideal.Quotient.mk (I i) x) ∧
-      ∏ i, I i = ⨅ i, I i ∧ Nonempty ((R ⧸ ∏ i, I i) ≃+* ∀ i, R ⧸ I i) := by
+      ∏ i, I i = ⨅ i, I i ∧ ∃ e : (R ⧸ ∏ i, I i) ≃+* ∀ i, R ⧸ I i,
+        ∀ x : R, e (Ideal.Quotient.mk _ x) = fun i => Ideal.Quotient.mk (I i) x := by
   have hcop : Pairwise (IsCoprime on I) := fun i j h => (areCoprimeIdeals_iff _ _).mp (hI h)
   have hprod : ∏ i, I i = ⨅ i, I i := by
     simpa using Ideal.prod_eq_iInf_of_pairwise_isCoprime (s := Finset.univ)
       fun i _ j _ h => hcop h
   refine ⟨fun y => ?_, hprod,
-    ⟨(Ideal.quotEquivOfEq hprod).trans (Ideal.quotientInfRingEquivPiQuotient I hcop)⟩⟩
+    ⟨(Ideal.quotEquivOfEq hprod).trans (Ideal.quotientInfRingEquivPiQuotient I hcop),
+      fun x => rfl⟩⟩
   obtain ⟨q, hq⟩ := Ideal.quotientInfToPiQuotient_surj hcop y
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective q
   exact ⟨x, funext fun i => by rw [← hq, Ideal.quotientInfToPiQuotient_mk']⟩
@@ -89,12 +91,12 @@ theorem crt {ι : Type*} [Fintype ι] (I : ι → Ideal R) (hI : PairwiseCoprime
 end Coprime
 
 /-- The Chinese remainder theorem for integers: for pairwise coprime positive `m_1, …, m_k` with
-product `M`, `ℤ/M ≅ ℤ/m_1 × ⋯ × ℤ/m_k`; each system `x ≡ a_i (mod m_i)` has a solution, and two
-solutions differ by a multiple of `M`. -/
+product `M`, `ℤ/M ≅ ℤ/m_1 × ⋯ × ℤ/m_k` as rings, by `x ↦ (x mod m_1, …, x mod m_k)`; each system
+`x ≡ a_i (mod m_i)` has a solution, and two solutions differ by a multiple of `M`. -/
 @[book "cor:rcrt-f1"]
 theorem crt_int {ι : Type*} [Fintype ι] (m : ι → ℕ) (hm : ∀ i, 0 < m i)
     (hcop : Pairwise (Nat.Coprime on m)) :
-    Nonempty (ZMod (∏ i, m i) ≃+* ∀ i, ZMod (m i)) ∧
+    (∃ e : ZMod (∏ i, m i) ≃+* ∀ i, ZMod (m i), ∀ x : ℤ, e x = fun i => (x : ZMod (m i))) ∧
       (∀ a : ι → ℤ, ∃ x : ℤ, ∀ i, x ≡ a i [ZMOD m i]) ∧
       ∀ x y : ℤ, (∀ i, x ≡ y [ZMOD m i]) → ((∏ i, m i : ℕ) : ℤ) ∣ y - x := by
   have : NeZero (∏ i, m i) := ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (hm i).ne'⟩
@@ -103,7 +105,7 @@ theorem crt_int {ι : Type*} [Fintype ι] (m : ι → ℕ) (hm : ∀ i, 0 < m i)
     intro x
     funext i
     rw [ZMod.prodEquivPi_apply, map_intCast]
-  refine ⟨⟨e⟩, fun a => ?_, fun x y h => ?_⟩
+  refine ⟨⟨e, he⟩, fun a => ?_, fun x y h => ?_⟩
   · set z := e.symm (fun i => (a i : ZMod (m i)))
     refine ⟨(z.cast : ℤ), fun i => ?_⟩
     rw [← ZMod.intCast_eq_intCast_iff]
@@ -174,7 +176,12 @@ theorem eq_one_of_isUnit_idem {u : R} (hu : IsUnit u) (h : IsIdempotentElem u) :
   hu.mul_left_cancel (by rw [h.eq, mul_one])
 
 /-- For an idempotent `e`, `1 - e` is idempotent, `e(1 - e) = 0`, and
-`R ≅ R/(1 - e) × R/(e)`. When `e ≠ 0, 1`, both factors are nonzero. -/
+`R ≅ R/(1 - e) × R/(e)`. The set `Re` is a ring with identity `e`, isomorphic to `R/(1 - e)`.
+When `e ≠ 0, 1`, both factors are nonzero. With `product_iff_idempotent`, `R` is a product of
+two nonzero rings exactly when it has an idempotent other than `0` and `1`.
+
+Partial: The statement that `Re` is a ring with identity `e`, isomorphic to `R/(1 - e)`, is left
+out. -/
 @[book "prop:rcrt-idempotent-split"]
 theorem idempotent_split {e : R} (he : IsIdempotentElem e) :
     (IsIdempotentElem (1 - e) ∧ e * (1 - e) = 0) ∧

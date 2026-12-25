@@ -52,17 +52,20 @@ section ZMod
 same thing as an abelian group `A` with `na = 0` for every `a ∈ A`. The product is
 `(k + nℤ)a = ka`.
 
-In Lean: each `ZMod n` module structure on `A` has `n • a = 0`, and when `n • a = 0` for all
-`a` there is a `ZMod n` module structure (Mathlib's `AddCommGroup.zmodModule`) whose product
-is `(k : ZMod n) • a = k • a`. -/
+In Lean: each `ZMod n` module structure on `A` has `n • a = 0` and the product
+`(k : ZMod n) • a = k • a`, and when `n • a = 0` for all `a` there is a `ZMod n` module
+structure (Mathlib's `AddCommGroup.zmodModule`) whose product is `(k : ZMod n) • a = k • a`. -/
 @[book "prop:lmod-zn-modules"]
 theorem zn_modules_book (n : ℕ) (A : Type*) [AddCommGroup A] :
     (∀ [Module (ZMod n) A] (a : A), n • a = 0) ∧
+    (∀ [Module (ZMod n) A] (k : ℤ) (a : A), (k : ZMod n) • a = k • a) ∧
     ∀ _ : ∀ a : A, n • a = 0, ∃ P : Module (ZMod n) A,
       ∀ (k : ℤ) (a : A), (letI := P; (k : ZMod n) • a) = k • a := by
-  refine ⟨?_, fun h => ⟨AddCommGroup.zmodModule h, fun k a => ?_⟩⟩
+  refine ⟨?_, ?_, fun h => ⟨AddCommGroup.zmodModule h, fun k a => ?_⟩⟩
   · intro _ a
     rw [← Nat.cast_smul_eq_nsmul (ZMod n), ZMod.natCast_self, zero_smul]
+  · intro _ k a
+    exact Int.cast_smul_eq_zsmul (ZMod n) k a
   · let _ := AddCommGroup.zmodModule h
     exact Int.cast_smul_eq_zsmul (ZMod n) k a
 

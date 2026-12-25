@@ -6,6 +6,8 @@ Authors: Duc-Tam Nguyen
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.Solvable
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Math3.A3.Ch09CompositionSeries
 
@@ -27,7 +29,7 @@ The lower central series of Mathlib starts at index `0`, so `γ_{i+1}` of the bo
 The module does not state `prop:solv-composition`, which needs the composition series of
 Chapter 9, `cor:solv-pq`, a case analysis with the Sylow theorems, or the theorems of Burnside
 (`thm:solv-burnside`) and of Feit and Thompson (`thm:solv-feit-thompson`), which are not in
-Mathlib. Of `thm:solv-sn` it proves that `S_n` is not solvable for `n ≥ 5`.
+Mathlib.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -120,13 +122,33 @@ theorem isSolvable_iff_series :
     exact (Group.isSolvable_def G).mpr
       ⟨s.length, le_bot_iff.mp ((derived_le_term s hs s.length).trans s.term_length.le)⟩
 
-/-- **Theorem (Solvable symmetric groups).** For `n ≥ 5` the symmetric group `S_n` is not
-solvable. -/
-@[book "thm:solv-sn"]
+/-- For `n ≥ 5` the symmetric group `S_n` is not solvable. -/
 theorem perm_not_solvable {n : ℕ} (hn : 5 ≤ n) : ¬Group.IsSolvable (Equiv.Perm (Fin n)) := by
   apply Equiv.Perm.not_isSolvable (Fin n)
   rw [Cardinal.mk_fin]
   exact_mod_cast hn
+
+/-- **Theorem (solvable symmetric groups).** The symmetric group `S_n` is solvable exactly when
+`n ≤ 4`. For `n ≥ 5`, `S_n' = A_n` and `A_n' = A_n`.
+
+In Lean: `S_n` is `Equiv.Perm (Fin n)` and `A_n` is `alternatingGroup (Fin n)`. For `n ≤ 4` the
+group `A_n` is solvable, Mathlib's `alternatingGroup.isSolvable`, and it is the kernel of the
+sign map to the commutative group `ℤˣ`, so `S_n` is solvable. The derived subgroups are
+Mathlib's `alternatingGroup.commutator_perm_eq` and `commutator_alternatingGroup_eq_self`. -/
+@[book "thm:solv-sn"]
+theorem solv_sn (n : ℕ) :
+    (Group.IsSolvable (Equiv.Perm (Fin n)) ↔ n ≤ 4) ∧
+    (5 ≤ n → commutator (Equiv.Perm (Fin n)) = alternatingGroup (Fin n) ∧
+      ⁅alternatingGroup (Fin n), alternatingGroup (Fin n)⁆ = alternatingGroup (Fin n)) := by
+  refine ⟨⟨fun h => ?_, fun h => ?_⟩, fun h5 => ?_⟩
+  · by_contra hn
+    exact perm_not_solvable (by omega) h
+  · have : Group.IsSolvable (alternatingGroup (Fin n)) :=
+      alternatingGroup.isSolvable (by simpa using h)
+    exact Group.isSolvable_of_ker_le_range (alternatingGroup (Fin n)).subtype Equiv.Perm.sign
+      fun x hx => ⟨⟨x, hx⟩, rfl⟩
+  · have h5' : 5 ≤ Nat.card (Fin n) := by simpa using h5
+    exact ⟨alternatingGroup.commutator_perm_eq h5', commutator_alternatingGroup_eq_self h5'⟩
 
 /-- **Theorem (Closure properties).** Let `H` be a subgroup of `G` and `N` a normal subgroup of
 `G`. If `G` is solvable, then `H` and `G/N` are solvable. If `N` and `G/N` are solvable, then `G`
