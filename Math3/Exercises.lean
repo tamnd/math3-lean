@@ -351,6 +351,18 @@ import Math3.Exercises.G5.Ch09Cohomology
 import Math3.Exercises.G5.Ch10CupProducts
 import Math3.Exercises.G5.Ch11PoincareDuality
 import Math3.Exercises.G5.Ch12Lefschetz
+import Math3.Exercises.N7.Ch01BanachSpaces
+import Math3.Exercises.N7.Ch02HilbertSpaces
+import Math3.Exercises.N7.Ch03BoundedOperators
+import Math3.Exercises.N7.Ch04HahnBanach
+import Math3.Exercises.N7.Ch05BaireAtWork
+import Math3.Exercises.N7.Ch06LpDualsReflexivity
+import Math3.Exercises.N7.Ch07WeakTopologies
+import Math3.Exercises.N7.Ch08Spectrum
+import Math3.Exercises.N7.Ch09CompactFredholm
+import Math3.Exercises.N7.Ch10CompactSpectralTheorem
+import Math3.Exercises.N7.Ch11BanachAlgebras
+import Math3.Exercises.N7.Ch12Distributions
 
 /-!
 # Exercises
