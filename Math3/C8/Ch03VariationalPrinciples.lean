@@ -477,8 +477,13 @@ def SolvesEL (Lq Lv : E × E × ℝ → E →L[ℝ] ℝ) (a b : ℝ) (q v : ℝ 
 
 /-- **Theorem (Euler-Lagrange equation).** Let `q` be an admissible curve for which
 `t ↦ L_v(q(t), q'(t), t)` is `C¹`. Then `q` is a stationary curve of `S` if and only if
-`d/dt ∂L/∂vⁱ(q, q', t) = ∂L/∂qⁱ(q, q', t)` for `a ≤ t ≤ b`. The lemma `momentum_isC1` below shows
-that the condition holds when `L` and `q` are `C²`. -/
+`d/dt ∂L/∂vⁱ(q, q', t) = ∂L/∂qⁱ(q, q', t)` for `a ≤ t ≤ b`.
+
+In Lean: the lemma `momentum_isC1` below shows that `t ↦ dv L(q(t), q'(t), t)` is `C¹` when `L`
+and `q` are `C²`, for the derivative `dv L` of `L`.
+
+Partial: That the condition holds when `L` and `q` are `C²` is left out, as the derivative `dv L`
+of `momentum_isC1` is not tied to the `L_v` of `HasPartials`. -/
 @[book "thm:varp-euler-lagrange"]
 theorem euler_lagrange (hab : a < b) (hL : HasPartials L Lq Lv W) (hq : Admissible W a b q v)
     (hP : ∃ P', IsC1 a b (fun t => Lv (q t, v t, t)) P') :

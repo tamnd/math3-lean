@@ -464,7 +464,10 @@ extended by `g_{2n - j} = g_j`. Then the unscaled transform of length `2 n` of `
 
 In Lean: with `y_j = f(cos (j π / n))` the coefficients of the book are `c_k = (2 / n) Y_k`, and
 the interpolant halves `c_0` and `c_n`; so `c_k = G_k / n` for `0 < k < n` and
-`c_0 = G_0 / (2 n)`, `c_n = G_n / (2 n)` follow from `G_k = 2 Y_k` by arithmetic. -/
+`c_0 = G_0 / (2 n)`, `c_n = G_n / (2 n)` follow from `G_k = 2 Y_k` by arithmetic.
+
+Partial: The formulas `c_k = G_k / n` for `0 < k < n` and `c_0 = G_0 / (2 n)`, `c_n = G_n / (2 n)`
+for the coefficients of the interpolant are left out. -/
 @[book "prop:tgi-chebyshev-dct"]
 theorem tgi_chebyshev_dct {n : ℕ} (hn : 1 ≤ n) (y : ℕ → ℝ) (k : ℕ) :
     tgiDft (2 * n) (fun j => (y (if j ≤ n then j else 2 * n - j) : ℂ)) k =

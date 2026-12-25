@@ -2717,7 +2717,10 @@ In Lean: `s(x)` is the point of the surface with the coordinates `x`, and `T(x)`
 return. Both are given near a point and differentiable there. By the implicit function theorem this
 is so at points with `∂H/∂p₂ > 0`. The equation `Φ(T(x), s(x)) = s(R(x))` for the return enters only
 through the coordinates `q¹`, `p₁` and `q²`. That `R` is differentiable is a part of the claim, and
-the last claim says that its determinant is `1`. -/
+the last claim says that its determinant is `1`.
+
+Partial: That the coordinates `s(x)` on the surface and the return time `T(x)` exist and are
+differentiable at points with `∂H/∂p₂ > 0` is left out. -/
 @[book "prop:kam-section-area"]
 theorem return_map_area {P W : Set (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2))}
     (hP : IsOpen P) {H : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -3178,7 +3181,10 @@ smoothly on `τ`, and that the frequency `ν(I, τ)` is positive. Let `a < a' �
 In Lean the solution is given for `0 ≤ t ≤ s` with any `s ≤ 1/ε`, together with its angle `φ(t)` and
 its action `I(t)`, two differentiable functions with `a < I(t) < b`. The bound does not depend on
 `s`, so for small `ε` the action stays away from `a` and `b`, and the solution cannot leave the
-region before the time `1/ε`. The area is the integral `∮ p dq`. -/
+region before the time `1/ε`. The area is the integral `∮ p dq`.
+
+Partial: That a solution with `a' ≤ I(0) ≤ b'` stays in the region `a < I < b` with its
+action-angle form up to the time `1/ε` is left out. -/
 @[book "prop:kam-adiabatic"]
 theorem adiabatic_action (A : SlowActionAngle H S a b Ψ h ν) {a' b' : ℝ} (ha : a < a')
     (hb : b' < b) : ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∀ s ∈ Icc 0 (1 / ε), ∀ (z : ℝ → ℝ × ℝ)

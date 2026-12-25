@@ -94,7 +94,10 @@ theorem qdr_uIcc_sub {x h a b : ℝ} (ha : a ∈ Ioo x (x + h)) (hb : b ∈ Ioo 
 has the error `(h/2) f''(ξ)`, the central difference `(h²/6) f'''(ξ)`, and the second difference
 `(h²/12) f''''(ξ)`.
 
-In Lean `f` is `C^k` on all of `ℝ` and `h > 0`. -/
+In Lean `f` is `C^k` on all of `ℝ` and `h > 0`.
+
+Partial: The case of a function that is `C^k` only on an interval that holds `[x - h, x + h]` is
+left out. -/
 @[book "prop:qdr-central-error"]
 theorem qdr_central_error {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h) :
     (ContDiff ℝ 2 f → ∃ ξ ∈ Ioo x (x + h),
@@ -153,11 +156,9 @@ theorem qdr_central_error {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h) :
     field_simp
     ring
 
-/-- The best step (`prop:qdr-best-step`): with `|f| ≤ M₀`, `|f'''| ≤ M₃` and relative errors at
-most `ε` in the two values, the computed central difference is within
-`M₃ h² / 6 + ε M₀ / h` of `f'(x)`. This bound is least at `h_* = (3 ε M₀ / M₃)^{1/3}`, where it
-equals `(3/2) ε M₀ / h_*`. -/
-@[book "prop:qdr-best-step"]
+/-- The error of the computed central difference: with `|f| ≤ M₀`, `|f'''| ≤ M₃` and relative
+errors at most `ε` in the two values, the computed central difference is within
+`M₃ h² / 6 + ε M₀ / h` of `f'(x)`. -/
 theorem qdr_best_step {f : ℝ → ℝ} {x h M₀ M₃ ε δp δm : ℝ} (hh : 0 < h) (hf : ContDiff ℝ 3 f)
     (h3 : ∀ t ∈ Ioo (x - h) (x + h), |iteratedDeriv 3 f t| ≤ M₃)
     (h0p : |f (x + h)| ≤ M₀) (h0m : |f (x - h)| ≤ M₀) (hδp : |δp| ≤ ε) (hδm : |δm| ≤ ε) :
@@ -209,6 +210,31 @@ theorem qdr_best_step_min {M₀ M₃ ε : ℝ} (h0 : 0 < M₀) (h3 : 0 < M₃) (
     have : 0 ≤ M₃ * (h - s) ^ 2 * (h + 2 * s) / (6 * h) :=
       div_nonneg (mul_nonneg (mul_nonneg h3.le (sq_nonneg _)) (by linarith)) (by linarith)
     linarith
+
+/-- **Proposition (the best step).** Let `|f| ≤ M₀` and `|f'''| ≤ M₃` near `x`, let `x ± h` be
+floating point numbers, and let the computed values satisfy `f̂(x ± h) = f(x ± h)(1 + δ_±)` with
+`|δ_±| ≤ ε`. If the subtraction and the division are done exactly, the computed central
+difference `D̂` satisfies `|D̂ - f'(x)| ≤ M₃ h² / 6 + ε M₀ / h`. The bound is smallest for
+`h_* = (3 ε M₀ / M₃)^{1/3}`, where it equals `(3/2) ε M₀ / h_*`, which is of the order `ε^{2/3}`.
+
+In Lean: `f` is `C³` on all of `ℝ`, the bound on `f` holds at `x ± h`, and the bound on `f'''`
+holds on `(x - h, x + h)`. The numbers `M₀`, `M₃` and `ε` are positive, and the computed central
+difference is `(f(x + h)(1 + δ_+) - f(x - h)(1 + δ_-)) / (2h)`.
+
+Partial: The case of a function that is `C³` only near `x` is left out, and so is the order
+`ε^{2/3}` of the smallest value. -/
+@[book "prop:qdr-best-step"]
+theorem qdr_best_step_book {f : ℝ → ℝ} {x M₀ M₃ ε : ℝ} (hf : ContDiff ℝ 3 f) (h0 : 0 < M₀)
+    (h3 : 0 < M₃) (hε : 0 < ε) :
+    (∀ h δp δm : ℝ, 0 < h → (∀ t ∈ Ioo (x - h) (x + h), |iteratedDeriv 3 f t| ≤ M₃) →
+      |f (x + h)| ≤ M₀ → |f (x - h)| ≤ M₀ → |δp| ≤ ε → |δm| ≤ ε →
+      |(f (x + h) * (1 + δp) - f (x - h) * (1 + δm)) / (2 * h) - deriv f x| ≤
+        M₃ * h ^ 2 / 6 + ε * M₀ / h) ∧
+    let s := (3 * ε * M₀ / M₃) ^ (1 / 3 : ℝ)
+    M₃ * s ^ 2 / 6 + ε * M₀ / s = 3 / 2 * (ε * M₀ / s) ∧
+      ∀ h > 0, M₃ * s ^ 2 / 6 + ε * M₀ / s ≤ M₃ * h ^ 2 / 6 + ε * M₀ / h :=
+  ⟨fun _ _ _ hh h3' h0p h0m hδp hδm => qdr_best_step hh hf h3' h0p h0m hδp hδm,
+    qdr_best_step_min h0 h3 hε⟩
 
 /-- The complex step derivative (`def:qdr-complex-step`): `Im f(x + ih) / h`. -/
 @[book "def:qdr-complex-step"]

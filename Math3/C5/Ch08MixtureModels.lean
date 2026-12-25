@@ -88,13 +88,8 @@ def GmmParamBook.perm {k p : ℕ} (θ : GmmParamBook k p) (σ : Equiv.Perm (Fin 
     GmmParamBook k p :=
   ⟨θ.weight ∘ σ, θ.mean ∘ σ, θ.cov ∘ σ⟩
 
-/-- Label switching: for every permutation `σ`, `f(x; θ^σ) = f(x; θ)` for all `x`, so
-`ℓ(θ^σ) = ℓ(θ)`. If the pairs `(μ_j, Σ_j)` are distinct, the `k!` parameters `θ^σ` are distinct.
-So each maximizer of `ℓ` with distinct components is one of at least `k!` maximizers.
-
-In Lean: the two equalities, and that `σ ↦ θ^σ` is injective when the pairs are distinct. The last
-sentence follows from these. -/
-@[book "prop:gmm-label-switching"]
+/-- For every permutation `σ`, `f(x; θ^σ) = f(x; θ)` for all `x`, so `ℓ(θ^σ) = ℓ(θ)`. If the
+pairs `(μ_j, Σ_j)` are distinct, then `σ ↦ θ^σ` is injective. -/
 theorem gmm_label_switching_book {k p : ℕ} {ι : Type*} [Fintype ι] (θ : GmmParamBook k p) :
     (∀ σ x, gmmDensityBook (θ.perm σ) x = gmmDensityBook θ x) ∧
       (∀ σ (xs : ι → Fin p → ℝ), gmmLogLikBook (θ.perm σ) xs = gmmLogLikBook θ xs) ∧
@@ -107,6 +102,37 @@ theorem gmm_label_switching_book {k p : ℕ} {ι : Type*} [Fintype ι] (θ : Gmm
     have hm := congrArg (fun θ' : GmmParamBook k p => θ'.mean j) h
     have hc := congrArg (fun θ' : GmmParamBook k p => θ'.cov j) h
     exact Prod.ext hm hc
+
+/-- **Proposition (label switching).** For every permutation `σ`, `f(x; θ^σ) = f(x; θ)` for all
+`x`, so `ℓ(θ^σ) = ℓ(θ)`. If the pairs `(μ_j, Σ_j)` are distinct, the `k!` parameters `θ^σ` are
+distinct. So each maximizer of `ℓ` with distinct components is one of at least `k!` maximizers.
+
+In Lean: a maximizer is a valid parameter `θ` with `ℓ(θ') ≤ ℓ(θ)` for every valid `θ'`. The last
+claim gives a set of exactly `k!` maximizers, the `θ^σ`. -/
+@[book "prop:gmm-label-switching"]
+theorem gmm_label_switching_maximizers_book {k p : ℕ} {ι : Type*} [Fintype ι]
+    (θ : GmmParamBook k p) (xs : ι → Fin p → ℝ) :
+    (∀ σ x, gmmDensityBook (θ.perm σ) x = gmmDensityBook θ x) ∧
+      (∀ σ, gmmLogLikBook (θ.perm σ) xs = gmmLogLikBook θ xs) ∧
+      (Function.Injective (fun j => (θ.mean j, θ.cov j)) → Function.Injective θ.perm) ∧
+      (θ.IsValid →
+        (∀ θ' : GmmParamBook k p, θ'.IsValid → gmmLogLikBook θ' xs ≤ gmmLogLikBook θ xs) →
+        Function.Injective (fun j => (θ.mean j, θ.cov j)) →
+        ∃ S : Finset (GmmParamBook k p), S.card = k.factorial ∧ ∀ θ' ∈ S, θ'.IsValid ∧
+          ∀ θ'' : GmmParamBook k p, θ''.IsValid → gmmLogLikBook θ'' xs ≤ gmmLogLikBook θ' xs) := by
+  obtain ⟨h1, h2, h3⟩ := gmm_label_switching_book (ι := ι) θ
+  refine ⟨h1, fun σ => h2 σ xs, h3, fun hv hmax hinj => ?_⟩
+  have hvσ : ∀ σ, (θ.perm σ).IsValid := fun σ =>
+    And.intro (And.intro (fun j => hv.1.1 (σ j)) ((Equiv.sum_comp σ θ.weight).trans hv.1.2))
+      fun j => hv.2 (σ j)
+  have hmσ : ∀ σ (θ'' : GmmParamBook k p), θ''.IsValid →
+      gmmLogLikBook θ'' xs ≤ gmmLogLikBook (θ.perm σ) xs := fun σ θ'' h'' => by
+    rw [h2 σ xs]
+    exact hmax θ'' h''
+  refine ⟨univ.map ⟨θ.perm, h3 hinj⟩, ?_, fun θ' hθ' => ?_⟩
+  · rw [card_map, card_univ, Fintype.card_perm, Fintype.card_fin]
+  · obtain ⟨σ, -, rfl⟩ := mem_map.mp hθ'
+    exact ⟨hvσ σ, hmσ σ⟩
 
 /-! ### The likelihood is unbounded -/
 
@@ -442,7 +468,9 @@ noncomputable def gmmElboBook (f : Θ → Z → ℝ) (q : Z → ℝ) (θ : Θ) :
 /-- The ELBO is a lower bound: for every `q` and `θ`, `F(q, θ) ≤ ℓ(θ)`, with equality if and
 only if `q = f(· | x; θ)`.
 
-In Lean: for a mass function `q` with `q(z) > 0` for all `z`, and `f(x, z; θ) > 0`. -/
+In Lean: for a mass function `q` with `q(z) > 0` for all `z`, and `f(x, z; θ) > 0`.
+
+Partial: The mass functions `q` with `q(z) = 0` for some `z` are left out. -/
 @[book "prop:gmm-elbo"]
 theorem gmm_elbo_book (f : Θ → Z → ℝ) (hf : ∀ θ z, 0 < f θ z) (q : Z → ℝ)
     (hq : ∀ z, 0 < q z) (hq1 : ∑ z, q z = 1) (θ : Θ) :
@@ -477,7 +505,9 @@ theorem gmm_elbo_book (f : Θ → Z → ℝ) (hf : ∀ θ z, 0 < f θ z) (q : Z 
 `q = q_t`, and `ℓ(θ_{t+1}) ≥ F(q_t, θ_{t+1}) ≥ F(q_t, θ_t) = ℓ(θ_t)`.
 
 In Lean: `q` runs over the positive mass functions on `Z`, and part 3 is stated for a run of EM.
-The E step part of part 3 is part 1 at `θ_t`. -/
+The E step part of part 3 is part 1 at `θ_t`.
+
+Partial: In part 1, the mass functions `q` with `q(z) = 0` for some `z` are left out. -/
 @[book "prop:gmm-coordinate-ascent"]
 theorem gmm_coordinate_ascent_book (f : Θ → Z → ℝ) (hf : ∀ θ z, 0 < f θ z) :
     (∀ θ, (∀ q : Z → ℝ, (∀ z, 0 < q z) → ∑ z, q z = 1 → gmmElboBook f q θ ≤ gmmEllBook f θ) ∧

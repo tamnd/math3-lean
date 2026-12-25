@@ -181,7 +181,11 @@ theorem itmLaplacian1_mulVec_sineVec (m k : ℕ) :
 the sine vector `v_k` is a nonzero vector with `A_1 v_k = λ_k v_k`, where
 `λ_k = (4 / h²) sin² (k π h / 2)`; the eigenvalues increase, `0 < λ_1 < ... < λ_m`; and the
 grid function `v_{kl}` with the values `(v_k)_a (v_l)_b` satisfies
-`A_2 v_{kl} = (λ_k + λ_l) v_{kl}`. -/
+`A_2 v_{kl} = (λ_k + λ_l) v_{kl}`.
+
+Partial: That these are all the eigenvalues of `A_1` and of `A_2` is left out, and so is part 3:
+that `A_1` and `A_2` are symmetric positive definite with the condition number
+`κ_2 = cot² (π h / 2)`. -/
 @[book "prop:itm-laplacian-eigen"]
 theorem itm_laplacian_eigen (m : ℕ) :
     (∀ k, 1 ≤ k → k ≤ m → itmSineVec m k ≠ 0 ∧
