@@ -21,6 +21,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C4 Chapter 8 in `Math3.C4`: the Newton step as a descent direction and the Newton decrement, trust regions, the secant equation, the BFGS update that keeps positive definiteness, the Wolfe conditions, L-BFGS and the Gauss-Newton method.
 - The Lean exercises of C4 Chapters 5 to 8 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
 - `scripts/dupnames.py`, a step of `scripts/ci.sh` before the build: it fails when two modules declare the same name. Lake builds each module alone, so only a module that imports both would show the fault.
+- C4 Chapter 9 in `Math3.C4`: the quadratic and the exact `ℓ_1` penalty, the augmented Lagrangian and the dual ascent step, the logarithmic barrier and the central path with its gap, self-concordant functions, the neighbourhood of the central path and semidefinite programs, with 11 ties.
+- C4 Chapter 10 in `Math3.C4`: the proximal operator and its subgradient condition, soft thresholding and separable sums, firmly nonexpansive maps, the Moreau envelope and the Huber function, the proximal gradient method, the lasso, FISTA and ADMM in the scaled form, with 17 ties (1 partial tie).
+- C4 Chapter 11 in `Math3.C4`: finite sums and the stochastic gradient with its mean and variance, the logistic loss and its derivatives, stochastic gradient descent with the Robbins-Monro conditions, mini-batches and averaging, SVRG, AdaGrad and Adam, with 12 ties.
+- C4 Chapter 12 in `Math3.C4`: ε-stationary points and the rate of gradient descent towards them, the Polyak-Łojasiewicz inequality and the linear rate, second-order stationary points, strict saddle points and benign functions, and Piyavskii's algorithm, with 10 ties (1 partial tie).
+- The Lean exercises of C4 Chapters 9 to 12 in `Math3.Exercises.C4`, with their solutions in `Math3.Solutions.C4`.
 
 ### Changed
 
