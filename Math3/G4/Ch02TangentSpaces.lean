@@ -9,6 +9,8 @@ import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.DerivationBundle
 import Mathlib.Geometry.Manifold.Diffeomorph
+import Mathlib.Geometry.Manifold.Instances.Real
+import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 import Math3.Core
 
@@ -23,18 +25,20 @@ This file states the chapter on smooth maps and tangent spaces. It covers:
 * the differential of a smooth map and the chain rule;
 * the coordinate tangent vectors and the velocity of a curve;
 * the tangent bundle as a manifold and the global differential;
-* the cotangent space and the cotangent bundle.
+* the cotangent space and the cotangent bundle;
+* the invariance of the dimension, and the interior and the boundary of a manifold with
+  boundary.
 
 The tangent space of the book is the space of derivations, Mathlib's `PointDerivation`. Mathlib
 builds the tangent bundle and the derivative `mfderiv` on another model of the tangent space,
 `TangentSpace I p`, which is the vector space `E` of the model, read in the chart at `p`. The
 coordinate vectors, the velocity, the tangent bundle and the cotangent space use this model.
 
-Not stated here: the map `t³`, the local nature of derivations, the tangent space of an open
-set, Hadamard's lemma, the basis of the coordinate vectors and the dimension of the tangent
-space, the Jacobian matrix, the change of coordinates, the velocity as a derivation, the tangent
-space of a level set, the inverse function theorem, the double cover, the invariance of the
-dimension, and the dual basis. The handbook gives the reasons.
+Not stated here: the map `t³`, the local nature of derivations, the tangent space of an open set,
+Hadamard's lemma, the basis of the coordinate vectors and the dimension of the tangent space, the
+Jacobian matrix, the change of coordinates, the velocity as a derivation, the tangent space of a
+level set, the inverse function theorem, the double cover and the dual basis. The handbook gives the
+reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -322,5 +326,120 @@ Partial: The natural charts of `T^*M` are left out. -/
 abbrev CotangentBundle (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M]
     [ChartedSpace H M] : Type _ :=
   Bundle.TotalSpace (Module.Dual ℝ E) (CotangentSpace I : M → Type _)
+
+/-! ### The invariance of the dimension -/
+
+/-- **Invariance of dimension, part 1.** If a nonempty open set of $\mathbb{R}^m$ is
+diffeomorphic to an open set of $\mathbb{R}^n$, then $m = n$.
+
+In Lean: the open sets are `U` and `V`, and the maps `f` and `g` are inverse to each other between
+them. The proof asks only that `f` and `g` are differentiable, which a diffeomorphism is. At a
+point `a ∈ U` the chain rule makes the derivatives of `f` and `g` inverse linear maps, and a linear
+isomorphism keeps the dimension. -/
+@[book "thm:tgt-invariance"]
+theorem eq_of_diffeomorphic_open {m n : ℕ} {U : Set (EuclideanSpace ℝ (Fin m))}
+    {V : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U) (hV : IsOpen V) (hne : U.Nonempty)
+    {f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)}
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)} (hf : DifferentiableOn ℝ f U)
+    (hg : DifferentiableOn ℝ g V) (hfUV : MapsTo f U V) (hgf : ∀ x ∈ U, g (f x) = x)
+    (hfg : ∀ y ∈ V, f (g y) = y) : m = n := by
+  obtain ⟨a, ha⟩ := hne
+  have hb : f a ∈ V := hfUV ha
+  have hfa : HasFDerivAt f (fderiv ℝ f a) a :=
+    ((hf a ha).differentiableAt (hU.mem_nhds ha)).hasFDerivAt
+  have hgb : HasFDerivAt g (fderiv ℝ g (f a)) (f a) :=
+    ((hg _ hb).differentiableAt (hV.mem_nhds hb)).hasFDerivAt
+  have hfa' : HasFDerivAt f (fderiv ℝ f a) (g (f a)) := by
+    rw [hgf a ha]
+    exact hfa
+  have h1 : (fderiv ℝ g (f a)).comp (fderiv ℝ f a) = ContinuousLinearMap.id ℝ _ :=
+    (hgb.comp a hfa).unique ((hasFDerivAt_id a).congr_of_eventuallyEq
+      (eventually_of_mem (hU.mem_nhds ha) fun x hx => hgf x hx))
+  have h2 : (fderiv ℝ f a).comp (fderiv ℝ g (f a)) = ContinuousLinearMap.id ℝ _ :=
+    (hfa'.comp (f a) hgb).unique ((hasFDerivAt_id (f a)).congr_of_eventuallyEq
+      (eventually_of_mem (hV.mem_nhds hb) fun y hy => hfg y hy))
+  let L := ContinuousLinearEquiv.equivOfInverse (fderiv ℝ f a) (fderiv ℝ g (f a))
+    (fun x => DFunLike.congr_fun h1 x) (fun y => DFunLike.congr_fun h2 y)
+  simpa [finrank_euclideanSpace_fin] using L.toLinearEquiv.finrank_eq
+
+/-- **Invariance of dimension, part 1.** A nonempty smooth manifold has one dimension.
+
+In Lean: two charts at a point `p`, one into $\mathbb{R}^m$ and one into $\mathbb{R}^n$, whose
+transition map `φ` and its inverse are differentiable, give `m = n`. The charts of a smooth atlas
+have smooth transition maps. The proof applies `eq_of_diffeomorphic_open` to `φ` on its source,
+which contains the image of `p`. -/
+@[book "thm:tgt-invariance"]
+theorem eq_of_charts {m n : ℕ} {X : Type*} [TopologicalSpace X]
+    (e : OpenPartialHomeomorph X (EuclideanSpace ℝ (Fin m)))
+    (e' : OpenPartialHomeomorph X (EuclideanSpace ℝ (Fin n))) {p : X} (hp : p ∈ e.source)
+    (hp' : p ∈ e'.source) (hφ : DifferentiableOn ℝ (e.symm ≫ₕ e') (e.symm ≫ₕ e').source)
+    (hφ' : DifferentiableOn ℝ (e.symm ≫ₕ e').symm (e.symm ≫ₕ e').target) : m = n := by
+  set φ := e.symm ≫ₕ e'
+  have hpφ : e p ∈ φ.source := by
+    rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source]
+    exact ⟨e.map_source hp, by rw [mem_preimage, e.left_inv hp]; exact hp'⟩
+  exact eq_of_diffeomorphic_open φ.open_source φ.open_target ⟨_, hpφ⟩ hφ hφ' φ.mapsTo
+    (fun x hx => φ.left_inv hx) fun y hy => φ.right_inv hy
+
+/-- Two smooth charts at a point `p` of a smooth manifold with boundary agree on whether `p` goes
+to the interior of the model. This is Mathlib's
+`ModelWithCorners.mem_interior_range_iff_of_mem_atlas` for the charts of the maximal atlas. The
+proof makes the maximal atlas the atlas of a charted space on `M`. -/
+theorem mem_interior_extend_target_iff [IsManifold I ∞ M] {e e' : OpenPartialHomeomorph M H}
+    (he : e ∈ IsManifold.maximalAtlas I ∞ M) (he' : e' ∈ IsManifold.maximalAtlas I ∞ M) {p : M}
+    (hp : p ∈ e.source) (hp' : p ∈ e'.source) :
+    e.extend I p ∈ interior (e.extend I).target ↔
+      e'.extend I p ∈ interior (e'.extend I).target := by
+  have key : ∀ c ∈ IsManifold.maximalAtlas I ∞ M, ∀ c' ∈ IsManifold.maximalAtlas I ∞ M,
+      c.symm ≫ₕ c' ∈ contDiffGroupoid ∞ I :=
+    fun _ hc _ hc' => StructureGroupoid.compatible_of_mem_maximalAtlas hc hc'
+  let _ : ChartedSpace H M :=
+    ⟨IsManifold.maximalAtlas I ∞ M, chartAt H, mem_chart_source H,
+      IsManifold.chart_mem_maximalAtlas⟩
+  have : IsManifold I ∞ M := { compatible := fun hc hc' => key _ hc _ hc' }
+  exact ModelWithCorners.mem_interior_range_iff_of_mem_atlas (n := ∞) (by simp) he he' hp hp'
+
+/-- A smooth chart `e` of a manifold with boundary maps a point `p` to the interior of the model
+exactly when the first coordinate of `e p` is positive. -/
+theorem mem_interior_extend_target_iff_pos {n : ℕ} [NeZero n] {X : Type*} [TopologicalSpace X]
+    {e : OpenPartialHomeomorph X (EuclideanHalfSpace n)} {p : X} (hp : p ∈ e.source) :
+    e.extend (𝓡∂ n) p ∈ interior (e.extend (𝓡∂ n)).target ↔ 0 < (e p).1 0 := by
+  rw [OpenPartialHomeomorph.extend_coe, Function.comp_apply]
+  constructor
+  · intro h
+    have h' := e.interior_extend_target_subset_interior_range (I := 𝓡∂ n) h
+    rwa [interior_range_modelWithCornersEuclideanHalfSpace] at h'
+  · intro h
+    refine e.mem_interior_extend_target (e.map_source hp) ?_
+    rw [interior_range_modelWithCornersEuclideanHalfSpace]
+    exact h
+
+/-- **Invariance of dimension, part 2.** Let $M$ be a smooth manifold with boundary. No point of
+$M$ is both an interior point and a boundary point. So $M$ is the disjoint union of
+$\operatorname{Int} M$ and $\partial M$.
+
+In Lean: the charts are the smooth charts, the members of Mathlib's maximal atlas
+`IsManifold.maximalAtlas (𝓡∂ n) ∞ X`. The first set is the interior: the points that a smooth
+chart maps to a point with positive first coordinate. The second set is the boundary: the points
+that a smooth chart maps to a point with first coordinate `0`. The two sets are disjoint, and
+their union is `X`. The sets `manifoldInterior` and `manifoldBoundary` of chapter 1 take all the
+topological charts; for them the statement needs the invariance of domain. -/
+@[book "thm:tgt-invariance"]
+theorem interior_boundary_partition {n : ℕ} [NeZero n] {X : Type*} [TopologicalSpace X]
+    [ChartedSpace (EuclideanHalfSpace n) X] [IsManifold (𝓡∂ n) ∞ X] :
+    Disjoint {p : X | ∃ e ∈ IsManifold.maximalAtlas (𝓡∂ n) ∞ X, p ∈ e.source ∧ 0 < (e p).1 0}
+        {p : X | ∃ e ∈ IsManifold.maximalAtlas (𝓡∂ n) ∞ X, p ∈ e.source ∧ (e p).1 0 = 0} ∧
+      {p : X | ∃ e ∈ IsManifold.maximalAtlas (𝓡∂ n) ∞ X, p ∈ e.source ∧ 0 < (e p).1 0} ∪
+        {p : X | ∃ e ∈ IsManifold.maximalAtlas (𝓡∂ n) ∞ X, p ∈ e.source ∧ (e p).1 0 = 0} =
+        univ := by
+  refine ⟨disjoint_left.2 fun p ⟨e, he, hp, h1⟩ ⟨e', he', hp', h2⟩ => ?_, ?_⟩
+  · have h := (mem_interior_extend_target_iff_pos hp).2 h1
+    rw [mem_interior_extend_target_iff he he' hp hp', mem_interior_extend_target_iff_pos hp'] at h
+    exact h.ne' h2
+  · refine eq_univ_of_forall fun p => ?_
+    have hc := IsManifold.chart_mem_maximalAtlas (I := 𝓡∂ n) (n := ∞) p
+    rcases (chartAt (EuclideanHalfSpace n) p p).2.lt_or_eq with h | h
+    · exact Or.inl ⟨_, hc, mem_chart_source _ p, h⟩
+    · exact Or.inr ⟨_, hc, mem_chart_source _ p, h.symm⟩
 
 end Math3.G4

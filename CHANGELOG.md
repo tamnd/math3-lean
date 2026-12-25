@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- G4 (#212): new ties for two theorems. `thm:smf-maximal-atlas` is `Math3.G4.maximal_atlas`, with the family `compatibleCharts` of the charts that are smoothly compatible with each chart of an atlas: it is the only maximal atlas that contains the atlas, and two atlases give the same maximal atlas exactly when their union is an atlas. `thm:tgt-invariance` is `eq_of_diffeomorphic_open` and `eq_of_charts` for part 1, and `interior_boundary_partition` for part 2, where the interior and the boundary use the smooth charts of the maximal atlas.
+
 ## v0.2.31 (2026-12-26)
 
 ### Added
