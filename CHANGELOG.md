@@ -23,6 +23,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G5 Chapter 12 in `Math3.G5`: the Lefschetz number of a map, from the rational singular homology of Mathlib, and simplicial maps, with 2 ties.
 - The Lean exercises of G5 Chapters 9 to 12 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
 - The Lean exercises of N7 Chapters 1 to 12 in `Math3.Exercises.N7`, with their solutions in `Math3.Solutions.N7`.
+- The Lean exercises of A7 Chapters 1 to 13 in `Math3.Exercises.A7`, with their solutions in `Math3.Solutions.A7`.
 
 ### Changed
 
