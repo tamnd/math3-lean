@@ -295,7 +295,10 @@ abbrev FolIsPrenex {L : Language.{u, v}} {α : Type w} {n : ℕ} (φ : L.Bounded
 with the same free variables.
 
 In Lean: Mathlib's `toPrenex` gives the formula, with the same type `α` of free variables, and it
-holds in each nonempty structure exactly when `φ` does. -/
+holds in each nonempty structure exactly when `φ` does.
+
+Partial: That `ψ` has the same set of free variables as `φ` is left out: only the type `α` of the
+variables is the same. -/
 @[book "thm:fol-prenex"]
 theorem fol_prenex {L : Language.{u, v}} {α : Type w} {n : ℕ} (φ : L.BoundedFormula α n) :
     ∃ ψ : L.BoundedFormula α n, ψ.IsPrenex ∧

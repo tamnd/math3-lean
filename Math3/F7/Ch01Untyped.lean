@@ -767,8 +767,11 @@ theorem parUlc_sbUlc {M M' : DbUlc} {σ τ : ℕ → DbUlc} (h : ParUlc M M')
 2. If `M →_β N`, then `M ⇒ N`. If `M ⇒ N`, then `M ↠_β N`.
 3. If `M ⇒ M'` and `N ⇒ N'`, then `M[x := N] ⇒ M'[x := N']`.
 
-In Lean: part 3 is stated for the substitution of a β-step, the contractum
-`shift^{-1}_0(M[0 := shift¹₀(N)])` with indices. -/
+In Lean: part 3 is for the substitution of a β-step, the contractum
+`shift^{-1}_0(M[0 := shift¹₀(N)])` with indices.
+
+Partial: Part 3 for the substitution of any variable `x` is left out: it is stated for the
+contractum of a β-step, at the index `0`. -/
 @[book "lem:ulc-parallel"]
 theorem parallelUlc :
     (∀ M, ParUlc M M) ∧

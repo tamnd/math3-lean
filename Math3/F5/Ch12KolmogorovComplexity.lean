@@ -179,7 +179,9 @@ theorem kolm_invariance {M : List Bool →. List Bool} (hM : KolmMachine M) :
   refine ⟨_, kolm_invariance_index M (encode c) fun p => ?_⟩
   rw [hMf, kolmM, haltPhi, Denumerable.ofNat_encode, hc]
 
-/-- Part 1 of the upper bounds: `C(x) ≤ |x| + c`. -/
+/-- Part 1 of the upper bounds: `C(x) ≤ |x| + c`.
+
+Partial: Part 2, the bound `C(f(x)) ≤ C(x) + c_f` for a computable `f`, is left out. -/
 @[book "prop:kolm-upper"]
 theorem kolm_upper : ∃ c : ℕ, ∀ x, kolmComplexity x ≤ x.length + c := by
   obtain ⟨c, hc⟩ := kolm_invariance (M := fun p => Part.some p)

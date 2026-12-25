@@ -61,8 +61,10 @@ type `⊥` that has no constructors. Assume that:
 Then no closed term has the type `⊥`.
 
 In Lean: the type theory is abstract. `CtorHead t A` says that `t` has a constructor of `A` at
-its head, so `⊥` has no constructors when `CtorHead t ⊥` fails for every `t`. That reduction
-keeps closed terms closed is the extra hypothesis `hclosed`. -/
+its head, so `⊥` has no constructors when `CtorHead t ⊥` fails for every `t`.
+
+Partial: The theorem has the extra hypothesis `hclosed`, that reduction keeps closed terms closed;
+the case without it is left out. -/
 @[book "thm:tstr-normalization-consistency"]
 theorem consistencyOfNormalizationTstr {Tm : Type u} {Ty : Type v} (HasType : Tm → Ty → Prop)
     (Closed : Tm → Prop) (Red : Tm → Tm → Prop) (Normal : Tm → Prop) (IsInductive : Ty → Prop)

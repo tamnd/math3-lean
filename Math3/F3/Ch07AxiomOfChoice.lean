@@ -91,7 +91,6 @@ theorem choiceForm4_holds : ChoiceForm4.{u} := by
 
 In Lean: each form is a theorem, `choiceForm1_holds` to `choiceForm4_holds`, so the forms are
 equivalent. -/
-@[book "prop:cho-forms"]
 theorem choice_forms :
     (ChoiceForm1.{u} ↔ ChoiceForm2.{u}) ∧ (ChoiceForm1.{u} ↔ ChoiceForm3.{u}) ∧
       (ChoiceForm1.{u} ↔ ChoiceForm4.{u}) :=
@@ -125,7 +124,10 @@ def Comparability : Prop :=
   ∀ A B : Type u, Nonempty (A ↪ B) ∨ Nonempty (B ↪ A)
 
 /-- **Proposition (Comparability gives well-orders).** Over ZF, suppose that for any two sets `A`
-and `B`, `A` injects into `B` or `B` injects into `A`. Then each set has a well-order. -/
+and `B`, `A` injects into `B` or `B` injects into `A`. Then each set has a well-order.
+
+Partial: The setting over ZF is left out: Lean always has the axiom of choice, and the proof may
+use it. -/
 @[book "prop:cho-comparability"]
 theorem wellOrder_of_comparability (h : Comparability.{u}) : WellOrderingTheorem.{u} := by
   intro A
@@ -181,7 +183,6 @@ equivalent.
 4. Comparability: for any two sets `A` and `B`, `A` injects into `B` or `B` injects into `A`.
 
 In Lean: each statement is a theorem, so the statements are equivalent. -/
-@[book "thm:cho-equivalence"]
 theorem choice_equivalence :
     (ChoiceForm1.{u} ↔ WellOrderingTheorem.{u}) ∧ (ChoiceForm1.{u} ↔ ZornsLemma.{u}) ∧
       (ChoiceForm1.{u} ↔ Comparability.{u}) :=
@@ -262,8 +263,10 @@ theorem dependentChoice_holds : DependentChoice.{u} := by
 /-- **Proposition (Countable unions with countable choice).** Assume `CC`. Let `(A_n)_{n ∈ ω}` be
 countable sets. Then `⋃_n A_n` is countable.
 
-In Lean: the sets `A_n` are subsets of one type `X`. The proof uses the axiom of choice of Lean,
-not only the hypothesis `CC`. -/
+In Lean: the sets `A_n` are subsets of one type `X`.
+
+Partial: The proof uses the axiom of choice of Lean and not the hypothesis `CC`, so the claim that
+`CC` is enough is left out. -/
 @[book "prop:cho-countable-union"]
 theorem countable_iUnion_of_cc (_hcc : CountableChoice.{u}) {X : Type u} (A : ℕ → Set X)
     (hA : ∀ n, (A n).Countable) : (⋃ n, A n).Countable :=

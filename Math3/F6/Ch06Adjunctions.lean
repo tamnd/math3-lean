@@ -423,6 +423,41 @@ theorem galois_closure {P : Type u} {Q : Type v} [PartialOrder P] [PartialOrder 
     Monotone (g ∘ f) ∧ (∀ x, x ≤ g (f x)) ∧ ∀ x, g (f (g (f x))) = g (f x) :=
   ⟨gc.monotone_u.comp gc.monotone_l, gc.le_u_l, fun x => gc.u_l_u_eq_u (f x)⟩
 
+/-- For a Galois connection, the elements `x` with `g (f x) = x` are the values of `g`, the
+elements `y` with `f (g y) = y` are the values of `f`, and `f` and `g` restrict to inverse order
+isomorphisms between these two sets. -/
+@[book "prop:adj-galois-closure"]
+theorem galois_closed_iso {P : Type u} {Q : Type v} [PartialOrder P] [PartialOrder Q]
+    {f : P → Q} {g : Q → P} (gc : GaloisConnection f g) :
+    (∀ x, g (f x) = x ↔ ∃ y, x = g y) ∧ (∀ y, f (g y) = y ↔ ∃ x, y = f x) ∧
+      ∃ e : {x // g (f x) = x} ≃o {y // f (g y) = y},
+        (∀ x, (e x : Q) = f x) ∧ ∀ y, (e.symm y : P) = g y := by
+  refine ⟨fun x => ⟨fun h => ⟨f x, h.symm⟩, ?_⟩, fun y => ⟨fun h => ⟨g y, h.symm⟩, ?_⟩, ?_⟩
+  · rintro ⟨y, rfl⟩
+    exact gc.u_l_u_eq_u y
+  · rintro ⟨x, rfl⟩
+    exact gc.l_u_l_eq_l x
+  · refine ⟨{ toFun := fun x => ⟨f x, gc.l_u_l_eq_l x⟩
+              invFun := fun y => ⟨g y, gc.u_l_u_eq_u y⟩
+              left_inv := fun x => Subtype.ext x.2
+              right_inv := fun y => Subtype.ext y.2
+              map_rel_iff' := fun {x x'} => ?_ }, fun _ => rfl, fun _ => rfl⟩
+    change f x ≤ f x' ↔ x ≤ x'
+    refine ⟨fun h => ?_, fun h => gc.monotone_l h⟩
+    exact Subtype.coe_le_coe.1 ((x.2.symm.trans_le (gc.monotone_u h)).trans_eq x'.2)
+
+/-- For a Galois connection, `g y` is the greatest `x` with `f x ≤ y` and `f x` is the least `y`
+with `x ≤ g y`. So each of `f` and `g` determines the other. -/
+@[book "prop:adj-galois-closure"]
+theorem galois_greatest_least {P : Type u} {Q : Type v} [PartialOrder P] [PartialOrder Q]
+    {f : P → Q} {g : Q → P} (gc : GaloisConnection f g) :
+    (∀ y, IsGreatest {x | f x ≤ y} (g y)) ∧ (∀ x, IsLeast {y | x ≤ g y} (f x)) ∧
+      (∀ g' : Q → P, GaloisConnection f g' → g' = g) ∧
+      ∀ f' : P → Q, GaloisConnection f' g → f' = f :=
+  ⟨fun y => ⟨gc.l_u_le y, fun _ hx => gc.le_u hx⟩, fun x => ⟨gc.le_u_l x, fun _ hy => gc.l_le hy⟩,
+    fun _ gc' => funext fun _ => (gc.u_unique gc' fun _ => rfl).symm,
+    fun _ gc' => funext fun _ => (gc.l_unique gc' fun _ => rfl).symm⟩
+
 /-- A monotone map between complete lattices that preserves all greatest lower bounds has the
 lower adjoint `x ↦ ⨅ {y | x ≤ g y}`. -/
 @[book "prop:adj-galois-meets"]

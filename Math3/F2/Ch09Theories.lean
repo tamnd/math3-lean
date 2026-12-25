@@ -159,7 +159,11 @@ theorem dfn_vaught {L : Language.{u, v}} (hL : L.card ≤ ℵ₀) (T : L.Theory)
 orders without endpoints, such as `ℚ` and `ℝ`, are elementarily equivalent.
 
 In Lean: Mathlib's `aleph0_categorical_dlo` and `dlo_isComplete`, and
-`Theory.IsComplete.models_elementarily_equivalent` for two nonempty models. -/
+`Theory.IsComplete.models_elementarily_equivalent` for two nonempty models.
+
+Partial: The equalities `Th(ℚ, <) = Th(ℝ, <) = DLO` and the case `(ℚ, <) ≡ (ℝ, <)` are left out
+as statements of their own; the last part gives the equivalence for any two nonempty models of
+`DLO`. -/
 @[book "prop:dfn-dlo-complete"]
 theorem dfn_dlo_complete :
     (ℵ₀ : Cardinal.{0}).Categorical Language.order.dlo ∧ Language.order.dlo.IsComplete ∧

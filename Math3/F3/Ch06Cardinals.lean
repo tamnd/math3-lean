@@ -147,8 +147,10 @@ theorem hartogs_eq (A : Type u) : hartogs A = (Order.succ #A).ord := by
 `A`. The Hartogs number `h(A)` is the set of the ordinals that inject into `A`, and it is a
 cardinal. The proof does not use the axiom of choice.
 
-In Lean: the ordinals of `h(A)` are the ordinals `α < h(A)`. Mathlib assumes the axiom of choice
-throughout, so the last remark has no Lean form. -/
+In Lean: the ordinals of `h(A)` are the ordinals `α < h(A)`.
+
+Partial: The last remark, that the proof does not use the axiom of choice, is left out: Mathlib
+assumes the axiom of choice throughout. -/
 @[book "thm:crd-hartogs"]
 theorem hartogs_spec (A : Type u) :
     (∃ α : Ordinal.{u}, IsEmpty (α.ToType ↪ A)) ∧

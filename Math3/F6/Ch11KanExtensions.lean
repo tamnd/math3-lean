@@ -90,7 +90,11 @@ abbrev IsPointwiseRightKanExtensionBook {K : C ⥤ D} {F : C ⥤ E} (R : D ⥤ E
   (RightExtension.mk R ε).IsPointwiseRightKanExtension
 
 /-- When each `F ∘ P_d` has a colimit, the colimits form a functor `L`, the pair `(L, η)` is a
-pointwise left Kan extension of `F` along `K`, and so it is a left Kan extension. -/
+pointwise left Kan extension of `F` along `K`, and so it is a left Kan extension. The dual part is
+`pointwise_formula_right`.
+
+Partial: That `L` is the only functor with these values and with `L(g) ∘ λ^d = λ^{d'}` for each
+`g : d → d'` is left out. -/
 @[book "thm:kan-pointwise"]
 theorem pointwise_formula (K : C ⥤ D) (F : C ⥤ E) [K.HasPointwiseLeftKanExtension F] :
     Nonempty (IsPointwiseLeftKanExtensionBook (K.pointwiseLeftKanExtension F)
@@ -98,6 +102,16 @@ theorem pointwise_formula (K : C ⥤ D) (F : C ⥤ E) [K.HasPointwiseLeftKanExte
       (K.pointwiseLeftKanExtension F).IsLeftKanExtension (K.pointwiseLeftKanExtensionUnit F) :=
   ⟨⟨K.pointwiseLeftKanExtensionIsPointwiseLeftKanExtension F⟩,
     (K.pointwiseLeftKanExtensionIsPointwiseLeftKanExtension F).isLeftKanExtension⟩
+
+/-- When each `F ∘ P_d` has a limit, the limits form a functor `R`, the pair `(R, ε)` is a
+pointwise right Kan extension of `F` along `K`, and so it is a right Kan extension. -/
+@[book "thm:kan-pointwise"]
+theorem pointwise_formula_right (K : C ⥤ D) (F : C ⥤ E) [K.HasPointwiseRightKanExtension F] :
+    Nonempty (IsPointwiseRightKanExtensionBook (K.pointwiseRightKanExtension F)
+      (K.pointwiseRightKanExtensionCounit F)) ∧
+      (K.pointwiseRightKanExtension F).IsRightKanExtension (K.pointwiseRightKanExtensionCounit F) :=
+  ⟨⟨K.pointwiseRightKanExtensionIsPointwiseRightKanExtension F⟩,
+    (K.pointwiseRightKanExtensionIsPointwiseRightKanExtension F).isRightKanExtension⟩
 
 /-- A left adjoint `A` preserves left Kan extensions: for a left Kan extension `(L, η)` of `F`
 along `K`, the pair `(L ⋙ A, A η)` is a left Kan extension of `F ⋙ A`. Dually, right adjoints
