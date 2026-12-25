@@ -52,12 +52,15 @@ In Lean the phase space is the image of a chart, as in Chapter 7, and the torus 
 `Fin n → Real.Angle`. The action of `ℝⁿ` on a component is built from solutions of Hamilton's
 equations, whose smooth dependence on the start is proved in `Math3.C8.Flow`.
 
+The book makes some of these statements for every phase space. Where Lean has only the case of an
+open set of a vector space, the docstring says so, and the declaration has no `book` attribute.
+
 Not stated here:
 
 * `lem:larn-neighbor-tori`, `lem:larn-actions-independent` and `thm:larn-action-angle` (action-angle
   variables near a torus): the proof needs a family of tori that depends smoothly on the values of
   the integrals, and the homotopy invariance of closed forms on this family. Mathlib has neither.
-  The definition `def:larn-action-angle` is here, and the statements about given action-angle
+  The definition of these variables is here, and the statements about given action-angle
   variables use it.
 * `prop:larn-central-frequencies` (frequencies of a central field): it takes the action-angle
   variables of the system from this theorem.
@@ -110,8 +113,7 @@ variable {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] {P : Set Z} {n :
 
 In Lean: the phase space `P` is an open set, the image of a chart.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "def:larn-involution"]
+This is the case of a phase space that is an open set of a vector space. -/
 structure InInvolution (σ : SymplecticForm P) (H : Z → ℝ) (F : Fin n → Z → ℝ) : Prop where
   smoothH : ContDiffOn ℝ ∞ H P
   smooth : ∀ i, ContDiffOn ℝ ∞ (F i) P
@@ -128,8 +130,7 @@ linearly dependent has measure zero.
 
 In Lean: measure zero is meant for each Haar measure of the space of the chart.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "def:larn-integrable"]
+This is the case of a phase space that is an open set of a vector space. -/
 def IsIntegrableSystem [MeasurableSpace Z] (σ : SymplecticForm P) (H : Z → ℝ) (n : ℕ) : Prop :=
   Module.finrank ℝ Z = 2 * n ∧ ∃ F : Fin n → Z → ℝ, InInvolution σ H F ∧
     ∀ μ : Measure Z, μ.IsAddHaarMeasure → μ (P \ regularSet P F) = 0
@@ -141,8 +142,7 @@ def levelSet (P : Set Z) (F : Fin n → Z → ℝ) (f : Fin n → ℝ) : Set Z :
 /-- A **regular component** of `M_f` is a connected component `T` of `M_f` such that
 `dF₁, …, dFₙ` are independent at each point of `T`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "def:larn-regular-component"]
+This is the case of a phase space that is an open set of a vector space. -/
 structure IsRegularComponent (P : Set Z) (F : Fin n → Z → ℝ) (f : Fin n → ℝ) (T : Set Z) :
     Prop where
   component : ∃ x ∈ levelSet P F f, T = connectedComponentIn (levelSet P F f) x
@@ -306,8 +306,7 @@ closed in `M_f`, and the tangent space `T_xT` is `ker dF_x`, of dimension `n`.
 In Lean: near each point of `T` there are smooth coordinates `(F₁, …, Fₙ, π)` of `P` in which `T` is
 the slice `F = f`. The tangent vectors are the velocities of the curves in `T`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "lem:larn-regular-component"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem isSubmanifold (h : IsRegularComponent P F f T) (hP : IsOpen P)
     (hF : ∀ i, ContDiffOn ℝ ∞ (F i) P) :
     IsConnected T ∧ (∃ O, IsOpen O ∧ T = levelSet P F f ∩ O) ∧
@@ -471,8 +470,7 @@ a linear combination of `dF₁, …, dFₙ`.
 
 In Lean: `T_xT` is the kernel of `dF_x`, see `IsRegularComponent.isSubmanifold`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-lagrangian"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem InInvolution.lagrangian (h : InInvolution σ H F) (hdim : Module.finrank ℝ Z = 2 * n) :
     (∀ (f : Fin n → ℝ) (T : Set Z), IsRegularComponent P F f T → ∀ x ∈ T,
       (∀ u ∈ kerF F x, ∀ w ∈ kerF F x, σ.form x u w = 0) ∧
@@ -597,8 +595,7 @@ theorem InInvolution.exists_function (h : InInvolution σ H F)
 
 In Lean: these are parts 1 and 2, and the tangent space is the kernel of `dF_x`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-commuting"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem InInvolution.commuting_fields (h : InInvolution σ H F)
     (hdim : Module.finrank ℝ Z = 2 * n) :
     (∀ (f : Fin n → ℝ) (T : Set Z), IsRegularComponent P F f T → ∀ x ∈ T,
@@ -613,8 +610,7 @@ theorem InInvolution.commuting_fields (h : InInvolution σ H F)
 /-- On a regular component `T` we have `X_H = ∑ aᵢ X_{Fᵢ}` with constants `a₁, …, aₙ`. This is
 part 4.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-commuting"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem InInvolution.exists_constants (h : InInvolution σ H F)
     (hdim : Module.finrank ℝ Z = 2 * n) {f : Fin n → ℝ} {T : Set Z}
     (hT : IsRegularComponent P F f T) :
@@ -2145,8 +2141,7 @@ theorem InInvolution.invariant (h : InInvolution σ H F) (hT : IsRegularComponen
 /-- **Proposition (the fields of the integrals), part 3.** If `T` is compact, then the restrictions
 of the fields `X_{F₁}, …, X_{Fₙ}` to `T` are complete, and their flows commute.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-commuting"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem InInvolution.complete_flows (h : InInvolution σ H F) (hT : IsRegularComponent P F f T)
     (hc : IsCompact T) : ∃ g : Fin n → ℝ → T → T, (∀ i y, g i 0 y = y) ∧
       (∀ i y t, HasDerivAt (fun s => (g i s y : Z)) (σ.field (F i) (g i t y)) t) ∧
@@ -2182,8 +2177,7 @@ give the angles `φ' = Aφ + c` with `A ∈ GLₙ(ℤ)` and a constant `c`, and 
 In Lean: `g^τ` is the common flow of the fields `X_{Fᵢ}` on `T`, and `a` are the constants with
 `X_H = ∑ᵢ aᵢX_{Fᵢ}`. The symplectic manifold is the open set `P` of a vector space.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "thm:larn-liouville-arnold"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem InInvolution.liouville_arnold (h : InInvolution σ H F)
     (hdim : Module.finrank ℝ Z = 2 * n) (hT : IsRegularComponent P F f T) (hc : IsCompact T) :
     (∀ (I : Set ℝ) (x : ℝ → Z), IsOpen I → IsPreconnected I → σ.IsMotion (fun p => H p.2) I x →
@@ -2304,8 +2298,9 @@ theorem IsAngleChart.isQuasiPeriodic {σ : SymplecticForm P} {H : Z → ℝ} {T 
 
 /-- **Definition (resonant torus).** An invariant torus is a resonant torus if its frequency vector
 is resonant: `⟨z, ν⟩ = 0` for some `z ∈ ℤⁿ` with `z ≠ 0`. In Lean the frequency vector belongs to
-angles on the torus. -/
-@[book "def:larn-resonant"]
+angles on the torus.
+
+This is the case of a phase space that is an open set of a vector space. -/
 def IsResonantTorus (σ : SymplecticForm P) (H : Z → ℝ) (T : Set Z) (n : ℕ) : Prop :=
   ∃ (Ψ : (Fin n → Real.Angle) ≃ₜ T) (ν : Fin n → ℝ), IsAngleChart σ H T Ψ ν ∧ IsResonant ν
 
@@ -2772,8 +2767,7 @@ constant.
 In Lean: `θ` is the one-form `λ`, the map `G` gives the point with the angles `φ`, and the curve
 starts at the angles `φ`. By `actions_well_defined` the start plays no role.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "def:larn-action"]
+This is the case of a phase space that is an open set of a vector space. -/
 noncomputable def action (θ : Z → Z →L[ℝ] ℝ) (G : (Fin n → ℝ) → Z) (φ : Fin n → ℝ) (j : Fin n) :
     ℝ :=
   (2 * Real.pi)⁻¹ * ∫ s in (0 : ℝ)..2 * Real.pi,
@@ -2901,8 +2895,7 @@ In Lean: `θ` is the one-form `λ`, and the angles are given by the map `Ψ` of 
 closed curve is `t ↦ Ψ(χ(t))`, where the angles `χ(t)` are a function with a continuous derivative.
 The compactness of `T` is not used, because a set with angles is compact.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-action-well-defined"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem actions_well_defined (h : InInvolution σ H F) (hdim : Module.finrank ℝ Z = 2 * n)
     (hT : IsRegularComponent P F f T) (hθ : ContDiffOn ℝ ∞ θ P)
     (hσ : ∀ z ∈ P, ∀ a b, σ.form z a b = -(fderiv ℝ θ z a b - fderiv ℝ θ z b a))
@@ -3108,8 +3101,7 @@ In Lean: `x(t, E)` is the motion on the closed curve `H = E`, a smooth function 
 the period `T(E)` is a smooth function of `E`. The form is `σ = -dλ`, with `θ = λ`. It is not used
 that the dimension is `2`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "cor:larn-period"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem period_eq_deriv_action (hθ : ContDiffOn ℝ ∞ θ P)
     (hσ : ∀ z ∈ P, ∀ a b, σ.form z a b = -(fderiv ℝ θ z a b - fderiv ℝ θ z b a))
     (hH : ContDiffOn ℝ ∞ H P) {J : Set ℝ} (hJ : IsOpen J) {x : ℝ × ℝ → Z} {T : ℝ → ℝ}
@@ -3237,8 +3229,7 @@ and it has the same value at two points if and only if these have the same `I` a
 differ by multiples of `2π`. The set `W` of the book is the image of `Φ`, and `T` is the part of
 `W` with `I = I⁰`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "def:larn-action-angle"]
+This is the case of a phase space that is an open set of a vector space. -/
 structure IsActionAngle (σ : SymplecticForm P) (H : Z → ℝ) (F : Fin n → Z → ℝ) (T : Set Z)
     (D : Set (Vec n)) (Φ : Vec n × Vec n → Z) (E : Vec n → ℝ) : Prop where
   isOpen : IsOpen D
@@ -3343,8 +3334,7 @@ In Lean: the point is `x = Φ(φ₀, I₀)`, and `(q, I)` are coordinates near i
 invertible there. The function `S` is defined on a ball around `(q₀, I₀)`. For a pair `(q, I)` of
 this ball, the point with the angles `∂S/∂I` and the actions `I` is `(q, p)` with `p = ∂S/∂q`.
 
-Partial: Phase spaces that are not the image of one chart are left out. -/
-@[book "prop:larn-generating"]
+This is the case of a phase space that is an open set of a vector space. -/
 theorem angles_from_generating (h : IsActionAngle (euclidSpace P hP) H F T D Φ E) {φ₀ I₀ : Vec n}
     (hI₀ : I₀ ∈ D) (hq : (fderiv ℝ (fun φ => (Φ (φ, I₀)).1) φ₀).det ≠ 0) :
     ∃ (r : ℝ) (S : Vec n × Vec n → ℝ), 0 < r ∧

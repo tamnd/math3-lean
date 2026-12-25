@@ -28,6 +28,9 @@ A statement about the manifold `Q` stands in Lean on a smooth manifold `M` witho
 model space `E` of finite dimension. The tangent space at each point is `E`, through the chart that
 Mathlib prefers there, and `der` is the derivative of a map in these terms. A statement about a
 natural chart stands on `E × E × ℝ`, with the points `(q, v, t)`, as in Chapter 2.
+
+The book makes some of these statements for every manifold `Q`. Where Lean has only the case of an
+open set of a vector space, the docstring says so, and the declaration has no `book` attribute.
 -/
 
 namespace Math3.C8
@@ -167,8 +170,8 @@ theorem fderiv_eq_of_id {κ : ℝ × E → E} {q : E} (h : ∀ᶠ y in 𝓝 q, �
 /-- **Lemma (the infinitesimal condition).** Let `h_s` be the flow of `X`, defined for the points
 and times for which it exists. Then `L ∘ Th_s = L` wherever `h_s` is defined, exactly when in each
 natural chart `∑ Xⁱ ∂L/∂qⁱ + ∑ ∂Xⁱ/∂qʲ vʲ ∂L/∂vⁱ = 0`. In Lean this is stated in one natural chart.
--/
-@[book "lem:symn-infinitesimal"]
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem infinitesimal_symmetry {Ω : Set E} (hΩ : IsOpen Ω) {L : E × E × ℝ → ℝ}
     (hL : ContDiffOn ℝ ∞ L (Ω ×ˢ univ)) {X : E → E} (hX : ContDiffOn ℝ ∞ X Ω) {D : Set (ℝ × E)}
     {h : ℝ × E → E} (hh : IsLocalFlow X Ω D h) :
@@ -1432,8 +1435,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **Proposition (symmetry up to a time derivative).** Let `X(q, t)` be a vector field and
 `f(q, t)` a function, both smooth. Suppose that for each smooth curve `q(t)` in a chart
 `∑ (∂L/∂qⁱ Xⁱ + ∂L/∂vⁱ d/dt Xⁱ(q, t)) = d/dt f(q, t)`. Then `∑ ∂L/∂vⁱ Xⁱ - f` is constant along
-each motion. In Lean `Ω` is the image of the chart. -/
-@[book "prop:symn-up-to-derivative"]
+each motion. In Lean `Ω` is the image of the chart.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem symmetry_up_to_derivative {Ω : Set E} (hΩ : IsOpen Ω) {L : E × E × ℝ → ℝ} {X : E × ℝ → E}
     {f : E × ℝ → ℝ} (hX : ContDiffOn ℝ ∞ X (Ω ×ˢ univ)) (hf : ContDiffOn ℝ ∞ f (Ω ×ˢ univ))
     (hsym : ∀ (I : Set ℝ) (q : ℝ → E), IsOpen I → ContDiffOn ℝ ∞ q I → (∀ t ∈ I, q t ∈ Ω) →
@@ -1656,8 +1660,9 @@ coordinate `t` is `∂L̂/∂u = -E(q, w/u, t)`, with the energy function `E` of
 is a motion exactly when, for every parameter `τ` with `dt/dτ > 0`, the curve `(q(τ), t(τ))`
 satisfies Lagrange's equations of `L̂`. 3. If `L` does not depend on `t`, the shifts `h_s(q, t) =
 (q, t + s)` keep `L̂`, and their Noether integral is `-E`. In Lean the parameter is a function `T`
-with `t = T(τ)` and the derivative `T' = u`. -/
-@[book "prop:symn-energy"]
+with `t = T(τ)` and the derivative `T' = u`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem energy_of_time_shifts :
     (∀ (L : E × E × ℝ → ℝ) (q w : E) (t u τ : ℝ), u ≠ 0 → DifferentiableAt ℝ L (q, u⁻¹ • w, t) →
       dv (extL L) ((q, t), (w, u), τ) (0, 1) = -energy L (q, u⁻¹ • w, t)) ∧

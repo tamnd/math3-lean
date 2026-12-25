@@ -26,6 +26,9 @@ space `E` has the coordinates `q`. The derivatives `∂L/∂q` and `∂L/∂v` a
 and `dv L` on `E`. Their values on the basis vectors are the partial derivatives
 `∂L/∂qⁱ` and `∂L/∂vⁱ`. So one equation of linear forms holds the `n` equations of Lagrange. The
 statements on `TQ` are proved in a natural chart, as in the proofs of the book.
+
+The book makes some of these statements for every manifold `Q`. Where Lean has only the case of an
+open set of a vector space, the docstring says so, and the declaration has no `book` attribute.
 -/
 
 namespace Math3.C8
@@ -1032,8 +1035,9 @@ integral curves are the lifts of the motions, and
 exactly one maximal motion with `γ(0) = p` and `γ'(0) = v`. In Lean this is stated in a natural
 chart, that is on `Ω × E` with an open set `Ω`: 1. `Z` is smooth; 2. a curve is a motion exactly
 when its lift is an integral curve of `Z`; 3. a field of class `C¹` with the property 2 is `Z`;
-4. there is a motion in `Ω` with the given start that extends every other such motion. -/
-@[book "prop:lagm-second-order-field"]
+4. there is a motion in `Ω` with the given start that extends every other such motion.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem second_order_field [CompleteSpace E] {Ω : Set E} (hΩ : IsOpen Ω) {L : E × E → ℝ}
     (hL : ContDiffOn ℝ ∞ L (Ω ×ˢ univ))
     (hW : ∀ q ∈ Ω, ∀ v, (hessV (auto L) (q, v, 0)).IsInvertible) :
@@ -1087,8 +1091,9 @@ theorem second_order_field [CompleteSpace E] {Ω : Set E} (hΩ : IsOpen Ω) {L :
     exact ⟨h2, fun t ht => congrArg Prod.fst (h3 ht)⟩
 
 /-- **Definition (energy function).** The energy function of a Lagrangian is
-`E(q, v, t) = ∑ vⁱ ∂L/∂vⁱ - L`. -/
-@[book "def:lagm-energy-function"]
+`E(q, v, t) = ∑ vⁱ ∂L/∂vⁱ - L`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 noncomputable def energy (L : E × E × ℝ → ℝ) (z : E × E × ℝ) : ℝ := dv L z z.2.1 - L z
 
 theorem energy_deriv {L : E × E × ℝ → ℝ} {I : Set ℝ} {q v : ℝ → E} (h : IsMotion L I q v) {t : ℝ}
@@ -1122,8 +1127,9 @@ theorem dt_auto (L : E × E → ℝ) (q v : E) (t : ℝ) (hL : DifferentiableAt 
 /-- **Theorem (conservation of energy).** Along each motion `d/dt E(q, q', t) = -∂L/∂t(q, q', t)`.
 So if `L` does not depend on `t`, then `E` is constant along each motion. If also the matrix `W` is
 invertible, then `E` is a first integral of the field `Z`, that is `DE · Z = 0`. The last part is
-stated in a natural chart. -/
-@[book "thm:lagm-energy"]
+stated in a natural chart.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem energy_theorem [CompleteSpace E] :
     (∀ (L : E × E × ℝ → ℝ) (I : Set ℝ) (q v : ℝ → E), IsMotion L I q v →
       (∀ t ∈ I, DifferentiableAt ℝ L (q t, v t, t)) → ∀ t ∈ I,

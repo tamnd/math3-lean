@@ -31,6 +31,9 @@ In Lean the coordinates are a point of a space `E` of finite dimension, and a sy
 symmetric bilinear form on `E`. The quadratic function of the form `A` is `quad A x = A x x / 2`. A
 normal basis `s` of the forms `A` (kinetic) and `B` (potential) has `A (s i) (s j) = δᵢⱼ` and
 `B (s i) (s j) = lam i δᵢⱼ`, so `lam i` is the square of the frequency of the mode `s i`.
+
+The book makes some of these statements for every manifold `Q`. Where Lean has only the case of an
+open set of a vector space, the docstring says so, and the declaration has no `book` attribute.
 -/
 
 namespace Math3.C8
@@ -249,8 +252,9 @@ theorem Z_eq_zero [FiniteDimensional ℝ E] {p : E} (hp : p ∈ S.Ω) (v : E) :
 /-- **Proposition (equilibria of a natural system).** The point `p ∈ Q` is an equilibrium of
 `L = T - U` exactly when `p` is a critical point of `U`, that is `dU(p) = 0`. The zeros of the field
 `Z` are the points `(p, 0)` with `dU(p) = 0`. In Lean this is stated in a chart, and `p` is an
-equilibrium when the constant curve `p` is a motion. -/
-@[book "prop:sosc-equilibria"]
+equilibrium when the constant curve `p` is a motion.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem equilibria [FiniteDimensional ℝ E] {p : E} (hp : p ∈ S.Ω) :
     (IsMotion (naturalL S.G S.U) univ (fun _ => p) (fun _ => 0) ↔ fderiv ℝ S.U p = 0) ∧
       ∀ v, S.Z (p, v) = 0 ↔ v = 0 ∧ fderiv ℝ S.U p = 0 := by
@@ -285,8 +289,9 @@ theorem hasFDerivAt_H [FiniteDimensional ℝ E] {q : E} (hq : q ∈ S.Ω) (v : E
 
 /-- **Theorem (Lagrange and Dirichlet).** If the potential energy `U` of a natural mechanical system
 has a strict local minimum at `p`, then `p` is a stable equilibrium. In Lean this is stated in a
-chart. -/
-@[book "thm:sosc-lagrange-dirichlet"]
+chart.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem lagrange_dirichlet [FiniteDimensional ℝ E] {p : E} (hp : p ∈ S.Ω)
     (hmin : ∀ᶠ q in 𝓝[≠] p, S.U p < S.U q) : IsStable S.Z (p, 0) := by
   have hmin' : ∀ᶠ q in 𝓝 p, q ≠ p → S.U p < S.U q := eventually_nhdsWithin_iff.mp hmin
@@ -427,8 +432,9 @@ theorem growth_bound [FiniteDimensional ℝ E] {p : E} (hp : p ∈ S.Ω) (hcrit 
 /-- **Proposition (instability at a maximum).** Let `p` be a critical point of `U` whose matrix of
 second derivatives in a chart is negative definite. Then `p` is an unstable equilibrium. In Lean
 the dimension of the chart is at least `1`, since the only point of a space of dimension `0` is
-stable. -/
-@[book "prop:sosc-maximum-unstable"]
+stable.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem maximum_unstable [FiniteDimensional ℝ E] [Nontrivial E] {p : E} (hp : p ∈ S.Ω)
     (hcrit : fderiv ℝ S.U p = 0) (hneg : ∀ w, w ≠ 0 → fderiv ℝ (fderiv ℝ S.U) p w w < 0) :
     S.Z (p, 0) = 0 ∧ ¬IsStable S.Z (p, 0) := by

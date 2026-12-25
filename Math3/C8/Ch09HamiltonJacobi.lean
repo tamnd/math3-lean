@@ -32,6 +32,9 @@ fronts of the solutions with their rays.
 In Lean the points and the covectors are vectors of `Vec n`, which is `EuclideanSpace ℝ (Fin n)`,
 and all functions are given on open sets. The time stands before the other variables.
 
+The book makes some of these statements for every manifold. Where Lean has only the case of an open
+set of a vector space, the docstring says so, and the declaration has no `book` attribute.
+
 Not stated here:
 
 * `prop:hjac-kepler` (complete integral of the Kepler problem): the book adds three integrals from
@@ -2968,8 +2971,9 @@ end IsFrontSolution
 `dS`.
 
 In Lean: this is in a natural chart, where `G(q)` is the matrix of the metric as a bilinear map.
-The motion is a solution of the Lagrange equations of `½G(q)(v, v) - U(q)`. -/
-@[book "prop:hjac-fronts"]
+The motion is a solution of the Lagrange equations of `½G(q)(v, v) - U(q)`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem fronts_rays [FiniteDimensional ℝ E] (h : IsFrontSolution G U e V S) {I : Set ℝ} {q : ℝ → E}
     (hq : ∀ t ∈ I, q t ∈ V ∧ HasDerivAt q (metricGrad G S (q t)) t) :
     IsMotion (naturalL G U) I q (fun t => metricGrad G S (q t)) ∧
@@ -3025,8 +3029,9 @@ theorem fronts_rays [FiniteDimensional ℝ E] (h : IsFrontSolution G U e V S) {I
 them at right angles in the metric.
 
 In Lean: `dS` is not `0` at each point of `V`, so that the implicit function theorem applies to the
-level, and `G(q)(grad S, v) = 0` for each vector `v` with `dS(q)(v) = 0`. -/
-@[book "prop:hjac-fronts"]
+level, and `G(q)(grad S, v) = 0` for each vector `v` with `dS(q)(v) = 0`.
+
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem fronts_orthogonal [FiniteDimensional ℝ E] (h : IsFrontSolution G U e V S) {q : E}
     (hq : q ∈ V) :
     fderiv ℝ S q ≠ 0 ∧ ∀ v, fderiv ℝ S q v = 0 → G q (metricGrad G S q) v = 0 := by
@@ -3093,8 +3098,7 @@ if and only if it is a ray, up to its parameter.
 In Lean: the curve `γ` is defined on `[a, b]`, with the velocity `γ'`, which is continuous. The last
 condition says that the velocity is everywhere a positive multiple of `grad S`.
 
-Partial: Sets `V` that are not the image of one chart are left out. -/
-@[book "prop:hjac-fronts"]
+This is the case of a configuration space that is an open set of a vector space. -/
 theorem fronts_length [FiniteDimensional ℝ E] (h : IsFrontSolution G U e V S) {a b : ℝ}
     (hab : a < b) {γ γ' : ℝ → E} (hV : ∀ t ∈ Icc a b, γ t ∈ V)
     (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (γ' t) (Icc a b) t)
