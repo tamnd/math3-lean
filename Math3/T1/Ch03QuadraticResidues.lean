@@ -50,11 +50,21 @@ theorem euler_criterion (p : ℕ) [Fact p.Prime] (a : ℤ) :
     (legendreSym p a : ZMod p) = (a : ZMod p) ^ (p / 2) :=
   legendreSym.eq_pow p a
 
-/-- The Legendre symbol is multiplicative: `(ab/p) = (a/p)(b/p)`. -/
+/-- Let `p` be an odd prime. The Legendre symbol is multiplicative: `(ab/p) = (a/p)(b/p)`.
+Also `(a/p) = (b/p)` when `a ≡ b (mod p)`, and the sum of `(a/p)` over `a = 0, 1, …, p - 1`
+is `0`. -/
 @[book "prop:qres-multiplicative"]
-theorem legendre_mul (p : ℕ) [Fact p.Prime] (a b : ℤ) :
-    legendreSym p (a * b) = legendreSym p a * legendreSym p b :=
-  legendreSym.mul p a b
+theorem legendre_rules (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) (a b : ℤ) :
+    legendreSym p (a * b) = legendreSym p a * legendreSym p b ∧
+      (a ≡ b [ZMOD p] → legendreSym p a = legendreSym p b) ∧
+      ∑ x ∈ range p, legendreSym p x = 0 := by
+  refine ⟨legendreSym.mul p a b, fun h => ?_, ?_⟩
+  · rw [legendreSym.mod p a, legendreSym.mod p b, show a % p = b % p from h]
+  · have hc : ringChar (ZMod p) ≠ 2 := by rwa [ZMod.ringChar_zmod_n]
+    rw [← quadraticChar_sum_zero hc]
+    refine Finset.sum_nbij' (fun a => (a : ZMod p)) (fun x => x.val) (by simp)
+      (by simp [ZMod.val_lt]) (fun a ha => ZMod.val_cast_of_lt (Finset.mem_range.1 ha))
+      (fun x _ => ZMod.natCast_zmod_val x) (fun a _ => by simp [legendreSym])
 
 /-- There are infinitely many primes `p ≡ 1 (mod 4)`. -/
 @[book "prop:qres-primes-4k1"]

@@ -22,12 +22,12 @@ rational numbers, `Real.convergent x n`, and `Real.convs_eq_convergent` shows th
 Mathlib counts from `0`, so its `nums n` and `dens n` are the `p_n` and `q_n` of the book.
 
 These statements are not stated here: the part of `prop:cfr-rational-finite` on the two
-expansions, the formula of `thm:cfr-recurrence` with a real tail `t`, the second identity of
-`prop:cfr-determinant` and the gcd, the exact error and the lower bound of `thm:cfr-error`,
-`prop:cfr-alternating`, `thm:cfr-best-approximation`, the part of `prop:cfr-hurwitz` on the
-golden ratio, `prop:cfr-euler-periodic`, `prop:cfr-sqrt-algorithm`, Lagrange's theorem
-`thm:cfr-lagrange-periodic`, Galois's theorem `prop:cfr-galois` and the Gauss-Kuzmin law
-`prop:cfr-gauss-kuzmin`.
+expansions, `thm:cfr-recurrence` (only the recurrences for `p_n` and `q_n` are stated), the
+second identity of `prop:cfr-determinant` and the gcd, `thm:cfr-error` (only the upper bound
+`1 / (q_n q_{n+1})` is stated), `prop:cfr-alternating`, `thm:cfr-best-approximation`, the part
+of `prop:cfr-hurwitz` on the golden ratio, `prop:cfr-euler-periodic`, `prop:cfr-sqrt-algorithm`,
+Lagrange's theorem `thm:cfr-lagrange-periodic`, Galois's theorem `prop:cfr-galois` and the
+Gauss-Kuzmin law `prop:cfr-gauss-kuzmin`.
 -/
 
 namespace Math3.T1
@@ -51,10 +51,13 @@ In Lean: the integer parts in Mathlib's `GenContFract.IntFractPair.stream`, whic
 noncomputable def partialQuotientBook (x : ℝ) (k : ℕ) : Option ℤ :=
   (IntFractPair.stream x k).map IntFractPair.b
 
-/-- **Proposition (part).** The expansion of a real number `x` stops if and only if `x` is
-rational.
+/-- **Proposition (finite expansions are the rationals).** The expansion of a real number `x`
+stops if and only if `x` is rational.
 
-In Lean: Mathlib's `GenContFract.terminates_iff_rat`. -/
+In Lean: Mathlib's `GenContFract.terminates_iff_rat`.
+
+Partial: The claim that a rational number has exactly two expansions as a finite simple
+continued fraction, and the form `[a₀; a₁, …, aₙ - 1, 1]` of the second one, are left out. -/
 @[book "prop:cfr-rational-finite"]
 theorem terminates_iff_rational (x : ℝ) : (GenContFract.of x).Terminates ↔ ∃ q : ℚ, x = q :=
   terminates_iff_rat x
@@ -66,20 +69,18 @@ In Lean: Mathlib's `Real.convergent`. -/
 noncomputable abbrev convergentBook (x : ℝ) (n : ℕ) : ℚ :=
   x.convergent n
 
-/-- **Theorem (the recurrence, for the numerators).** `p_n = a_n p_{n-1} + p_{n-2}`.
+/-- The recurrence for the numerators: `p_n = a_n p_{n-1} + p_{n-2}`.
 
 In Lean: Mathlib's `GenContFract.nums_recurrence`, for a generalized continued fraction with the
 partial numerator `gp.a` (which is `1` for an expansion) and the partial denominator `gp.b`. -/
-@[book "thm:cfr-recurrence"]
 theorem nums_recurrence_book {K : Type*} [DivisionRing K] {g : GenContFract K} {n : ℕ}
     {gp : Pair K} {p₀ p₁ : K} (hs : g.s.get? (n + 1) = some gp) (h₀ : g.nums n = p₀)
     (h₁ : g.nums (n + 1) = p₁) : g.nums (n + 2) = gp.b * p₁ + gp.a * p₀ :=
   nums_recurrence hs h₀ h₁
 
-/-- **Theorem (the recurrence, for the denominators).** `q_n = a_n q_{n-1} + q_{n-2}`.
+/-- The recurrence for the denominators: `q_n = a_n q_{n-1} + q_{n-2}`.
 
 In Lean: Mathlib's `GenContFract.dens_recurrence`. -/
-@[book "thm:cfr-recurrence"]
 theorem dens_recurrence_book {K : Type*} [DivisionRing K] {g : GenContFract K} {n : ℕ}
     {gp : Pair K} {q₀ q₁ : K} (hs : g.s.get? (n + 1) = some gp) (h₀ : g.dens n = q₀)
     (h₁ : g.dens (n + 1) = q₁) : g.dens (n + 2) = gp.b * q₁ + gp.a * q₀ :=
@@ -88,18 +89,21 @@ theorem dens_recurrence_book {K : Type*} [DivisionRing K] {g : GenContFract K} {
 /-- **Proposition (the determinant identity).** `p_n q_{n+1} - q_n p_{n+1} = (-1)^(n+1)` while
 the expansion goes on at `n`.
 
-In Lean: Mathlib's `SimpContFract.determinant`. -/
+In Lean: Mathlib's `SimpContFract.determinant`.
+
+Partial: The second identity `p_n q_{n-2} - p_{n-2} q_n = (-1)^n a_n`, the claim
+`gcd(p_n, q_n) = 1` for integer `a_n`, and the formula for `p_n / q_n - p_{n-1} / q_{n-1}` are
+left out. -/
 @[book "prop:cfr-determinant"]
 theorem determinant_book (x : ℝ) {n : ℕ} (h : ¬ (GenContFract.of x).TerminatedAt n) :
     (GenContFract.of x).nums n * (GenContFract.of x).dens (n + 1) -
       (GenContFract.of x).dens n * (GenContFract.of x).nums (n + 1) = (-1) ^ (n + 1) :=
   (SimpContFract.of x).determinant h
 
-/-- **Theorem (the error of a convergent, upper bound).** `|x - p_n / q_n| ≤ 1 / (q_n q_{n+1})`
-while the expansion goes on at `n`.
+/-- An upper bound for the error of a convergent: `|x - p_n / q_n| ≤ 1 / (q_n q_{n+1})` while
+the expansion goes on at `n`.
 
 In Lean: Mathlib's `GenContFract.abs_sub_convs_le`. -/
-@[book "thm:cfr-error"]
 theorem abs_sub_convs_le_book (x : ℝ) {n : ℕ} (h : ¬ (GenContFract.of x).TerminatedAt n) :
     |x - (GenContFract.of x).convs n| ≤
       1 / ((GenContFract.of x).dens n * (GenContFract.of x).dens (n + 1)) :=
