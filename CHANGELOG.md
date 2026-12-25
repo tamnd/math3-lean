@@ -12,6 +12,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G5 Chapter 3 in `Math3.G5`: free products, reduced words, the universal property of the free product and the amalgamated product, with 4 ties.
 - G5 Chapter 4 in `Math3.G5`: covering maps and lifts, the unique lift, homotopy and path lifting, the injective map of fundamental groups, the lifting criterion, deck transformations and normal coverings, covering space actions and the orbit space, semilocally simply connected spaces, and the Nielsen-Schreier theorem, with 14 ties.
 - The Lean exercises of G5 Chapters 1 to 4 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
+- G5 Chapter 5 in `Math3.G5`: CW complexes, their characteristic maps and their cells, subcomplexes, which are CW complexes again, and the words of polygons, with 5 ties.
+- G5 Chapter 6 in `Math3.G5`: chain complexes, chain maps and chain homotopies with their action on homology, the standard simplex and its face maps, simplicial complexes and Delta complexes with the boundary and the homology of a Delta complex, singular homology with its functoriality, its value on a point, the group in degree zero and its homotopy invariance, the homology of a contractible space, and Betti numbers, with 17 ties.
+- G5 Chapter 7 in `Math3.G5`: the long exact sequence in homology of a short exact sequence of chain complexes and its naturality, the five lemma, and good pairs, with 3 ties.
+- G5 Chapter 8 in `Math3.G5`: the Euler characteristic of a finite CW complex and cellular maps, with 2 ties.
+- The Lean exercises of G5 Chapters 5 to 8 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
 
 ### Changed
 
