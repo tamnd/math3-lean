@@ -274,9 +274,11 @@ def IsLocalInverseBook (f : X → Y) (g : Y → X) (U₀ : Set X) (V₀ : Set Y)
   IsOpen U₀ ∧ a ∈ U₀ ∧ IsOpen V₀ ∧ f a ∈ V₀ ∧ BijOn f U₀ V₀ ∧ MapsTo g V₀ U₀ ∧ InvOn g f U₀ V₀
 
 /-- Let `X` and `Y` be Banach spaces, and let `f` be a `C^1` map with `Df(a)` invertible. Then `f`
-has a local inverse `g : V₀ → U₀` at `a`, and `Dg(f(a)) = Df(a)⁻¹`.
+has a local inverse `g : V₀ → U₀` at `a`. The map `g` is `C^1`, and `Dg(y) = Df(g(y))⁻¹` for
+`y ∈ V₀`.
 
-In Lean: `g` is `C^1` at `f(a)`, and the formula for `Dg` is stated at `f(a)`. -/
+Partial: The claim that `g` is `C^1` on all of `V₀` is left out. Only `C^1` at `f(a)` is proved.
+The formula `Dg(y) = Df(g(y))⁻¹` is proved only at `y = f(a)`. -/
 @[book "thm:bder-inverse-function"]
 theorem inverse_function [CompleteSpace X] [CompleteSpace Y] {f : X → Y} {a : X}
     {f' : X ≃L[ℝ] Y} (hf : ContDiffAt ℝ 1 f a) (hf' : HasFDerivAt f (f' : X →L[ℝ] Y) a) :
@@ -292,10 +294,13 @@ theorem inverse_function [CompleteSpace X] [CompleteSpace Y] {f : X → Y} {a : 
 
 /-- Let `F : X × Y → Z` be a `C^1` map, and let `F(a, b) = 0` with `D₂F(a, b)` invertible. Then
 there is a `C^1` map `g` with `g(a) = b` such that, for `(x, y)` near `(a, b)`, `F(x, y) = 0`
-exactly when `y = g(x)`. The derivative of `g` at `a` is `-D₂F(a, b)⁻¹ D₁F(a, b)`.
+exactly when `y = g(x)`. The derivative of `g` is `Dg(x) = -D₂F(x, g(x))⁻¹ D₁F(x, g(x))`.
 
-In Lean: `D₁F` and `D₂F` are `DF(a, b)` composed with the inclusions of `X` and `Y`, "near" is a
-statement about the filter of neighbourhoods, and the formula for `Dg` is stated at `a`. -/
+In Lean: `D₁F` and `D₂F` are `DF(a, b)` composed with the inclusions of `X` and `Y`, and "near" is
+a statement about the filter of neighbourhoods.
+
+Partial: The claim that `g` is `C^1` on an open set `U₀` is left out. Only `C^1` at `a` is proved.
+The formula for `Dg(x)` is proved only at `x = a`. -/
 @[book "thm:bder-implicit-function"]
 theorem implicit_function [CompleteSpace X] [CompleteSpace Y] [CompleteSpace Z]
     {F : X × Y → Z} {a : X} {b : Y} (hF : ContDiffAt ℝ 1 F (a, b)) (h0 : F (a, b) = 0)

@@ -367,12 +367,62 @@ def prodDistInf (p q : X × Y) : ℝ :=
 /-- The functions `d_1`, `d_2` and `d_∞` are metrics on `X × Y`, and
 `d_∞ ≤ d_2 ≤ d_1 ≤ 2 d_∞`.
 
-In Lean: `d_∞` is the distance of the product `X × Y` in Mathlib, so it is a metric. The metric
-property of `d_1` and `d_2` follows from the inequalities. -/
+In Lean: `d_∞` is the distance of the product `X × Y` in Mathlib. The proof that `d_1` and `d_2`
+are metrics uses the triangle inequalities of `X` and `Y`, and for `d_2` also the Cauchy-Schwarz
+inequality in the plane. -/
 @[book "prop:ms-product-metric"]
-theorem product_metric (p q : X × Y) :
-    prodDistInf p q = dist p q ∧ prodDistInf p q ≤ prodDist2 p q ∧
-      prodDist2 p q ≤ prodDist1 p q ∧ prodDist1 p q ≤ 2 * prodDistInf p q := by
+theorem product_metric :
+    IsMetric (prodDist1 : X × Y → X × Y → ℝ) ∧ IsMetric (prodDist2 : X × Y → X × Y → ℝ) ∧
+      IsMetric (prodDistInf : X × Y → X × Y → ℝ) ∧
+      ∀ p q : X × Y, prodDistInf p q = dist p q ∧ prodDistInf p q ≤ prodDist2 p q ∧
+        prodDist2 p q ≤ prodDist1 p q ∧ prodDist1 p q ≤ 2 * prodDistInf p q := by
+  have hd1 : IsMetric (prodDist1 : X × Y → X × Y → ℝ) := by
+    refine ⟨fun p q => ⟨add_nonneg dist_nonneg dist_nonneg, ?_⟩, fun p q => by
+      rw [prodDist1, prodDist1, dist_comm p.1, dist_comm p.2], fun p q r => ?_⟩
+    · rw [prodDist1, Prod.ext_iff]
+      have ha := dist_nonneg (x := p.1) (y := q.1)
+      have hb := dist_nonneg (x := p.2) (y := q.2)
+      constructor
+      · intro h
+        exact ⟨dist_eq_zero.1 (by linarith), dist_eq_zero.1 (by linarith)⟩
+      · rintro ⟨h1, h2⟩
+        simp [h1, h2]
+    · rw [prodDist1, prodDist1, prodDist1]
+      linarith [dist_triangle p.1 q.1 r.1, dist_triangle p.2 q.2 r.2]
+  have hd2 : IsMetric (prodDist2 : X × Y → X × Y → ℝ) := by
+    refine ⟨fun p q => ⟨Real.sqrt_nonneg _, ?_⟩, fun p q => by
+      rw [prodDist2, prodDist2, dist_comm p.1, dist_comm p.2], fun p q r => ?_⟩
+    · rw [prodDist2, Real.sqrt_eq_zero (by positivity), Prod.ext_iff]
+      have ha := dist_nonneg (x := p.1) (y := q.1)
+      have hb := dist_nonneg (x := p.2) (y := q.2)
+      constructor
+      · intro h
+        exact ⟨dist_eq_zero.1 (by nlinarith), dist_eq_zero.1 (by nlinarith)⟩
+      · rintro ⟨h1, h2⟩
+        simp [h1, h2]
+    · rw [prodDist2, prodDist2, prodDist2]
+      have ha := dist_nonneg (x := p.1) (y := q.1)
+      have hb := dist_nonneg (x := p.2) (y := q.2)
+      have ha' := dist_nonneg (x := q.1) (y := r.1)
+      have hb' := dist_nonneg (x := q.2) (y := r.2)
+      have hc := dist_nonneg (x := p.1) (y := r.1)
+      have hd := dist_nonneg (x := p.2) (y := r.2)
+      have h1 := dist_triangle p.1 q.1 r.1
+      have h2 := dist_triangle p.2 q.2 r.2
+      have hS := Real.sq_sqrt (add_nonneg (sq_nonneg (dist p.1 q.1)) (sq_nonneg (dist p.2 q.2)))
+      have hT := Real.sq_sqrt (add_nonneg (sq_nonneg (dist q.1 r.1)) (sq_nonneg (dist q.2 r.2)))
+      have hST : dist p.1 q.1 * dist q.1 r.1 + dist p.2 q.2 * dist q.2 r.2 ≤
+          Real.sqrt (dist p.1 q.1 ^ 2 + dist p.2 q.2 ^ 2) *
+            Real.sqrt (dist q.1 r.1 ^ 2 + dist q.2 r.2 ^ 2) := by
+        rw [← Real.sqrt_mul (add_nonneg (sq_nonneg _) (sq_nonneg _))]
+        apply Real.le_sqrt_of_sq_le
+        nlinarith [sq_nonneg (dist p.1 q.1 * dist q.2 r.2 - dist p.2 q.2 * dist q.1 r.1)]
+      apply Real.sqrt_le_iff.mpr
+      refine ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+      nlinarith [mul_le_mul h1 h1 hc (add_nonneg ha ha'), mul_le_mul h2 h2 hd (add_nonneg hb hb')]
+  have hinf : (prodDistInf : X × Y → X × Y → ℝ) = dist :=
+    funext₂ fun p q => (Prod.dist_eq).symm
+  refine ⟨hd1, hd2, by rw [hinf]; exact isMetric_dist, fun p q => ?_⟩
   have ha := dist_nonneg (x := p.1) (y := q.1)
   have hb := dist_nonneg (x := p.2) (y := q.2)
   refine ⟨(Prod.dist_eq).symm, ?_, ?_, ?_⟩

@@ -303,8 +303,10 @@ theorem nested_compact (K : ℕ → Set X) (hanti : Antitone K) (hne : ∀ n, (K
 /-- If `X` and `Y` are compact metric spaces, then `X × Y` is compact for each of the three
 product metrics.
 
-In Lean: `X × Y` has the metric `d_∞`. The metrics `d_1` and `d_2` give the same open sets, so
-they give the same compact sets. -/
+In Lean: `X × Y` has the metric `d_∞`.
+
+Partial: Compactness for the metrics `d_1` and `d_2` is left out. These metrics give the same open
+sets as `d_∞`, but this fact is not proved here. -/
 @[book "prop:cpt-product-two"]
 theorem product_two {Y : Type*} [MetricSpace Y] [CompactSpace X] [CompactSpace Y] :
     CompactSpace (X × Y) :=
