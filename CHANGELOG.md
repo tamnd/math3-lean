@@ -17,6 +17,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - G5 Chapter 7 in `Math3.G5`: the long exact sequence in homology of a short exact sequence of chain complexes and its naturality, the five lemma, and good pairs, with 3 ties.
 - G5 Chapter 8 in `Math3.G5`: the Euler characteristic of a finite CW complex and cellular maps, with 2 ties.
 - The Lean exercises of G5 Chapters 5 to 8 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
+- G5 Chapter 9 in `Math3.G5`: the tensor product of abelian groups with its rules and its right exactness, free resolutions, the groups `Ext` and `Tor` of a resolution, and cochain complexes with their cohomology, with 7 ties.
+- G5 Chapter 10 in `Math3.G5`: the place of the chapter on cup products. It has no ties, since Mathlib has no singular cohomology.
+- G5 Chapter 11 in `Math3.G5`: directed systems of abelian groups and their direct limits, with 1 tie.
+- G5 Chapter 12 in `Math3.G5`: the Lefschetz number of a map, from the rational singular homology of Mathlib, and simplicial maps, with 2 ties.
+- The Lean exercises of G5 Chapters 9 to 12 in `Math3.Exercises.G5`, with their solutions in `Math3.Solutions.G5`.
 
 ### Changed
 
