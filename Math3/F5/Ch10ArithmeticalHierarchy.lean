@@ -73,7 +73,10 @@ theorem ahier_pred_comp {α β : Type*} [Primcodable α] [Primcodable β] {p : �
   exact ⟨fun a => inst (f a), hc.comp hf⟩
 
 /-- Contraction: two like quantifiers in front of a decidable relation are one quantifier over
-the codes `w` of pairs, with a decidable matrix. -/
+the codes `w` of pairs, with a decidable matrix.
+
+Partial: Part 2, that the `Σ_n` and `Π_n` relations are those defined in `𝔑` by `n` alternating
+blocks of unbounded quantifiers in front of a bounded formula, is left out. -/
 @[book "prop:ahier-contraction"]
 theorem ahier_contraction {α : Type*} [Primcodable α] {D : α × ℕ × ℕ → Prop}
     (hD : ComputablePred D) :
@@ -93,7 +96,10 @@ theorem ahier_contraction {α : Type*} [Primcodable α] {D : α × ℕ × ℕ �
     simpa using h (Nat.pair y z)
 
 /-- Closure under total computable substitution: if `R` is `Σ_n` and `f` is total computable,
-then `{x : R(f(x))}` is `Σ_n`. -/
+then `{x : R(f(x))}` is `Σ_n`.
+
+Partial: The consequence for many-one reductions in part 1 is left out. Parts 2 and 3, the closure
+of `Σ_n`, `Π_n` and `Δ_n` under the connectives and the quantifiers, are left out as well. -/
 @[book "thm:ahier-closure"]
 theorem ahier_closure {n j k : ℕ} {R : (Fin j → ℕ) → Prop} (hR : AhierSigma n R)
     {f : (Fin k → ℕ) → Fin j → ℕ} (hf : Computable f) : AhierSigma n fun x => R (f x) := by

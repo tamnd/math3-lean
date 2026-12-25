@@ -282,8 +282,11 @@ and let $G = \operatorname{Gal}(L/K)$ with the Krull topology.
    gives $G/\operatorname{Gal}(L/F) \cong \operatorname{Gal}(F/K)$.
 
 In Lean: $\operatorname{Gal}(L/F)$ is `F.fixingSubgroup`, $L^H$ is `fixedField H` and
-$\overline{H}$ is `H.topologicalClosure`. Part 2 is stated as the two inverse rules and the
-reversal of inclusion. The countability of $L$ is not needed. -/
+$\overline{H}$ is `H.topologicalClosure`. The bijection of item 2 is given by the two inverse
+rules and the reversal of inclusion. The countability of $L$ is not needed.
+
+Partial: The isomorphism of item 4 is shown to exist, but it is not shown to be the map given by
+restriction to $F$. -/
 @[book "thm:igal-fundamental"]
 theorem igal_fundamental {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     [IsGalois K L] :

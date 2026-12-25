@@ -17,11 +17,10 @@ integers count. The product of two arithmetic functions is the Dirichlet convolu
 `ε` is `1`, the function `1` of the book (with the value `1` at each positive integer) is
 `ArithmeticFunction.zeta`, and `σ_k` is `ArithmeticFunction.sigma k`.
 
-These statements are not stated here: `lem:arf-divisor-split`, the product formula of
-`prop:arf-tau-sigma-formulas` beyond the prime powers, the theorem of Euclid and Euler
+These statements are not stated here: `lem:arf-divisor-split`, the theorem of Euclid and Euler
 `thm:arf-euclid-euler`, the part of `prop:arf-convolution-multiplicative` on the inverse,
-the product formula of `prop:arf-phi-mobius`, `prop:arf-irreducible-count`,
-`lem:arf-harmonic`, `thm:arf-divisor-sum`, `prop:arf-hyperbola` and `prop:arf-phi-sum`.
+`prop:arf-irreducible-count`, `lem:arf-harmonic`, `thm:arf-divisor-sum`, `prop:arf-hyperbola`
+and `prop:arf-phi-sum`.
 -/
 
 namespace Math3.T1
@@ -76,13 +75,35 @@ theorem isMultiplicative_sum_divisors {R : Type*} [CommSemiring R] {f : Arithmet
     (hf : f.IsMultiplicative) : (f * (zeta : ArithmeticFunction R)).IsMultiplicative :=
   hf.mul isMultiplicative_zeta.natCast
 
-/-- **Proposition.** `σ_k(p^a) = ∑_{j=0}^{a} p^{jk}` for a prime `p`. With the multiplicativity
-of `σ_k` (Mathlib's `ArithmeticFunction.isMultiplicative_sigma`) this gives the formulas for
-`τ = σ_0` and `σ = σ_1`. -/
-@[book "prop:arf-tau-sigma-formulas"]
+/-- `σ_k(p^a) = ∑_{j=0}^{a} p^{jk}` for a prime `p`. -/
 theorem sigma_prime_pow {k p a : ℕ} (hp : p.Prime) :
     sigma k (p ^ a) = ∑ j ∈ range (a + 1), p ^ (j * k) :=
   sigma_apply_prime_pow hp
+
+/-- **Proposition (formulas for `τ` and `σ`).** Let `n = p_1^{a_1} ⋯ p_r^{a_r}` with distinct
+primes `p_i`. Then `τ(n) = ∏ (a_i + 1)` and `σ_k(n) = ∏ (p_i^{k(a_i + 1)} - 1) / (p_i^k - 1)`
+for `k ≥ 1`. The case `k = 1` is the formula for `σ(n)`.
+
+In Lean: `τ = σ_0`, the exponent `a_i` is `n.factorization p`, and the division is the division
+of natural numbers, which is exact here. -/
+@[book "prop:arf-tau-sigma-formulas"]
+theorem sigma_formulas {n : ℕ} (hn : n ≠ 0) :
+    sigma 0 n = ∏ p ∈ n.primeFactors, (n.factorization p + 1) ∧
+      ∀ k, 1 ≤ k → sigma k n =
+        ∏ p ∈ n.primeFactors, (p ^ (k * (n.factorization p + 1)) - 1) / (p ^ k - 1) := by
+  have key : ∀ k, sigma k n =
+      ∏ p ∈ n.primeFactors, ∑ j ∈ range (n.factorization p + 1), p ^ (j * k) := by
+    intro k
+    rw [IsMultiplicative.multiplicative_factorization (sigma k) isMultiplicative_sigma hn,
+      Finsupp.prod, Nat.support_factorization]
+    exact prod_congr rfl fun p hp => sigma_apply_prime_pow (Nat.prime_of_mem_primeFactors hp)
+  refine ⟨by rw [key]; simp, fun k hk => ?_⟩
+  rw [key]
+  refine prod_congr rfl fun p hp => ?_
+  have h2 : 2 ≤ p ^ k :=
+    (Nat.prime_of_mem_primeFactors hp).two_le.trans (Nat.le_self_pow (by omega) p)
+  rw [pow_mul, ← Nat.geomSum_eq h2]
+  exact sum_congr rfl fun j _ => by rw [← pow_mul, mul_comm]
 
 /-! ### Perfect numbers -/
 
@@ -141,13 +162,36 @@ theorem convolution_rules {R : Type*} [CommSemiring R] (f g h : ArithmeticFuncti
   ⟨mul_comm f g, mul_assoc f g h, mul_one f, mul_add f g h⟩
 
 /-- **Theorem (Dirichlet inverses).** An arithmetic function `f` with values in a field has a
-Dirichlet inverse if and only if `f(1) ≠ 0`. -/
+Dirichlet inverse, a function `g` with `f * g = ε`, if and only if `f(1) ≠ 0`. The inverse is
+unique, and it is given by `g(1) = 1 / f(1)` and, for `n > 1`,
+`g(n) = -(1 / f(1)) ∑_{d ∣ n, d > 1} f(d) g(n/d)`.
+
+In Lean: `f` has an inverse when `f` is a unit of the ring `ArithmeticFunction K`. -/
 @[book "thm:arf-convolution-group"]
 theorem isUnit_iff_apply_one_ne_zero {K : Type*} [Field K] (f : ArithmeticFunction K) :
-    IsUnit f ↔ f 1 ≠ 0 :=
-  isUnit_iff_isUnit_apply_one.trans isUnit_iff_ne_zero
+    (IsUnit f ↔ f 1 ≠ 0) ∧ (∀ g h : ArithmeticFunction K, f * g = 1 → f * h = 1 → g = h) ∧
+      ∀ g : ArithmeticFunction K, f * g = 1 → g 1 = (f 1)⁻¹ ∧
+        ∀ n, 1 < n → g n = -(f 1)⁻¹ * ∑ d ∈ n.divisors.erase 1, f d * g (n / d) := by
+  refine ⟨isUnit_iff_isUnit_apply_one.trans isUnit_iff_ne_zero, fun g h hg hh => ?_,
+    fun g hg => ?_⟩
+  · calc g = h * f * g := by rw [mul_comm h, hh, one_mul]
+      _ = h := by rw [mul_assoc, hg, mul_one]
+  · have hval : ∀ n, ∑ d ∈ n.divisors, f d * g (n / d) = (1 : ArithmeticFunction K) n := by
+      intro n
+      rw [← hg, ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b => f a * g b)]
+    have h1 : f 1 * g 1 = 1 := by simpa using hval 1
+    have hf1 : f 1 ≠ 0 := left_ne_zero_of_mul_eq_one h1
+    refine ⟨eq_inv_of_mul_eq_one_right h1, fun n hn => ?_⟩
+    have h := hval n
+    rw [← Finset.add_sum_erase _ _ (Nat.one_mem_divisors.2 (by omega)), one_apply_ne hn.ne',
+      Nat.div_one] at h
+    calc g n = (f 1)⁻¹ * (f 1 * g n) := (inv_mul_cancel_left₀ hf1 _).symm
+      _ = _ := by rw [eq_neg_of_add_eq_zero_left h]; ring
 
-/-- **Proposition.** If `f` and `g` are multiplicative, then so is `f * g`. -/
+/-- **Proposition.** If `f` and `g` are multiplicative, then so is `f * g`.
+
+Partial: The claim that the Dirichlet inverse `f⁻¹` of a multiplicative `f` is multiplicative is
+left out. -/
 @[book "prop:arf-convolution-multiplicative"]
 theorem isMultiplicative_convolution {R : Type*} [CommSemiring R] {f g : ArithmeticFunction R}
     (hf : f.IsMultiplicative) (hg : g.IsMultiplicative) : (f * g).IsMultiplicative :=
@@ -173,11 +217,20 @@ theorem moebius_inversion {R : Type*} [Ring R] {f g : ℕ → R} :
       ∀ n > 0, ∑ x ∈ n.divisorsAntidiagonal, (moebius x.1 : R) * g x.2 = f n :=
   sum_eq_iff_sum_mul_moebius_eq
 
-/-- **Proposition.** `φ(n) = ∑_{de = n} μ(d) e` for every `n ≥ 1`. -/
-@[book "prop:arf-phi-mobius"]
+/-- `φ(n) = ∑_{de = n} μ(d) e` for every `n ≥ 1`. -/
 theorem totient_eq_sum_moebius {n : ℕ} (hn : 0 < n) :
     ∑ x ∈ n.divisorsAntidiagonal, (moebius x.1 : ℤ) * x.2 = n.totient :=
   (moebius_inversion (f := fun d => (d.totient : ℤ)) (g := fun n => (n : ℤ)) |>.1
     (fun m _ => by rw [← Nat.cast_sum, Nat.sum_totient]) n hn)
+
+/-- **Proposition (phi by inversion).** For every `n ≥ 1`,
+`φ(n) = ∑_{d ∣ n} μ(d) (n/d) = n ∏_{p ∣ n} (1 - 1/p)`.
+
+In Lean: the sum is over the pairs `(d, e)` with `de = n`, and the product is in `ℚ`. -/
+@[book "prop:arf-phi-mobius"]
+theorem totient_formulas {n : ℕ} (hn : 0 < n) :
+    ∑ x ∈ n.divisorsAntidiagonal, (moebius x.1 : ℤ) * x.2 = n.totient ∧
+      (n.totient : ℚ) = n * ∏ p ∈ n.primeFactors, (1 - (p : ℚ)⁻¹) :=
+  ⟨totient_eq_sum_moebius hn, Nat.totient_eq_mul_prod_factors n⟩
 
 end Math3.T1

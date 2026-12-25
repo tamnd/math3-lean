@@ -71,12 +71,17 @@ $db \mapsto 1 \otimes b - b \otimes 1$, is an isomorphism.
 
 In Lean: Mathlib defines `Ω[B⁄A]` as the cotangent space `I/I²` of the ideal
 `KaehlerDifferential.ideal A B`, and `KaehlerDifferential.D_apply` says that `d b` is the class
-of `1 ⊗ b - b ⊗ 1`. -/
+of `1 ⊗ b - b ⊗ 1`. So the map of the statement is the identity of `I/I²`. The second part is the
+universal property of `def:smo-kaehler` for `I/I²`: the `B`-linear maps `Ω[B⁄A] → M` are the
+`A`-derivations `B → M`, by `KaehlerDifferential.linearMapEquivDerivation`. -/
 @[book "prop:smo-diagonal"]
 theorem smo_diagonal (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] (b : B) :
     KaehlerDifferential.D A B b = (KaehlerDifferential.ideal A B).toCotangent
-      ⟨1 ⊗ₜ b - b ⊗ₜ 1, KaehlerDifferential.one_smul_sub_smul_one_mem_ideal A b⟩ :=
-  KaehlerDifferential.D_apply A B b
+      ⟨1 ⊗ₜ b - b ⊗ₜ 1, KaehlerDifferential.one_smul_sub_smul_one_mem_ideal A b⟩ ∧
+    ∀ (M : Type u) [AddCommGroup M] [Module B M] [Module A M] [IsScalarTower A B M],
+      Nonempty ((Ω[B⁄A] →ₗ[B] M) ≃ₗ[B] Derivation A B M) :=
+  ⟨KaehlerDifferential.D_apply A B b,
+    fun _ _ _ _ _ => ⟨KaehlerDifferential.linearMapEquivDerivation A B⟩⟩
 
 /-- **Two exact sequences.** Let $A \to B \to C$ be homomorphisms of rings. (1) The sequence of
 $C$-modules $C \otimes_B \Omega_{B/A} \to \Omega_{C/A} \to \Omega_{C/B} \to 0$ is exact. The

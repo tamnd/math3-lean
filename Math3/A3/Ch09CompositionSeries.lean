@@ -232,7 +232,11 @@ private theorem p_group_chain [Finite G] {p : ℕ} [Fact p.Prime] (m : ℕ) :
         exact hH
 
 /-- **Proposition (Series of a p-group).** Let `G` be a group of order `p^n` with `p` prime.
-There are normal subgroups `G = G_0 ⊇ G_1 ⊇ ... ⊇ G_n = {e}` of `G` with `|G_i| = p^{n-i}`. -/
+There are normal subgroups `G = G_0 ⊇ G_1 ⊇ ... ⊇ G_n = {e}` of `G` with `|G_i| = p^{n-i}`. In
+particular, every composition factor of `G` is `ℤ/p`.
+
+Partial: The series of normal subgroups with the orders `p^{n-i}` is proved. The closing
+sentence, that every composition factor of `G` is `ℤ/p`, is left out. -/
 @[book "prop:jh-p-group-series"]
 theorem p_group_series [Finite G] {p n : ℕ} [Fact p.Prime] (h : Nat.card G = p ^ n) :
     ∃ s : ℕ → Subgroup G, s 0 = ⊤ ∧ s n = ⊥ ∧ Antitone s ∧ (∀ i, (s i).Normal) ∧

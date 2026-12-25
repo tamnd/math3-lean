@@ -19,8 +19,7 @@ locally compact spaces of the book, with a compact neighbourhood at each point, 
 The one-point compactification is `OnePoint X`.
 
 These statements are not stated here: the fourth part of `thm:tcpt-variants` (the four forms agree
-for a metric space), and `prop:tcpt-omega-one` (the space `[0, ω₁)`). The finite products of
-`thm:tcpt-finite-product` are stated for two factors.
+for a metric space), and `prop:tcpt-omega-one` (the space `[0, ω₁)`).
 -/
 
 universe u
@@ -126,10 +125,17 @@ theorem tube_lemma [CompactSpace Y] (x : X) {N : Set (X × Y)} (hN : IsOpen N)
     generalized_tube_lemma isCompact_singleton isCompact_univ hN hx
   exact ⟨u, hu, hxu rfl, fun p hp => huv ⟨hp.1, hv (mem_univ _)⟩⟩
 
-/-- A product of finitely many compact spaces is compact. This is the case of two factors; the
-general case follows by induction. -/
-@[book "thm:tcpt-finite-product"]
+/-- The product of two compact spaces is compact. -/
 theorem compact_product [CompactSpace X] [CompactSpace Y] : CompactSpace (X × Y) :=
+  inferInstance
+
+/-- A product of finitely many compact spaces is compact.
+
+In Lean: the product of a finite family `Z i` of compact spaces, by Mathlib's theorem of
+Tychonoff, which holds for any family. -/
+@[book "thm:tcpt-finite-product"]
+theorem compact_finite_product {ι : Type*} [Finite ι] {Z : ι → Type*}
+    [∀ i, TopologicalSpace (Z i)] [∀ i, CompactSpace (Z i)] : CompactSpace (∀ i, Z i) :=
   inferInstance
 
 /-! ### Variants of compactness -/

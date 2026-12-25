@@ -362,6 +362,31 @@ import Math3.Solutions.G5.Ch09Cohomology
 import Math3.Solutions.G5.Ch10CupProducts
 import Math3.Solutions.G5.Ch11PoincareDuality
 import Math3.Solutions.G5.Ch12Lefschetz
+import Math3.Solutions.N7.Ch01BanachSpaces
+import Math3.Solutions.N7.Ch02HilbertSpaces
+import Math3.Solutions.N7.Ch03BoundedOperators
+import Math3.Solutions.N7.Ch04HahnBanach
+import Math3.Solutions.N7.Ch05BaireAtWork
+import Math3.Solutions.N7.Ch06LpDualsReflexivity
+import Math3.Solutions.N7.Ch07WeakTopologies
+import Math3.Solutions.N7.Ch08Spectrum
+import Math3.Solutions.N7.Ch09CompactFredholm
+import Math3.Solutions.N7.Ch10CompactSpectralTheorem
+import Math3.Solutions.N7.Ch11BanachAlgebras
+import Math3.Solutions.N7.Ch12Distributions
+import Math3.Solutions.A7.Ch01PrimeSpectrum
+import Math3.Solutions.A7.Ch02Localization
+import Math3.Solutions.A7.Ch03NoetherianArtinian
+import Math3.Solutions.A7.Ch04PrimaryDecomposition
+import Math3.Solutions.A7.Ch05IntegralExtensions
+import Math3.Solutions.A7.Ch06Nullstellensatz
+import Math3.Solutions.A7.Ch07PrincipalIdealTheorem
+import Math3.Solutions.A7.Ch08Completion
+import Math3.Solutions.A7.Ch09HilbertSamuel
+import Math3.Solutions.A7.Ch10ValuationsDedekind
+import Math3.Solutions.A7.Ch11RegularLocalRings
+import Math3.Solutions.A7.Ch12Flatness
+import Math3.Solutions.A7.Ch13GroebnerBases
 
 /-!
 # Solutions

@@ -77,7 +77,11 @@ theorem sum_smul_col {m k : ℕ} (A : Matrix (Fin m) (Fin k) K) (c : Fin k → K
   simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
 
 /-- The columns of an `m × k` matrix `A` are linearly independent exactly when the null space of
-`A` is `{0}`, and exactly when `A` has rank `k`. -/
+`A` is `{0}`, that is, when `A` has rank `k` and each column of `A` is a pivot column.
+
+Partial: The two equivalences with the null space and with the rank are proved. The statement
+that each column is a pivot column is left out, since elimination and pivots are not defined
+here. -/
 @[book "prop:independence-test"]
 theorem independence_test {m k : ℕ} (A : Matrix (Fin m) (Fin k) K) :
     (LinIndep K A.col ↔ nullSpace A = ⊥) ∧ (LinIndep K A.col ↔ A.rank = k) := by
@@ -235,11 +239,17 @@ theorem coords_spec {n : ℕ} (b : Basis (Fin n) K V) (x : V) :
   simp [Finsupp.single_apply]
 
 /-- The coordinates of a sum are the sums of the coordinates, and the coordinates of `c x` are `c`
-times the coordinates of `x`. -/
+times the coordinates of `x`. Each list `c` in `K^n` is the coordinate vector of exactly one
+vector of `V`. -/
 @[book "prop:coordinates-linear"]
 theorem coordinates_linear {n : ℕ} (b : Basis (Fin n) K V) (x y : V) (c : K) :
-    coords b (x + y) = coords b x + coords b y ∧ coords b (c • x) = c • coords b x := by
-  constructor <;> funext i <;> simp [coords]
+    (coords b (x + y) = coords b x + coords b y ∧ coords b (c • x) = c • coords b x) ∧
+      ∀ d : Fin n → K, ∃! z : V, coords b z = d := by
+  refine ⟨⟨?_, ?_⟩, fun d => ?_⟩
+  · funext i; simp [coords]
+  · funext i; simp [coords]
+  · refine ⟨∑ i, d i • b i, ((coords_spec b _).2 d rfl).symm, fun y hy => ?_⟩
+    rw [← (coords_spec b y).1, hy]
 
 /-! ### The standard basis -/
 

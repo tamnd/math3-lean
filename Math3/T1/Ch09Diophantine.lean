@@ -16,10 +16,9 @@ integer coefficients is Mathlib's `MvPolynomial (Fin n) ℤ`. Mathlib's `Pythago
 is the equation `x * x + y * y = z * z` in integers of any sign, and Fermat's last theorem is
 Mathlib's `FermatLastTheorem`.
 
-These statements are not stated here: the part of `thm:dio-pythagorean` on different pairs,
-`prop:dio-rational-circle`, `lem:dio-four-minus`, Fermat's right triangle theorem
-`thm:dio-right-triangle`, `prop:dio-conic-line`, Legendre's theorem `thm:dio-legendre`,
-`prop:dio-mordell-minus-two` and `prop:dio-lebesgue`.
+These statements are not stated here: `prop:dio-rational-circle`, `lem:dio-four-minus`,
+Fermat's right triangle theorem `thm:dio-right-triangle`, `prop:dio-conic-line`, Legendre's
+theorem `thm:dio-legendre`, `prop:dio-mordell-minus-two` and `prop:dio-lebesgue`.
 -/
 
 namespace Math3.T1
@@ -42,17 +41,51 @@ def IsPythagoreanTripleBook (a b c : ℕ) : Prop :=
 def IsPrimitiveTripleBook (a b c : ℕ) : Prop :=
   IsPythagoreanTripleBook a b c ∧ Nat.gcd a b = 1
 
-/-- **Theorem (the primitive triples).** If `x^2 + y^2 = z^2` with `gcd(x, y) = 1`, `x` odd and
-`z > 0`, then `x = m^2 - n^2`, `y = 2mn` and `z = m^2 + n^2` for coprime `m ≥ 0` and `n` of
-opposite parity.
+/-- **Theorem (the primitive triples).** The primitive Pythagorean triples `(a, b, c)` with `b`
+even are exactly `a = m^2 - n^2`, `b = 2mn` and `c = m^2 + n^2`, where `m > n > 0` are coprime
+integers of opposite parity.
 
-In Lean: Mathlib's `PythagoreanTriple.coprime_classification'`. -/
+In Lean: the triple is in `ℤ`, with `a, b, c > 0`. The claim that different pairs give
+different triples is `primitive_triples_unique`. From Mathlib's
+`PythagoreanTriple.coprime_classification'` and `PythagoreanTriple.coprime_classification`. -/
 @[book "thm:dio-pythagorean"]
-theorem primitive_triples {x y z : ℤ} (h : PythagoreanTriple x y z) (hc : Int.gcd x y = 1)
-    (hx : x % 2 = 1) (hz : 0 < z) :
-    ∃ m n, x = m ^ 2 - n ^ 2 ∧ y = 2 * m * n ∧ z = m ^ 2 + n ^ 2 ∧ Int.gcd m n = 1 ∧
-      (m % 2 = 0 ∧ n % 2 = 1 ∨ m % 2 = 1 ∧ n % 2 = 0) ∧ 0 ≤ m :=
-  PythagoreanTriple.coprime_classification' h hc hx hz
+theorem primitive_triples {a b c : ℤ} :
+    (0 < a ∧ 0 < b ∧ 0 < c ∧ a ^ 2 + b ^ 2 = c ^ 2 ∧ Int.gcd a b = 1 ∧ Even b) ↔
+      ∃ m n : ℤ, 0 < n ∧ n < m ∧ Int.gcd m n = 1 ∧
+        (m % 2 = 0 ∧ n % 2 = 1 ∨ m % 2 = 1 ∧ n % 2 = 0) ∧
+        a = m ^ 2 - n ^ 2 ∧ b = 2 * m * n ∧ c = m ^ 2 + n ^ 2 := by
+  constructor
+  · rintro ⟨ha, hb, hc, h, hg, hev⟩
+    have hx : a % 2 = 1 := by
+      by_contra hne
+      have h2a : (2 : ℤ) ∣ a := by omega
+      have h2 := (Int.isCoprime_iff_gcd_eq_one.2 hg).isUnit_of_dvd' h2a (even_iff_two_dvd.1 hev)
+      rcases Int.isUnit_iff.1 h2 with h2 | h2 <;> omega
+    have hpt : PythagoreanTriple a b c := by
+      unfold PythagoreanTriple; linear_combination h
+    obtain ⟨m, n, rfl, rfl, rfl, hgmn, hpar, hm⟩ :=
+      PythagoreanTriple.coprime_classification' hpt hg hx hc
+    have hmn : 0 < m * n := by linarith
+    rcases pos_and_pos_or_neg_and_neg_of_mul_pos hmn with ⟨hm0, hn0⟩ | ⟨hm0, -⟩
+    · refine ⟨m, n, hn0, ?_, hgmn, hpar, rfl, rfl, rfl⟩
+      by_contra hle
+      rw [not_lt] at hle
+      nlinarith
+    · omega
+  · rintro ⟨m, n, hn, hmn, hg, hpar, rfl, rfl, rfl⟩
+    have hm0 : 0 < m := hn.trans hmn
+    refine ⟨by nlinarith, by positivity, by positivity, by ring, ?_, ⟨m * n, by ring⟩⟩
+    exact (PythagoreanTriple.coprime_classification.2
+      ⟨m, n, Or.inl ⟨rfl, rfl⟩, Or.inl rfl, hg, hpar⟩).2
+
+/-- Different pairs `(m, n)` with `m > n > 0` give different triples
+`(m^2 - n^2, 2mn, m^2 + n^2)`: already `a` and `c` fix `m` and `n`. -/
+@[book "thm:dio-pythagorean"]
+theorem primitive_triples_unique {m n m' n' : ℤ} (hn : 0 < n) (hm : n < m) (hn' : 0 < n')
+    (hm' : n' < m') (ha : m ^ 2 - n ^ 2 = m' ^ 2 - n' ^ 2) (hc : m ^ 2 + n ^ 2 = m' ^ 2 + n' ^ 2) :
+    m = m' ∧ n = n' :=
+  ⟨(pow_left_inj₀ (by omega) (by omega) two_ne_zero).1 (by linarith),
+    (pow_left_inj₀ (by omega) (by omega) two_ne_zero).1 (by linarith)⟩
 
 /-! ### Descent -/
 

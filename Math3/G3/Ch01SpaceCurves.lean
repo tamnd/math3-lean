@@ -32,13 +32,14 @@ Mathlib. Its norm in Mathlib is the max norm, so the length of a vector is
 `scvLen x = √(x ⬝ᵥ x)`. A curve is a map `ℝ → Fin 3 → ℝ`, and its derivatives are `deriv γ`,
 `deriv (deriv γ)` and `deriv (deriv (deriv γ))`.
 
-Not stated here: the local canonical form (`prop:scv-canonical-form`), the contact of the
-osculating plane (`prop:scv-osculating-contact`), linear systems (`thm:scv-linear-ode`), the
-smooth dependence in `thm:scv-picard-lindelof`, skew-symmetric systems
-(`lem:scv-skew-orthonormal`), the fundamental theorem (`thm:scv-fundamental`) with its corollaries
-`cor:scv-helix-unique` and `cor:scv-periodic`, curves on a sphere (`thm:scv-spherical`), the
-theorem of Lancret (`thm:scv-lancret`), the length of the evolute in `prop:scv-evolute-centres`,
-and the algorithm `alg:scv-rebuild`.
+Not stated here: the agreement of the formulas for the frame, the curvature and the torsion with
+those of the arc length parameter (`thm:scv-any-parameter`), the local canonical form
+(`prop:scv-canonical-form`), the contact of the osculating plane (`prop:scv-osculating-contact`),
+linear systems (`thm:scv-linear-ode`), the smooth dependence in `thm:scv-picard-lindelof`,
+skew-symmetric systems (`lem:scv-skew-orthonormal`), the fundamental theorem (`thm:scv-fundamental`)
+with its corollaries `cor:scv-helix-unique` and `cor:scv-periodic`, curves on a sphere
+(`thm:scv-spherical`), the theorem of Lancret (`thm:scv-lancret`), the length of the evolute in
+`prop:scv-evolute-centres`, and the algorithm `alg:scv-rebuild`.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -117,15 +118,15 @@ noncomputable def scvTorsion (γ : ℝ → Fin 3 → ℝ) (t : ℝ) : ℝ :=
   Matrix.det ![deriv γ t, deriv (deriv γ) t, deriv (deriv (deriv γ)) t] /
     scvLen (deriv γ t ⨯₃ deriv (deriv γ) t) ^ 2
 
-/-- Frame, curvature and torsion in any parameter: let `γ` be a regular curve of class `C^3` with
-speed `v`. Its curvature is positive at `t` if and only if `γ'(t) × γ''(t) ≠ 0`. At such a point
-`T = γ'/v`, `B = (γ' × γ'')/‖γ' × γ''‖`, `N = B × T`, `κ = ‖γ' × γ''‖/v^3` and
-`τ = det(γ', γ'', γ''')/‖γ' × γ''‖^2`.
+/-- The frame of a regular curve in any parameter, with the frame, the curvature and the torsion
+defined by the formulas `T = γ'/v`, `B = (γ' × γ'')/‖γ' × γ''‖`, `N = B × T`,
+`κ = ‖γ' × γ''‖/v^3` and `τ = det(γ', γ'', γ''')/‖γ' × γ''‖^2` in `scvTangent`, `scvBinormal`,
+`scvNormal`, `scvCurvature` and `scvTorsion`: `κ > 0` exactly when `γ' × γ'' ≠ 0`, and `T, N, B`
+is then an orthonormal frame with `B = T × N`.
 
-In Lean: the frame, the curvature and the torsion are defined by these formulas in `scvTangent`,
-`scvBinormal`, `scvNormal`, `scvCurvature` and `scvTorsion`. The theorem states that `κ > 0`
-exactly when `γ' × γ'' ≠ 0`, and that `T, N, B` is then an orthonormal frame with `B = T × N`. -/
-@[book "thm:scv-any-parameter"]
+This is not the statement of `thm:scv-any-parameter`: Lean defines the frame, the curvature and
+the torsion by these formulas, so it does not prove that they agree with the frame, the
+curvature and the torsion of the arc length parameter. -/
 theorem scv_any_parameter (γ : ℝ → Fin 3 → ℝ) (t : ℝ) (hreg : deriv γ t ≠ 0) :
     (0 < scvCurvature γ t ↔ deriv γ t ⨯₃ deriv (deriv γ) t ≠ 0) ∧
     (deriv γ t ⨯₃ deriv (deriv γ) t ≠ 0 →

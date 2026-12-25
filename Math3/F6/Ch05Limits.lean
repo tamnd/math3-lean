@@ -260,7 +260,7 @@ theorem limit_unique {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C
 
 In Lean: Mathlib's `IsLimit.homEquiv`, where a cone with apex `T` is a natural transformation
 from the constant functor at `T` to `D`. The converse, that a universal element of
-`Cone(-, D)` is a limit, is not stated. -/
+`Cone(-, D)` is a limit, is `limit_iff_comp_bijective`. -/
 noncomputable abbrev limitHomEquivBook {J : Type w} [SmallCategory J] {C : Type u}
     [Category.{v} C] {D : J ⥤ C} {L : Cone D} (hL : IsLimit L) (T : C) :
     (T ⟶ L.pt) ≃ ((Functor.const J).obj T ⟶ D) :=
@@ -277,6 +277,26 @@ theorem limit_comp_bijective {J : Type w} [SmallCategory J] {C : Type u} [Catego
   · ext j
     simp
 
+/-- **Proposition (a limit represents the cones).** A cone `L` over `D` is a limit exactly when
+for each `T` the map `u ↦ p ∘ u` is a bijection from `Hom(T, L)` to the cones over `D` with apex
+`T`, that is when `L` is a universal element of `Cone(-, D)`. These maps are natural in `T`. -/
+@[book "prop:lim-representation"]
+theorem limit_iff_comp_bijective {J : Type w} [SmallCategory J] {C : Type u} [Category.{v} C]
+    {D : J ⥤ C} (L : Cone D) :
+    (Nonempty (IsLimit L) ↔
+      ∀ T : C, Function.Bijective (fun u : T ⟶ L.pt => (Functor.const J).map u ≫ L.π)) ∧
+      ∀ {T T' : C} (h : T' ⟶ T) (u : T ⟶ L.pt),
+        (Functor.const J).map (h ≫ u) ≫ L.π =
+          (Functor.const J).map h ≫ (Functor.const J).map u ≫ L.π := by
+  refine ⟨⟨fun ⟨hL⟩ T => limit_comp_bijective hL T, fun hb => ⟨IsLimit.ofExistsUnique fun s => ?_⟩⟩,
+    fun h u => by rw [Functor.map_comp, Category.assoc]⟩
+  obtain ⟨u, hu⟩ := (hb s.pt).2 s.π
+  refine ⟨u, fun j => NatTrans.congr_app hu j, fun u' hu' => (hb s.pt).1 ?_⟩
+  change (Functor.const J).map u' ≫ L.π = (Functor.const J).map u ≫ L.π
+  rw [show (Functor.const J).map u ≫ L.π = s.π from hu]
+  ext j
+  exact hu' j
+
 /-- **Proposition (limits and colimits of sets), part 1.** The point of a limit of a diagram of
 sets is in bijection with the compatible families, the sections of the diagram.
 
@@ -287,7 +307,10 @@ noncomputable abbrev limitSetsEquivSections {J : Type v} [SmallCategory J] {D : 
   Types.isLimitEquivSections hc
 
 /-- For a limit `c` of a diagram `D` of sets, each compatible family `s` is the family of the
-images `c.π.app j x` of exactly one point `x` of the limit. -/
+images `c.π.app j x` of exactly one point `x` of the limit.
+
+Partial: Part 1 is stated for any limit cone; that the set of the compatible families with the
+projections `p_i(x) = x_i` is itself a limit is left out. -/
 @[book "prop:lim-set"]
 theorem limitSets_existsUnique {J : Type v} [SmallCategory J] {D : J ⥤ Type v} {c : Cone D}
     (hc : IsLimit c) (s : ∀ j, D.obj j) (hs : s ∈ D.sections) :
@@ -514,7 +537,11 @@ theorem filtered_cocone_nonempty {J : Type v} [Category.{v} J] [IsFiltered J] {K
 colimit `t`, each element of the colimit is `s_i(x)` for some `i` and `x`, and
 `s_i(x) = s_j(y)` exactly when `D(u)(x) = D(v)(y)` for some `u : i → k` and `v : j → k`.
 
-In Lean: Mathlib's `Types.jointly_surjective` and `Types.FilteredColimit.isColimit_eq_iff`. -/
+In Lean: Mathlib's `Types.jointly_surjective` and `Types.FilteredColimit.isColimit_eq_iff`. The
+case `i = j` with one morphism `w` is `filtered_colimit_set_same`.
+
+Partial: That `≈` is the relation `∼` of `prop:lim-set` on the disjoint union is left out as a
+statement of its own; it follows from this theorem and `colimitType_eq_iff`. -/
 @[book "prop:lim-filtered-set"]
 theorem filtered_colimit_set {J : Type v} [SmallCategory J] [IsFiltered J] {D : J ⥤ Type v}
     {t : Cocone D} (ht : IsColimit t) :
@@ -522,6 +549,25 @@ theorem filtered_colimit_set {J : Type v} [SmallCategory J] [IsFiltered J] {D : 
       ∀ {i j : J} (x : D.obj i) (y : D.obj j),
         t.ι.app i x = t.ι.app j y ↔ ∃ (k : J) (u : i ⟶ k) (v : j ⟶ k), D.map u x = D.map v y :=
   ⟨Types.jointly_surjective D ht, fun _ _ => Types.FilteredColimit.isColimit_eq_iff D ht⟩
+
+/-- For a filtered diagram `D` of sets with a colimit `t`, `s_i(x) = s_i(x')` exactly when
+`D(w)(x) = D(w)(x')` for some `w : i → k`. -/
+@[book "prop:lim-filtered-set"]
+theorem filtered_colimit_set_same {J : Type v} [SmallCategory J] [IsFiltered J]
+    {D : J ⥤ Type v} {t : Cocone D} (ht : IsColimit t) {i : J} (x x' : D.obj i) :
+    t.ι.app i x = t.ι.app i x' ↔ ∃ (k : J) (w : i ⟶ k), D.map w x = D.map w x' := by
+  rw [(filtered_colimit_set ht).2]
+  constructor
+  · rintro ⟨k, u, v, h⟩
+    refine ⟨IsFiltered.coeq u v, u ≫ IsFiltered.coeqHom u v, ?_⟩
+    calc D.map (u ≫ IsFiltered.coeqHom u v) x = D.map (IsFiltered.coeqHom u v) (D.map u x) := by
+          simp only [Functor.map_comp, types_comp_apply]
+      _ = D.map (IsFiltered.coeqHom u v) (D.map v x') := by rw [h]
+      _ = D.map (v ≫ IsFiltered.coeqHom u v) x' := by
+          simp only [Functor.map_comp, types_comp_apply]
+      _ = D.map (u ≫ IsFiltered.coeqHom u v) x' := by rw [IsFiltered.coeq_condition]
+  · rintro ⟨k, w, h⟩
+    exact ⟨k, w, w, h⟩
 
 /-- **Theorem (filtered colimits commute with finite limits).** For `D : K × J → Set` with `K`
 finite and `J` small and filtered, the canonical map from the colimit over `J` of the limits over

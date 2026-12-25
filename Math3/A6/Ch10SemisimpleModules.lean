@@ -219,7 +219,11 @@ theorem isotypic_book [IsSemisimpleModule R M] :
 `End_R(M) ≅ M_{n_1}(D_1) × ... × M_{n_r}(D_r)`.
 
 In Lean: `IsSemisimpleModule.exists_end_ringEquiv_pi_matrix_end`, for a finitely generated
-semisimple module `M`, with simple submodules `S_i` of `M` and numbers `n_i ≥ 1`. -/
+semisimple module `M`, with simple submodules `S_i` of `M` and numbers `n_i ≥ 1`.
+
+Partial: The statement gives some simple submodules `S_i` and numbers `n_i` for which
+`End_R(M)` has this form. It does not start from given `S_i` and `n_i` with
+`M = S_1^{n_1} ⊕ ... ⊕ S_r^{n_r}`, and it does not say that no two `S_i` are isomorphic. -/
 @[book "thm:ssm-end-isotypic"]
 theorem end_isotypic_book [IsSemisimpleModule R M] [Module.Finite R M] :
     ∃ (r : ℕ) (S : Fin r → Submodule R M) (d : Fin r → ℕ),

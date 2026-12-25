@@ -208,7 +208,10 @@ theorem rice_sum_lt {ι : Type*} {f g : ι → ℕ} (h : ∀ i, f i < g i) :
       omega
 
 /-- The Post correspondence problem over one letter: the dominoes `a^{p_i}/a^{q_i}` have a match
-exactly when `p_i = q_i` for some `i`, or `p_i > q_i` and `p_j < q_j` for some `i` and `j`. -/
+exactly when `p_i = q_i` for some `i`, or `p_i > q_i` and `p_j < q_j` for some `i` and `j`.
+
+Partial: The last sentence, that the problem over one letter is decidable, is left out. It
+follows from the statement, since the condition is a finite check on the dominoes. -/
 @[book "prop:rice-pcp-unary"]
 theorem rice_pcp_unary {k : ℕ} (p q : Fin k → ℕ) :
     RicePCP (fun i => (List.replicate (p i) (), List.replicate (q i) ())) ↔

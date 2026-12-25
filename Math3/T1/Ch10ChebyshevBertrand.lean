@@ -20,10 +20,8 @@ Mathlib's `Nat.primeCounting`, the functions `θ` and `ψ` of Chebyshev are `Che
 the primorial `n#` is Mathlib's `primorial n`. Mathlib gives the number of carries of
 `prop:cheb-kummer` as the number of `i ≥ 1` with `p^i ≤ (m mod p^i) + (n mod p^i)`.
 
-These statements are not stated here: part 3 of `prop:cheb-central-primes`, the bound
-`θ(x) < x log 4` of `prop:cheb-primorial`, Chebyshev's bounds `thm:cheb-bounds`,
-`prop:cheb-gaps`, and the lower bound of `prop:cheb-reciprocals` (its last claim, the divergence
-of the sum, is stated).
+These statements are not stated here: Chebyshev's bounds `thm:cheb-bounds`, `prop:cheb-gaps`,
+and `prop:cheb-reciprocals` (only its last claim, the divergence of the sum, is stated).
 -/
 
 namespace Math3.T1
@@ -98,24 +96,50 @@ theorem central_bounds {n : ℕ} (hn : 0 < n) :
   ⟨Nat.four_pow_le_two_mul_self_mul_centralBinom n hn, Nat.centralBinom_lt_four_pow hn.ne'⟩
 
 /-- **Proposition (primes in the central coefficient).** Let `N = C(2n, n)` with `n ≥ 1` and let
-`p` be a prime. Then `p^{v_p(N)} ≤ 2n`; if `2n < p^2`, then `v_p(N) ≤ 1`; and if `n ≥ 3` and
-`2n/3 < p ≤ n`, then `p ∤ N`.
+`p` be a prime.
 
-In Lean: the exponent of `p` in Mathlib's `Nat.factorization`. -/
+1. `p^{v_p(N)} ≤ 2n`. In particular, every prime factor of `N` is at most `2n`.
+2. If `p > √(2n)`, then `v_p(N) ≤ 1`.
+3. If `n < p ≤ 2n`, then `v_p(N) = 1`.
+4. If `n ≥ 3` and `2n/3 < p ≤ n`, then `p ∤ N`.
+
+In Lean: `v_p(N)` is the exponent of `p` in Mathlib's `Nat.factorization`, the condition
+`p > √(2n)` is `2n < p^2`, and `p ∤ N` is `v_p(N) = 0`. -/
 @[book "prop:cheb-central-primes"]
-theorem central_primes {n p : ℕ} (hn : 0 < n) :
-    p ^ n.centralBinom.factorization p ≤ 2 * n ∧
+theorem central_primes {n p : ℕ} (hn : 0 < n) (hp : p.Prime) :
+    p ^ n.centralBinom.factorization p ≤ 2 * n ∧ (p ∣ n.centralBinom → p ≤ 2 * n) ∧
       (2 * n < p ^ 2 → n.centralBinom.factorization p ≤ 1) ∧
-      (2 < n → p ≤ n → 2 * n < 3 * p → n.centralBinom.factorization p = 0) :=
-  ⟨Nat.pow_factorization_choose_le (by omega), Nat.factorization_choose_le_one,
+      (n < p → p ≤ 2 * n → n.centralBinom.factorization p = 1) ∧
+      (2 < n → p ≤ n → 2 * n < 3 * p → n.centralBinom.factorization p = 0) := by
+  have hdvd : p ∣ n.centralBinom → 1 ≤ n.centralBinom.factorization p := fun h =>
+    (hp.dvd_iff_one_le_factorization (Nat.centralBinom_ne_zero n)).1 h
+  refine ⟨Nat.pow_factorization_choose_le (by omega), fun h => ?_,
+    Nat.factorization_choose_le_one, fun h1 h2 => ?_,
     Nat.factorization_centralBinom_of_two_mul_self_lt_three_mul⟩
+  · calc p = p ^ 1 := (pow_one p).symm
+      _ ≤ p ^ n.centralBinom.factorization p := Nat.pow_le_pow_right hp.pos (hdvd h)
+      _ ≤ 2 * n := Nat.pow_factorization_choose_le (by omega)
+  · refine le_antisymm (Nat.factorization_choose_le_one (by nlinarith)) (hdvd ?_)
+    rw [Nat.centralBinom_eq_two_mul_choose]
+    exact hp.dvd_choose h1 (by omega) h2
 
-/-- **Proposition (Erdős's bound for the primorial).** For `n ≥ 1`, `n# < 4^n`.
+/-- **Proposition (Erdős's bound for the primorial).** For every `n ≥ 1`, `n# < 4^n`.
+Equivalently, `θ(x) < x log 4` for every real `x ≥ 1`.
 
-In Lean: Mathlib's `primorial_lt_four_pow`. -/
+In Lean: from Mathlib's `primorial_lt_four_pow` and `Chebyshev.theta_eq_log_primorial`. -/
 @[book "prop:cheb-primorial"]
-theorem primorial_bound {n : ℕ} (hn : n ≠ 0) : primorial n < 4 ^ n :=
-  primorial_lt_four_pow n hn
+theorem primorial_bound :
+    (∀ n : ℕ, n ≠ 0 → primorial n < 4 ^ n) ∧
+      ∀ x : ℝ, 1 ≤ x → Chebyshev.theta x < x * Real.log 4 := by
+  refine ⟨fun n hn => primorial_lt_four_pow n hn, fun x hx => ?_⟩
+  have hfl : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).2 hx
+  rw [Chebyshev.theta_eq_log_primorial]
+  have hpos : (0 : ℝ) < primorial ⌊x⌋₊ := by exact_mod_cast primorial_pos _
+  calc Real.log (primorial ⌊x⌋₊) < Real.log ((4 : ℝ) ^ ⌊x⌋₊) :=
+        Real.log_lt_log hpos (by exact_mod_cast primorial_lt_four_pow _ (by omega))
+    _ = ⌊x⌋₊ * Real.log 4 := Real.log_pow _ _
+    _ ≤ x * Real.log 4 :=
+        mul_le_mul_of_nonneg_right (Nat.floor_le (by linarith)) (Real.log_nonneg (by norm_num))
 
 /-! ### Bertrand's postulate and the sum of reciprocals -/
 
@@ -127,10 +151,10 @@ In Lean: Mathlib's `Nat.exists_prime_lt_and_le_two_mul`. -/
 theorem bertrand {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ n < p ∧ p ≤ 2 * n :=
   Nat.exists_prime_lt_and_le_two_mul n hn
 
-/-- **Proposition (Euler's divergence).** The sum of `1/p` over all primes `p` diverges.
+/-- The sum of `1/p` over all primes `p` diverges. This is the last claim of
+**Proposition (Euler's divergence)** of the book.
 
 In Lean: Mathlib's `Nat.Primes.not_summable_one_div`. -/
-@[book "prop:cheb-reciprocals"]
 theorem not_summable_one_div_primes : ¬Summable (fun p : Nat.Primes => (1 / p : ℝ)) :=
   Nat.Primes.not_summable_one_div
 

@@ -88,12 +88,20 @@ theorem kill_ideal_restriction [FiniteDimensional k L] (I : LieIdeal k L) (x y :
 /-- **Corollary (solvability from the Killing form).** Over a field of characteristic `0`, if
 `κ(x, y) = 0` for all `x ∈ L` and `y ∈ ⁅L, L⁆`, then `L` is solvable.
 
-In Lean: Mathlib's `LieAlgebra.isSolvable_of_killingForm_apply_lie_eq_zero`. The case `κ = 0`
-follows. -/
+In Lean: Mathlib's `LieAlgebra.isSolvable_of_killingForm_apply_lie_eq_zero`. The form `κ` is
+symmetric, so the order of `x` and `y` does not matter. The case `κ = 0` is
+`kill_solvable_killing_zero`. -/
 @[book "cor:kill-solvable-killing"]
 theorem kill_solvable_killing [CharZero k] [FiniteDimensional k L]
     (h : ∀ x, ∀ y ∈ derivedSeries k L 1, killingForm k L x y = 0) : IsSolvable L :=
   isSolvable_of_killingForm_apply_lie_eq_zero h
+
+/-- **Corollary (solvability from the Killing form), the case `κ = 0`.** Over a field of
+characteristic `0`, `L` is solvable when `κ = 0`. -/
+@[book "cor:kill-solvable-killing"]
+theorem kill_solvable_killing_zero [CharZero k] [FiniteDimensional k L]
+    (h : killingForm k L = 0) : IsSolvable L :=
+  kill_solvable_killing fun x y _ => DFunLike.congr_fun (DFunLike.congr_fun h x) y
 
 /-- **Lemma (abelian ideals are orthogonal to everything).** An abelian ideal lies in the radical
 of the Killing form.

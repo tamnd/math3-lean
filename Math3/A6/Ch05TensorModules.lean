@@ -331,14 +331,15 @@ theorem isAlgebraBook_algebraMap (R A : Type*) [CommRing R] [Ring A] [Algebra R 
 
 variable {R : Type*} [CommRing R]
 
-/-- **Theorem (tensor product of algebras).** Let `A` and `B` be `R`-algebras. The product
-`(a ⊗ b)(a' ⊗ b') = a a' ⊗ b b'` makes `A ⊗_R B` an `R`-algebra with identity `1 ⊗ 1`. The maps
-`a ↦ a ⊗ 1` and `b ↦ 1 ⊗ b` are algebra maps with commuting images. For commutative `C` and
-algebra maps `f : A → C` and `g : B → C` there is exactly one algebra map `h` with
-`h(a ⊗ b) = f(a) g(b)`.
+/-- **Theorem (tensor product of algebras).** Let `A` and `B` be `R`-algebras. There is exactly
+one bilinear product with `(a ⊗ b)(a' ⊗ b') = a a' ⊗ b b'`, and it makes `A ⊗_R B` an
+`R`-algebra with identity `1 ⊗ 1`. The maps `a ↦ a ⊗ 1` and `b ↦ 1 ⊗ b` are algebra maps with
+commuting images. For commutative `C` and algebra maps `f : A → C` and `g : B → C` there is
+exactly one algebra map `h` with `h(a ⊗ b) = f(a) g(b)`.
 
-In Lean: the Mathlib algebra `A ⊗[R] B`, `includeLeft`, `includeRight` and `productMap`. The
-commutative case is the Mathlib instance on `A ⊗[R] B`. -/
+In Lean: the Mathlib algebra `A ⊗[R] B`, `includeLeft`, `includeRight` and `productMap`. A
+bilinear product is a linear map `μ : A ⊗ B → (A ⊗ B → A ⊗ B)`, and it equals the product
+`LinearMap.mul` of the algebra. The commutative case is `algebra_comm_book`. -/
 @[book "thm:tnsm-algebra"]
 theorem algebra_book {A B C : Type*} [Ring A] [Algebra R A] [Ring B] [Algebra R B] [CommRing C]
     [Algebra R C] (f : A →ₐ[R] C) (g : B →ₐ[R] C) :
@@ -347,15 +348,27 @@ theorem algebra_book {A B C : Type*} [Ring A] [Algebra R A] [Ring B] [Algebra R 
     (∀ a : A, (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B) a = a ⊗ₜ 1) ∧
     (∀ b : B, (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B) b = 1 ⊗ₜ b) ∧
     (∀ (a : A) (b : B), Commute (a ⊗ₜ[R] (1 : B)) ((1 : A) ⊗ₜ[R] b)) ∧
+    (∀ μ : A ⊗[R] B →ₗ[R] A ⊗[R] B →ₗ[R] A ⊗[R] B,
+      (∀ (a a' : A) (b b' : B), μ (a ⊗ₜ b) (a' ⊗ₜ b') = (a * a') ⊗ₜ (b * b')) →
+        μ = LinearMap.mul R (A ⊗[R] B)) ∧
     ∃! h : A ⊗[R] B →ₐ[R] C, ∀ a b, h (a ⊗ₜ b) = f a * g b := by
   refine ⟨Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.one_def,
     Algebra.TensorProduct.includeLeft_apply, Algebra.TensorProduct.includeRight_apply,
-    fun a b => ?_, Algebra.TensorProduct.productMap f g,
+    fun a b => ?_, fun μ hμ => ?_, Algebra.TensorProduct.productMap f g,
     Algebra.TensorProduct.productMap_apply_tmul f g, fun h hh => ?_⟩
   · change (a ⊗ₜ[R] (1 : B)) * ((1 : A) ⊗ₜ[R] b) = ((1 : A) ⊗ₜ[R] b) * (a ⊗ₜ[R] (1 : B))
     simp only [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+  · exact TensorProduct.ext' fun a b => TensorProduct.ext' fun a' b' => by
+      rw [hμ, LinearMap.mul_apply', Algebra.TensorProduct.tmul_mul_tmul]
   · exact Algebra.TensorProduct.ext' fun a b => by
       rw [hh, Algebra.TensorProduct.productMap_apply_tmul]
+
+/-- **Theorem (tensor product of algebras), the commutative case.** If `A` and `B` are
+commutative, so is `A ⊗_R B`. -/
+@[book "thm:tnsm-algebra"]
+theorem algebra_comm_book {A B : Type*} [CommRing A] [Algebra R A] [CommRing B] [Algebra R B]
+    (x y : A ⊗[R] B) : x * y = y * x :=
+  mul_comm x y
 
 /-- **Proposition.** `M_m(k) ⊗_k M_n(k) ≅ M_mn(k)` as `k`-algebras, by the Kronecker product.
 

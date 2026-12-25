@@ -44,17 +44,17 @@ noncomputable def orderProfile (d : ℕ) : ℕ :=
   Nat.card {g : G // orderOf g = d}
 
 /-- **Proposition (Groups of prime order).** Let `p` be a prime. Every group of order `p` is
-isomorphic to `ℤ/p`, written multiplicatively. -/
+isomorphic to `ℤ/p`, written multiplicatively. Its order profile is `1:1  p:(p-1)`.
+
+Partial: The isomorphism with `ℤ/p` is proved. The order profile is left out. -/
 @[book "prop:cls-prime"]
 theorem prime_order_iso {p : ℕ} [Fact p.Prime] (hG : Nat.card G = p) :
     Nonempty (G ≃* Multiplicative (ZMod p)) := by
   subst hG
   exact ⟨(zmodCyclicMulEquiv (isCyclic_of_prime_card rfl)).symm⟩
 
-/-- **Proposition (Groups of order p squared).** Let `p` be a prime and `|G| = p^2`. Then `G` is
-abelian, and either `G` is cyclic, so `G ≅ ℤ/p^2`, or every element has `g^p = e`, which is the
-case `G ≅ ℤ/p × ℤ/p`. -/
-@[book "prop:cls-p-squared"]
+/-- Let `p` be a prime and `|G| = p^2`. Then `G` is abelian, and either `G` is cyclic or every
+element has `g^p = e`. -/
 theorem p_squared {p : ℕ} [hp : Fact p.Prime] (hG : Nat.card G = p ^ 2) :
     (∀ a b : G, a * b = b * a) ∧ (IsCyclic G ∨ ∀ g : G, g ^ p = 1) := by
   refine ⟨fun a b => (IsPGroup.isMulCommutative_of_card_eq_prime_sq hG).is_comm.comm a b, ?_⟩
@@ -71,8 +71,13 @@ theorem p_squared {p : ℕ} [hp : Fact p.Prime] (hG : Nat.card G = p ^ 2) :
     rw [← orderOf_dvd_iff_pow_eq_one, hk']
     exact (pow_dvd_pow p hk1).trans (pow_one p).dvd
 
-/-- **Theorem (Groups of order pq), part 1.** Let `p < q` be primes with `p ∤ q - 1`. Every group
-of order `pq` is cyclic. -/
+/-- **Theorem (Groups of order pq).** Let `p < q` be primes. (1) If `p ∤ q - 1`, every group of
+order `pq` is cyclic. (2) If `p ∣ q - 1`, there are exactly two groups of order `pq` up to
+isomorphism, `ℤ/pq` and a semidirect product `ℤ/q ⋊ ℤ/p`, and the second is not abelian.
+
+Partial: Item 1 is proved. Item 2 is not proved: it says that when `p ∣ q - 1` there are exactly
+two groups of order `pq` up to isomorphism, `ℤ/pq` and a semidirect product `ℤ/q ⋊ ℤ/p` that is
+not abelian. -/
 @[book "thm:cls-pq"]
 theorem pq_cyclic {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p < q) (hdvd : ¬p ∣ q - 1)
     (hG : Nat.card G = p * q) : IsCyclic G :=

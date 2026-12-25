@@ -143,8 +143,11 @@ def toLeanLevelUniv : LevelUniv → Lean.Level
 /-- **Proposition (imax and propositions).** For all natural numbers `a` and `b`: `imax a b = 0` if
 and only if `b = 0`; `imax a b = max a b` if `b ≥ 1`, and `imax a b ≤ max a b` in all cases.
 
-In Lean: the three parts for `imaxUniv`. The consequence for Π-types is the rule of Lean, as in
-`PiUniv`. -/
+In Lean: the three parts for `imaxUniv`.
+
+Partial: The consequences for Π-types, that a Π-type is a proposition exactly when its codomain
+is one and that otherwise it lives in the larger of the two universes, are left out; they are the
+rule of Lean, as in `PiUniv`. -/
 @[book "prop:univ-imax-prop"]
 theorem imaxPropUniv (a b : ℕ) :
     (imaxUniv a b = 0 ↔ b = 0) ∧ (1 ≤ b → imaxUniv a b = max a b) ∧ imaxUniv a b ≤ max a b := by

@@ -118,8 +118,11 @@ attribute [local instance] Matrix.linftyOpSeminormedAddCommGroup
 `‖A‖_2 = σ_1(A)`. So `‖A‖_1` is the largest column sum of the `|a_ij|`, and `‖A‖_∞` is the
 largest row sum.
 
-In Lean: this is the formula for `‖A‖_∞`. The space `n → 𝕜` carries the norm `‖·‖_∞` of Mathlib,
-the matrix acts on it by `Matrix.mulVecLin`, and the maximum is a `Finset.sup`. -/
+In Lean: the space `n → 𝕜` carries the norm `‖·‖_∞` of Mathlib, the matrix acts on it by
+`Matrix.mulVecLin`, and the maximum is a `Finset.sup`.
+
+Partial: The formula for `‖A‖_∞` is proved. The formulas for `‖A‖_1` and `‖A‖_2` are left out,
+since Mathlib has no operator norm of matrices for the norms `‖·‖_1` and `‖·‖_2` of vectors. -/
 @[book "prop:man-norm-formulas"]
 theorem man_norm_formulas_linfty {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] (A : Matrix n n 𝕜) :
     ‖LinearMap.toContinuousLinearMap (Matrix.mulVecLin A)‖ =
@@ -165,13 +168,13 @@ theorem man_rho_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T :
 /-- Let `A` be a complex `n × n` matrix, and let `‖·‖` be a norm on the `n × n` matrices. Then
 `ρ(A) = lim_{k → ∞} ‖A^k‖^{1/k}`. Moreover `A^k → 0` as `k → ∞` if and only if `ρ(A) < 1`.
 
-In Lean: this is the first part. The matrix is a continuous linear map `T` of a
-finite-dimensional complex normed space with the operator norm, and `spectralRadius ℂ T` is the
-spectral radius of Mathlib, the supremum of the `|λ|` over the spectrum of `T`, with values in
-`[0, ∞]`. In finite dimension the spectrum is the set of the eigenvalues.
+In Lean: the matrix is a continuous linear map `T` of a finite-dimensional complex normed space
+with the operator norm, and `spectralRadius ℂ T` is the spectral radius of Mathlib, the supremum
+of the `|λ|` over the spectrum of `T`, with values in `[0, ∞]`. In finite dimension the spectrum
+is the set of the eigenvalues.
 
-Partial: The case of another norm on the matrices, and the second part, that `A^k → 0` exactly when
-`ρ(A) < 1`, are left out. -/
+Partial: The limit formula is proved for the operator norm. The equivalence of `A^k → 0` with
+`ρ(A) < 1`, and the formula for other norms on the matrices, are left out. -/
 @[book "thm:man-gelfand"]
 theorem man_gelfand {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [FiniteDimensional ℂ E] (T : E →L[ℂ] E) :
@@ -180,14 +183,9 @@ theorem man_gelfand {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
   exact spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius T
 
-/-- Let `ρ(A) < 1`. Then `I - A` is invertible, and `(I - A)⁻¹ = ∑_{k ≥ 0} A^k`, where the series
-converges entry by entry. If `‖A‖ < 1` in an operator norm, then
-`‖(I - A)⁻¹‖ ≤ 1 / (1 - ‖A‖)`.
-
-In Lean: the hypothesis is `‖A‖ < 1` in place of `ρ(A) < 1`. The matrix lies in a complete
-normed ring `R` with `‖1‖ = 1`, such as the continuous linear maps of a finite-dimensional normed
-space with the operator norm, and `Ring.inverse` is the inverse of a unit. -/
-@[book "prop:man-neumann"]
+/-- The Neumann series in a complete normed ring `R` with `‖1‖ = 1`: if `‖A‖ < 1`, then `1 - A`
+is a unit, `∑_{k ≥ 0} A^k` converges to its inverse, and `‖(1 - A)⁻¹‖ ≤ 1 / (1 - ‖A‖)`. Here
+`Ring.inverse` is the inverse of a unit. -/
 theorem man_neumann {R : Type*} [NormedRing R] [NormOneClass R] [CompleteSpace R] (A : R)
     (hA : ‖A‖ < 1) :
     IsUnit (1 - A) ∧ HasSum (fun k => A ^ k) (Ring.inverse (1 - A)) ∧

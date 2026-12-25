@@ -225,7 +225,12 @@ abbrev Dihedral (n : ℕ) : Type :=
 
 open DihedralGroup in
 /-- **Theorem (The elements of `Dₙ`).** The group `Dₙ` has exactly `2n` elements,
-`e, r, ..., r^(n-1)` and `s, rs, ..., r^(n-1) s`. In Mathlib the turn `r^k` is `r k`. -/
+`e, r, ..., r^(n-1)` and `s, rs, ..., r^(n-1) s`. The `r^k` are the turns by `360k/n` degrees,
+and the `r^k s` are reflections. In Mathlib the turn `r^k` is `r k`.
+
+Partial: The count and the list of the elements are proved. The reading of `r^k` as a turn and
+of `r^k s` as a reflection is left out, since `Dₙ` is the abstract group `DihedralGroup n` and
+not a group of maps of the plane. -/
 @[book "thm:grp-dihedral-elements"]
 theorem dihedral_elements (n : ℕ) :
     Nat.card (Dihedral n) = 2 * n ∧
@@ -301,9 +306,8 @@ order, and the order is at most `|G|`. -/
 theorem finite_order [Finite G] (g : G) : IsOfFinOrder g ∧ orderOf g ≤ Nat.card G :=
   ⟨isOfFinOrder_of_finite g, orderOf_le_card⟩
 
-/-- **Proposition (The order of a power).** Let `g` have finite order `n`. Then
+/-- The order of a power `g^k` with `k` a natural number: if `g` has finite order `n`, then
 `ord(g^k) = n / gcd(n, k)`, and `g^k` has order `n` exactly when `gcd(n, k) = 1`. -/
-@[book "prop:grp-order-of-power"]
 theorem order_of_power {g : G} (hg : IsOfFinOrder g) (k : ℕ) :
     orderOf (g ^ k) = orderOf g / Nat.gcd (orderOf g) k ∧
       (orderOf (g ^ k) = orderOf g ↔ Nat.Coprime (orderOf g) k) := by
@@ -317,6 +321,16 @@ theorem order_of_power {g : G} (hg : IsOfFinOrder g) (k : ℕ) :
     rw [hk] at this
     exact (Nat.eq_of_mul_eq_mul_left hpos (by rw [this, mul_one])).symm
   · rw [h, hk.gcd_eq_one, Nat.div_one]
+
+/-- **Proposition (The order of a power).** Let `g` have finite order `n`, and let `k` be an
+integer. Then `ord(g^k) = n / gcd(n, k)`, and `g^k` has order `n` exactly when
+`gcd(n, k) = 1`. Here `gcd(n, k)` is the gcd of `n` and `|k|`. -/
+@[book "prop:grp-order-of-power"]
+theorem order_of_zpower {g : G} (hg : IsOfFinOrder g) (k : ℤ) :
+    orderOf (g ^ k) = orderOf g / Nat.gcd (orderOf g) k.natAbs ∧
+      (orderOf (g ^ k) = orderOf g ↔ Nat.Coprime (orderOf g) k.natAbs) := by
+  rw [← orderOf_pow_natAbs]
+  exact order_of_power hg k.natAbs
 
 end Order
 

@@ -73,7 +73,10 @@ theorem haltPhi_partrec {α : Type*} [Primcodable α] {f g : α → ℕ} (hf : C
   Code.eval_part.comp ((Primrec.ofNat Code).to_comp.comp hf) hg
 
 /-- The s-m-n theorem for `m = n = 1`: there is a primitive recursive `s` with
-`φ_{s(e, a)}(y) ≃ φ_e(⟨a, y⟩)`. -/
+`φ_{s(e, a)}(y) ≃ φ_e(⟨a, y⟩)`.
+
+Partial: Only the case `m = n = 1` is stated, and the two arguments of `φ_e` are coded by one
+pair `⟨a, y⟩`. The case of any `m` and `n`, with `m + n` arguments, is left out. -/
 @[book "thm:halt-smn"]
 theorem halt_smn :
     ∃ s : ℕ → ℕ → ℕ, Primrec₂ s ∧ ∀ e a y, haltPhi (s e a) y = haltPhi e (Nat.pair a y) :=

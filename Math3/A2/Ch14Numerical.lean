@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.LinearAlgebra.Span.Basic
 import Math3.Core
@@ -111,15 +112,22 @@ the plane rotations that reduce `H - sI` to an upper triangular
 `R = G_{n-1}ᵀ ⋯ G_1ᵀ (H - sI)`, and let `Q = G_1 ⋯ G_{n-1}`. Then `H' = RQ + sI = QᵀHQ`, so `H'`
 has the eigenvalues of `H`, and `H'` is upper Hessenberg.
 
-In Lean: this is the identity `RQ + sI = QᵀHQ`. It holds for each orthogonal `Q` and
-`R = Qᵀ(H - sI)`. -/
+In Lean: the identity `RQ + sI = QᵀHQ` holds for each orthogonal `Q` and `R = Qᵀ(H - sI)`, and
+`H'` has the characteristic polynomial of `H`, so it has the eigenvalues of `H`.
+
+Partial: The theorem holds for each orthogonal `Q`, and it does not state that `H'` is upper
+Hessenberg, which needs `Q` to be the product of the plane rotations. -/
 @[book "thm:nla-qr-step"]
 theorem nla_qr_step {n : Type*} [Fintype n] [DecidableEq n] (H Q R : Matrix n n ℝ) (s : ℝ)
     (hQ : Q ∈ Matrix.orthogonalGroup n ℝ) (hR : R = Qᵀ * (H - s • 1)) :
-    R * Q + s • 1 = Qᵀ * H * Q := by
+    R * Q + s • 1 = Qᵀ * H * Q ∧ Matrix.charpoly (R * Q + s • 1) = Matrix.charpoly H := by
   have h : Qᵀ * Q = 1 := (Matrix.mem_orthogonalGroup_iff' n ℝ).1 hQ
-  rw [hR, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one, h]
-  abel
+  have h' : Q * Qᵀ = 1 := (Matrix.mem_orthogonalGroup_iff n ℝ).1 hQ
+  have e : R * Q + s • 1 = Qᵀ * H * Q := by
+    rw [hR, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one, h]
+    abel
+  refine ⟨e, ?_⟩
+  rw [e, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, h', Matrix.one_mul]
 
 /-! ### Krylov subspaces -/
 

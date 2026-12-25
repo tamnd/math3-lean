@@ -5,6 +5,8 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.IntermediateValue
 import Math3.G3.Ch01SpaceCurves
@@ -133,17 +135,66 @@ theorem gpc_lifting {X : Type*} [TopologicalSpace X] {φ : X → ℝ × ℝ} {K 
     have h3 : 0 < min (θ₁ p - θ₂ p) π := lt_min hpos pi_pos
     linarith
 
-/-- The angle changes at the rate of the curvature: let `β` be a unit speed plane curve of class
-`C^2` and `θ` an angle function of it. Then `θ` is of class `C^1` and `θ' = κ_s`.
-
-In Lean: `θ` is differentiable at `s` by hypothesis, and then `κ_s(s) = θ'(s)`. -/
-@[book "prop:gpc-angle-derivative"]
+/-- At a point `s` where the angle `θ` is differentiable, `κ_s(s) = θ'(s)`. -/
 theorem gpc_angle_derivative {β : ℝ → ℝ × ℝ} {θ : ℝ → ℝ} {θ' s : ℝ}
     (hT : deriv β = fun u => gpcE (θ u)) (hθ : HasDerivAt θ θ' s) :
     gpcSignedCurvature β s = θ' := by
   rw [gpcSignedCurvature, hT, (gpc_hasDerivAt_gpcE hθ).deriv]
   simp only [gpcDet, gpcE, gpcJ, Prod.smul_mk, smul_eq_mul]
   linear_combination θ' * sin_sq_add_cos_sq (θ s)
+
+open Filter Topology in
+/-- The angle changes at the rate of the curvature: let `β` be a unit speed plane curve of class
+`C^2` and `θ` an angle function of it. Then `θ` is of class `C^1` and `θ' = κ_s`.
+
+In Lean: an angle function is a continuous `θ` with `β'(u) = e(θ(u))` for each `u`. -/
+@[book "prop:gpc-angle-derivative"]
+theorem gpc_angle_derivative_c1 {β : ℝ → ℝ × ℝ} (hβ : ContDiff ℝ 2 β) {θ : ℝ → ℝ}
+    (hθ : Continuous θ) (hT : ∀ u, deriv β u = gpcE (θ u)) :
+    ContDiff ℝ 1 θ ∧ ∀ s, deriv θ s = gpcSignedCurvature β s := by
+  have h1 : ContDiff ℝ 1 (deriv β) := (contDiff_succ_iff_deriv.1 hβ).2.2
+  have hd : Differentiable ℝ (deriv β) := h1.differentiable one_ne_zero
+  have hc1 : Continuous (deriv β) := h1.continuous
+  have hc2 : Continuous (deriv (deriv β)) := h1.continuous_deriv le_rfl
+  have key : ∀ s, HasDerivAt θ (gpcSignedCurvature β s) s := by
+    intro s
+    obtain ⟨L, hLdef⟩ : ∃ L : ℝ × ℝ →L[ℝ] ℝ,
+        L = cos (θ s) • ContinuousLinearMap.snd ℝ ℝ ℝ - sin (θ s) • ContinuousLinearMap.fst ℝ ℝ ℝ :=
+      ⟨_, rfl⟩
+    have hL : ∀ v : ℝ × ℝ, L v = gpcDet (gpcE (θ s)) v := fun v => by
+      rw [hLdef]
+      simp [gpcDet, gpcE]
+    obtain ⟨g, hgdef⟩ : ∃ g : ℝ → ℝ, g = fun u => L (deriv β u) := ⟨_, rfl⟩
+    have hg : HasDerivAt g (L (deriv (deriv β) s)) s := by
+      rw [hgdef]
+      exact L.hasFDerivAt.comp_hasDerivAt s (hd s).hasDerivAt
+    have hgs : g s = 0 := by
+      rw [hgdef]
+      simp only [hL, hT, gpcDet, gpcE]
+      ring
+    have h0 : HasDerivAt arcsin (1 / √(1 - 0 ^ 2)) (g s) := by
+      rw [hgs]
+      exact Real.hasDerivAt_arcsin (by norm_num) (by norm_num)
+    have ha := h0.comp s hg
+    have hb := ha.const_add (θ s)
+    have hk : gpcSignedCurvature β s = L (deriv (deriv β) s) := by
+      rw [gpcSignedCurvature, hL, hT]
+    rw [hk]
+    refine (hb.congr_deriv (by norm_num)).congr_of_eventuallyEq ?_
+    have hev : ∀ᶠ u in 𝓝 s, θ u ∈ Ioo (θ s - π / 2) (θ s + π / 2) :=
+      hθ.continuousAt.eventually (Ioo_mem_nhds (by linarith [pi_pos]) (by linarith [pi_pos]))
+    filter_upwards [hev] with u hu
+    have e : L (deriv β u) = sin (θ u - θ s) := by
+      rw [hL, hT, gpcDet, gpcE, gpcE, sin_sub]
+      ring
+    simp only [Function.comp_apply, hgdef, e]
+    rw [arcsin_sin (by linarith [hu.1]) (by linarith [hu.2])]
+    ring
+  have hder : ∀ s, deriv θ s = gpcSignedCurvature β s := fun s => (key s).deriv
+  refine ⟨contDiff_one_iff_deriv.2 ⟨fun s => (key s).differentiableAt, ?_⟩, hder⟩
+  rw [funext hder]
+  unfold gpcSignedCurvature gpcDet
+  fun_prop
 
 /-- The angle `θ(s) = θ₀ + ∫_{s₀}^{s} κ(u) du` of the curve rebuilt from `κ`. -/
 noncomputable def gpcRebuildAngle (κ : ℝ → ℝ) (s₀ θ₀ s : ℝ) : ℝ := θ₀ + ∫ u in s₀..s, κ u

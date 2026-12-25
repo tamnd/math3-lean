@@ -129,7 +129,6 @@ theorem additive_map_add {D : Type u'} [Category.{v'} D] [Preadditive C] [Preadd
 
 /-- A morphism `⨁ f ⟶ ⨁ g` of finite biproducts is the same as its matrix of components
 `ι_j ≫ m ≫ π_k`, and the components of a sum are the sums of the components. -/
-@[book "prop:abc-matrices"]
 theorem biproduct_components_bijective_add [Preadditive C] [HasFiniteBiproducts C] {J K : Type}
     [Finite J] [Finite K] {f : J → C} {g : K → C} :
     Function.Bijective (biproduct.components : (⨁ f ⟶ ⨁ g) → ∀ j k, f j ⟶ g k) ∧
@@ -138,6 +137,34 @@ theorem biproduct_components_bijective_add [Preadditive C] [HasFiniteBiproducts 
           biproduct.components m j k + biproduct.components m' j k := by
   refine ⟨biproduct.matrixEquiv.bijective, fun m m' j k => ?_⟩
   simp [biproduct.components]
+
+/-- **Proposition (morphisms between biproducts are matrices).** A morphism `m : ⨁ f ⟶ ⨁ g` of
+finite biproducts is the sum of the morphisms `π_j ≫ m_jk ≫ ι_k`, where `m_jk = ι_j ≫ m ≫ π_k`
+are its components. So `m ↦ (m_jk)` is a bijection onto the matrices, it sends a sum to the sum
+of the matrices, and the components of a composite `m ≫ n` are `∑_k m_jk ≫ n_kl`.
+
+In Lean: the components are Mathlib's `biproduct.components`, and morphisms compose from left to
+right, so the indices are in the other order. -/
+@[book "prop:abc-matrices"]
+theorem biproduct_matrix_book [Preadditive C] [HasFiniteBiproducts C] {J K L : Type}
+    [Fintype J] [Fintype K] [Finite L] {f : J → C} {g : K → C} {h : L → C} :
+    (∀ m : ⨁ f ⟶ ⨁ g,
+      m = ∑ j, ∑ k, biproduct.π f j ≫ biproduct.components m j k ≫ biproduct.ι g k) ∧
+      Function.Bijective (biproduct.components : (⨁ f ⟶ ⨁ g) → ∀ j k, f j ⟶ g k) ∧
+      (∀ (m m' : ⨁ f ⟶ ⨁ g) (j : J) (k : K),
+        biproduct.components (m + m') j k =
+          biproduct.components m j k + biproduct.components m' j k) ∧
+      ∀ (m : ⨁ f ⟶ ⨁ g) (n : ⨁ g ⟶ ⨁ h) (j : J) (l : L),
+        biproduct.components (m ≫ n) j l =
+          ∑ k, biproduct.components m j k ≫ biproduct.components n k l := by
+  refine ⟨fun m => ?_, biproduct_components_bijective_add.1, biproduct_components_bijective_add.2,
+    fun m n j l => ?_⟩
+  · conv_lhs => rw [← Category.id_comp m, ← Category.comp_id m, ← biproduct.total (f := f),
+      ← biproduct.total (f := g)]
+    simp only [Preadditive.sum_comp, Preadditive.comp_sum, biproduct.components, Category.assoc]
+    exact Finset.sum_comm
+  · conv_lhs => rw [biproduct.components, ← Category.id_comp n, ← biproduct.total (f := g)]
+    simp only [Preadditive.sum_comp, Preadditive.comp_sum, biproduct.components, Category.assoc]
 
 /-! ### Kernels and abelian categories -/
 

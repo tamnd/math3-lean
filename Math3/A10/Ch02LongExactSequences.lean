@@ -56,16 +56,25 @@ theorem lexh_long_exact [Abelian V] {S : ShortComplex (CochainComplex V ℤ)}
 
 /-- **Naturality.** Let $(\alpha, \beta, \gamma)$ be a morphism from a short exact sequence
 $0 \to A \to B \to C \to 0$ of complexes to a second one, $0 \to A' \to B' \to C' \to 0$. Then
-$\delta' H^i(\gamma) = H^{i+1}(\alpha)\, \delta$.
+$\delta' H^i(\gamma) = H^{i+1}(\alpha)\, \delta$, so the two long exact sequences and the maps
+$H(\alpha)$, $H(\beta)$, $H(\gamma)$ form a commutative diagram.
 
-In Lean: Mathlib's `HomologicalComplex.HomologySequence.δ_naturality`, with the composites
-written from left to right. -/
+In Lean: the two squares with $H(f)$ and $H(g)$ come from `HomologicalComplex.homologyMap_comp`,
+and the square with $\delta$ is Mathlib's `HomologicalComplex.HomologySequence.δ_naturality`. The
+composites are written from left to right. -/
 @[book "prop:lexh-natural"]
 theorem lexh_natural [Abelian V] {S₁ S₂ : ShortComplex (CochainComplex V ℤ)} (φ : S₁ ⟶ S₂)
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (i j : ℤ) (hij : i + 1 = j) :
+    HomologicalComplex.homologyMap S₁.f i ≫ HomologicalComplex.homologyMap φ.τ₂ i =
+      HomologicalComplex.homologyMap φ.τ₁ i ≫ HomologicalComplex.homologyMap S₂.f i ∧
+    HomologicalComplex.homologyMap S₁.g i ≫ HomologicalComplex.homologyMap φ.τ₃ i =
+      HomologicalComplex.homologyMap φ.τ₂ i ≫ HomologicalComplex.homologyMap S₂.g i ∧
     hS₁.δ i j hij ≫ HomologicalComplex.homologyMap φ.τ₁ j =
-      HomologicalComplex.homologyMap φ.τ₃ i ≫ hS₂.δ i j hij :=
-  HomologicalComplex.HomologySequence.δ_naturality φ hS₁ hS₂ i j hij
+      HomologicalComplex.homologyMap φ.τ₃ i ≫ hS₂.δ i j hij := by
+  refine ⟨?_, ?_, HomologicalComplex.HomologySequence.δ_naturality φ hS₁ hS₂ i j hij⟩ <;>
+    rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
+  · rw [φ.comm₁₂]
+  · rw [φ.comm₂₃]
 
 /-- **Cone of a morphism.** Let $f\colon A \to B$ be a morphism of complexes in an additive
 category. The cone of $f$ is the complex $\operatorname{cone}(f)$ with

@@ -286,13 +286,28 @@ def GmapAsymptotic (S : Set (Fin 3 → ℝ)) (N : (Fin 3 → ℝ) → Fin 3 → 
 directions `e₁`, `e₂`. If `k₁ k₂ > 0` there is no asymptotic direction at `p`. If `k₁ k₂ < 0`
 there are two lines of them, at the angles `±θ₀` from `e₁` with `tan^2 θ₀ = -k₁/k₂`.
 
-In Lean: by Euler's formula `k_n(θ) = k₁ cos^2 θ + k₂ sin^2 θ`, which has no zero when
-`k₁ k₂ > 0`, and whose zeros with `cos θ ≠ 0` are the angles with `tan^2 θ = -k₁/k₂`. -/
+In Lean: part 1, by Euler's formula `k_n(θ) = k₁ cos^2 θ + k₂ sin^2 θ` for the angle `θ` from
+`e₁`. It has no zero when `k₁ k₂ > 0`, and its zeros with `cos θ ≠ 0` are the angles with
+`tan^2 θ = -k₁/k₂`. With a zero at `θ₀` it also has the zeros `-θ₀` and `π - θ₀`, so the
+principal directions bisect the angles between the two lines. If only `k₂ = 0` the zeros are the
+angles with `cos θ = 0`, the direction `e₂`; if only `k₁ = 0` they are the angles with
+`sin θ = 0`, the direction `e₁`; and if `k₁ = k₂ = 0` each angle is a zero.
+
+Partial: Part 2 on asymptotic curves, with `⟨α'', N⟩ = 0`, the osculating plane and the
+straight lines on `S`, is left out. -/
 @[book "prop:gmap-asymptotic"]
 theorem gmap_asymptotic {k₁ k₂ : ℝ} (θ : ℝ) :
     (0 < k₁ * k₂ → k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 ≠ 0) ∧
-      (k₂ ≠ 0 → cos θ ≠ 0 → (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0 ↔ tan θ ^ 2 = -k₁ / k₂)) := by
-  refine ⟨fun hk h => ?_, fun hk hc => ?_⟩
+      (k₂ ≠ 0 → cos θ ≠ 0 → (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0 ↔ tan θ ^ 2 = -k₁ / k₂)) ∧
+      (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0 → k₁ * cos (-θ) ^ 2 + k₂ * sin (-θ) ^ 2 = 0 ∧
+        k₁ * cos (π - θ) ^ 2 + k₂ * sin (π - θ) ^ 2 = 0) ∧
+      (k₁ ≠ 0 → k₂ = 0 → (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0 ↔ cos θ = 0)) ∧
+      (k₁ = 0 → k₂ ≠ 0 → (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0 ↔ sin θ = 0)) ∧
+      (k₁ = 0 → k₂ = 0 → k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2 = 0) := by
+  refine ⟨fun hk h => ?_, fun hk hc => ?_,
+    fun h => by simp only [cos_neg, sin_neg, cos_pi_sub, sin_pi_sub, neg_sq]; exact ⟨h, h⟩,
+    fun h1 h2 => by subst h2; simp [h1], fun h1 h2 => by subst h1; simp [h2],
+    fun h1 h2 => by subst h1 h2; simp⟩
   · have h2 : k₁ * (k₁ * cos θ ^ 2 + k₂ * sin θ ^ 2) = 0 := by rw [h, mul_zero]
     have hs : sin θ ^ 2 = 0 := by
       nlinarith [mul_nonneg (sq_nonneg k₁) (sq_nonneg (cos θ)), sq_nonneg (sin θ)]

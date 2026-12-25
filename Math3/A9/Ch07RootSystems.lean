@@ -217,10 +217,12 @@ variable {K : Type*} [Field K] [CharZero K] {L : Type*} [LieRing L] [LieAlgebra 
   (H : LieSubalgebra K L) [H.IsCartanSubalgebra] [IsTriangularizable K H L]
 
 /-- **Theorem (root systems from Lie algebras).** The roots of `L` with respect to `H` form a
-reduced crystallographic root system in `H^*`, whose rank is `dim H`. The book takes the real span
-of the roots; Mathlib's root system lies in the dual `H^*` over `K`.
+reduced crystallographic root system in `H^*`, whose rank is `dim H`.
 
-In Lean: Mathlib's `LieAlgebra.IsKilling.rootSystem H`, with its instances. -/
+In Lean: Mathlib's `LieAlgebra.IsKilling.rootSystem H`, with its instances.
+
+Partial: The root system lies in the dual `H^*` over `K`. The real span `E` of the roots, with
+the inner product of the book, is left out. -/
 @[book "thm:rsys-from-lie"]
 theorem rsys_from_lie :
     (rootSystem H).IsRootSystem ∧ (rootSystem H).IsReduced ∧

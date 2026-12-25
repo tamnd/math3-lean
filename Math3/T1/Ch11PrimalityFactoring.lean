@@ -19,8 +19,7 @@ Mathlib's `Nat.FermatPsp n a`, a Carmichael number is `Nat.IsCarmichael n`, the 
 
 These statements are not stated here: `prop:prt-power-cost`, `prop:prt-solovay`,
 `lem:prt-half`, the theorem of Rabin and Monier `thm:prt-miller-rabin`, Pocklington's test
-`thm:prt-pocklington`, the converse part of Pépin's test `prop:prt-pepin`,
-`prop:prt-fermat-factor`, `prop:prt-rho-birthday` and `prop:prt-rsa-crt`.
+`thm:prt-pocklington`, `prop:prt-fermat-factor`, `prop:prt-rho-birthday` and `prop:prt-rsa-crt`.
 -/
 
 namespace Math3.T1
@@ -71,15 +70,36 @@ theorem lucas_test (n : ℕ) (a : ZMod n) (ha : a ^ (n - 1) = 1)
     (hq : ∀ q : ℕ, q.Prime → q ∣ n - 1 → a ^ ((n - 1) / q) ≠ 1) : n.Prime :=
   lucas_primality n a ha hq
 
-/-- **Proposition (Pépin's test).** If `3^{(F_n - 1)/2} ≡ -1 (mod F_n)`, then the Fermat number
-`F_n` is prime.
+/-- **Proposition (Pépin's test).** Let `n ≥ 1`. Then the Fermat number `F_n` is prime if and
+only if `3^{(F_n - 1)/2} ≡ -1 (mod F_n)`.
 
-In Lean: Mathlib's `Nat.pepin_primality'`. -/
+In Lean: one direction is Mathlib's `Nat.pepin_primality'`. The other one uses Euler's
+criterion and quadratic reciprocity: `F_n ≡ 1 (mod 4)` and `F_n ≡ 2 (mod 3)`, so
+`(3/F_n) = (F_n/3) = (2/3) = -1`. -/
 @[book "prop:prt-pepin"]
-theorem pepin (n : ℕ)
-    (h : 3 ^ ((Nat.fermatNumber n - 1) / 2) = (-1 : ZMod (Nat.fermatNumber n))) :
-    (Nat.fermatNumber n).Prime :=
-  Nat.pepin_primality' n h
+theorem pepin {n : ℕ} (hn : 1 ≤ n) :
+    (Nat.fermatNumber n).Prime ↔
+      3 ^ ((Nat.fermatNumber n - 1) / 2) = (-1 : ZMod (Nat.fermatNumber n)) := by
+  refine ⟨fun hp => ?_, Nat.pepin_primality' n⟩
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  have hF : Nat.fermatNumber (k + 1) = 4 ^ 2 ^ k + 1 := by
+    rw [Nat.fermatNumber, pow_succ', pow_mul]; norm_num
+  have h4 : Nat.fermatNumber (k + 1) % 4 = 1 := by
+    rw [hF, Nat.add_mod, Nat.pow_mod]; norm_num
+  have h3 : Nat.fermatNumber (k + 1) % 3 = 2 := by
+    rw [hF, Nat.add_mod, Nat.pow_mod]; norm_num
+  generalize Nat.fermatNumber (k + 1) = F at *
+  have := Fact.mk hp
+  have hrec := legendreSym.quadratic_reciprocity_one_mod_four (p := F) (q := 3) h4 (by decide)
+  push_cast at hrec
+  have h32 : legendreSym 3 (2 : ℤ) = -1 := by decide
+  have hleg : legendreSym F 3 = -1 := by
+    have hF3 : (F : ℤ) % ((3 : ℕ) : ℤ) = 2 := by push_cast; omega
+    rw [← hrec, legendreSym.mod 3 (F : ℤ), hF3, h32]
+  have hE := legendreSym.eq_pow F 3
+  rw [hleg] at hE
+  rw [show (F - 1) / 2 = F / 2 by omega]
+  simpa using hE.symm
 
 /-- **Theorem (the Lucas-Lehmer test).** Let `p` be an odd prime, `s_0 = 4` and
 `s_{k+1} = s_k^2 - 2`. Then `M_p` is prime if and only if `M_p ∣ s_{p-2}`.

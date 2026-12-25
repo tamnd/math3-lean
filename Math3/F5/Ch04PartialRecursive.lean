@@ -21,8 +21,7 @@ are partial computable in Mathlib's sense `Partrec`.
 These statements are not stated here: `thm:murec-recursive-computable`, `lem:murec-set`,
 `thm:murec-step-primitive`, `def:murec-t-predicate`, `thm:murec-normal-form`,
 `thm:murec-equivalence`, `prop:murec-strings` and `def:murec-church-turing`. They have a reason
-in the handbook. Of `prop:murec-composition-partial`, part 2 is not stated; of
-`prop:murec-one-mu`, the closing remark on total functions is not stated.
+in the handbook. Of `prop:murec-one-mu`, the closing remark on total functions is not stated.
 -/
 
 namespace Math3.F5
@@ -41,19 +40,60 @@ def murecComp {k l : ℕ} (g : (Fin l → ℕ) →. ℕ) (f : Fin l → (Fin k �
     (Fin k → ℕ) →. ℕ := fun x =>
   Part.assert (∀ i, (f i x).Dom) fun h => g fun i => (f i x).get (h i)
 
-/-- The domains of the rules: part 1 for composition and part 3 for minimization. -/
+/-- The recursion `h = Rec(f, g)` of partial functions, as a function `h(x, y)` of `x` and `y`:
+`h(x, 0) = f(x)` and `h(x, z + 1) = g(x, z, h(x, z))`, defined only when `h(x, z)` is. -/
+def murecRec {k : ℕ} (f : (Fin k → ℕ) →. ℕ) (g : (Fin (k + 2) → ℕ) →. ℕ) (x : Fin k → ℕ) :
+    ℕ → Part ℕ
+  | 0 => f x
+  | z + 1 => (murecRec f g x z).bind fun w =>
+      g (Fin.snoc (α := fun _ => ℕ) (Fin.snoc (α := fun _ => ℕ) x z) w)
+
+/-- The domain of the recursion: `h(x, y)` is defined exactly when `f(x)` is defined and
+`g(x, z, h(x, z))` is defined for every `z < y`. -/
+theorem murecRec_dom {k : ℕ} (f : (Fin k → ℕ) →. ℕ) (g : (Fin (k + 2) → ℕ) →. ℕ)
+    (x : Fin k → ℕ) (y : ℕ) :
+    (murecRec f g x y).Dom ↔ (f x).Dom ∧ ∀ z < y, ∃ hz : (murecRec f g x z).Dom,
+      (g (Fin.snoc (α := fun _ => ℕ) (Fin.snoc (α := fun _ => ℕ) x z)
+        ((murecRec f g x z).get hz))).Dom := by
+  induction y with
+  | zero =>
+    rw [murecRec]
+    exact ⟨fun h => ⟨h, fun z hz => absurd hz (Nat.not_lt_zero z)⟩, fun h => h.1⟩
+  | succ y ih =>
+    rw [murecRec, Part.bind_dom]
+    constructor
+    · rintro ⟨hy, hg⟩
+      refine ⟨(ih.1 hy).1, fun z hz => ?_⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hz with hz | rfl
+      · exact (ih.1 hy).2 z hz
+      · exact ⟨hy, hg⟩
+    · rintro ⟨-, h⟩
+      exact h y (Nat.lt_succ_self y)
+
+/-- The domains of the rules: part 1 for composition, part 2 for recursion and part 3 for
+minimization. In part 2 the domain of `h(x, ·)` is an initial segment of `ℕ`: if `h(x, y)` is
+defined, so is `h(x, z)` for every `z ≤ y`. -/
 @[book "prop:murec-composition-partial"]
 theorem murec_composition_partial :
     (∀ {k l : ℕ} (g : (Fin l → ℕ) →. ℕ) (f : Fin l → (Fin k → ℕ) →. ℕ) (x : Fin k → ℕ),
       (murecComp g f x).Dom ↔ ∃ h : ∀ i, (f i x).Dom, (g fun i => (f i x).get (h i)).Dom) ∧
+    (∀ {k : ℕ} (f : (Fin k → ℕ) →. ℕ) (g : (Fin (k + 2) → ℕ) →. ℕ) (x : Fin k → ℕ) (y : ℕ),
+      ((murecRec f g x y).Dom ↔ (f x).Dom ∧ ∀ z < y, ∃ hz : (murecRec f g x z).Dom,
+        (g (Fin.snoc (α := fun _ => ℕ) (Fin.snoc (α := fun _ => ℕ) x z)
+          ((murecRec f g x z).get hz))).Dom) ∧
+      ((murecRec f g x y).Dom → ∀ z ≤ y, (murecRec f g x z).Dom)) ∧
     (∀ {k : ℕ} (f : (Fin (k + 1) → ℕ) →. ℕ) (x : Fin k → ℕ),
       (murecMu f x).Dom ↔ ∃ y, 0 ∈ f (Fin.snoc (α := fun _ => ℕ) x y) ∧
         ∀ z < y, (f (Fin.snoc (α := fun _ => ℕ) x z)).Dom) := by
-  refine ⟨fun g f x => Iff.rfl, fun f x => ?_⟩
-  unfold murecMu
-  refine Nat.rfind_dom.trans ?_
-  exact exists_congr fun y => and_congr (by simp)
-    ⟨fun h z hz => h hz, fun h z hz => h z hz⟩
+  refine ⟨fun g f x => Iff.rfl, fun f g x y => ⟨murecRec_dom f g x y, fun h z hz => ?_⟩,
+    fun f x => ?_⟩
+  · rcases hz.lt_or_eq with hz | rfl
+    · exact (((murecRec_dom f g x y).1 h).2 z hz).1
+    · exact h
+  · unfold murecMu
+    refine Nat.rfind_dom.trans ?_
+    exact exists_congr fun y => and_congr (by simp)
+      ⟨fun h z hz => h hz, fun h z hz => h z hz⟩
 
 /-- The partial recursive functions of `k` arguments: Mathlib's `Nat.Partrec'`, the smallest
 class with the initial functions that is closed under composition, primitive recursion and

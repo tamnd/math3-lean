@@ -369,7 +369,11 @@ axioms of replacement and the existence of `∅`.
 
 In Lean: the two cases of the proof. If no `x ∈ A` satisfies `φ`, then `{x ∈ A : φ(x)}` is `∅`.
 Otherwise, for `a ∈ A` with `φ(a)`, it is the image of `A` under the function that maps `x` to `x`
-if `φ(x)` and to `a` otherwise. -/
+if `φ(x)` and to `a` otherwise.
+
+Partial: The derivation of the axioms of separation from the other axioms is left out: `ZFSet`
+has separation already, and the theorem shows only that the set built in the proof is
+`{x ∈ A : φ(x)}`. -/
 @[book "prop:zfc-replacement-separation"]
 theorem sep_eq_empty_or_range (φ : ZFSet.{u} → Prop) (A : ZFSet.{u}) :
     ((∀ x ∈ A, ¬φ x) → ZFSet.sep φ A = ∅) ∧
@@ -391,7 +395,10 @@ open Classical in
 replacement, power set and the existence of `∅`.
 
 In Lean: the pair `{a, b}` is the image of the set `𝒫(𝒫(∅)) = {∅, {∅}}` under the function that maps
-`∅` to `a` and the other element to `b`. -/
+`∅` to `a` and the other element to `b`.
+
+Partial: The derivation of the axiom of pairing from the other axioms is left out: `ZFSet` has
+pairing already, and the theorem shows only that the set built in the proof is `{a, b}`. -/
 @[book "prop:zfc-pairing-from-replacement"]
 theorem pair_eq_range (a b : ZFSet.{u}) :
     (ZFSet.range fun x : powerset (powerset (∅ : ZFSet.{u})) => if x.1 = ∅ then a else b) =

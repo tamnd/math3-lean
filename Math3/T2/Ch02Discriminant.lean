@@ -53,22 +53,28 @@ $\tau(\operatorname{Tr}_{L/K}(\alpha)) = \sigma_1(\alpha) + \dots + \sigma_r(\al
 $F \subseteq K$ is a third number field, then
 $\operatorname{N}_{L/F}(\alpha) = \operatorname{N}_{K/F}(\operatorname{N}_{L/K}(\alpha))$ and
 $\operatorname{Tr}_{L/F}(\alpha) = \operatorname{Tr}_{K/F}(\operatorname{Tr}_{L/K}(\alpha))$.
+3. If $\alpha \in \mathcal{O}_L$, then $\operatorname{N}_{L/K}(\alpha)$ and
+$\operatorname{Tr}_{L/K}(\alpha)$ are in $\mathcal{O}_K$.
 
 In Lean: `τ` is the algebra map of `K` into an algebraically closed field `E`, such as `ℂ`,
-and the embeddings that extend it are the `K` algebra maps `L →ₐ[K] E`. -/
+and the embeddings that extend it are the `K` algebra maps `L →ₐ[K] E`. An element is in
+$\mathcal{O}_L$ or $\mathcal{O}_K$ when it is integral over `ℤ`. -/
 @[book "prop:nrmd-embeddings"]
 theorem norm_trace_embeddings (L : Type*) [Field L] [NumberField L] [Algebra K L]
     (E : Type*) [Field E] [Algebra K E] [IsAlgClosed E] (α : L) :
     Fintype.card (L →ₐ[K] E) = finrank K L ∧
       algebraMap K E (Algebra.norm K α) = ∏ σ : L →ₐ[K] E, σ α ∧
       algebraMap K E (Algebra.trace K L α) = ∑ σ : L →ₐ[K] E, σ α ∧
-      ∀ (F : Type*) [Field F] [NumberField F] [Algebra F K] [Algebra F L]
+      (∀ (F : Type*) [Field F] [NumberField F] [Algebra F K] [Algebra F L]
         [IsScalarTower F K L],
         Algebra.norm F (Algebra.norm K α) = Algebra.norm F α ∧
-          Algebra.trace F K (Algebra.trace K L α) = Algebra.trace F L α :=
+          Algebra.trace F K (Algebra.trace K L α) = Algebra.trace F L α) ∧
+      (IsIntegral ℤ α →
+        IsIntegral ℤ (Algebra.norm K α) ∧ IsIntegral ℤ (Algebra.trace K L α)) :=
   ⟨AlgHom.card K L E, Algebra.norm_eq_prod_embeddings K E α,
     trace_eq_sum_embeddings E (x := α), fun _ _ _ _ _ _ =>
-      ⟨Algebra.norm_norm, Algebra.trace_trace α⟩⟩
+      ⟨Algebra.norm_norm, Algebra.trace_trace α⟩,
+    fun h => ⟨Algebra.isIntegral_norm K h, Algebra.isIntegral_trace h⟩⟩
 
 /-- Let $\alpha$ be a nonzero element of $\mathcal{O}_K$. 2. $\alpha$ is a unit of
 $\mathcal{O}_K$ exactly when $\operatorname{N}(\alpha)$ is $1$ or $-1$.

@@ -90,11 +90,15 @@ theorem dcat_roofs {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory
 /-- **The derived category is triangulated.** $\mathsf{D}(\mathcal{A})$ is a triangulated
 category, and $Q$ is a triangulated functor. Let $0 \to A \to B \to C \to 0$ be a short exact
 sequence of complexes. Then $A \to B \to C \to A[1]$, with $h = Q(\pi)Q(\varphi)^{-1}$, is a
-distinguished triangle of $\mathsf{D}(\mathcal{A})$.
+distinguished triangle of $\mathsf{D}(\mathcal{A})$, natural in the sequence. On cohomology
+$H^i(h) = -\delta$.
 
 In Lean: Mathlib's instances `IsTriangulated (DerivedCategory C)` and
 `DerivedCategory.Qh.IsTriangulated`, and `DerivedCategory.triangleOfSES_distinguished` for the
-triangle `DerivedCategory.triangleOfSES` of a short exact sequence. -/
+triangle `DerivedCategory.triangleOfSES` of a short exact sequence. Its third map is defined in
+Mathlib as $Q(\pi)Q(\varphi)^{-1}$, written from left to right.
+
+Partial: The naturality in the sequence and the formula $H^i(h) = -\delta$ are left out. -/
 @[book "thm:dcat-triangulated"]
 theorem dcat_triangulated {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C] :
     IsTriangulated (DerivedCategory C) ∧ (DerivedCategory.Qh (C := C)).IsTriangulated ∧

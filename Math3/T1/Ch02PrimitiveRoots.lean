@@ -14,11 +14,10 @@ The statements of Chapter 2 of T1 Elementary Number Theory. The order `ord_n(a)`
 of `ℤ/nℤ` is Mathlib's `orderOf a`, and Carmichael's function is Mathlib's
 `ArithmeticFunction.carmichael`.
 
-These statements are not stated here: the part of `prop:ord-divides` on `a^i ≡ a^j`,
-`prop:ord-count-of-order-d`, the count and the list of the primitive roots in
-`thm:ord-primitive-p`, `prop:ord-test`, `prop:ord-lift-step`, `prop:ord-lift-prime-power`,
-`prop:ord-two-power`, `prop:ord-index-rules`, `thm:ord-power-residue`,
-`prop:ord-carmichael-formula` and `prop:ord-decimal-period`.
+These statements are not stated here: `prop:ord-count-of-order-d`, the count and the list of
+the primitive roots in `thm:ord-primitive-p`, `prop:ord-test`, `prop:ord-lift-step`,
+`prop:ord-lift-prime-power`, `prop:ord-two-power`, `prop:ord-index-rules`,
+`thm:ord-power-residue`, `prop:ord-carmichael-formula` and `prop:ord-decimal-period`.
 -/
 
 namespace Math3.T1
@@ -38,6 +37,14 @@ noncomputable abbrev ordBook (n : ℕ) (a : ZMod n) : ℕ :=
 @[book "prop:ord-divides"]
 theorem pow_eq_one_iff_ord_dvd {n : ℕ} (a : ZMod n) (m : ℕ) : a ^ m = 1 ↔ orderOf a ∣ m :=
   orderOf_dvd_iff_pow_eq_one.symm
+
+/-- Let `a` be a unit modulo `n` with `d = ord_n(a)`. Then `a^i ≡ a^j (mod n)` if and only if
+`i ≡ j (mod d)`. -/
+@[book "prop:ord-divides"]
+theorem pow_eq_pow_iff_modEq_ord {n : ℕ} (u : (ZMod n)ˣ) (i j : ℕ) :
+    (u : ZMod n) ^ i = (u : ZMod n) ^ j ↔ i ≡ j [MOD orderOf (u : ZMod n)] := by
+  rw [orderOf_units, ← pow_eq_pow_iff_modEq, ← Units.val_pow_eq_pow_val,
+    ← Units.val_pow_eq_pow_val, Units.val_inj]
 
 /-- The order of a unit modulo `n` divides `φ(n)`. -/
 @[book "prop:ord-divides"]
