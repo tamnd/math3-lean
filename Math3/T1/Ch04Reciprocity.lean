@@ -15,9 +15,8 @@ Mathlib's `legendreSym p a` and the Jacobi symbol `(a/n)` is `jacobiSym a n`. Fo
 `p` the number `(p - 1)/2` is `p / 2`.
 
 These statements are not stated here: `prop:rcp-three-five`, `prop:rcp-shift`,
-`thm:rcp-gauss-sum-square`, `prop:rcp-frobenius-sum`, `lem:rcp-constant`, the parts of
-`prop:rcp-jacobi-rules` other than the product rule, and the parts 2 and 3 of
-`prop:rcp-primes-n2-plus-1`.
+`thm:rcp-gauss-sum-square`, `prop:rcp-frobenius-sum`, `lem:rcp-constant` and the parts 2
+and 3 of `prop:rcp-primes-n2-plus-1`.
 -/
 
 namespace Math3.T1
@@ -63,10 +62,47 @@ In Lean: Mathlib's `jacobiSym a n`. -/
 abbrev jacobiBook (a : ℤ) (n : ℕ) : ℤ :=
   jacobiSym a n
 
-/-- The Jacobi symbol is multiplicative in `a`: `(ab/n) = (a/n)(b/n)`. -/
+/-- Rules for the Jacobi symbol. Let `m` and `n` be odd positive integers, and `a`, `b`
+integers.
+
+1. `(a/n)` depends only on `a` modulo `n`. It is `0` when `gcd(a, n) > 1`, and `±1` otherwise.
+2. `(ab/n) = (a/n)(b/n)` and `(a/mn) = (a/m)(a/n)`.
+3. `(-1/n) = (-1)^((n-1)/2)` and `(2/n) = (-1)^((n^2-1)/8)`. -/
 @[book "prop:rcp-jacobi-rules"]
-theorem jacobi_mul_left (a b : ℤ) (n : ℕ) : jacobiSym (a * b) n = jacobiSym a n * jacobiSym b n :=
-  jacobiSym.mul_left a b n
+theorem jacobi_rules {m n : ℕ} (hm : Odd m) (hn : Odd n) (a b : ℤ) :
+    (jacobiSym a n = jacobiSym (a % n) n ∧ (a.gcd n ≠ 1 → jacobiSym a n = 0) ∧
+        (a.gcd n = 1 → jacobiSym a n = 1 ∨ jacobiSym a n = -1)) ∧
+      (jacobiSym (a * b) n = jacobiSym a n * jacobiSym b n ∧
+        jacobiSym a (m * n) = jacobiSym a m * jacobiSym a n) ∧
+      jacobiSym (-1) n = (-1) ^ ((n - 1) / 2) ∧ jacobiSym 2 n = (-1) ^ ((n ^ 2 - 1) / 8) := by
+  have : NeZero n := ⟨hn.pos.ne'⟩
+  have : NeZero m := ⟨hm.pos.ne'⟩
+  have hn2 : n % 2 = 1 := Nat.odd_iff.1 hn
+  refine ⟨⟨jacobiSym.mod_left a n, fun h => jacobiSym.eq_zero_iff_not_coprime.2 h,
+    fun h => jacobiSym.eq_one_or_neg_one h⟩,
+    ⟨jacobiSym.mul_left a b n, jacobiSym.mul_right a m n⟩, ?_, ?_⟩
+  · rw [jacobiSym.at_neg_one hn, ZMod.χ₄_eq_neg_one_pow hn2, show (n - 1) / 2 = n / 2 by omega]
+  · rw [jacobiSym.at_two hn, ZMod.χ₈_nat_eq_if_mod_eight]
+    obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 8 ∧ n = 8 * k + r :=
+      ⟨n / 8, n % 8, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 8).symm⟩
+    rw [show (8 * k + r) % 2 = r % 2 by omega, show (8 * k + r) % 8 = r by omega]
+    interval_cases r
+    all_goals try omega
+    · rw [Nat.sub_eq_of_eq_add (show (8 * k + 1) ^ 2 = 8 * (2 * (4 * k ^ 2 + k)) + 1 by ring),
+        Nat.mul_div_cancel_left _ (by norm_num), pow_mul]
+      norm_num
+    · rw [Nat.sub_eq_of_eq_add
+        (show (8 * k + 3) ^ 2 = 8 * (2 * (4 * k ^ 2 + 3 * k) + 1) + 1 by ring),
+        Nat.mul_div_cancel_left _ (by norm_num), pow_succ, pow_mul]
+      norm_num
+    · rw [Nat.sub_eq_of_eq_add
+        (show (8 * k + 5) ^ 2 = 8 * (2 * (4 * k ^ 2 + 5 * k + 1) + 1) + 1 by ring),
+        Nat.mul_div_cancel_left _ (by norm_num), pow_succ, pow_mul]
+      norm_num
+    · rw [Nat.sub_eq_of_eq_add
+        (show (8 * k + 7) ^ 2 = 8 * (2 * (4 * k ^ 2 + 7 * k + 3)) + 1 by ring),
+        Nat.mul_div_cancel_left _ (by norm_num), pow_mul]
+      norm_num
 
 /-- Reciprocity for the Jacobi symbol: for odd `m, n > 0`,
 `(m/n) = (-1)^((m-1)/2 · (n-1)/2) (n/m)`. -/

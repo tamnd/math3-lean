@@ -45,7 +45,10 @@ for each norm.
 
 In Lean: two norms on the same space are two normed spaces `E` and `F` with a linear
 isomorphism `e`, and the norms are equivalent when `e` is continuous both ways. From Mathlib's
-`LinearMap.continuous_of_finiteDimensional` and `FiniteDimensional.completeSpace`. -/
+`LinearMap.continuous_of_finiteDimensional` and `FiniteDimensional.completeSpace`.
+
+Partial: The case of a trivial absolute value on `K` is left out, since Lean asks that `K` is a
+nontrivially normed field. -/
 @[book "thm:lext-norms"]
 theorem lext_norms {K E F : Type*} [NontriviallyNormedField K] [CompleteSpace K]
     [NormedAddCommGroup E] [NormedSpace K E] [FiniteDimensional K E]

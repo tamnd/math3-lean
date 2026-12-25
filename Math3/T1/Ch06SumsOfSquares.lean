@@ -15,9 +15,9 @@ The statements of Chapter 6 of T1 Elementary Number Theory. The ring `ℤ[i]` of
 integers is Mathlib's `GaussianInt`, the ring `ℤ√-1`, and the norm is `Zsqrtd.norm`.
 
 These statements are not stated here: Thue's lemma `thm:sqs-thue`, Zagier's involution
-`prop:sqs-zagier-involution`, the formula for `r₂(n)` in `prop:sqs-r2`, the Gaussian primes
-`1 + i` and `a ± bi` of `thm:sqs-gaussian-primes`, and the theorem of Legendre and Gauss
-`prop:sqs-three-squares`.
+`prop:sqs-zagier-involution`, the formula for `r₂(n)` in `prop:sqs-r2`, the list of the
+Gaussian primes `thm:sqs-gaussian-primes` (only the rational primes that stay prime are
+stated), and the theorem of Legendre and Gauss `prop:sqs-three-squares`.
 -/
 
 namespace Math3.T1
@@ -105,30 +105,61 @@ abbrev IsGaussianPrimeBook (z : GaussianInt) : Prop :=
   Irreducible z
 
 /-- **Proposition (division with remainder).** For `α, β ∈ ℤ[i]` with `β ≠ 0` there are `κ` and
-`ρ` with `α = κ β + ρ` and `N(ρ) < N(β)`. -/
+`ρ` with `α = κ β + ρ` and `N(ρ) ≤ N(β) / 2`.
+
+In Lean: the bound is `2 N(ρ) ≤ N(β)`. -/
 @[book "prop:sqs-gaussian-division"]
 theorem gaussian_division (α : GaussianInt) {β : GaussianInt} (hβ : β ≠ 0) :
-    ∃ κ ρ : GaussianInt, α = κ * β + ρ ∧ ρ.norm < β.norm :=
-  ⟨α / β, α % β, by rw [GaussianInt.mod_def]; ring, GaussianInt.norm_mod_lt α hβ⟩
+    ∃ κ ρ : GaussianInt, α = κ * β + ρ ∧ 2 * ρ.norm ≤ β.norm := by
+  have hn : 0 < β.norm := GaussianInt.norm_pos.2 hβ
+  have bal : ∀ u : ℤ, ∃ m : ℤ, (2 * (u - m * β.norm)) ^ 2 ≤ β.norm ^ 2 := by
+    intro u
+    refine ⟨(2 * u + β.norm) / (2 * β.norm), ?_⟩
+    have h1 := Int.mul_ediv_add_emod (2 * u + β.norm) (2 * β.norm)
+    have h2 := Int.emod_nonneg (2 * u + β.norm) (by omega : 2 * β.norm ≠ 0)
+    have h3 := Int.emod_lt_of_pos (2 * u + β.norm) (by omega : 0 < 2 * β.norm)
+    have h4 : 2 * (u - (2 * u + β.norm) / (2 * β.norm) * β.norm) =
+        (2 * u + β.norm) % (2 * β.norm) - β.norm := by linear_combination -h1
+    rw [h4]
+    nlinarith [mul_nonneg h2 (by linarith : (0 : ℤ) ≤ 2 * β.norm - (2 * u + β.norm) % (2 * β.norm))]
+  obtain ⟨m, hm⟩ := bal (α * star β).re
+  obtain ⟨k, hk⟩ := bal (α * star β).im
+  refine ⟨⟨m, k⟩, α - ⟨m, k⟩ * β, by ring, ?_⟩
+  have hb : β * star β = ((β.norm : ℤ) : GaussianInt) := (Zsqrtd.norm_eq_mul_conj β).symm
+  have hρ : (α - ⟨m, k⟩ * β) * star β =
+      α * star β - ⟨m, k⟩ * ((β.norm : ℤ) : GaussianInt) := by
+    rw [← hb]; ring
+  have hN := Zsqrtd.norm_mul (α - ⟨m, k⟩ * β) (star β)
+  have r1 : ((⟨m, k⟩ : GaussianInt) * ((β.norm : ℤ) : GaussianInt)).re = m * β.norm := by
+    simp [Zsqrtd.re_mul, Zsqrtd.re_intCast, Zsqrtd.im_intCast]
+  have i1 : ((⟨m, k⟩ : GaussianInt) * ((β.norm : ℤ) : GaussianInt)).im = k * β.norm := by
+    simp [Zsqrtd.im_mul, Zsqrtd.re_intCast, Zsqrtd.im_intCast]
+  rw [Zsqrtd.norm_conj, hρ, Zsqrtd.norm_def (α * star β - _), Zsqrtd.re_sub, Zsqrtd.im_sub, r1,
+    i1] at hN
+  by_contra hlt
+  rw [not_le] at hlt
+  nlinarith [mul_lt_mul_of_pos_right hlt hn]
 
-/-- **Theorem (part).** A prime `p` of `ℤ` stays prime in `ℤ[i]` if and only if `p ≡ 3 (mod 4)`.
+/-- A prime `p` of `ℤ` stays prime in `ℤ[i]` if and only if `p ≡ 3 (mod 4)`. This is one case
+of the list of the Gaussian primes in **Theorem (the Gaussian primes)** of the book.
 
 In Lean: Mathlib's `GaussianInt.prime_iff_mod_four_eq_three_of_nat_prime`. -/
-@[book "thm:sqs-gaussian-primes"]
 theorem gaussian_prime_iff (p : ℕ) [Fact p.Prime] : Prime (p : GaussianInt) ↔ p % 4 = 3 :=
   GaussianInt.prime_iff_mod_four_eq_three_of_nat_prime p
 
 /-! ### Sums of four and three squares -/
 
-/-- **Proposition (Euler's four-square identity).**
+/-- **Proposition (Euler's four-square identity).** For all numbers `a, b, c, d, w, x, y, z`,
+`(a² + b² + c² + d²)(w² + x² + y² + z²) = (aw + bx + cy + dz)² + (ax - bw + cz - dy)²
++ (ay - bz - cw + dx)² + (az + by - cx - dw)²`.
 
-In Lean: Mathlib's `euler_four_squares`. -/
+In Lean: the numbers are in a commutative ring `R`. -/
 @[book "prop:sqs-euler-identity"]
-theorem euler_identity {R : Type*} [CommRing R] (a b c d x y z w : R) :
-    (a * x - b * y - c * z - d * w) ^ 2 + (a * y + b * x + c * w - d * z) ^ 2 +
-      (a * z - b * w + c * x + d * y) ^ 2 + (a * w + b * z - c * y + d * x) ^ 2 =
-      (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) * (x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2) :=
-  euler_four_squares a b c d x y z w
+theorem euler_identity {R : Type*} [CommRing R] (a b c d w x y z : R) :
+    (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) * (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) =
+      (a * w + b * x + c * y + d * z) ^ 2 + (a * x - b * w + c * z - d * y) ^ 2 +
+        (a * y - b * z - c * w + d * x) ^ 2 + (a * z + b * y - c * x - d * w) ^ 2 := by
+  ring
 
 /-- **Theorem (Lagrange's four-square theorem).** Every nonnegative integer is a sum of four
 squares.

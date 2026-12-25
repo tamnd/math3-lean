@@ -13,23 +13,38 @@ The statements of Chapter 12 of T1 Elementary Number Theory. A congruence modulo
 equation in `ZMod p`. The valuation `v_p` of the lifting the exponent lemma is Mathlib's
 `emultiplicity`, which is `⊤` at `0`.
 
-These statements are not stated here: part 2 of `prop:oly-order-divides`, the problem
-`prop:oly-imo1988`, the Markov tree `thm:oly-markov-tree`, Zsigmondy's theorem
-`thm:oly-zsigmondy` and `prop:oly-zsigmondy-weak`.
+These statements are not stated here: the problem `prop:oly-imo1988`, the Markov tree
+`thm:oly-markov-tree`, Zsigmondy's theorem `thm:oly-zsigmondy` and `prop:oly-zsigmondy-weak`.
 -/
 
 namespace Math3.T1
 
 /-! ### Orders and exponents -/
 
-/-- **Proposition (common exponents).** If `a^m ≡ 1` and `a^n ≡ 1 (mod p)`, then
-`a^{gcd(m, n)} ≡ 1 (mod p)`.
+/-- **Proposition (common exponents).** Let `p` be a prime and `a` an integer.
 
-In Lean: Mathlib's `pow_gcd_eq_one`, in each monoid. -/
+1. If `p ∣ a^m - 1` and `p ∣ a^n - 1`, then `p ∣ a^{gcd(m, n)} - 1`.
+2. If `p ∣ a^n - 1` and no prime factor of `n` is smaller than `p`, then `p ∣ a - 1`.
+
+In Lean: `a` is a class in `ZMod p`, so `p ∣ a^n - 1` is `a^n = 1`, and part 2 asks `n ≥ 1`.
+Part 1 is Mathlib's `pow_gcd_eq_one`. -/
 @[book "prop:oly-order-divides"]
-theorem pow_gcd_eq_one_book {p m n : ℕ} {a : ZMod p} (hm : a ^ m = 1) (hn : a ^ n = 1) :
-    a ^ Nat.gcd m n = 1 :=
-  pow_gcd_eq_one.2 ⟨hm, hn⟩
+theorem pow_gcd_eq_one_book {p m n : ℕ} [Fact p.Prime] {a : ZMod p} :
+    (a ^ m = 1 → a ^ n = 1 → a ^ Nat.gcd m n = 1) ∧
+      (0 < n → a ^ n = 1 → (∀ q : ℕ, q.Prime → q ∣ n → p ≤ q) → a = 1) := by
+  refine ⟨fun hm hn => pow_gcd_eq_one.2 ⟨hm, hn⟩, fun hn0 hn hq => ?_⟩
+  have hp2 := (Fact.out : p.Prime).two_le
+  have ha : a ≠ 0 := by
+    rintro rfl
+    rw [zero_pow (by omega)] at hn
+    exact zero_ne_one hn
+  have hg : Nat.gcd n (p - 1) = 1 := by
+    refine Nat.coprime_of_dvd fun k hk hkn hkp => ?_
+    have h1 := hq k hk hkn
+    have hk2 : k ≤ p - 1 := Nat.le_of_dvd (by omega) hkp
+    omega
+  have h1 := pow_gcd_eq_one.2 ⟨hn, ZMod.pow_card_sub_one_eq_one ha⟩
+  rwa [hg, pow_one] at h1
 
 /-- **Proposition.** If `n ≥ 1` and `n ∣ 2^n - 1`, then `n = 1`. -/
 @[book "prop:oly-n-divides-2n"]

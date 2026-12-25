@@ -16,11 +16,9 @@ The statements of Chapter 1 of T1 Elementary Number Theory. The ring `ℤ/nℤ` 
 `ZMod n`, its group of units is `(ZMod n)ˣ`, and the integer `a` has the class `(a : ZMod n)`.
 The condition `gcd(a, n) = 1` for integers is `IsCoprime a n`.
 
-These statements are not stated here: `prop:zn-zero-divisor-gcd`, the part of
-`prop:zn-unit-iff-coprime` on zero divisors, `prop:zn-reduced-scale`,
-`thm:zn-linear-congruence`, the part of `thm:zn-crt-map` on units, `prop:zn-root-count`,
-`prop:zn-crt-general`, `prop:zn-fermat-factor`, Hensel lifting `thm:zn-hensel` and
-`prop:zn-power-cost`.
+These statements are not stated here: `prop:zn-zero-divisor-gcd`, `prop:zn-reduced-scale`,
+`thm:zn-linear-congruence`, `prop:zn-root-count`, `prop:zn-crt-general`,
+`prop:zn-fermat-factor`, Hensel lifting `thm:zn-hensel` and `prop:zn-power-cost`.
 -/
 
 namespace Math3.T1
@@ -85,6 +83,22 @@ abbrev IsUnitModBook {n : ℕ} (a : ZMod n) : Prop :=
 theorem isUnit_iff_coprime (a n : ℕ) : IsUnit (a : ZMod n) ↔ a.Coprime n :=
   ZMod.isUnit_iff_coprime a n
 
+/-- Each nonzero class of `ℤ/nℤ` is a unit or a zero divisor, and not both. -/
+@[book "prop:zn-unit-iff-coprime"]
+theorem isUnit_or_isZeroDivisor {n : ℕ} [NeZero n] {a : ZMod n} (ha : a ≠ 0) :
+    (IsUnit a ∨ IsZeroDivisorBook a) ∧ ¬(IsUnit a ∧ IsZeroDivisorBook a) := by
+  refine ⟨?_, ?_⟩
+  · by_contra h
+    obtain ⟨hu, hz⟩ := not_or.1 h
+    have hinj : Function.Injective (fun b : ZMod n => a * b) := by
+      intro b c hbc
+      by_contra hne
+      exact hz ⟨ha, b - c, sub_ne_zero.2 hne, by simp only at hbc; rw [mul_sub, hbc, sub_self]⟩
+    obtain ⟨b, hb⟩ := (Finite.injective_iff_surjective.1 hinj) 1
+    exact hu (isUnit_iff_exists_inv.2 ⟨b, hb⟩)
+  · rintro ⟨hu, -, b, hb, hab⟩
+    exact hb (hu.mul_right_eq_zero.1 hab)
+
 /-- The group `(ℤ/nℤ)ˣ` has `φ(n)` elements. -/
 @[book "prop:zn-unit-iff-coprime"]
 theorem card_units (n : ℕ) [NeZero n] : Fintype.card (ZMod n)ˣ = φ n :=
@@ -111,13 +125,16 @@ def linearSolutionsBook (n : ℕ) (a b : ℤ) : Set (ZMod n) :=
   {x | (a : ZMod n) * x = b}
 
 /-- The Chinese remainder map: for `gcd(m, n) = 1` the map `ρ` from `ℤ/mnℤ` to
-`ℤ/mℤ × ℤ/nℤ` is a bijection that keeps sums, products and `1`.
+`ℤ/mℤ × ℤ/nℤ` is a bijection that keeps sums, products and `1`. A class `x` is a unit modulo
+`mn` if and only if both entries of `ρ(x)` are units.
 
 In Lean: `ρ` is a ring isomorphism, Mathlib's `ZMod.chineseRemainder`. -/
 @[book "thm:zn-crt-map"]
 theorem crt_map {m n : ℕ} (h : m.Coprime n) :
-    ∃ ρ : ZMod (m * n) ≃+* ZMod m × ZMod n, ∀ x : ℤ, ρ x = ((x : ZMod m), (x : ZMod n)) :=
-  ⟨ZMod.chineseRemainder h, fun x => by ext <;> simp⟩
+    ∃ ρ : ZMod (m * n) ≃+* ZMod m × ZMod n, (∀ x : ℤ, ρ x = ((x : ZMod m), (x : ZMod n))) ∧
+      ∀ x, IsUnit x ↔ IsUnit (ρ x).1 ∧ IsUnit (ρ x).2 :=
+  ⟨ZMod.chineseRemainder h, fun x => by ext <;> simp, fun x => by
+    rw [← Prod.isUnit_iff, isUnit_map_iff]⟩
 
 /-- The roots modulo `n` of the polynomial congruence `f(x) ≡ 0 (mod n)`. -/
 @[book "def:zn-polynomial-congruence"]
