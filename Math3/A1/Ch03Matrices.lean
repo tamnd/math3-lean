@@ -436,7 +436,11 @@ theorem isLU_step {A : Matrix (Fin (n + 1)) (Fin (n + 1)) K} (h0 : A 0 0 ≠ 0)
 
 /-- If elimination on `A` needs no row exchange, then `A = L U`, where `U` is the matrix at the
 end of elimination and `L` is unit lower triangular with the multipliers below the diagonal.
-If `A` is invertible, the factorization is unique (`isLU_unique`). -/
+If `A` is invertible, the factorization is unique (`isLU_unique`).
+
+Partial: The theorem gives a unit lower triangular `L` and an upper triangular `U` with
+`A = L U`. It does not state that `U` is the matrix at the end of elimination or that the entries
+of `L` below the diagonal are the multipliers. -/
 @[book "thm:lu"]
 theorem exists_isLU : ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) K), NoExchange n A →
     ∃ L U, IsLU A L U

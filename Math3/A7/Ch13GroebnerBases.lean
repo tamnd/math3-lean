@@ -565,13 +565,16 @@ theorem grob_unique_remainder {I : Ideal (MvPolynomial σ k)} {G : Set (MvPolyno
         ∀ c ∈ r.support, monomial c (1 : k) ∉ grobIn m I) ∧
       ∀ (s : ℕ) (g : Fin s → MvPolynomial σ k), Set.range g = G →
         f - grobRem m g f ∈ I ∧
-          ∀ c ∈ (grobRem m g f).support, monomial c (1 : k) ∉ grobIn m I := by
+          (∀ c ∈ (grobRem m g f).support, monomial c (1 : k) ∉ grobIn m I) ∧
+          ∀ r : MvPolynomial σ k, f - r ∈ I →
+            (∀ c ∈ r.support, monomial c (1 : k) ∉ grobIn m I) → r = grobRem m g f := by
   constructor
   · obtain ⟨s, g, rfl⟩ := grob_exists_range hG.finite
     exact ⟨grobRem m g f, hG.rem_spec f, fun r hr =>
       grob_rem_unique hr.1 hr.2 (hG.rem_spec f).1 (hG.rem_spec f).2⟩
   · rintro s g rfl
-    exact hG.rem_spec f
+    exact ⟨(hG.rem_spec f).1, (hG.rem_spec f).2, fun r h1 h2 =>
+      grob_rem_unique h1 h2 (hG.rem_spec f).1 (hG.rem_spec f).2⟩
 
 /-- **Corollary (membership).** Let `G` be a Gröbner basis of `I`, and let `f, f'` be in `P`. Then
 `f` is in `I` exactly when its remainder on division by `G` is `0`. More generally, `f - f'` is in

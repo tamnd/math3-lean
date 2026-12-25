@@ -52,16 +52,18 @@ theorem nsol_solvable_iff : NsolSolvable L ↔ ∃ n, nsolDerivedSeries k L n = 
   isSolvable_iff k L
 
 /-- **Proposition (subalgebras, quotients and extensions).** Subalgebras and images of a solvable
-algebra are solvable, an extension of a solvable algebra by a solvable ideal is solvable, and the
-sum of two solvable ideals is solvable. -/
+algebra are solvable, and so is every quotient `L/I`. An extension of a solvable algebra by a
+solvable ideal is solvable, and the sum of two solvable ideals is solvable. -/
 @[book "prop:nsol-solvable-closed"]
 theorem nsol_solvable_closed {L' : Type w} [LieRing L'] [LieAlgebra k L'] :
     (IsSolvable L → ∀ K : LieSubalgebra k L, IsSolvable K) ∧
       (IsSolvable L → ∀ φ : L →ₗ⁅k⁆ L', IsSolvable φ.range) ∧
+      (IsSolvable L → ∀ I : LieIdeal k L, IsSolvable (L ⧸ I)) ∧
       (∀ I : LieIdeal k L, IsSolvable I → IsSolvable (L ⧸ I) → IsSolvable L) ∧
       (∀ I J : LieIdeal k L, IsSolvable I → IsSolvable J → IsSolvable ↥(I + J)) :=
   ⟨fun _ K => Function.Injective.lieAlgebra_isSolvable (f := K.incl) Subtype.val_injective,
     fun _ _ => inferInstance,
+    fun _ I => I.surjective_mkQ.lieAlgebra_isSolvable,
     fun I h₁ h₂ => isSolvable_of_isSolvable_ideal_quotient I h₁ h₂,
     fun _ _ _ _ => inferInstance⟩
 

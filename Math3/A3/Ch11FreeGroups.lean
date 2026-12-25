@@ -170,10 +170,8 @@ theorem von_dyck {R : Set (FreeGroup S)} {G : Type*} [Group G] (f : S → G)
 def dihedralRels (n : ℕ) : Set (FreeGroup (Fin 2)) :=
   {FreeGroup.of 0 ^ n, FreeGroup.of 1 ^ 2, (FreeGroup.of 1 * FreeGroup.of 0) ^ 2}
 
-/-- **Proposition (A presentation of the dihedral group), lower bound.** The group
-`⟨r, s ∣ r^n, s^2, (sr)^2⟩` maps onto `D_n`, with `r` to the rotation `r 1` and `s` to the
-reflection `sr 0`. So it has at least `2n` elements. -/
-@[book "prop:pres-dihedral"]
+/-- The group `⟨r, s ∣ r^n, s^2, (sr)^2⟩` maps onto `D_n`, with `r` to the rotation `r 1` and `s`
+to the reflection `sr 0`. So it has at least `2n` elements. -/
 theorem dihedral_presentation_onto (n : ℕ) [NeZero n] :
     ∃ φ : PresentedGroup (dihedralRels n) →* DihedralGroup n, Function.Surjective φ ∧
       φ (PresentedGroup.of 0) = DihedralGroup.r 1 ∧

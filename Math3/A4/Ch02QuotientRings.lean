@@ -64,7 +64,10 @@ theorem quotientMap_eq_iff (I : Ideal A) (a b : A) :
   Ideal.Quotient.eq
 
 /-- A subset of `A` is an ideal exactly when it is the kernel of a ring homomorphism from
-`A`. -/
+`A`.
+
+Partial: The statement is proved for a commutative ring, where an ideal is an `Ideal` of Mathlib.
+The case of a ring that is not commutative, with two-sided ideals, is left out. -/
 @[book "prop:rquo-ideals-kernels"]
 theorem isIdeal_iff_kernel {A : Type u} [CommRing A] (I : Set A) :
     IsIdeal I ↔ ∃ (T : Type u) (_ : CommRing T) (φ : A →+* T), ker φ = I := by

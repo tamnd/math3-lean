@@ -80,8 +80,11 @@ theorem poly_universal {S : Type*} [CommRing S] (φ : R →+* S) (s : S) :
   · rw [coe_eval₂RingHom, eval₂_eq_sum_range]
 
 /-- Division by a monic `g`: for each `f` there are unique `q` and `r` with `f = qg + r` and
-`deg r < deg g`. Here `r = 0` is the case `deg r = ⊥`. When the leading coefficient of `g` is
-a unit `u`, divide by the monic `g u⁻¹`. -/
+`r = 0` or `deg r < deg g`. Here `r = 0` is the case `deg r = ⊥`. The same holds when the
+leading coefficient of `g` is a unit of `R`.
+
+Partial: The case of a monic `g` is proved. The case where the leading coefficient of `g` is a
+unit, which follows by dividing by the monic `g u⁻¹`, is not stated. -/
 @[book "thm:pring-division"]
 theorem poly_division [Nontrivial R] (f g : R[X]) (hg : g.Monic) :
     ∃! qr : R[X] × R[X], f = qr.1 * g + qr.2 ∧ qr.2.degree < g.degree := by
@@ -352,8 +355,11 @@ theorem dvd_of_dvd_fraction {f g : R[X]} (hf : f.IsPrimitive)
   hf.dvd_of_fraction_map_dvd_fraction_map h
 
 /-- A factorization `f = GH` in `K[x]` of a primitive `f` gives `f = gh` in `R[x]` with
-`deg g = deg G` and `deg h = deg H`; and `f` is irreducible in `R[x]` exactly when it is
-irreducible in `K[x]`. -/
+`deg g = deg G` and `deg h = deg H`, in fact with `g = aG` and `h = a⁻¹H` for some `a ∈ K`; and
+`f` is irreducible in `R[x]` exactly when it is irreducible in `K[x]`.
+
+Partial: The factorization with the degrees and the equivalence of irreducibility are proved.
+The form `g = aG` and `h = a⁻¹H` of the factors is left out. -/
 @[book "prop:pring-irreducible-over-fraction-field"]
 theorem irreducible_over_fraction {f : R[X]} (hf : f.IsPrimitive) :
     (∀ G H : K[X], f.map (algebraMap R K) = G * H →

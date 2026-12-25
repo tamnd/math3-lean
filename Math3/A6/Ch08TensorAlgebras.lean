@@ -85,12 +85,18 @@ abbrev FreeAlgebraBook (R : Type*) [CommRing R] (X : Type*) : Type _ :=
 is exactly one homomorphism of `R`-algebras `F : T(M) → A` with `F(x) = f(x)` for each
 `x ∈ M`. It is `F(x_1 ⊗ ... ⊗ x_k) = f(x_1) f(x_2) ... f(x_k)`.
 
-In Lean: `TensorAlgebra.lift`. The formula on products is `map_mul`. -/
+In Lean: `TensorAlgebra.lift`. A word `x_1 ⊗ ... ⊗ x_k` is the product of the list of the
+`ι x_i`, and the formula on it follows from `map_mul` by induction on the list. -/
 @[book "thm:talg-universal"]
 theorem universal_algebra_book {A : Type*} [Semiring A] [Algebra R A] (f : M →ₗ[R] A) :
-    ∃! F : TensorAlgebraBook R M →ₐ[R] A, ∀ x, F (TensorAlgebra.ι R x) = f x :=
-  ⟨TensorAlgebra.lift R f, TensorAlgebra.lift_ι_apply f, fun F hF =>
-    TensorAlgebra.hom_ext (LinearMap.ext fun x => by simp [hF])⟩
+    (∃! F : TensorAlgebraBook R M →ₐ[R] A, ∀ x, F (TensorAlgebra.ι R x) = f x) ∧
+    ∀ F : TensorAlgebraBook R M →ₐ[R] A, (∀ x, F (TensorAlgebra.ι R x) = f x) →
+      ∀ l : List M, F (l.map (TensorAlgebra.ι R)).prod = (l.map f).prod := by
+  refine ⟨⟨TensorAlgebra.lift R f, TensorAlgebra.lift_ι_apply f, fun F hF =>
+    TensorAlgebra.hom_ext (LinearMap.ext fun x => by simp [hF])⟩, fun F hF l => ?_⟩
+  induction l with
+  | nil => simp
+  | cons x l ih => simp only [List.map_cons, List.prod_cons, map_mul, hF, ih]
 
 /-- **Definition.** The symmetric algebra of a module `M` is `S(M) = T(M)/I`. We write
 `x_1 x_2 ... x_k` for the class of `x_1 ⊗ ... ⊗ x_k`. The degree `k` part is

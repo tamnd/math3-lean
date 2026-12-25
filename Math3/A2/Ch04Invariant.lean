@@ -142,9 +142,14 @@ theorem inv_projection (P : V →ₗ[F] V) : IsIdempotentElem P ↔ InvProjectio
 /-- 1. Let `V = U ⊕ W`, and let `P` be the projection onto `U` along `W`. Then `P` is a
 projection, with image `U` and kernel `W`. 2. Let `P` be a projection on `V`. Then
 `V = im P ⊕ ker P`, and `P` is the projection onto `im P` along `ker P`. 3. The map `I - P` is
-also a projection, with image `ker P` and kernel `im P`.
+also a projection, with image `ker P` and kernel `im P`. So the projections on `V` match the
+pairs `(U, W)` with `V = U ⊕ W`.
 
-In Lean: the projection onto `U` along `W` is `U.projection W h`. -/
+In Lean: the projection onto `U` along `W` is `U.projection W h`.
+
+Partial: The three numbered parts are proved. The closing sentence, that these two maps between
+projections and pairs `(U, W)` are inverse to each other, is left out as a separate
+statement. -/
 @[book "thm:inv-projection-correspondence"]
 theorem inv_projection_correspondence (U W : Submodule F V) (h : IsCompl U W)
     (P : V →ₗ[F] V) (hP : IsIdempotentElem P) :

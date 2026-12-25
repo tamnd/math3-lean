@@ -371,10 +371,19 @@ with the lowest digit in the first row. -/
 def hammingCheck : Matrix (Fin 3) (Fin 7) (ZMod 2) :=
   Matrix.of fun i j => if (j.val + 1).testBit i.val then 1 else 0
 
-/-- The Hamming code is the null space of the parity check matrix `H`, so it is a subspace of
+/-- The Hamming code puts four data bits at the places 3, 5, 6, 7 of a word `c`, sets the check
+bits at the places 1, 2, 4, sends `c`, computes the syndrome `H r` of the received word `r`,
+changes the bit whose place is the syndrome read in base two, and returns the bits at the places
+3, 5, 6, 7.
+
+In Lean: the code is the null space of the parity check matrix `H`, so it is a subspace of
 `(ZMod 2)^7`. If a code word `c` has one error, at place `j`, then its syndrome `H (c + e_j)` is
 the column `j` of `H`. The seven columns differ and none is zero, so the syndrome names the place
-of the error. -/
+of the error.
+
+Partial: The steps that place the data bits, compute the check bits and read the data bits back
+are not written as functions, and the run of the algorithm is not shown to return the data
+bits. The syndrome step, which finds the place of one error, is proved. -/
 @[book "alg:hamming"]
 theorem hamming_syndrome :
     IsSubspace (ZMod 2) {c : Fin 7 → ZMod 2 | hammingCheck *ᵥ c = 0} ∧

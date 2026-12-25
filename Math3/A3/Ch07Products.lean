@@ -51,7 +51,10 @@ theorem orderOf_pair {G H : Type*} [Group G] [Group H] (g : G) (h : H) :
   Prod.orderOf (g, h)
 
 /-- **Theorem (Products of cyclic groups).** The group `Z/m × Z/n` is cyclic exactly when
-`gcd(m, n) = 1`. In that case `k ↦ (k mod m, k mod n)` is an isomorphism `Z/mn → Z/m × Z/n`. -/
+`gcd(m, n) = 1`. In that case `k ↦ (k mod m, k mod n)` is an isomorphism `Z/mn → Z/m × Z/n`.
+
+Partial: The theorem gives an isomorphism `Z/mn ≅ Z/m × Z/n` when `gcd(m, n) = 1`, but it does
+not state that the isomorphism is the map `k ↦ (k mod m, k mod n)`. -/
 @[book "thm:sdp-crt"]
 theorem zmod_prod_isAddCyclic_iff (m n : ℕ) :
     (IsAddCyclic (ZMod m × ZMod n) ↔ m.Coprime n) ∧
@@ -60,8 +63,11 @@ theorem zmod_prod_isAddCyclic_iff (m n : ℕ) :
   rw [AddGroup.isAddCyclic_prod_iff, Nat.card_zmod, Nat.card_zmod]
   exact ⟨fun h => h.2.2, fun h => ⟨inferInstance, inferInstance, h⟩⟩
 
-/-- **Corollary (Units of a product).** If `gcd(m, n) = 1`, then `U(mn) ≅ U(m) × U(n)`, and
-`φ(mn) = φ(m) φ(n)`. -/
+/-- **Corollary (Units of a product).** If `gcd(m, n) = 1`, then `U(mn) ≅ U(m) × U(n)`, by
+`k ↦ (k mod m, k mod n)`. In particular `φ(mn) = φ(m) φ(n)`.
+
+Partial: The theorem gives an isomorphism `U(mn) ≅ U(m) × U(n)` and the product rule for `φ`, but
+it does not state that the isomorphism is the map `k ↦ (k mod m, k mod n)`. -/
 @[book "cor:sdp-units-crt"]
 theorem units_zmod_mul {m n : ℕ} (h : m.Coprime n) :
     Nonempty ((ZMod (m * n))ˣ ≃* (ZMod m)ˣ × (ZMod n)ˣ) ∧
@@ -259,9 +265,7 @@ theorem card_wreath (G : Type*) [Group G] (n : ℕ) (H : Subgroup (Equiv.Perm (F
     Nat.card (Wreath G n H) = Nat.card G ^ n * Nat.card H := by
   rw [SemidirectProduct.card, Nat.card_fun, Nat.card_fin]
 
-/-- **Proposition (The symmetries of the cube), part 2, the order.** The group
-`B_n ≅ Z/2 ≀ S_n` has `2^n n!` elements. -/
-@[book "prop:sdp-hyperoctahedral-order"]
+/-- The wreath product `Z/2 ≀ S_n` has `2^n n!` elements. -/
 theorem card_hyperoctahedral (n : ℕ) :
     Nat.card (Wreath (Multiplicative (ZMod 2)) n ⊤) = 2 ^ n * n.factorial := by
   rw [card_wreath, Subgroup.card_top, Nat.card_perm, Nat.card_fin, Nat.card_eq_fintype_card,

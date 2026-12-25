@@ -741,16 +741,40 @@ end Decidable
 
 /-! ### Solution sets -/
 
-/-- Let A be an m × n matrix of rank r. Then Ax = 0 has n − r special solutions, and each solution
-of Ax = 0 is a combination of the special solutions in exactly one way.
-
-In Lean: the rank and the dimension of the space of solutions of `A *ᵥ x = 0` add up to `n`. The
+/-- The rank and the dimension of the space of solutions of `A *ᵥ x = 0` add up to `n`. The
 same count for each linear map is the theorem `Math3.A1.finrank_eq_finrank_ker_add_finrank_range`
 of Chapter 6. -/
-@[book "thm:rank-nullity"]
 theorem rank_add_finrank_ker (A : Matrix (Fin m) (Fin n) K) :
     A.rank + Module.finrank K (LinearMap.ker A.mulVecLin) = n := by
   rw [Matrix.rank, LinearMap.finrank_range_add_finrank_ker, Module.finrank_fin_fun K]
+
+/-- Let A be an m × n matrix of rank r. Then Ax = 0 has n − r special solutions, and each solution
+of Ax = 0 is a combination of the special solutions in exactly one way.
+
+In Lean: there are `n - r` solutions `v i` of `A *ᵥ x = 0` such that each solution is a
+combination of them with exactly one list of weights.
+
+Partial: The `n - r` solutions form a basis of the null space, but they are not shown to be the
+special solutions that elimination produces from the free columns. -/
+@[book "thm:rank-nullity"]
+theorem special_solutions_basis (A : Matrix (Fin m) (Fin n) K) :
+    ∃ v : Fin (n - A.rank) → (Fin n → K), (∀ i, A *ᵥ v i = 0) ∧
+      ∀ x, A *ᵥ x = 0 → ∃! c : Fin (n - A.rank) → K, x = ∑ i, c i • v i := by
+  have hk : Module.finrank K (LinearMap.ker A.mulVecLin) = n - A.rank := by
+    have := rank_add_finrank_ker A
+    omega
+  let b := Module.finBasisOfFinrankEq K _ hk
+  refine ⟨fun i => (b i : Fin n → K), fun i => ?_, fun x hx => ?_⟩
+  · rw [← Matrix.mulVecLin_apply]
+    exact LinearMap.mem_ker.1 (b i).2
+  have hxk : x ∈ LinearMap.ker A.mulVecLin := LinearMap.mem_ker.2 (by simpa using hx)
+  refine ⟨b.repr ⟨x, hxk⟩, ?_, fun c hc => ?_⟩
+  · have h2 := congrArg Subtype.val (b.sum_repr ⟨x, hxk⟩)
+    simp only [Submodule.coe_sum, Submodule.coe_smul] at h2
+    exact h2.symm
+  · have h3 : (⟨x, hxk⟩ : LinearMap.ker A.mulVecLin) = ∑ i, c i • b i :=
+      Subtype.ext (by simp only [Submodule.coe_sum, Submodule.coe_smul]; exact hc)
+    rw [h3, b.repr_sum_self]
 
 /-- Let x_p be one solution of Ax = b. Then the solutions of Ax = b are exactly the vectors
 x_p + x_h, where x_h is a solution of Ax = 0. -/
