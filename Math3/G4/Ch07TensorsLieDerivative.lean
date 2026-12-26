@@ -17,6 +17,7 @@ This file states the chapter on covector fields, tensor fields and Riemannian me
 * covector fields and their line integrals;
 * covariant tensor fields, smooth and symmetric ones;
 * Riemannian metrics and Riemannian manifolds;
+* the round metric of `S²` in the stereographic chart;
 * the length of a piecewise smooth curve and the Riemannian distance;
 * isometries and local isometries;
 * the Riemannian gradient of a function.
@@ -24,12 +25,12 @@ This file states the chapter on covector fields, tensor fields and Riemannian me
 A covector at `p` is a continuous linear map `TangentSpace I p →L[ℝ] ℝ`, and the cotangent bundle
 is Mathlib's bundle of these maps, with the model fibre `E →L[ℝ] ℝ`.
 
-Not stated here: the angle form, the change of the components of a tensor, the induced metric,
-the round metric, the existence of Riemannian metrics, the distance as a metric for the topology,
-the gradient of the height function, the Lie derivative and its formulas, the Lie derivative of a
-vector field as the bracket, the product rule, the Lie derivative and `d`, the derivative along a
-flow, the invariance of a tensor under a flow, Killing fields and the Killing fields of the plane
-and of the sphere. The handbook gives the reasons.
+Not stated here: the angle form, the change of the components of a tensor, the induced metric, the
+existence of Riemannian metrics, the distance as a metric for the topology, the gradient of the
+height function, the Lie derivative and its formulas, the Lie derivative of a vector field as the
+bracket, the product rule, the Lie derivative and `d`, the derivative along a flow, the invariance
+of a tensor under a flow, Killing fields and the Killing fields of the plane and of the sphere. The
+handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -146,6 +147,120 @@ structure RiemannianManifold (I : ModelWithCorners ℝ E H) (M : Type*) [Topolog
   isSmoothManifold : IsSmoothManifold I M
   /-- The Riemannian metric. -/
   metric : RiemannianMetricOn I M
+
+/-! ### The round metric in the stereographic chart -/
+
+/-- The inverse
+$\varphi_N^{-1}(u, v) = (2u, \ 2v, \ u^2 + v^2 - 1) / (1 + u^2 + v^2)$ of the stereographic
+chart $\varphi_N(x, y, z) = (x, y)/(1 - z)$ of $S^2$, as a map into $\mathbb{R}^3$. -/
+noncomputable def stereoInv (u v : ℝ) : Fin 3 → ℝ :=
+  ![2 * u / (1 + u ^ 2 + v ^ 2), 2 * v / (1 + u ^ 2 + v ^ 2),
+    (u ^ 2 + v ^ 2 - 1) / (1 + u ^ 2 + v ^ 2)]
+
+/-- **The round metric in the stereographic chart.** In the stereographic chart $\varphi_N$, with
+the coordinates $(u, v)$, the round metric of $S^2$ is
+$g = 4 \, (du^2 + dv^2) / (1 + u^2 + v^2)^2$.
+
+In Lean: the round metric is the metric that $S^2$ gets from $\mathbb{R}^3$. So in the chart its
+components are $g_{ij} = \partial_i \sigma \cdot \partial_j \sigma$, where
+$\sigma = \varphi_N^{-1}$ is `stereoInv`. The statement says that `σ (u, v)` lies on the sphere
+and is not the north pole, that $\varphi_N(\sigma(u, v)) = (u, v)$, and that the partial
+derivatives `σu` and `σv` of `σ` at `(u, v)` have the dot products
+$g_{11} = g_{22} = 4/(1 + u^2 + v^2)^2$ and $g_{12} = 0$.
+
+Partial: The metric as a Riemannian metric on Mathlib's sphere, and the stereographic chart as a
+chart of this sphere, are left out. -/
+@[book "prop:tlie-round-metric"]
+theorem round_metric_stereographic (u v : ℝ) :
+    ∑ i, stereoInv u v i ^ 2 = 1 ∧ stereoInv u v 2 ≠ 1 ∧
+      stereoInv u v 0 / (1 - stereoInv u v 2) = u ∧
+      stereoInv u v 1 / (1 - stereoInv u v 2) = v ∧
+      ∃ σu σv : Fin 3 → ℝ, HasDerivAt (fun s => stereoInv s v) σu u ∧
+        HasDerivAt (fun t => stereoInv u t) σv v ∧
+        σu ⬝ᵥ σu = 4 / (1 + u ^ 2 + v ^ 2) ^ 2 ∧ σu ⬝ᵥ σv = 0 ∧
+        σv ⬝ᵥ σv = 4 / (1 + u ^ 2 + v ^ 2) ^ 2 := by
+  have hs : 0 < 1 + u ^ 2 + v ^ 2 := by positivity
+  have hs' := hs.ne'
+  have h2 : 1 - stereoInv u v 2 = 2 / (1 + u ^ 2 + v ^ 2) := by
+    simp only [stereoInv, Matrix.cons_val]
+    field_simp
+    ring
+  have hp : ∀ w : ℝ, HasDerivAt (fun s : ℝ => s ^ 2) (2 * w) w := fun w =>
+    HasDerivAt.congr_deriv (hasDerivAt_pow 2 w) (by norm_num)
+  have hDu : HasDerivAt (fun s => 1 + s ^ 2 + v ^ 2) (2 * u) u :=
+    HasDerivAt.congr_deriv
+      (HasDerivAt.add (HasDerivAt.add (hasDerivAt_const u 1) (hp u)) (hasDerivAt_const u (v ^ 2)))
+      (by ring)
+  have hDv : HasDerivAt (fun t => 1 + u ^ 2 + t ^ 2) (2 * v) v :=
+    HasDerivAt.congr_deriv (HasDerivAt.add (hasDerivAt_const v (1 + u ^ 2)) (hp v)) (by ring)
+  have hNu : HasDerivAt (fun s => s ^ 2 + v ^ 2 - 1) (2 * u) u :=
+    HasDerivAt.congr_deriv
+      (HasDerivAt.sub (HasDerivAt.add (hp u) (hasDerivAt_const u (v ^ 2))) (hasDerivAt_const u 1))
+      (by ring)
+  have hNv : HasDerivAt (fun t => u ^ 2 + t ^ 2 - 1) (2 * v) v :=
+    HasDerivAt.congr_deriv
+      (HasDerivAt.sub (HasDerivAt.add (hasDerivAt_const v (u ^ 2)) (hp v)) (hasDerivAt_const v 1))
+      (by ring)
+  refine ⟨?_, ?_, ?_, ?_, ![2 * (1 + v ^ 2 - u ^ 2) / (1 + u ^ 2 + v ^ 2) ^ 2,
+      -4 * u * v / (1 + u ^ 2 + v ^ 2) ^ 2, 4 * u / (1 + u ^ 2 + v ^ 2) ^ 2],
+    ![-4 * u * v / (1 + u ^ 2 + v ^ 2) ^ 2, 2 * (1 + u ^ 2 - v ^ 2) / (1 + u ^ 2 + v ^ 2) ^ 2,
+      4 * v / (1 + u ^ 2 + v ^ 2) ^ 2], ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [stereoInv, Fin.sum_univ_three, Matrix.cons_val]
+    field_simp
+    ring
+  · rw [ne_eq, ← sub_eq_zero, ← neg_eq_zero, neg_sub, h2]
+    positivity
+  · rw [h2]
+    simp only [stereoInv, Matrix.cons_val]
+    field_simp
+  · rw [h2]
+    simp only [stereoInv, Matrix.cons_val]
+    field_simp
+  · rw [hasDerivAt_pi]
+    intro i
+    fin_cases i
+    · change HasDerivAt (fun s => 2 * s / (1 + s ^ 2 + v ^ 2))
+        (2 * (1 + v ^ 2 - u ^ 2) / (1 + u ^ 2 + v ^ 2) ^ 2) u
+      have h := HasDerivAt.div (HasDerivAt.const_mul 2 (hasDerivAt_id' u)) hDu hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+    · change HasDerivAt (fun s => 2 * v / (1 + s ^ 2 + v ^ 2))
+        (-4 * u * v / (1 + u ^ 2 + v ^ 2) ^ 2) u
+      have h := HasDerivAt.div (hasDerivAt_const u (2 * v)) hDu hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+    · change HasDerivAt (fun s => (s ^ 2 + v ^ 2 - 1) / (1 + s ^ 2 + v ^ 2))
+        (4 * u / (1 + u ^ 2 + v ^ 2) ^ 2) u
+      have h := HasDerivAt.div hNu hDu hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+  · rw [hasDerivAt_pi]
+    intro i
+    fin_cases i
+    · change HasDerivAt (fun t => 2 * u / (1 + u ^ 2 + t ^ 2))
+        (-4 * u * v / (1 + u ^ 2 + v ^ 2) ^ 2) v
+      have h := HasDerivAt.div (hasDerivAt_const v (2 * u)) hDv hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+    · change HasDerivAt (fun t => 2 * t / (1 + u ^ 2 + t ^ 2))
+        (2 * (1 + u ^ 2 - v ^ 2) / (1 + u ^ 2 + v ^ 2) ^ 2) v
+      have h := HasDerivAt.div (HasDerivAt.const_mul 2 (hasDerivAt_id' v)) hDv hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+    · change HasDerivAt (fun t => (u ^ 2 + t ^ 2 - 1) / (1 + u ^ 2 + t ^ 2))
+        (4 * v / (1 + u ^ 2 + v ^ 2) ^ 2) v
+      have h := HasDerivAt.div hNv hDv hs'
+      refine HasDerivAt.congr_deriv h ?_
+      ring
+  · simp only [dotProduct, Fin.sum_univ_three, Matrix.cons_val]
+    field_simp
+    ring
+  · simp only [dotProduct, Fin.sum_univ_three, Matrix.cons_val]
+    field_simp
+    ring
+  · simp only [dotProduct, Fin.sum_univ_three, Matrix.cons_val]
+    field_simp
+    ring
 
 /-! ### Length and distance -/
 

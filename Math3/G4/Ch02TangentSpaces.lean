@@ -12,7 +12,7 @@ import Mathlib.Geometry.Manifold.Diffeomorph
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-import Math3.Core
+import Math3.G4.Ch01SmoothManifolds
 
 /-!
 # G4 Manifolds, Chapter 2: Tangent spaces
@@ -20,7 +20,9 @@ import Math3.Core
 This file states the chapter on smooth maps and tangent spaces. It covers:
 
 * smooth maps, smooth functions, composites and diffeomorphisms;
+* the map `t³` from the line with the chart `t³` to the line, as a diffeomorphism;
 * derivations at a point and the tangent space, and the derivations of constants;
+* derivations are local;
 * a bump function at a point;
 * the differential of a smooth map and the chain rule;
 * the coordinate tangent vectors and the velocity of a curve;
@@ -34,11 +36,10 @@ builds the tangent bundle and the derivative `mfderiv` on another model of the t
 `TangentSpace I p`, which is the vector space `E` of the model, read in the chart at `p`. The
 coordinate vectors, the velocity, the tangent bundle and the cotangent space use this model.
 
-Not stated here: the map `t³`, the local nature of derivations, the tangent space of an open set,
-Hadamard's lemma, the basis of the coordinate vectors and the dimension of the tangent space, the
-Jacobian matrix, the change of coordinates, the velocity as a derivation, the tangent space of a
-level set, the inverse function theorem, the double cover and the dual basis. The handbook gives the
-reasons.
+Not stated here: the tangent space of an open set, Hadamard's lemma, the basis of the coordinate
+vectors and the dimension of the tangent space, the Jacobian matrix, the change of coordinates, the
+velocity as a derivation, the tangent space of a level set, the inverse function theorem, the double
+cover and the dual basis. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -116,6 +117,27 @@ def Diffeomorphic (I : ModelWithCorners ℝ E H) (I' : ModelWithCorners ℝ E' H
     [ChartedSpace H' M'] : Prop :=
   Nonempty (Diffeo I I' M M')
 
+/-- The map $F(t) = t^3$ from `RealCube` to `ℝ`, as a diffeomorphism. It is the single chart of
+`RealCube`. -/
+noncomputable def cubeDiffeo : Diffeo 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) RealCube ℝ where
+  toFun := RealCube.chart
+  invFun := RealCube.chart.symm
+  left_inv t := RealCube.chart.left_inv (mem_univ t)
+  right_inv t := RealCube.chart.right_inv (mem_univ t)
+  contMDiff_toFun := contMDiffOn_univ.1 (contMDiffOn_chart (M := RealCube) (x := (0 : ℝ)))
+  contMDiff_invFun := contMDiffOn_univ.1 (contMDiffOn_chart_symm (M := RealCube) (x := (0 : ℝ)))
+
+/-- **The two lines are diffeomorphic.** The map $F \colon \mathbb{R}_\psi \to \mathbb{R}$,
+$F(t) = t^3$, is a diffeomorphism. So two different smooth structures on one set can give
+diffeomorphic manifolds.
+
+In Lean: `RealCube` is the line with the single chart $\psi(t) = t^3$ of `cube_chart`. The map
+`cubeDiffeo` is this chart. A chart is smooth on its domain with a smooth inverse on its image,
+and here both sets are `univ`. -/
+@[book "prop:tgt-cube-root"]
+theorem cube_diffeo : ∃ F : Diffeo 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) RealCube ℝ, ∀ t : ℝ, F t = t ^ 3 :=
+  ⟨cubeDiffeo, fun _ => rfl⟩
+
 /-! ### Derivations and the tangent space -/
 
 /-- **Derivation at a point.** Let $M$ be a smooth manifold and $p \in M$. A derivation at $p$ is
@@ -177,6 +199,37 @@ theorem exists_bump [T2Space M] [FiniteDimensional ℝ E] [IsManifold I ∞ M] {
     (hW.mem_nhds hp)
   refine ⟨f, f.contMDiff, fun x => ⟨f.nonneg, f.le_one⟩, f.eventuallyEq_one, tsupport f,
     f.hasCompactSupport, hfW, fun x hx => image_eq_zero_of_notMem_tsupport hx⟩
+
+/-- **Derivations are local.** Let $v \in T_pM$, and let $f, g \in C^\infty(M)$ agree on a
+neighbourhood of $p$. Then $v(f) = v(g)$.
+
+In Lean: `v` is a derivation at `p`, and `f` and `g` agree eventually near `p`. The proof takes a
+bump function `β` of `exists_bump` that is `1` near `p` and vanishes outside a compact subset of
+the interior of the set where `f = g`. Then `β (f - g) = 0`, and the rule of Leibniz gives
+`v (f - g) = 0`. The manifold is Hausdorff and its model space has finite dimension. -/
+@[book "prop:tgt-local"]
+theorem derivationAt_local [T2Space M] [FiniteDimensional ℝ E] [IsManifold I ∞ M] {p : M}
+    (v : DerivationAt I p) {f g : C^∞⟮I, M; ℝ⟯} (hfg : (f : M → ℝ) =ᶠ[𝓝 p] g) : v f = v g := by
+  obtain ⟨β, hβ, -, hβ1, K, -, hKW, hK⟩ :=
+    exists_bump (I := I) isOpen_interior (mem_interior_iff_mem_nhds.2 hfg)
+  let b : C^∞⟮I, M; ℝ⟯ := ⟨β, hβ⟩
+  have hb : b * (f - g) = 0 := by
+    ext x
+    change β x * (f x - g x) = 0
+    by_cases hx : x ∈ K
+    · rw [show f x = g x from interior_subset (hKW hx), sub_self, mul_zero]
+    · rw [hK x hx, zero_mul]
+  have h := DerivationAt.leibniz p v b (f - g)
+  have h1 : b p = 1 := hβ1.self_of_nhds
+  have h2 : (f - g) p = 0 := by
+    change f p - g p = 0
+    rw [hfg.self_of_nhds, sub_self]
+  have h0 : v (b * (f - g)) = 0 := by
+    rw [hb]
+    exact map_zero v
+  have h3 : v (f - g) = v f - v g := map_sub v f g
+  rw [h0, h1, h2, one_mul, zero_mul, add_zero, h3] at h
+  exact sub_eq_zero.1 h.symm
 
 /-! ### The differential -/
 

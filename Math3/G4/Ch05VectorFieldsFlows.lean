@@ -3,9 +3,12 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
+import Mathlib.LinearAlgebra.CrossProduct
 import Math3.G4.Ch04PartitionsWhitney
 
 /-!
@@ -14,22 +17,24 @@ import Math3.G4.Ch04PartitionsWhitney
 This file states the chapter on vector fields, integral curves and the Lie bracket. It covers:
 
 * vector fields and the vector space of the smooth vector fields;
+* a field without zeros on the odd spheres, in the ambient space;
+* the cutoff of a field on a ball;
 * integral curves, their local existence and their uniqueness;
 * complete vector fields;
 * related vector fields and the pushforward by a diffeomorphism;
 * the Lie bracket as an operator on functions, and its bilinearity, antisymmetry and Jacobi
-  identity.
+  identity;
+* the bracket on an open set of `ℝⁿ` and the brackets of the rotation fields of `ℝ³`.
 
 A vector field is a dependent function `Π p, TangentSpace I p`, as in Mathlib. Its smoothness is
 the smoothness of the map `p ↦ (p, X p)` into the tangent bundle.
 
-Not stated here: the restriction of a vector field, the fields on odd spheres, vector fields as
-derivations, the cutoff lemma, the Kronecker flow, flows and the group law, the smooth dependence
-on the initial point, the fundamental theorem on flows, the uniform time lemma, the completeness
-of fields on compact manifolds, the escape lemma, one-parameter groups, related functions and
-flows, the bracket in coordinates, the brackets of the rotation fields, the bracket as the gap of
-flows, the Lie derivative of a vector field, commuting flows and the flow box theorem. The
-handbook gives the reasons.
+Not stated here: the restriction of a vector field, vector fields as derivations, the Kronecker
+flow, flows and the group law, the smooth dependence on the initial point, the fundamental theorem
+on flows, the uniform time lemma, the completeness of fields on compact manifolds, the escape lemma,
+one-parameter groups, related functions and flows, the bracket as the gap of flows, the Lie
+derivative of a vector field, commuting flows and the flow box theorem. The handbook gives the
+reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -39,7 +44,7 @@ attribute `@[book "<label>"]` with the label of the book. The Lean exercise of t
 namespace Math3.G4
 
 open Set Filter
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff Topology Matrix
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -154,6 +159,102 @@ noncomputable def pushforward (F : M ≃ₘ^∞⟮I, I'⟯ M') (X : Π p : M, Ta
     Π q : M', TangentSpace I' q :=
   fun q ↦ mfderiv I I' F (F.symm q) (X (F.symm q))
 
+/-! ### Fields on odd spheres -/
+
+/-- The field $X(x_1, x_2, \dots, x_{2n-1}, x_{2n}) = (-x_2, x_1, \dots, -x_{2n}, x_{2n-1})$ of
+$\mathbb{R}^{2n}$. The coordinates are indexed by `Fin n × Fin 2`: the index `(k, 0)` is the
+coordinate $x_{2k+1}$ and `(k, 1)` is $x_{2k+2}$. -/
+noncomputable def oddSphereField (n : ℕ) (x : EuclideanSpace ℝ (Fin n × Fin 2)) :
+    EuclideanSpace ℝ (Fin n × Fin 2) :=
+  WithLp.toLp 2 fun i => if i.2 = 0 then -x (i.1, 1) else x (i.1, 0)
+
+/-- **Odd spheres.** On $S^{2n - 1} \subseteq \mathbb{R}^{2n}$ the field
+$X(x_1, x_2, \dots, x_{2n - 1}, x_{2n}) = (-x_2, x_1, \dots, -x_{2n}, x_{2n - 1})$ is a smooth
+vector field with $\lVert X(p) \rVert = 1$ at each point. In particular it has no zero.
+
+In Lean: `oddSphereField n` is a smooth map from $\mathbb{R}^{2n}$ to itself. At each point `p`
+of the unit sphere, `X p` is orthogonal to `p`, so it is tangent to the sphere, and it has the
+norm `1`.
+
+Partial: The field is a map of the ambient space that is tangent to the sphere. Its form as a
+section of the tangent bundle of Mathlib's sphere is left out. -/
+@[book "prop:vff-odd-spheres"]
+theorem oddSphereField_spec (n : ℕ) :
+    ContDiff ℝ ∞ (oddSphereField n) ∧
+      ∀ p ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n × Fin 2)) 1,
+        inner ℝ (oddSphereField n p) p = 0 ∧ ‖oddSphereField n p‖ = 1 ∧ oddSphereField n p ≠ 0 := by
+  have h0 : ∀ (x : EuclideanSpace ℝ (Fin n × Fin 2)) (k : Fin n),
+      oddSphereField n x (k, 0) = -x (k, 1) := fun x k => by simp [oddSphereField]
+  have h1 : ∀ (x : EuclideanSpace ℝ (Fin n × Fin 2)) (k : Fin n),
+      oddSphereField n x (k, 1) = x (k, 0) := fun x k => by simp [oddSphereField]
+  have hnorm : ∀ p, ‖oddSphereField n p‖ = ‖p‖ := by
+    intro p
+    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+    congr 1
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, h0, h1, norm_neg]
+    exact Finset.sum_congr rfl fun k _ => add_comm _ _
+  refine ⟨(contDiff_piLp 2).2 fun i => ?_, fun p hp => ⟨?_, ?_, ?_⟩⟩
+  · by_cases hj : i.2 = 0
+    · simp only [oddSphereField, PiLp.toLp_apply, hj, ↓reduceIte]
+      exact (contDiff_piLp_apply 2).neg
+    · simp only [oddSphereField, PiLp.toLp_apply, hj, ↓reduceIte]
+      exact contDiff_piLp_apply 2
+  · simp only [PiLp.inner_apply, Fintype.sum_prod_type, Fin.sum_univ_two, h0, h1,
+      RCLike.inner_apply, conj_trivial]
+    exact Finset.sum_eq_zero fun k _ => by ring
+  · rw [hnorm, mem_sphere_zero_iff_norm.1 hp]
+  · rw [← norm_ne_zero_iff, hnorm, mem_sphere_zero_iff_norm.1 hp]
+    exact one_ne_zero
+
+/-! ### Cutting off a field -/
+
+/-- **Cutting off a field.** Let $F \colon W \to \mathbb{R}^n$ be smooth on an open set
+$W \subseteq \mathbb{R}^n$, and let $\bar{B}$ be a closed ball in $W$. There is a smooth map
+$\tilde{F} \colon \mathbb{R}^n \to \mathbb{R}^n$ that equals $F$ on $\bar{B}$, vanishes outside a
+compact subset of $W$, and is Lipschitz on $\mathbb{R}^n$.
+
+In Lean: `F` is a map on all of $\mathbb{R}^n$ that is smooth on `W`. The map $\tilde{F}$ is
+`χ • F` for a smooth bump function `χ` that is `1` on the ball and vanishes outside a slightly
+larger closed ball in `W`. A smooth map with compact support is Lipschitz, by Mathlib's
+`ContDiff.lipschitzWith_of_hasCompactSupport`. -/
+@[book "lem:vff-cutoff"]
+theorem exists_cutoff_field {n : ℕ} {W : Set (EuclideanSpace ℝ (Fin n))} (hW : IsOpen W)
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hF : ContDiffOn ℝ ∞ F W)
+    {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hB : Metric.closedBall c r ⊆ W) :
+    ∃ G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n), ContDiff ℝ ∞ G ∧
+      EqOn G F (Metric.closedBall c r) ∧ (∃ K, IsCompact K ∧ K ⊆ W ∧ ∀ x ∉ K, G x = 0) ∧
+      ∃ C, LipschitzWith C G := by
+  rcases lt_or_ge r 0 with hr | hr
+  · refine ⟨0, contDiff_const, fun x hx => ?_,
+      ⟨∅, isCompact_empty, empty_subset _, fun _ _ => rfl⟩, 0, LipschitzWith.const 0⟩
+    rw [Metric.closedBall_eq_empty.2 hr] at hx
+    exact absurd hx (notMem_empty x)
+  obtain ⟨δ, hδ, hδW⟩ := (isCompact_closedBall c r).exists_cthickening_subset_open hW hB
+  rw [cthickening_closedBall hδ.le hr] at hδW
+  let χ : ContDiffBump c := ⟨r + δ / 3, r + 2 * δ / 3, by positivity, by linarith⟩
+  have hK : Metric.closedBall c χ.rOut ⊆ W :=
+    (Metric.closedBall_subset_closedBall (show r + 2 * δ / 3 ≤ δ + r by linarith)).trans hδW
+  let G := fun x => χ x • F x
+  have hG0 : ∀ x ∉ Metric.closedBall c χ.rOut, G x = 0 := fun x hx => by
+    rw [← χ.tsupport_eq] at hx
+    simp only [G, image_eq_zero_of_notMem_tsupport hx, zero_smul]
+  have hGc : ContDiff ℝ ∞ G := by
+    refine contDiff_iff_contDiffAt.2 fun x => ?_
+    by_cases hx : x ∈ W
+    · exact χ.contDiffAt.smul (hF.contDiffAt (hW.mem_nhds hx))
+    · have hx' : x ∉ tsupport χ := by
+        rw [χ.tsupport_eq]
+        exact fun h => hx (hK h)
+      refine (contDiffAt_const (c := (0 : EuclideanSpace ℝ (Fin n)))).congr_of_eventuallyEq ?_
+      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx'] with y hy
+      simp only [G, hy, Pi.zero_apply, zero_smul]
+  refine ⟨G, hGc, fun x hx => ?_, ⟨_, isCompact_closedBall c χ.rOut, hK, hG0⟩,
+    hGc.lipschitzWith_of_hasCompactSupport
+      (HasCompactSupport.intro (isCompact_closedBall _ _) hG0) (by simp)⟩
+  have hx' : x ∈ Metric.closedBall c χ.rIn :=
+    Metric.closedBall_subset_closedBall (show r ≤ r + δ / 3 by linarith) hx
+  simp only [G, χ.one_of_mem_closedBall hx', one_smul]
+
 /-! ### The Lie bracket -/
 
 /-- The derivative `X f` of a function `f` along a vector field `X`, given at `p` by
@@ -231,5 +332,77 @@ theorem bracket_jacobi [CompleteSpace E] [IsManifold I ∞ M]
   simp only [Pi.add_apply] at hLp ⊢
   rw [hYZX, hZXY, hLp, Pi.zero_apply]
   abel
+
+/-! ### The bracket in coordinates and the rotation fields -/
+
+/-- **The bracket in coordinates.** In a chart $(x^i)$ with
+$X = \sum_j X^j \, \partial/\partial x^j$ and $Y = \sum_j Y^j \, \partial/\partial x^j$,
+$[X, Y] = \sum_{i=1}^n \sum_{j=1}^n \big( X^j \, \partial Y^i/\partial x^j - Y^j \, \partial
+X^i/\partial x^j \big) \, \partial/\partial x^i$. For fields on an open set of $\mathbb{R}^n$,
+written as maps into $\mathbb{R}^n$, this is $[X, Y] = DY \, X - DX \, Y$.
+
+In Lean: the fields `X` and `Y` are maps of the model space `E` into itself, and `f` is of
+class `C²` at `x`. The operator `X(Yf) - Y(Xf)` of `lieBracketOp` at `x` is the derivative of `f`
+along Mathlib's `VectorField.lieBracket ℝ X Y`, and this field is `DY X - DX Y`. Mathlib's
+`VectorField.fderiv_apply_lieBracket` gives the first part. Only the values near `x` enter, so
+the statement also holds for fields on an open set.
+
+Partial: The formula in a chart of a manifold is left out. -/
+@[book "prop:vff-bracket-coordinates"]
+theorem lieBracketOp_eq_fderiv {X Y : E → E} {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x)
+    (hX : DifferentiableAt ℝ X x) (hY : DifferentiableAt ℝ Y x) :
+    lieBracketOp 𝓘(ℝ, E) X Y f x = fderiv ℝ f x (VectorField.lieBracket ℝ X Y x) ∧
+      VectorField.lieBracket ℝ X Y x = fderiv ℝ Y x (X x) - fderiv ℝ X x (Y x) := by
+  have hm : ∀ (g : E → ℝ) (p w : E), mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) g p w = fderiv ℝ g p w :=
+    fun g p w => by
+      rw [mfderiv_eq_fderiv]
+      rfl
+  have hd : ∀ (Z : E → E) (g : E → ℝ), derivAlong 𝓘(ℝ, E) Z g = fun y => fderiv ℝ g y (Z y) :=
+    fun Z g => funext fun y => hm g y (Z y)
+  refine ⟨?_, rfl⟩
+  rw [VectorField.fderiv_apply_lieBracket hf (by simp) hX hY]
+  simp only [lieBracketOp, Pi.sub_apply, hd]
+
+/-- The rotation field $V_{\mathbf{a}}(\mathbf{x}) = \mathbf{a} \times \mathbf{x}$ of
+$\mathbb{R}^3$. -/
+def rotationField (a : Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  a ⨯₃ x
+
+theorem fderiv_rotationField (a x : Fin 3 → ℝ) :
+    fderiv ℝ (rotationField a) x = LinearMap.toContinuousLinearMap (crossProduct a) :=
+  (LinearMap.toContinuousLinearMap (crossProduct a)).fderiv
+
+theorem lieBracket_rotationField_eq (a b : Fin 3 → ℝ) :
+    VectorField.lieBracket ℝ (rotationField a) (rotationField b) = -rotationField (a ⨯₃ b) := by
+  funext x
+  simp only [VectorField.lieBracket_eq, fderiv_rotationField, LinearMap.coe_toContinuousLinearMap',
+    Pi.neg_apply, rotationField]
+  rw [leibniz_cross, ← cross_anticomm a b, map_neg, LinearMap.neg_apply]
+  abel
+
+/-- **Brackets of rotation fields.** For $\mathbf{a}, \mathbf{b} \in \mathbb{R}^3$,
+$[V_{\mathbf{a}}, V_{\mathbf{b}}] = -V_{\mathbf{a} \times \mathbf{b}}$ on $\mathbb{R}^3$ and on
+$S^2$. In particular $[L_x, L_y] = -L_z$, $[L_y, L_z] = -L_x$ and $[L_z, L_x] = -L_y$.
+
+In Lean: `rotationField a` is $V_{\mathbf{a}}$, and the bracket of fields on $\mathbb{R}^3$ is
+Mathlib's `VectorField.lieBracket ℝ`, which is $DY \, X - DX \, Y$ as in
+`lieBracketOp_eq_fderiv`. The fields $L_x$, $L_y$, $L_z$ are $V_{\mathbf{e}_1}$, $V_{\mathbf{e}_2}$,
+$V_{\mathbf{e}_3}$. The proof uses the identity of Leibniz for the cross product.
+
+Partial: The bracket on $S^2$ is left out. -/
+@[book "prop:vff-rotation-brackets"]
+theorem lieBracket_rotationField (a b : Fin 3 → ℝ) :
+    VectorField.lieBracket ℝ (rotationField a) (rotationField b) = -rotationField (a ⨯₃ b) ∧
+      VectorField.lieBracket ℝ (rotationField ![1, 0, 0]) (rotationField ![0, 1, 0]) =
+        -rotationField ![0, 0, 1] ∧
+      VectorField.lieBracket ℝ (rotationField ![0, 1, 0]) (rotationField ![0, 0, 1]) =
+        -rotationField ![1, 0, 0] ∧
+      VectorField.lieBracket ℝ (rotationField ![0, 0, 1]) (rotationField ![1, 0, 0]) =
+        -rotationField ![0, 1, 0] := by
+  refine ⟨lieBracket_rotationField_eq a b, ?_, ?_, ?_⟩ <;>
+  · rw [lieBracket_rotationField_eq]
+    congr 2
+    ext i
+    fin_cases i <;> simp [cross_apply]
 
 end Math3.G4
