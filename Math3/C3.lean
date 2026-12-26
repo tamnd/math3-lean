@@ -7,6 +7,9 @@ import Math3.C3.Ch01NormsConditioning
 import Math3.C3.Ch02BackwardStability
 import Math3.C3.Ch03LuCholesky
 import Math3.C3.Ch04QrLeastSquares
+import Math3.C3.Ch05SingularValueDecomposition
+import Math3.C3.Ch06EigenvaluePerturbation
+import Math3.C3.Ch07QrAlgorithm
 
 /-!
 # C3 Numerical Linear Algebra

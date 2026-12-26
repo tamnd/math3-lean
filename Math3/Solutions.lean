@@ -318,6 +318,9 @@ import Math3.Solutions.C3.Ch01NormsConditioning
 import Math3.Solutions.C3.Ch02BackwardStability
 import Math3.Solutions.C3.Ch03LuCholesky
 import Math3.Solutions.C3.Ch04QrLeastSquares
+import Math3.Solutions.C3.Ch05SingularValueDecomposition
+import Math3.Solutions.C3.Ch06EigenvaluePerturbation
+import Math3.Solutions.C3.Ch07QrAlgorithm
 import Math3.Solutions.A10.Ch01ChainComplexes
 import Math3.Solutions.A10.Ch02LongExactSequences
 import Math3.Solutions.A10.Ch03Resolutions

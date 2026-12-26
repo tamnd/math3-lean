@@ -4,6 +4,13 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- C3 Chapter 5 in `Math3.C3`: the Jordan-Wielandt matrix and its eigenvectors, bidiagonal matrices, the numerical rank, Tikhonov regularization and its form as a least squares problem, and the total least squares problem, with 6 ties (1 partial).
+- C3 Chapter 6 in `Math3.C3`: left eigenvectors, the departure from normality, canonical angles between subspaces, the pseudospectrum, and the field of values with the spectrum in it, with 6 ties (1 partial).
+- C3 Chapter 7 in `Math3.C3`: unreduced Hessenberg matrices, the stall of the Rayleigh shift on a matrix of order 2, the first column of the double shift matrix and the algebra of two shifted steps, the real Schur form, and the secular equation of a rank one change of a diagonal matrix, with 6 ties (2 partial).
+- The Lean exercises of C3 Chapters 5 to 7 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
+
 ## v0.2.32 (2026-12-27)
 
 ### Added
