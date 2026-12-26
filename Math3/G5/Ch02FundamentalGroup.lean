@@ -149,14 +149,37 @@ theorem fundamentalGroupMulEquivOfPath_eq {x₀ x₁ : X} {h h' : Path x₀ x₁
 /-- **Simply connected space.** A simply connected space is a path-connected space $X$ with
 $\pi_1(X, x_0)$ trivial for one point $x_0$, and so, by the change of basepoint, for every point.
 
-In Lean: Mathlib's class `SimplyConnectedSpace X`. By Mathlib's
-`simply_connected_iff_loops_nullhomotopic`, it holds exactly when `X` is path-connected and each
-loop is path homotopic to the constant loop. -/
+In Lean: a group is trivial when it has at most one element, `Subsingleton`. The theorem
+`simplyConnectedSpace_iff_isSimplyConnected` shows that this is Mathlib's class
+`SimplyConnectedSpace X`, and `subsingleton_fundamentalGroup` shows that the group is then trivial
+for every point. -/
 @[book "def:fgrp-simply-connected"]
-theorem simplyConnectedSpace_iff :
-    SimplyConnectedSpace X ↔
-      PathConnectedSpace X ∧ ∀ (x : X) (γ : Path x x), γ.Homotopic (Path.refl x) :=
-  simply_connected_iff_loops_nullhomotopic
+def IsSimplyConnectedSpace (X : Type u) [TopologicalSpace X] : Prop :=
+  PathConnectedSpace X ∧ ∃ x₀ : X, Subsingleton (FundamentalGroup X x₀)
+
+/-- **Simply connected space.** In a simply connected space $\pi_1(X, x)$ is trivial for every
+point $x$. -/
+theorem subsingleton_fundamentalGroup (h : IsSimplyConnectedSpace X) (x : X) :
+    Subsingleton (FundamentalGroup X x) := by
+  obtain ⟨_, x₀, h₀⟩ := h
+  exact (FundamentalGroup.fundamentalGroupMulEquivOfPath
+    (PathConnectedSpace.somePath x x₀)).toEquiv.subsingleton
+
+/-- **Simply connected space.** Mathlib's class `SimplyConnectedSpace X` says that $X$ is a simply
+connected space. The later results use the class. -/
+theorem simplyConnectedSpace_iff_isSimplyConnected :
+    SimplyConnectedSpace X ↔ IsSimplyConnectedSpace X := by
+  constructor
+  · intro _
+    obtain ⟨x₀⟩ := (inferInstance : Nonempty X)
+    exact ⟨inferInstance, x₀, ⟨fun a b => congrArg FundamentalGroup.fromPath
+      (Subsingleton.elim a.toPath b.toPath)⟩⟩
+  · intro h
+    rw [simply_connected_iff_loops_nullhomotopic]
+    refine ⟨h.1, fun x γ => ?_⟩
+    have hs := subsingleton_fundamentalGroup h x
+    exact Quotient.exact (congrArg FundamentalGroup.toPath
+      (hs.elim (FundamentalGroup.fromPath ⟦γ⟧) (FundamentalGroup.fromPath ⟦Path.refl x⟧)))
 
 /-- **Induced homomorphism.** Let $f \colon X \to Y$ be a map and $x_0 \in X$. The induced
 homomorphism $f_* \colon \pi_1(X, x_0) \to \pi_1(Y, f(x_0))$ is $f_*[\gamma] = [f \circ \gamma]$.
@@ -237,15 +260,14 @@ theorem existsUnique_homotopy_lift_addCircle (F : C(I × I, AddCircle (1 : ℝ))
 $f$. The degree of a loop $f$ in the circle is $\deg f = \tilde{f}(1) - \tilde{f}(0)$.
 
 In Lean: the circle is `AddCircle 1`, and the degree is Mathlib's winding number of the class of
-the loop. The next statement, `loopDegree_eq`, shows that it is $\tilde{f}(1) - \tilde{f}(0)$
-for each lift $\tilde{f}$. -/
+the loop. The theorem `loopDegree_eq` shows that it is $\tilde{f}(1) - \tilde{f}(0)$ for each
+lift $\tilde{f}$. -/
 @[book "def:fgrp-loop-degree"]
 noncomputable def loopDegree {x : AddCircle (1 : ℝ)} (f : Path x x) : ℤ :=
   AddCircle.windingNumber (FundamentalGroup.fromPath ⟦f⟧)
 
 /-- **Degree of a loop in the circle.** The degree is $\tilde{f}(1) - \tilde{f}(0)$ for each lift
 $\tilde{f}$ of $f$. -/
-@[book "def:fgrp-loop-degree"]
 theorem loopDegree_eq {x : AddCircle (1 : ℝ)} (f : Path x x) (F : C(I, ℝ))
     (hF : (↑) ∘ F = f) : (loopDegree f : ℝ) = F 1 - F 0 := by
   have := AddCircle.windingNumber_eq_div f F hF

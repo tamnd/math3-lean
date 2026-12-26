@@ -1,0 +1,6 @@
+{"decls": [
+  {"name": "Math3.A.a", "label": "def:a", "kind": "theorem", "deprecated": false},
+  {"name": "Math3.A.b", "label": "prop:b", "kind": "instance", "deprecated": false},
+  {"name": "Math3.A.c", "label": "thm:c", "kind": "statement", "deprecated": false},
+  {"name": "Math3.A.old", "label": "def:c", "kind": "theorem", "deprecated": true}
+]}

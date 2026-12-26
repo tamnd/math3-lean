@@ -14,6 +14,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C3 Chapter 3 in `Math3.C3`: the ratio of flops to numbers moved, rook pivoting, the Schur complement with its factorization, determinant and inverse, Schur complements of positive definite matrices, `LDLᵀ`, Bunch-Kaufman pivoting and mixed precision refinement, with 8 ties (3 partial).
 - C3 Chapter 4 in `Math3.C3`: the WY form of a product of reflections, Givens rotations, a sequence of orthogonal transformations, the augmented system and the Kahan matrix, with 6 ties (2 partial).
 - The Lean exercises of C3 Chapters 3 and 4 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
+- `scripts/tiekinds.py`, a new check in `scripts/ci.sh`: a tie fails when its declaration does not have the kind of its label, such as a theorem under a definition. It reads the text before the build, and `book.json` at the end.
+
+### Fixed
+
+- G5: four ties had a declaration of the wrong kind for the block of the handbook. `def:htpy-contractible` is now the definition `IsContractible`, and `def:fgrp-simply-connected` the definition `IsSimplyConnectedSpace`; theorems without a tie show that they are the classes of Mathlib. `def:fgrp-loop-degree` keeps only the definition `loopDegree`; the theorem `loopDegree_eq` stays without a tie. `prop:cw-subcomplex-complex` is now the theorem `subcomplex_isCWComplex`, which also gives the cells, the characteristic maps and the skeleta of the subcomplex.
 
 ## v0.2.31 (2026-12-26)
 

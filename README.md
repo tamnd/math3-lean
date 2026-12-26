@@ -137,6 +137,8 @@ Before the build, `scripts/ci.sh` also scans the text. It fails on an em dash or
 
 `python3 scripts/dupnames.py` reads the names of the declarations in the text, before the build. It fails when two modules declare the same name, because no module can import both. Lake builds each module alone, so the build of the chapters does not show this fault. Run it before each pull request.
 
+`python3 scripts/tiekinds.py` reads each tie `@[book "..."]` in the text, before the build. It fails when the declaration does not have the kind of the label: a label `def:` needs a definition or a structure, and `thm:`, `prop:`, `lem:` and `cor:` need a theorem or a statement of the type `Prop`. The handbook refuses the other ties. `scripts/ci.sh` does this check again on `book.json`, with the kinds that Lean gives. Run it before each pull request.
+
 The workflow `.github/workflows/ci.yml` runs `scripts/ci.sh` on a GitHub-hosted runner with the Mathlib cache. The repository is public, so no job runs on a self-hosted machine. Each pull request also gives the result of `scripts/ci.sh` on server3.
 
 ## License

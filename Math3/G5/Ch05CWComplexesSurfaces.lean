@@ -103,13 +103,31 @@ abbrev CWSubcomplex (C : Set X) [CWComplex C] : Type _ :=
 $A^n = A \cap X^n$. Then $A$ with the skeleta $A^n$, the cells of $X$ that lie in $A$, and their
 attaching maps, is a CW complex. Its topology as a complex is the subspace topology from $X$.
 
-In Lean: Mathlib's instance `CWComplex.Subcomplex.instCWComplex`. Its cells are the cells of the
-subcomplex, by `CWComplex.Subcomplex.cell_def`, and their characteristic maps are those of `C`,
-by `CWComplex.Subcomplex.map_def`. A Mathlib complex is a set with the subspace topology. -/
+In Lean: `C` is a complex in the Hausdorff space `X`, `E` is the subcomplex, and `E.I n` is the
+set of its `n`-cells. There is a structure of a CW complex on the set `E`, whose `n`-cells are the
+cells in `E.I n` with their characteristic maps in `C`, and so also with their attaching maps. Its
+`n`-skeleton is the part of the `n`-skeleton of `C` in `E`. A complex of Mathlib is a set with the
+subspace topology from `X`. -/
 @[book "prop:cw-subcomplex-complex"]
-abbrev subcomplexCWComplex [T2Space X] (C : Set X) [CWComplex C] (E : RelCWComplex.Subcomplex C) :
-    CWComplex (E : Set X) :=
-  inferInstance
+theorem subcomplex_isCWComplex [T2Space X] (C : Set X) [CWComplex C]
+    (E : RelCWComplex.Subcomplex C) :
+    ∃ c : CWComplex (E : Set X),
+      (∃ e : ∀ n, c.cell n ≃ E.I n, ∀ n i,
+        c.map n i = RelCWComplex.map (C := C) n (e n i : RelCWComplex.cell C n)) ∧
+      ∀ n : ℕ, (RelCWComplex.skeleton (E : Set X) n : Set X) =
+        (E : Set X) ∩ (RelCWComplex.skeleton C n : Set X) := by
+  refine ⟨inferInstance, ⟨fun n => Equiv.refl _, fun n i => rfl⟩, fun n => ?_⟩
+  rw [← CWComplex.iUnion_openCell_eq_skeleton, ← CWComplex.iUnion_openCell_eq_skeleton]
+  ext x
+  simp only [mem_iUnion, mem_inter_iff, exists_prop]
+  constructor
+  · rintro ⟨m, hm, j, hj⟩
+    exact ⟨E.openCell_subset_of_mem j.2 hj, m, hm, j.1, hj⟩
+  · rintro ⟨hx, m, hm, j, hj⟩
+    by_cases h : j ∈ E.I m
+    · exact ⟨m, hm, ⟨j, h⟩, hj⟩
+    · exact ((CWComplex.Subcomplex.disjoint_openCell_subcomplex_of_notMem E h).notMem_of_mem_left
+        hj hx).elim
 
 /-- **Word of a polygon.** A word of a polygon is a word
 $w = x_1^{\varepsilon_1} \cdots x_k^{\varepsilon_k}$ with $k \ge 2$ and $\varepsilon_i = \pm 1$, in
