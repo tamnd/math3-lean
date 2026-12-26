@@ -160,11 +160,15 @@ def SameHomotopyType (X : Type u) (Y : Type v) [TopologicalSpace X] [Topological
 /-- **Contractible space.** A space $X$ is a contractible space when it has the homotopy type of
 a point.
 
-In Lean: Mathlib's class `ContractibleSpace X`, which asks for a homotopy equivalence
-`X ≃ₕ Unit`. -/
+In Lean: the point is the space `Unit`. The theorem `contractibleSpace_iff_isContractible` shows
+that this is Mathlib's class `ContractibleSpace X`. -/
 @[book "def:htpy-contractible"]
-theorem contractibleSpace_iff_sameHomotopyType_unit :
-    ContractibleSpace X ↔ SameHomotopyType X Unit :=
+def IsContractible (X : Type u) [TopologicalSpace X] : Prop :=
+  SameHomotopyType X Unit
+
+/-- **Contractible space.** Mathlib's class `ContractibleSpace X` says that $X$ is a contractible
+space. The later results use the class. -/
+theorem contractibleSpace_iff_isContractible : ContractibleSpace X ↔ IsContractible X :=
   ⟨fun _ => ContractibleSpace.hequiv_unit X, fun h => ⟨h⟩⟩
 
 /-- **The punctured space.** For $n \ge 1$ the space $\mathbb{R}^n \setminus \{ 0 \}$ has the

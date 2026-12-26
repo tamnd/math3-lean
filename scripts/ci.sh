@@ -46,6 +46,17 @@ if python3 scripts/dupnames.py tests/dupnames/bad > build/dupnames-bad.log; then
 fi
 grep -q ", 3 problem(s)" build/dupnames-bad.log || { cat build/dupnames-bad.log; exit 1; }
 
+step "text: each tie has a declaration of the kind of its label"
+# The handbook refuses a theorem under a definition, and data under a theorem. The text shows
+# almost each kind. The step "book.json" does the check again with the kinds that Lean gives.
+python3 scripts/tiekinds.py Math3
+python3 scripts/tiekinds.py tests/tiekinds/good
+if python3 scripts/tiekinds.py tests/tiekinds/bad tests/tiekinds/bad/book.json > build/tiekinds-bad.log; then
+  echo "tiekinds passed the files that break the rule" >&2
+  exit 1
+fi
+grep -q ", 7 problem(s)" build/tiekinds-bad.log || { cat build/tiekinds-bad.log; exit 1; }
+
 step "Mathlib cache"
 timed lake exe cache get
 
@@ -97,6 +108,7 @@ grep -q ", 3 use an axiom" build/checkaxioms-bad.log || { cat build/checkaxioms-
 
 step "book.json"
 timed lake exe bookexport --out build/book.json
+python3 scripts/tiekinds.py build/book.json
 
 step "times (seconds)"
 cat build/times.tsv

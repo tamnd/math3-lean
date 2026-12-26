@@ -11,6 +11,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C3 Chapter 1 in `Math3.C3`: the `p`-norms and Hölder's inequality, dual norms and the dual of the dual, absolute, consistent and unitarily invariant norms, rank one maps, Schatten norms, the condition number of a map at a point, the perturbation of a linear system and Skeel's condition number, with 12 ties (3 partial).
 - C3 Chapter 2 in `Math3.C3`: Welford's updates of the mean and the sum of squares, and the rules for `γₙ`, with 2 ties.
 - The Lean exercises of C3 Chapters 1 and 2 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
+- `scripts/tiekinds.py`, a new check in `scripts/ci.sh`: a tie fails when its declaration does not have the kind of its label, such as a theorem under a definition. It reads the text before the build, and `book.json` at the end.
+
+### Fixed
+
+- G5: four ties had a declaration of the wrong kind for the block of the handbook. `def:htpy-contractible` is now the definition `IsContractible`, and `def:fgrp-simply-connected` the definition `IsSimplyConnectedSpace`; theorems without a tie show that they are the classes of Mathlib. `def:fgrp-loop-degree` keeps only the definition `loopDegree`; the theorem `loopDegree_eq` stays without a tie. `prop:cw-subcomplex-complex` is now the theorem `subcomplex_isCWComplex`, which also gives the cells, the characteristic maps and the skeleta of the subcomplex.
 
 ## v0.2.31 (2026-12-26)
 
