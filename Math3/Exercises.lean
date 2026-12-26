@@ -314,6 +314,8 @@ import Math3.Exercises.C4.Ch09InteriorPoint
 import Math3.Exercises.C4.Ch10ProximalMethods
 import Math3.Exercises.C4.Ch11StochasticGradient
 import Math3.Exercises.C4.Ch12Nonconvex
+import Math3.Exercises.C3.Ch01NormsConditioning
+import Math3.Exercises.C3.Ch02BackwardStability
 import Math3.Exercises.A10.Ch01ChainComplexes
 import Math3.Exercises.A10.Ch02LongExactSequences
 import Math3.Exercises.A10.Ch03Resolutions

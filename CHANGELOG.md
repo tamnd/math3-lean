@@ -7,6 +7,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - G4 (#212): new ties for two theorems. `thm:smf-maximal-atlas` is `Math3.G4.maximal_atlas`, with the family `compatibleCharts` of the charts that are smoothly compatible with each chart of an atlas: it is the only maximal atlas that contains the atlas, and two atlases give the same maximal atlas exactly when their union is an atlas. `thm:tgt-invariance` is `eq_of_diffeomorphic_open` and `eq_of_charts` for part 1, and `interior_boundary_partition` for part 2, where the interior and the boundary use the smooth charts of the maximal atlas.
+- The library `C3` (C3 Numerical Linear Algebra), with its root `Math3.C3`, its entry in `volumes.json` and its place in the scripts and in the README.
+- C3 Chapter 1 in `Math3.C3`: the `p`-norms and Hölder's inequality, dual norms and the dual of the dual, absolute, consistent and unitarily invariant norms, rank one maps, Schatten norms, the condition number of a map at a point, the perturbation of a linear system and Skeel's condition number, with 12 ties (3 partial).
+- C3 Chapter 2 in `Math3.C3`: Welford's updates of the mean and the sum of squares, and the rules for `γₙ`, with 2 ties.
+- The Lean exercises of C3 Chapters 1 and 2 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
 
 ## v0.2.31 (2026-12-26)
 
