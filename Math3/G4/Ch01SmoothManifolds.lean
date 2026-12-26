@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.IsManifold.Basic
@@ -19,16 +20,18 @@ This file states the chapter on smooth manifolds. It covers:
 * two charts that are compatible with a smooth atlas are compatible with each other;
 * maximal atlases, the maximal atlas that contains a given atlas, smooth structures, smooth
   manifolds and smooth charts;
+* the chart `t³` of the line, which gives a second smooth structure on `ℝ`;
+* charts that come from the ambient space;
 * open subsets and products of smooth manifolds;
 * the real projective space and the Grassmannian;
 * the closed upper half-space, manifolds with boundary, and the boundary and interior of a
   manifold.
 
-Not stated here: the transition map of the stereographic charts, the chart `t³` of the line, the
-line with two origins, the chart lemma, the charts of a graph, the charts from the ambient space,
-the spheres and the projective spaces as manifolds, the dimension of the Grassmannian, the axis of a
-rotation, the rotations near the identity, the Cayley map, the group `SO(3)` as a manifold, the
-boundary as a manifold and the regular surfaces. The handbook gives the reasons.
+Not stated here: the transition map of the stereographic charts, the line with two origins, the
+chart lemma, the charts of a graph, the spheres and the projective spaces as manifolds, the
+dimension of the Grassmannian, the axis of a rotation, the rotations near the identity, the Cayley
+map, the group `SO(3)` as a manifold, the boundary as a manifold and the regular surfaces. The
+handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -202,6 +205,15 @@ theorem maximal_atlas {A : Set (OpenPartialHomeomorph M H)} (hA : IsSmoothAtlas 
   ⟨isMaximalAtlas_compatibleCharts I hA, subset_compatibleCharts I hA,
     fun _ hB hAB => hB.eq_compatibleCharts I hA hAB, fun _ hB => compatibleCharts_eq_iff I hA hB⟩
 
+/-- A chart whose domain is all of `M` is a smooth atlas by itself: its only transition map is
+`e.symm ≫ₕ e`, which is the identity of `e.target`. -/
+theorem isSmoothAtlas_singleton {e : OpenPartialHomeomorph M H} (he : e.source = univ) :
+    IsSmoothAtlas I {e} := by
+  refine ⟨by rw [biUnion_singleton, he], fun a ha b hb => ?_⟩
+  rw [mem_singleton_iff] at ha hb
+  rw [ha, hb]
+  exact ⟨symm_trans_mem_contDiffGroupoid e, symm_trans_mem_contDiffGroupoid e⟩
+
 /-- **Smooth structure.** A smooth structure on a topological manifold $M$ is a maximal smooth
 atlas of $M$.
 
@@ -211,6 +223,102 @@ def SmoothStructure (M : Type*) [TopologicalSpace M] : Type _ :=
   {A : Set (OpenPartialHomeomorph M H) // IsMaximalAtlas I A}
 
 end Atlas
+
+/-! ### Two smooth structures on the line -/
+
+section CubeChart
+
+theorem surjective_cube : Function.Surjective fun t : ℝ => t ^ 3 := by
+  intro y
+  rcases le_total 0 y with hy | hy
+  · exact ⟨y ^ ((3 : ℕ) : ℝ)⁻¹, Real.rpow_inv_natCast_pow hy (by norm_num)⟩
+  · refine ⟨-(-y) ^ ((3 : ℕ) : ℝ)⁻¹, ?_⟩
+    change (-(-y) ^ ((3 : ℕ) : ℝ)⁻¹) ^ 3 = y
+    rw [Odd.neg_pow ⟨1, by norm_num⟩, Real.rpow_inv_natCast_pow (neg_nonneg.2 hy) (by norm_num),
+      neg_neg]
+
+/-- The chart $\psi(t) = t^3$ of the line, with the domain `ℝ`. -/
+noncomputable def cubeChart : OpenPartialHomeomorph ℝ ℝ :=
+  ((Odd.strictMono_pow (R := ℝ) ⟨1, by norm_num⟩).orderIsoOfSurjective _
+    surjective_cube).toHomeomorph.toOpenPartialHomeomorph
+
+@[simp]
+theorem cubeChart_apply (t : ℝ) : cubeChart t = t ^ 3 :=
+  rfl
+
+@[simp]
+theorem cubeChart_source : cubeChart.source = univ :=
+  rfl
+
+@[simp]
+theorem cubeChart_target : cubeChart.target = univ :=
+  rfl
+
+/-- A cube root of the line is not differentiable at `0`. -/
+theorem not_differentiableAt_cubeRoot {c : ℝ → ℝ} (hc : ∀ t, c t ^ 3 = t) :
+    ¬ DifferentiableAt ℝ c 0 := by
+  intro h
+  have h0 : c 0 = 0 := by simpa using hc 0
+  have h1 : HasDerivAt (fun t => c t ^ 3) ((3 : ℕ) * c 0 ^ (3 - 1) * deriv c 0) 0 :=
+    HasDerivAt.fun_pow h.hasDerivAt 3
+  rw [show (fun t => c t ^ 3) = id from funext hc, h0] at h1
+  have := h1.unique (hasDerivAt_id 0)
+  norm_num at this
+
+theorem not_smoothlyCompatible_cubeChart :
+    ¬ SmoothlyCompatible 𝓘(ℝ, ℝ) (OpenPartialHomeomorph.refl ℝ) cubeChart := by
+  rintro ⟨-, h⟩
+  rw [contDiffGroupoid, mem_groupoid_of_pregroupoid] at h
+  have hd : ContDiffOn ℝ ∞ cubeChart.symm univ := by
+    simpa [contDiffPregroupoid, transitionMap] using h.1
+  refine not_differentiableAt_cubeRoot (c := cubeChart.symm) (fun t => ?_)
+    ((hd.contDiffAt Filter.univ_mem).differentiableAt (by simp))
+  have := cubeChart.right_inv (x := t) (by simp)
+  rwa [cubeChart_apply] at this
+
+/-- **The chart $t^3$.** The maps $\varphi(t) = t$ and $\psi(t) = t^3$ are charts of
+$\mathbb{R}$ with the domain $\mathbb{R}$. Each one is a smooth atlas by itself, and the two are
+not smoothly compatible. So they give two different smooth structures on $\mathbb{R}$.
+
+In Lean: `φ` is the identity chart `OpenPartialHomeomorph.refl ℝ` and `ψ` is `cubeChart`. The
+transition map from `ψ` to `φ` is the cube root, which is not differentiable at `0`. The two
+smooth structures are the maximal atlases `compatibleCharts` of the two atlases, as in
+`maximal_atlas`. -/
+@[book "prop:smf-cube-root"]
+theorem cube_chart :
+    IsSmoothAtlas 𝓘(ℝ, ℝ) {OpenPartialHomeomorph.refl ℝ} ∧ IsSmoothAtlas 𝓘(ℝ, ℝ) {cubeChart} ∧
+      ¬ SmoothlyCompatible 𝓘(ℝ, ℝ) (OpenPartialHomeomorph.refl ℝ) cubeChart ∧
+      compatibleCharts 𝓘(ℝ, ℝ) {OpenPartialHomeomorph.refl ℝ} ≠
+        compatibleCharts 𝓘(ℝ, ℝ) {cubeChart} := by
+  have h1 := isSmoothAtlas_singleton 𝓘(ℝ, ℝ) (OpenPartialHomeomorph.refl_source ℝ)
+  have h2 := isSmoothAtlas_singleton 𝓘(ℝ, ℝ) cubeChart_source
+  refine ⟨h1, h2, not_smoothlyCompatible_cubeChart, fun h => not_smoothlyCompatible_cubeChart ?_⟩
+  exact ((compatibleCharts_eq_iff 𝓘(ℝ, ℝ) h1 h2).1 h).2 _ (Or.inl rfl) _ (Or.inr rfl)
+
+/-- The line with the smooth structure of the chart $\psi(t) = t^3$, the manifold
+$\mathbb{R}_\psi$ of the book. -/
+def RealCube : Type :=
+  ℝ
+
+instance : TopologicalSpace RealCube :=
+  inferInstanceAs (TopologicalSpace ℝ)
+
+/-- The chart $\psi(t) = t^3$ of `RealCube`. -/
+noncomputable def RealCube.chart : OpenPartialHomeomorph RealCube ℝ :=
+  cubeChart
+
+noncomputable instance : ChartedSpace ℝ RealCube where
+  atlas := {RealCube.chart}
+  chartAt _ := RealCube.chart
+  mem_chart_source _ := mem_univ _
+  chart_mem_atlas _ := rfl
+
+instance : IsManifold 𝓘(ℝ, ℝ) ∞ RealCube where
+  compatible := by
+    rintro e e' (rfl : e = RealCube.chart) (rfl : e' = RealCube.chart)
+    exact symm_trans_mem_contDiffGroupoid _
+
+end CubeChart
 
 /-! ### Smooth manifolds and smooth charts -/
 
@@ -285,6 +393,64 @@ theorem isManifold_prod {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'
   ⟨inferInstance, finrank_prod⟩
 
 end Manifold
+
+/-! ### Charts from the ambient space -/
+
+section Ambient
+
+/-- A transition map of the model `𝓘(ℝ, F)` is in the smooth groupoid when it is smooth on its
+domain and its inverse is smooth on its image. -/
+theorem mem_contDiffGroupoid_self_iff {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : OpenPartialHomeomorph F F} :
+    f ∈ contDiffGroupoid ∞ 𝓘(ℝ, F) ↔
+      ContDiffOn ℝ ∞ f f.source ∧ ContDiffOn ℝ ∞ f.symm f.target := by
+  simp [contDiffGroupoid, mem_groupoid_of_pregroupoid, contDiffPregroupoid]
+
+/-- One transition map in `smoothlyCompatible_of_ambient`. -/
+theorem contDiffOn_transition_of_ambient {N n : ℕ} {M : Set (EuclideanSpace ℝ (Fin N))}
+    {e e' : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin n))}
+    (he : ContDiffOn ℝ ∞ (fun x => (e.symm x : EuclideanSpace ℝ (Fin N))) e.target)
+    {Ψ : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin n)} {O : Set (EuclideanSpace ℝ (Fin N))}
+    (hΨ : ContDiffOn ℝ ∞ Ψ O)
+    (hΨe : ∀ p ∈ e'.source, (p : EuclideanSpace ℝ (Fin N)) ∈ O ∧ Ψ p = e' p) :
+    ContDiffOn ℝ ∞ (e.symm ≫ₕ e') (e.symm ≫ₕ e').source := by
+  have h1 : (e.symm ≫ₕ e').source ⊆ e.target := fun _ hx => hx.1
+  have h2 : MapsTo (fun x => (e.symm x : EuclideanSpace ℝ (Fin N))) (e.symm ≫ₕ e').source O :=
+    fun _ hx => (hΨe _ hx.2).1
+  exact (hΨ.comp (he.mono h1) h2).congr fun _ hx => (hΨe _ hx.2).2.symm
+
+/-- **Charts that come from the ambient space.** Let $M \subseteq \mathbb{R}^N$ be a topological
+$n$-manifold with the subspace topology. Let $(U, \varphi)$ and $(V, \psi)$ be charts of $M$ such
+that $\varphi^{-1}$ and $\psi^{-1}$ are smooth as maps into $\mathbb{R}^N$. Suppose also that
+$\varphi$ and $\psi$ are restrictions of smooth maps $\Phi$ and $\Psi$ defined on open sets
+$O_\varphi \supseteq U$ and $O_\psi \supseteq V$ of $\mathbb{R}^N$. Then the two charts are
+smoothly compatible.
+
+In Lean: `M` is a subset of `EuclideanSpace ℝ (Fin N)` and the charts take values in
+`EuclideanSpace ℝ (Fin n)`. The transition map `ψ ∘ φ⁻¹` agrees with `Ψ ∘ φ⁻¹`, a composite of
+smooth maps. The proof does not use that `O_φ` and `O_ψ` are open. -/
+@[book "lem:smf-ambient-charts"]
+theorem smoothlyCompatible_of_ambient {N n : ℕ} {M : Set (EuclideanSpace ℝ (Fin N))}
+    {e e' : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin n))}
+    (he : ContDiffOn ℝ ∞ (fun x => (e.symm x : EuclideanSpace ℝ (Fin N))) e.target)
+    (he' : ContDiffOn ℝ ∞ (fun x => (e'.symm x : EuclideanSpace ℝ (Fin N))) e'.target)
+    {Φ Ψ : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin n)}
+    {O O' : Set (EuclideanSpace ℝ (Fin N))} (hΦ : ContDiffOn ℝ ∞ Φ O) (hΨ : ContDiffOn ℝ ∞ Ψ O')
+    (hΦe : ∀ p ∈ e.source, (p : EuclideanSpace ℝ (Fin N)) ∈ O ∧ Φ p = e p)
+    (hΨe : ∀ p ∈ e'.source, (p : EuclideanSpace ℝ (Fin N)) ∈ O' ∧ Ψ p = e' p) :
+    SmoothlyCompatible 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) e e' := by
+  have hs : ∀ f g : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin n)),
+      ContDiffOn ℝ ∞ (g.symm ≫ₕ f) (g.symm ≫ₕ f).source →
+      ContDiffOn ℝ ∞ (f.symm ≫ₕ g).symm (f.symm ≫ₕ g).target := by
+    intro f g h
+    rwa [← OpenPartialHomeomorph.symm_source, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+      OpenPartialHomeomorph.symm_symm]
+  have h1 := contDiffOn_transition_of_ambient he hΨ hΨe
+  have h2 := contDiffOn_transition_of_ambient he' hΦ hΦe
+  exact ⟨mem_contDiffGroupoid_self_iff.2 ⟨h1, hs _ _ h2⟩,
+    mem_contDiffGroupoid_self_iff.2 ⟨h2, hs _ _ h1⟩⟩
+
+end Ambient
 
 /-! ### Projective spaces and Grassmannians -/
 
