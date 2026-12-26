@@ -10,6 +10,9 @@ import Math3.C3.Ch04QrLeastSquares
 import Math3.C3.Ch05SingularValueDecomposition
 import Math3.C3.Ch06EigenvaluePerturbation
 import Math3.C3.Ch07QrAlgorithm
+import Math3.C3.Ch08SparseDirect
+import Math3.C3.Ch09ClassicalIteration
+import Math3.C3.Ch10ArnoldiLanczos
 
 /-!
 # C3 Numerical Linear Algebra
