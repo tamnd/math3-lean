@@ -11,6 +11,9 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C3 Chapter 1 in `Math3.C3`: the `p`-norms and Hölder's inequality, dual norms and the dual of the dual, absolute, consistent and unitarily invariant norms, rank one maps, Schatten norms, the condition number of a map at a point, the perturbation of a linear system and Skeel's condition number, with 12 ties (3 partial).
 - C3 Chapter 2 in `Math3.C3`: Welford's updates of the mean and the sum of squares, and the rules for `γₙ`, with 2 ties.
 - The Lean exercises of C3 Chapters 1 and 2 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
+- C3 Chapter 3 in `Math3.C3`: the ratio of flops to numbers moved, rook pivoting, the Schur complement with its factorization, determinant and inverse, Schur complements of positive definite matrices, `LDLᵀ`, Bunch-Kaufman pivoting and mixed precision refinement, with 8 ties (3 partial).
+- C3 Chapter 4 in `Math3.C3`: the WY form of a product of reflections, Givens rotations, a sequence of orthogonal transformations, the augmented system and the Kahan matrix, with 6 ties (2 partial).
+- The Lean exercises of C3 Chapters 3 and 4 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
 - `scripts/tiekinds.py`, a new check in `scripts/ci.sh`: a tie fails when its declaration does not have the kind of its label, such as a theorem under a definition. It reads the text before the build, and `book.json` at the end.
 
 ### Fixed

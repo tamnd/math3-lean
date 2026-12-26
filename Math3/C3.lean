@@ -5,6 +5,8 @@ Authors: Duc-Tam Nguyen
 -/
 import Math3.C3.Ch01NormsConditioning
 import Math3.C3.Ch02BackwardStability
+import Math3.C3.Ch03LuCholesky
+import Math3.C3.Ch04QrLeastSquares
 
 /-!
 # C3 Numerical Linear Algebra
