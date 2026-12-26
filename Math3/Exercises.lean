@@ -321,6 +321,9 @@ import Math3.Exercises.C3.Ch04QrLeastSquares
 import Math3.Exercises.C3.Ch05SingularValueDecomposition
 import Math3.Exercises.C3.Ch06EigenvaluePerturbation
 import Math3.Exercises.C3.Ch07QrAlgorithm
+import Math3.Exercises.C3.Ch08SparseDirect
+import Math3.Exercises.C3.Ch09ClassicalIteration
+import Math3.Exercises.C3.Ch10ArnoldiLanczos
 import Math3.Exercises.A10.Ch01ChainComplexes
 import Math3.Exercises.A10.Ch02LongExactSequences
 import Math3.Exercises.A10.Ch03Resolutions
