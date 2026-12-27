@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Separation.Hausdorff
 import Math3.Core
 
@@ -18,6 +20,7 @@ This file states the chapter on maps of constant rank and submanifolds. It cover
 * the rank of a smooth map at a point, and maps of constant rank;
 * immersions, submersions and smooth embeddings;
 * a proper injective immersion is an embedding with a closed image;
+* the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is not a smooth embedding;
 * slice charts, embedded submanifolds and immersed submanifolds;
 * critical points, critical values, regular values and regular level sets.
 
@@ -26,11 +29,11 @@ The rank, immersions and submersions use Mathlib's derivative `mfderiv`. Mathlib
 they are not used here.
 
 Not stated here: the lower semicontinuity of the rank, the rank theorem and the local forms of
-immersions and submersions, the figure eight, the dense line on the torus, the slice chart
-theorem, graphs as submanifolds, the tangent space of a submanifold, the regular level set
-theorem, the orthogonal group and `SO(3)` as level sets, the Lorentz group, local sections of
-submersions, submersions as open maps, the characteristic property of submersions, the Hopf map,
-and the smooth structure of an immersed submanifold. The handbook gives the reasons.
+immersions and submersions, the dense line on the torus, the slice chart theorem, graphs as
+submanifolds, the tangent space of a submanifold, the regular level set theorem, the orthogonal
+group and `SO(3)` as level sets, the Lorentz group, local sections of submersions, submersions as
+open maps, the characteristic property of submersions, the Hopf map, and the smooth structure of an
+immersed submanifold. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -108,6 +111,62 @@ theorem isSmoothEmbedding_of_proper [T2Space N] [LocallyCompactSpace N] {F : M �
   have hp : IsProperMap F := isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K h => hK K h⟩
   have he := Topology.IsClosedEmbedding.of_continuous_injective_isClosedMap hc hinj hp.isClosedMap
   exact ⟨⟨hF, he.isEmbedding⟩, he.isClosed_range⟩
+
+/-! ### The figure eight -/
+
+/-- The figure eight $\beta(t) = (\sin 2t, \sin t)$. -/
+noncomputable def figureEight (t : ℝ) : ℝ × ℝ := (Real.sin (2 * t), Real.sin t)
+
+/-- The interval $(-\pi, \pi)$ as an open subset of $\mathbb{R}$, with its structure of a manifold
+of dimension $1$. -/
+noncomputable def figureEightDomain : TopologicalSpace.Opens ℝ :=
+  ⟨Ioo (-Real.pi) Real.pi, isOpen_Ioo⟩
+
+/-- **Proposition (the figure eight is not an embedding).** The injective immersion
+$\beta \colon (-\pi, \pi) \to \mathbb{R}^2$, $\beta(t) = (\sin 2t, \sin t)$, is not a smooth
+embedding.
+
+In Lean: the interval is the open subset `figureEightDomain` of `ℝ`. The proof shows that `β` is
+not a topological embedding: its image is also the image of the compact interval $[-\pi, \pi]$,
+but $(-\pi, \pi)$ is not compact. The facts that `β` is injective and an immersion are not part
+of the Lean statement. -/
+@[book "prop:sie-figure-eight"]
+theorem figureEight_not_smoothEmbedding :
+    ¬ IsSmoothEmbedding 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ)
+      (fun t : figureEightDomain => figureEight t) := by
+  rintro ⟨-, he⟩
+  have h0 : (0 : ℝ) ∈ Ioo (-Real.pi) Real.pi := ⟨by linarith [Real.pi_pos], Real.pi_pos⟩
+  have hrange : range (fun t : figureEightDomain => figureEight t) =
+      figureEight '' Icc (-Real.pi) Real.pi := by
+    ext q
+    constructor
+    · rintro ⟨t, rfl⟩
+      exact ⟨t, Ioo_subset_Icc_self t.2, rfl⟩
+    · rintro ⟨t, ht, rfl⟩
+      by_cases h : t ∈ Ioo (-Real.pi) Real.pi
+      · exact ⟨⟨t, h⟩, rfl⟩
+      · refine ⟨⟨0, h0⟩, ?_⟩
+        have : t = -Real.pi ∨ t = Real.pi := by
+          simp only [mem_Ioo, not_and_or, not_lt] at h
+          rcases h with h | h
+          · left
+            linarith [ht.1]
+          · right
+            linarith [ht.2]
+        rcases this with rfl | rfl <;> simp [figureEight]
+  have hcont : Continuous figureEight := by
+    unfold figureEight
+    fun_prop
+  have hc : IsCompact (range (fun t : figureEightDomain => figureEight t)) := by
+    rw [hrange]
+    exact isCompact_Icc.image hcont
+  have hu : IsCompact (univ : Set figureEightDomain) := by
+    rw [he.isCompact_iff, image_univ]
+    exact hc
+  have hI := hu.image continuous_subtype_val
+  rw [image_univ, Subtype.range_coe] at hI
+  have := isCompact_Ioo_iff.mp hI
+  linarith [Real.pi_pos]
 
 /-! ### Submanifolds -/
 

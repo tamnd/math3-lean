@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- G4 (#212): new ties for five statements of Chapters 1, 3 and 12. `prop:smf-stereographic-transition` is `Math3.G4.stereographic_transition`, with the charts `stereoNorth` and `stereoSouth` as formulas on `ℝ³` and the inversion `circleInversion` (partial: the charts are formulas, not charts of the sphere). `prop:sie-figure-eight` is `figureEight_not_smoothEmbedding`. `prop:lgp-rodrigues` is `exp_hatMap` (partial: the formula only). `prop:lgp-det-exp` is `det_exp`, and `prop:lgp-sl2-not-onto` is `exp_sl2_not_onto`.
+
 ## v0.2.33 (2026-12-27)
 
 ### Added
