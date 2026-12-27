@@ -106,7 +106,7 @@ theorem pexp_eLpNorm_indicator_eq (P : Measure Ω) (X : Ω → ℝ) (C : ℝ≥0
     eLpNorm ({x | C ≤ ‖X x‖₊}.indicator X) 1 P =
       ∫⁻ ω, {ω | (C : ℝ) ≤ |X ω|}.indicator (fun ω => ‖X ω‖ₑ) ω ∂P := by
   rw [eLpNorm_one_eq_lintegral_eNorm
-    (hX.indicator₀ (nullMeasurableSet_le aemeasurable_const hX.aemeasurable.nnnorm))]
+    (hX.indicator₀ (nullMeasurableSet_le aemeasurable_const hX.aemeasurable.nnNorm))]
   refine lintegral_congr fun ω => ?_
   have hC : C ≤ ‖X ω‖₊ ↔ (C : ℝ) ≤ |X ω| := by
     rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs]
