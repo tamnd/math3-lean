@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- G4 (#212): new ties for three statements of Chapter 8. `prop:dfm-wedge-basis` is `Math3.G4.wedge_basis`, with the tensors `epsI` as the wedge `wedgeCov` of the dual covectors and the expansion `wedge_expansion`. `prop:dfm-grad-curl-div` is `grad_curl_div`, with the forms `workForm3`, `fluxForm3` and `volForm3` on `ℝ³` and Mathlib's exterior derivative `extDeriv`, and `curl_grad_div_curl`, the rules `curl ∇f = 0` and `div curl F = 0` from `d ∘ d = 0`. `prop:dfm-top-pullback` is `top_pullback`, with the top form `chartVolForm` of a chart and the determinant of the Jacobian matrix of `F` in the charts.
+
 ## v0.2.34 (2026-12-27)
 
 ### Added
