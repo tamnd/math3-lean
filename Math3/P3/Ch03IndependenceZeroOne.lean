@@ -28,8 +28,9 @@ This module states and proves results of Chapter 3 of the volume P3.
 * The tail σ-algebra, Kolmogorov's 0-1 law and constant tail variables.
 * The exchangeable σ-algebra and the approximation of an event by a finite part.
 
-Not stated here: the Borel-Cantelli lemmas of the chapter, the Hewitt-Savage 0-1 law, the
-examples of tail events, and the algorithms of the chapter.
+Not stated here: the Borel-Cantelli lemma for pairwise independent events, the runs of heads, the
+radius of a random power series, the Hewitt-Savage 0-1 law, the 0-1 laws for a random walk, and the
+algorithms of the chapter.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -359,18 +360,10 @@ theorem indep_xor_aux {β : Type*} [MeasurableSpace β] {U : Ω → Fin 2} {Z : 
     hUZ.measure_inter_preimage_eq_mul _ _ (measurableSet_singleton _) (hE 1), hU, hU, ← mul_add,
     hT', measure_union hdis' (hZ (hE 1))]
 
-/-- **Proposition (the family is pairwise independent).**
-1. Each `Y_S` is a fair bit.
-2. For distinct nonempty sets `S` and `T`, the bits `Y_S` and `Y_T` are independent.
-3. For `k ≥ 2` the family is not mutually independent: for distinct nonempty `S` and `T` with
-   `U = S △ T`, `Y_U = Y_S ⊕ Y_T`, and `P(Y_S = Y_T = Y_U = 1) = 0`.
-
-In Lean: the bits `B_i` are measurable, independent (`iIndepFun`) and fair. Part 3 also states
-that the product rule fails for the three bits `Y_S`, `Y_T`, `Y_U`. The proof writes `Y_S` as
-`B_j` plus a function of the other bits, for a `j` in one set and not in the other. -/
-@[book "prop:indep-xor"]
-theorem indep_xor [IsProbabilityMeasure P] (B : Fin k → Ω → Fin 2) (hB : ∀ i, Measurable (B i))
-    (hind : iIndepFun B P) (hfair : ∀ i a, P (B i ⁻¹' {a}) = 2⁻¹) :
+/-- The parts of `indep_xor` for given sets `S` and `T`. The proof writes `Y_S` as `B_j` plus a
+function of the other bits, for a `j` in one set and not in the other. -/
+theorem indep_xor_parts [IsProbabilityMeasure P] (B : Fin k → Ω → Fin 2)
+    (hB : ∀ i, Measurable (B i)) (hind : iIndepFun B P) (hfair : ∀ i a, P (B i ⁻¹' {a}) = 2⁻¹) :
     (∀ S : Finset (Fin k), S.Nonempty → ∀ a, P (indepXorBit B S ⁻¹' {a}) = 2⁻¹) ∧
     (∀ S T : Finset (Fin k), S.Nonempty → T.Nonempty → S ≠ T →
       indepXorBit B S ⟂ᵢ[P] indepXorBit B T) ∧
@@ -473,6 +466,57 @@ theorem indep_xor [IsProbabilityMeasure P] (B : Fin k → Ω → Fin 2) (hB : �
     refine ⟨hid, by rw [hempty, measure_empty], ?_⟩
     rw [hempty, measure_empty, part1 S hS 1, part1 T hT 1, part1 _ hU 1]
     exact (by simp : (2⁻¹ * 2⁻¹ * 2⁻¹ : ℝ≥0∞) ≠ 0).symm
+
+/-- **Proposition (the family is pairwise independent).**
+1. Each `Y_S` is a fair bit.
+2. For distinct nonempty sets `S` and `T`, the bits `Y_S` and `Y_T` are independent.
+3. For `k ≥ 2` the family is not mutually independent: for distinct nonempty `S` and `T` with
+   `U = S △ T`, `Y_U = Y_S ⊕ Y_T`, and `P(Y_S = Y_T = Y_U = 1) = 0`.
+
+In Lean: the bits `B_i` are measurable, independent (`iIndepFun`) and fair. Part 3 also states
+that the product rule fails for the three bits `Y_S`, `Y_T`, `Y_U`. The last claim is that the
+bits `Y_S` for the nonempty sets `S` are not independent when `k ≥ 2`. -/
+@[book "prop:indep-xor"]
+theorem indep_xor [IsProbabilityMeasure P] (B : Fin k → Ω → Fin 2) (hB : ∀ i, Measurable (B i))
+    (hind : iIndepFun B P) (hfair : ∀ i a, P (B i ⁻¹' {a}) = 2⁻¹) :
+    (∀ S : Finset (Fin k), S.Nonempty → ∀ a, P (indepXorBit B S ⁻¹' {a}) = 2⁻¹) ∧
+    (∀ S T : Finset (Fin k), S.Nonempty → T.Nonempty → S ≠ T →
+      indepXorBit B S ⟂ᵢ[P] indepXorBit B T) ∧
+    (∀ S T : Finset (Fin k), S.Nonempty → T.Nonempty → S ≠ T →
+      indepXorBit B (symmDiff S T) = indepXorBit B S + indepXorBit B T ∧
+      P (indepXorBit B S ⁻¹' {1} ∩ indepXorBit B T ⁻¹' {1} ∩
+        indepXorBit B (symmDiff S T) ⁻¹' {1}) = 0 ∧
+      P (indepXorBit B S ⁻¹' {1} ∩ indepXorBit B T ⁻¹' {1} ∩
+        indepXorBit B (symmDiff S T) ⁻¹' {1}) ≠
+        P (indepXorBit B S ⁻¹' {1}) * P (indepXorBit B T ⁻¹' {1}) *
+          P (indepXorBit B (symmDiff S T) ⁻¹' {1})) ∧
+    (2 ≤ k → ¬ iIndepFun (fun S : {S : Finset (Fin k) // S.Nonempty} ↦ indepXorBit B S) P) := by
+  obtain ⟨h1, h2, h3⟩ := indep_xor_parts B hB hind hfair
+  refine ⟨h1, h2, h3, fun hk h ↦ ?_⟩
+  let S : Finset (Fin k) := {⟨0, by omega⟩}
+  let T : Finset (Fin k) := {⟨1, by omega⟩}
+  have hS : S.Nonempty := Finset.singleton_nonempty _
+  have hT : T.Nonempty := Finset.singleton_nonempty _
+  have hST : S ≠ T := fun e ↦ by simpa [S, T] using e
+  have hU : (symmDiff S T).Nonempty := Finset.symmDiff_nonempty.2 hST
+  have hSU : S ≠ symmDiff S T := fun e ↦ hT.ne_empty (symmDiff_eq_left.1 e.symm)
+  have hTU : T ≠ symmDiff S T := fun e ↦ hS.ne_empty (symmDiff_eq_right.1 e.symm)
+  refine (h3 S T hS hT hST).2.2 ?_
+  have e := h.measure_inter_preimage_eq_mul
+    {⟨S, hS⟩, ⟨T, hT⟩, ⟨symmDiff S T, hU⟩} (sets := fun _ ↦ {1})
+    (fun _ _ ↦ measurableSet_singleton _)
+  have n1 : (⟨S, hS⟩ : {S : Finset (Fin k) // S.Nonempty}) ∉
+      ({⟨T, hT⟩, ⟨symmDiff S T, hU⟩} : Finset {S : Finset (Fin k) // S.Nonempty}) := by
+    simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.mk.injEq, not_or]
+    exact ⟨hST, hSU⟩
+  have n2 : (⟨T, hT⟩ : {S : Finset (Fin k) // S.Nonempty}) ∉
+      ({⟨symmDiff S T, hU⟩} : Finset {S : Finset (Fin k) // S.Nonempty}) := by
+    simp only [Finset.mem_singleton, Subtype.mk.injEq]
+    exact hTU
+  rw [Finset.prod_insert n1, Finset.prod_insert n2, Finset.prod_singleton,
+    Finset.set_biInter_insert, Finset.set_biInter_insert, Finset.set_biInter_singleton,
+    ← Set.inter_assoc, ← mul_assoc] at e
+  exact e
 
 /-- **Proposition (variances add under pairwise independence).** Let `X_1, …, X_n` be pairwise
 independent with finite variances. Then `Var(X_1 + ⋯ + X_n) = Var(X_1) + ⋯ + Var(X_n)`.

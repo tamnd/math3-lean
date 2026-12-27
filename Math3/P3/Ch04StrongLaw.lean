@@ -14,10 +14,11 @@ This module states and proves results of Chapter 4 of the volume P3.
 * The truncation of a random variable at a level `c`, and its bound.
 * The strong law for i.i.d. integrable random variables, by Mathlib's `strong_law_ae`.
 
-Not stated here: the Borel-Cantelli lemmas, Kolmogorov's maximal inequality, the convergence of
-random series and the three-series theorem, Kronecker's lemma, the strong law under a fourth
-moment, the converse of the strong law, the renewal and Glivenko-Cantelli examples, and the
-algorithms of the chapter.
+Not stated here: Kolmogorov's maximal inequality and its lower form, Lévy's inequality, the
+convergence of random series and the three series theorem, Kronecker's lemma, Kolmogorov's strong
+law for variables that need not have the same law, the converse of the strong law, infinite means,
+the renewal and Glivenko-Cantelli results, the law of the iterated logarithm, and the algorithms of
+the chapter.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.

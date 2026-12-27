@@ -341,7 +341,8 @@ write `Z = dQ/dP`, and `E_Q` for the expectation under `Q`. The passage from `P`
 change of probability.
 
 In Lean: Mathlib's `P.withDensity` of `ENNReal.ofReal ∘ Z`. The formula for `Q(A)` is
-`pexpChangeMeasure_apply`. -/
+`pexpChangeMeasure_apply`, and `Q` is a probability when `Z ≥ 0` and `E[Z] = 1`, by
+`pexpChangeMeasure_isProbabilityMeasure`. -/
 @[book "def:pexp-change-measure"]
 noncomputable def pexpChangeMeasure (P : Measure Ω) (Z : Ω → ℝ) : Measure Ω :=
   P.withDensity fun ω => ENNReal.ofReal (Z ω)
@@ -349,6 +350,16 @@ noncomputable def pexpChangeMeasure (P : Measure Ω) (Z : Ω → ℝ) : Measure 
 theorem pexpChangeMeasure_apply (P : Measure Ω) (Z : Ω → ℝ) {A : Set Ω} (hA : MeasurableSet A) :
     pexpChangeMeasure P Z A = ∫⁻ ω in A, ENNReal.ofReal (Z ω) ∂P :=
   withDensity_apply _ hA
+
+theorem pexpChangeMeasure_isProbabilityMeasure {Z : Ω → ℝ} (hZ : ∀ ω, 0 ≤ Z ω)
+    (h1 : ∫ ω, Z ω ∂P = 1) : IsProbabilityMeasure (pexpChangeMeasure P Z) := by
+  have hint : Integrable Z P := by
+    by_contra h
+    rw [integral_undef h] at h1
+    exact zero_ne_one h1
+  refine ⟨?_⟩
+  rw [pexpChangeMeasure_apply P Z MeasurableSet.univ, Measure.restrict_univ,
+    ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hZ), h1, ENNReal.ofReal_one]
 
 /-- **Proposition (means under a change of probability).** Let `Q` have the density `Z` with
 respect to `P`. 1. For each random variable `Y ≥ 0`, `E_Q[Y] = E[YZ]`. A random variable `Y` is

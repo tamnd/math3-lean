@@ -7,6 +7,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Added
 
 - G4 (#212): a new tie for a statement of Chapter 5. `thm:vff-compact-complete` is `Math3.G4.compact_complete`: a smooth vector field with compact support is complete, and so is each smooth vector field on a compact manifold. The local step `exists_uniform_time` gives a uniform time near each point from Mathlib's Picard-Lindelöf theorem, and `contMDiffAt_of_isMIntegralCurveAt` shows that integral curves of smooth fields are smooth.
+- P3 (#214): the new library `Math3.P3` for P3 Probability Theory, with 33 ties for Chapters 1 to 4. Chapter 1 has the completion of a probability space, the theorem that a probability is fixed on a π-system, random elements and their laws, and the Doob-Dynkin lemma (8 ties). Chapter 2 has the change of variables, Lyapunov's inequality, uniform integrability, Vitali's theorem and the change of probability (9 ties). Chapter 3 has independence on π-systems, the grouping lemma, product laws, Kolmogorov's extension theorem, the pairwise independent bits, the tail σ-algebra and Kolmogorov's 0-1 law (14 ties). Chapter 4 has the truncation and the strong law for independent variables with the same law and a finite mean (2 ties).
 
 ## v0.2.35 (2026-12-27)
 
