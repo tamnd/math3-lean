@@ -13,15 +13,16 @@ This file states the definitions of the chapter on distributions. It covers:
 * distributions of rank `k`, their local frames and the vector fields that lie in them;
 * integral manifolds and integrable distributions;
 * involutive distributions;
-* flat charts.
+* flat charts;
+* the contact planes of `dz - y dx` on `ℝ³`, and the plane field of `jq` and `kq` on `S³`.
 
 The model of the manifold is `EuclideanSpace ℝ (Fin n)`, so that the coordinate vectors of a
 chart are the images of the standard basis vectors under the differential of the inverse chart.
 
-Not stated here: integrable distributions are involutive, the criterion of the forms, contact
-forms and the contact planes, the Frobenius theorem, commuting frames, foliations and leaves, the
-global Frobenius theorem, the foliation by spheres, the Kronecker foliation, total equations,
-parallel parking and Chow's theorem. The handbook gives the reasons.
+Not stated here: integrable distributions are involutive, the criterion of the forms, contact forms
+in general, the Frobenius theorem, commuting frames, foliations and leaves, the global Frobenius
+theorem, the foliation by spheres, the Kronecker foliation, total equations, parallel parking and
+Chow's theorem. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -114,5 +115,183 @@ def IsFlatChart [IsManifold I ∞ M] {k : ℕ} (hk : k ≤ n)
     (D : Π p : M, Submodule ℝ (TangentSpace I p)) (e : OpenPartialHomeomorph M H) : Prop :=
   e ∈ IsManifold.maximalAtlas I ∞ M ∧ ∀ q ∈ e.source,
     D q = Submodule.span ℝ (range fun i : Fin k ↦ chartCoordinateVector e q (Fin.castLE hk i))
+
+/-! ### The contact planes -/
+
+/-- The vector field `(-y, 0, 1)` of the contact form `dz - y dx`. -/
+noncomputable def contactField (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  (-(EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)) x •
+    EuclideanSpace.single 0 1 + EuclideanSpace.single 2 1
+
+/-- The contact form `θ = dz - y dx` on `ℝ³`. -/
+noncomputable def contactForm : EuclideanSpace ℝ (Fin 3) →
+    EuclideanSpace ℝ (Fin 3) [⋀^Fin 1]→L[ℝ] ℝ :=
+  workForm3 contactField
+
+/-- The covector `θ_p`, with `θ_p(v) = v³ - p² v¹`. -/
+noncomputable def contactCov (p : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] ℝ :=
+  (EuclideanSpace.proj (2 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ).toLinearMap -
+    p 1 • (EuclideanSpace.proj (0 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ).toLinearMap
+
+/-- The value `θ_p(v) = v³ - p² v¹` of the contact form. -/
+theorem contactForm_apply (p v : EuclideanSpace ℝ (Fin 3)) :
+    contactForm p ![v] = contactCov p v := by
+  simp [contactForm, workForm3, dx3, contactField, contactCov, Fin.sum_univ_three]
+  ring
+
+/-- The contact planes `ker θ_p`. -/
+noncomputable def contactPlanes (p : EuclideanSpace ℝ (Fin 3)) :
+    Submodule ℝ (TangentSpace (𝓡 3) p) :=
+  LinearMap.ker (contactCov p)
+
+/-- The field `X = ∂/∂x + y ∂/∂z` of the frame of the contact planes. -/
+noncomputable def contactFrameX (q : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  EuclideanSpace.single 0 1 +
+    (EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ) q •
+      EuclideanSpace.single 2 1
+
+/-- The field `Y = ∂/∂y` of the frame of the contact planes. -/
+noncomputable def contactFrameY (_ : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  EuclideanSpace.single 1 1
+
+/-- **The contact planes.** The $1$-form $\theta = dz - y \, dx$ on $\mathbb{R}^3$ is a contact
+form, with $\theta \wedge d\theta = dx \wedge dy \wedge dz$. So $\ker\theta$ is not involutive,
+and no surface is tangent to it near any point. The plane field $\mathcal{H}$ of the example of
+the four fields on $S^3$ is not involutive either.
+
+In Lean: `contactForm` is `θ`, the work form of the field `(-y, 0, 1)`. Its derivative is the flux
+form of `e₃`, that is `dx ∧ dy`. The value of `θ ∧ dθ` on `u, v, w` is the alternating sum in
+the second part, and it equals the determinant `volForm3 ![u, v, w]`. The field of the planes
+`ker θ_p` is not involutive. The plane field on `S³` is in `s3_planes`.
+
+Partial: The claim that no surface is tangent to `ker θ` near a point is not proved here. It needs
+the result that an integrable distribution is involutive, which this library does not state
+yet. -/
+@[book "prop:frb-contact"]
+theorem contact_planes (x : EuclideanSpace ℝ (Fin 3)) :
+    extDeriv contactForm x = fluxForm3 (fun _ => EuclideanSpace.single 2 1) x ∧
+    (∀ u v w : EuclideanSpace ℝ (Fin 3),
+      contactForm x ![u] * extDeriv contactForm x ![v, w] -
+        contactForm x ![v] * extDeriv contactForm x ![u, w] +
+        contactForm x ![w] * extDeriv contactForm x ![u, v] = volForm3 ![u, v, w]) ∧
+    ¬IsInvolutive (I := 𝓡 3) contactPlanes := by
+  have hF : ∀ y, HasFDerivAt contactField
+      ((-(EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)).smulRight
+        (EuclideanSpace.single 0 1)) y := fun y => by
+    have hL := (-(EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)).hasFDerivAt
+      (x := y)
+    exact (hL.smul_const _).add_const _
+  have hd : extDeriv contactForm x = fluxForm3 (fun _ => EuclideanSpace.single 2 1) x := by
+    rw [contactForm, (grad_curl_div (fun _ => 0) contactField x).2.1 (hF x).differentiableAt]
+    congr 1
+    funext y
+    ext i
+    fin_cases i <;> simp [curl3, pd3, (hF y).fderiv]
+  refine ⟨hd, fun u v w => ?_, fun h => ?_⟩
+  · rw [hd]
+    simp [contactForm_apply, contactCov, fluxForm3, volForm3_apply]
+    ring
+  · have hX : ContDiff ℝ ∞ contactFrameY := contDiff_const
+    have hYd : ∀ q, HasFDerivAt contactFrameX
+        ((EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ).smulRight
+          (EuclideanSpace.single 2 1)) q := fun q => by
+      unfold contactFrameX
+      have hL := (EuclideanSpace.proj (1 : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ).hasFDerivAt
+        (x := q)
+      exact (hL.smul_const _).const_add _
+    have hY : ContDiff ℝ ∞ contactFrameX := by
+      unfold contactFrameX
+      fun_prop
+    have h0 := h univ _ _ isOpen_univ
+      (contMDiffOn_univ.2 (contMDiff_vectorSpace_iff_contDiff.2 hX))
+      (contMDiffOn_univ.2 (contMDiff_vectorSpace_iff_contDiff.2 hY))
+      (fun q _ => by
+        change _ ∈ LinearMap.ker (contactCov q)
+        rw [LinearMap.mem_ker]
+        simp [contactCov, contactFrameY])
+      (fun q _ => by
+        change _ ∈ LinearMap.ker (contactCov q)
+        rw [LinearMap.mem_ker]
+        simp [contactCov, contactFrameX]) 0 (mem_univ _)
+    have h1 := VectorField.mlieBracketWithin_eq_lieBracketWithin (𝕜 := ℝ)
+      (E := EuclideanSpace ℝ (Fin 3)) (V := contactFrameY) (W := contactFrameX) (s := univ)
+    have h2 : VectorField.lieBracketWithin ℝ contactFrameY contactFrameX univ 0 ∈
+        LinearMap.ker (contactCov 0) := (congrFun h1 0) ▸ h0
+    have hXd : fderiv ℝ contactFrameY 0 = 0 :=
+      (hasFDerivAt_const (EuclideanSpace.single (1 : Fin 3) (1 : ℝ)) _).fderiv
+    rw [LinearMap.mem_ker] at h2
+    simp [VectorField.lieBracketWithin, fderivWithin_univ, (hYd 0).fderiv, hXd, contactCov,
+      contactFrameY] at h2
+
+/-- The field `X₁(q) = iq` on `ℝ⁴`, the product of quaternions. -/
+noncomputable def s3Field1 : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x => !₂[-x 1, x 0, -x 3, x 2]
+      map_add' := fun x y => by
+        ext i
+        fin_cases i <;> simp <;> ring
+      map_smul' := fun c x => by
+        ext i
+        fin_cases i <;> simp }
+
+/-- The field `X₂(q) = jq` on `ℝ⁴`, the product of quaternions. -/
+noncomputable def s3Field2 : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x => !₂[-x 2, x 3, x 0, -x 1]
+      map_add' := fun x y => by
+        ext i
+        fin_cases i <;> simp <;> ring
+      map_smul' := fun c x => by
+        ext i
+        fin_cases i <;> simp }
+
+/-- The field `X₃(q) = kq` on `ℝ⁴`, the product of quaternions. -/
+noncomputable def s3Field3 : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x => !₂[-x 3, -x 2, x 1, x 0]
+      map_add' := fun x y => by
+        ext i
+        fin_cases i <;> simp <;> ring
+      map_smul' := fun c x => by
+        ext i
+        fin_cases i <;> simp }
+
+/-- **The contact planes (the sphere).** The plane field $\mathcal{H}$ of the example of the four
+fields on $S^3$ is not involutive.
+
+In Lean: the fields `X₁(q) = iq`, `X₂(q) = jq` and `X₃(q) = kq` are linear fields on `ℝ⁴`, and
+`H_q` is the span of `X₂(q)` and `X₃(q)`. At each unit vector `q` the bracket `[X₂, X₃](q)` is
+`-2 X₁(q)`, and it is not in `H_q`.
+
+Partial: The fields and their bracket are taken on `ℝ⁴`, where they are defined. The plane field
+is not stated as a distribution on the manifold `S³`. -/
+@[book "prop:frb-contact"]
+theorem s3_planes {q : EuclideanSpace ℝ (Fin 4)} (hq : ‖q‖ = 1) :
+    VectorField.lieBracket ℝ s3Field2 s3Field3 q = -2 • s3Field1 q ∧
+    VectorField.lieBracket ℝ s3Field2 s3Field3 q ∉ Submodule.span ℝ {s3Field2 q, s3Field3 q} := by
+  have hb : VectorField.lieBracket ℝ s3Field2 s3Field3 q = -2 • s3Field1 q := by
+    simp only [VectorField.lieBracket, ContinuousLinearMap.fderiv]
+    ext i
+    fin_cases i <;> simp [s3Field1, s3Field2, s3Field3] <;> ring
+  refine ⟨hb, fun hm => ?_⟩
+  rw [hb] at hm
+  obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.1 hm
+  have e0 := congrArg (fun z : EuclideanSpace ℝ (Fin 4) => z 0) hab
+  have e1 := congrArg (fun z : EuclideanSpace ℝ (Fin 4) => z 1) hab
+  have e2 := congrArg (fun z : EuclideanSpace ℝ (Fin 4) => z 2) hab
+  have e3 := congrArg (fun z : EuclideanSpace ℝ (Fin 4) => z 3) hab
+  simp only [Fin.isValue, s3Field2, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
+    AddHom.coe_mk, s3Field3, PiLp.add_apply, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
+    mul_neg, Int.reduceNeg, s3Field1, neg_smul, PiLp.neg_apply, smul_neg, zsmul_eq_mul,
+    Int.cast_ofNat, neg_neg, Matrix.cons_val_one, Matrix.cons_val] at e0 e1 e2 e3
+  have hn : q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 + q 3 ^ 2 = 1 := by
+    have h := real_inner_self_eq_norm_sq q
+    rw [hq, PiLp.inner_apply, Fin.sum_univ_four] at h
+    simp only [RCLike.inner_apply, conj_trivial] at h
+    linear_combination h
+  have h10 : (1 : ℝ) = 0 := by
+    linear_combination (1 / 2) * (-q 1 * e0 + q 0 * e1 - q 3 * e2 + q 2 * e3) - hn
+  exact one_ne_zero h10
 
 end Math3.G4

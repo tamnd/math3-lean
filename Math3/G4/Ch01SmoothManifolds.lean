@@ -9,12 +9,14 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.IsManifold.Basic
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Projectivization.Basic
+import Mathlib.Topology.Instances.Matrix
 import Math3.Core
 
 /-!
@@ -35,12 +37,13 @@ This file states the chapter on smooth manifolds. It covers:
 * open subsets and products of smooth manifolds;
 * the real projective space and the Grassmannian;
 * the closed upper half-space, manifolds with boundary, and the boundary and interior of a
-  manifold.
+  manifold;
+* the rotation `R(n, θ)` about an axis, the axis and the angle of a rotation, and the Cayley
+  chart of the rotations `A` with `det (I + A) ≠ 0`.
 
 Not stated here: the chart lemma, the spheres and the projective spaces as manifolds, the dimension
-of the Grassmannian, the axis of a rotation, the rotations near the identity, the Cayley map, the
-group `SO(3)` as a manifold, the boundary as a manifold and the regular surfaces. The handbook gives
-the reasons.
+of the Grassmannian, the rotations near the identity, the group `SO(3)` as a manifold, the boundary
+as a manifold and the regular surfaces. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -931,5 +934,505 @@ coordinate is positive. -/
 @[book "def:smf-boundary"]
 def manifoldInterior (n : ℕ) [NeZero n] (M : Type*) [TopologicalSpace M] : Set M :=
   {p | ∃ e : OpenPartialHomeomorph M (EuclideanHalfSpace n), p ∈ e.source ∧ 0 < (e p).1 0}
+
+/-! ### Rotations and the Cayley chart -/
+
+section Rotations
+
+open Matrix
+
+/-- The skew matrix `ŵ` of `w ∈ ℝ³`, with `ŵ v = w × v`. -/
+def skewHat (w : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![0, -w 2, w 1; w 2, 0, -w 0; -w 1, w 0, 0]
+
+/-- The vector `w` of a skew matrix `S = ŵ`. -/
+def skewVee (S : Matrix (Fin 3) (Fin 3) ℝ) : Fin 3 → ℝ :=
+  ![S 2 1, S 0 2, S 1 0]
+
+/-- The rotation `R(n, θ) = I + sin θ K + (1 - cos θ) K²` with `K = n̂`. -/
+noncomputable def rotAxisAngle (n : Fin 3 → ℝ) (θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  1 + Real.sin θ • skewHat n + (1 - Real.cos θ) • (skewHat n * skewHat n)
+
+/-- The set `V` of the rotations `A ∈ SO(3)` with `det (I + A) ≠ 0`. -/
+def cayleyDomain : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
+  {A | Aᵀ * A = 1 ∧ A.det = 1 ∧ (1 + A).det ≠ 0}
+
+/-- The Cayley chart `c(A) = w` with `ŵ = (I - A)(I + A)⁻¹`. -/
+noncomputable def cayleyChart (A : Matrix (Fin 3) (Fin 3) ℝ) : Fin 3 → ℝ :=
+  skewVee ((1 - A) * (1 + A)⁻¹)
+
+/-- The inverse `w ↦ (I - ŵ)(I + ŵ)⁻¹` of the Cayley chart. -/
+noncomputable def cayleyInv (w : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  (1 - skewHat w) * (1 + skewHat w)⁻¹
+
+private theorem det_one_add_skewHat (w : Fin 3 → ℝ) :
+    (1 + skewHat w).det = 1 + (w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2) := by
+  rw [det_fin_three]
+  simp [skewHat]
+  ring
+
+private theorem det_one_sub_skewHat (w : Fin 3 → ℝ) :
+    (1 - skewHat w).det = 1 + (w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2) := by
+  rw [det_fin_three]
+  simp [skewHat]
+  ring
+
+private theorem det_skew_ne (w : Fin 3 → ℝ) : (1 + skewHat w).det ≠ 0 := by
+  rw [det_one_add_skewHat]
+  positivity
+
+private theorem transpose_skewHat (w : Fin 3 → ℝ) : (skewHat w)ᵀ = -skewHat w := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skewHat]
+
+private theorem skewHat_skewVee {S : Matrix (Fin 3) (Fin 3) ℝ} (hS : S + Sᵀ = 0) :
+    skewHat (skewVee S) = S := by
+  have h : ∀ i j : Fin 3, S i j = -S j i := fun i j => by
+    have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M i j) hS
+    simp only [Matrix.add_apply, Matrix.transpose_apply, Matrix.zero_apply] at this
+    linarith
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skewHat, skewVee] <;> linarith [h 0 0, h 1 1, h 2 2,
+    h 0 1, h 0 2, h 1 2]
+
+private theorem skewVee_skewHat (w : Fin 3 → ℝ) : skewVee (skewHat w) = w := by
+  ext i
+  fin_cases i <;> simp [skewHat, skewVee]
+
+/-- `X = Y Z⁻¹` follows from `X Z = Y` for an invertible `Z`. -/
+private theorem mul_inv_of_mul_eq3 {X Y Z : Matrix (Fin 3) (Fin 3) ℝ} (hZ : Z.det ≠ 0)
+    (h : X * Z = Y) : X = Y * Z⁻¹ := by
+  rw [← h, mul_nonsing_inv_cancel_right _ _ (isUnit_iff_ne_zero.2 hZ)]
+
+/-- For `A ∈ V`, the matrix `S = (I - A)(I + A)⁻¹` satisfies `(I + A) S = I - A` and is skew. -/
+private theorem cayley_skew {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A ∈ cayleyDomain) :
+    (1 + A) * ((1 - A) * (1 + A)⁻¹) = 1 - A ∧
+      (1 - A) * (1 + A)⁻¹ + ((1 - A) * (1 + A)⁻¹)ᵀ = 0 := by
+  obtain ⟨hO, -, hd⟩ := hA
+  have hu : IsUnit (1 + A).det := isUnit_iff_ne_zero.2 hd
+  have hO' : A * Aᵀ = 1 := mul_eq_one_comm.1 hO
+  have h1 : (1 + A) * ((1 - A) * (1 + A)⁻¹) = 1 - A := by
+    have hc : (1 + A) * (1 - A) = (1 - A) * (1 + A) := by noncomm_ring
+    rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]
+  refine ⟨h1, ?_⟩
+  set S := (1 - A) * (1 + A)⁻¹
+  have h2 : S * (1 + A) = 1 - A := by
+    simp only [S]
+    rw [nonsing_inv_mul_cancel_right _ _ hu]
+  have h3 : (1 + A) * Sᵀ = -(1 - A) := by
+    have ht : (1 + Aᵀ) * Sᵀ = 1 - Aᵀ := by
+      have := congrArg Matrix.transpose h2
+      simpa [transpose_mul, transpose_add, transpose_sub, transpose_one] using this
+    have := congrArg (fun X => A * X) ht
+    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc,
+      hO', Matrix.one_mul] at this
+    calc (1 + A) * Sᵀ = (A + 1) * Sᵀ := by rw [add_comm]
+      _ = A * Sᵀ + Sᵀ := by rw [Matrix.add_mul, Matrix.one_mul]
+      _ = A - 1 := this
+      _ = -(1 - A) := by abel
+  have h4 : (1 + A) * (S + Sᵀ) = 0 := by
+    rw [Matrix.mul_add, h1, h3]
+    abel
+  calc S + Sᵀ = (1 + A)⁻¹ * ((1 + A) * (S + Sᵀ)) := by
+        rw [← Matrix.mul_assoc, nonsing_inv_mul _ hu, Matrix.one_mul]
+    _ = 0 := by rw [h4, Matrix.mul_zero]
+
+/-- The Cayley chart and its inverse: `ŵ = (I - A)(I + A)⁻¹` is skew for `A ∈ V`, the inverse
+map takes its values in `V`, and the two maps are inverse to each other. -/
+theorem cayley_chart_facts :
+    (∀ A ∈ cayleyDomain, skewHat (cayleyChart A) = (1 - A) * (1 + A)⁻¹) ∧
+    (∀ w, cayleyInv w ∈ cayleyDomain) ∧
+    (∀ A ∈ cayleyDomain, cayleyInv (cayleyChart A) = A) ∧
+    (∀ w, cayleyChart (cayleyInv w) = w) := by
+  have hS : ∀ A ∈ cayleyDomain, skewHat (cayleyChart A) = (1 - A) * (1 + A)⁻¹ := fun A hA =>
+    skewHat_skewVee (cayley_skew hA).2
+  -- the relation `(I + K) A = I - K` for `A = cayleyInv w`
+  have hK : ∀ w, (1 + skewHat w) * cayleyInv w = 1 - skewHat w := fun w => by
+    have hc : (1 + skewHat w) * (1 - skewHat w) = (1 - skewHat w) * (1 + skewHat w) := by
+      noncomm_ring
+    rw [cayleyInv, ← Matrix.mul_assoc, hc, Matrix.mul_assoc,
+      mul_nonsing_inv _ (isUnit_iff_ne_zero.2 (det_skew_ne w)), Matrix.mul_one]
+  have hKA : ∀ w, skewHat w * (1 + cayleyInv w) = 1 - cayleyInv w := fun w => by
+    have := hK w
+    rw [Matrix.add_mul, Matrix.one_mul] at this
+    rw [Matrix.mul_add, Matrix.mul_one]
+    calc skewHat w + skewHat w * cayleyInv w
+        = skewHat w + (1 - skewHat w - cayleyInv w) := by rw [← this]; abel
+      _ = 1 - cayleyInv w := by abel
+  have hdet : ∀ w, (1 + cayleyInv w).det ≠ 0 := fun w => by
+    have h2 : (1 + cayleyInv w) * (1 + skewHat w) = (2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+      rw [cayleyInv, Matrix.add_mul, Matrix.one_mul,
+        nonsing_inv_mul_cancel_right _ _ (isUnit_iff_ne_zero.2 (det_skew_ne w)), two_smul]
+      abel
+    intro h0
+    have := congrArg Matrix.det h2
+    rw [det_mul, h0, zero_mul, det_smul, det_one] at this
+    norm_num at this
+  have hsub : ∀ w, (1 - skewHat w).det ≠ 0 := fun w => by
+    rw [det_one_sub_skewHat]
+    positivity
+  refine ⟨hS, fun w => ⟨?_, ?_, hdet w⟩, fun A hA => ?_, fun w => ?_⟩
+  · -- `Aᵀ A = I`
+    have hu := isUnit_iff_ne_zero.2 (det_skew_ne w)
+    have hu' := isUnit_iff_ne_zero.2 (hsub w)
+    have ht : (cayleyInv w)ᵀ = (1 - skewHat w)⁻¹ * (1 + skewHat w) := by
+      rw [cayleyInv, transpose_mul, transpose_nonsing_inv, transpose_add, transpose_sub,
+        transpose_one, transpose_skewHat, ← sub_eq_add_neg, sub_neg_eq_add]
+    have hc : (1 + skewHat w) * (1 - skewHat w) = (1 - skewHat w) * (1 + skewHat w) := by
+      noncomm_ring
+    rw [ht, cayleyInv]
+    calc (1 - skewHat w)⁻¹ * (1 + skewHat w) * ((1 - skewHat w) * (1 + skewHat w)⁻¹)
+        = (1 - skewHat w)⁻¹ * ((1 + skewHat w) * (1 - skewHat w)) * (1 + skewHat w)⁻¹ := by
+          simp only [Matrix.mul_assoc]
+      _ = (1 - skewHat w)⁻¹ * (1 - skewHat w) * ((1 + skewHat w) * (1 + skewHat w)⁻¹) := by
+          rw [hc]; simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [nonsing_inv_mul _ hu', mul_nonsing_inv _ hu, Matrix.one_mul]
+  · -- `det A = 1`
+    rw [cayleyInv, det_mul, det_nonsing_inv, Ring.inverse_eq_inv', det_one_sub_skewHat,
+      det_one_add_skewHat]
+    exact mul_inv_cancel₀ (by positivity)
+  · -- `cayleyInv (cayleyChart A) = A`
+    have h1 := (cayley_skew hA).1
+    have hdS := det_skew_ne (cayleyChart A)
+    rw [hS A hA] at hdS
+    rw [cayleyInv, hS A hA]
+    set S := (1 - A) * (1 + A)⁻¹
+    symm
+    apply mul_inv_of_mul_eq3 hdS
+    rw [Matrix.add_mul, Matrix.one_mul] at h1
+    rw [Matrix.mul_add, Matrix.mul_one]
+    calc A + A * S = 1 - (1 - A - A * S) := by abel
+      _ = 1 - S := by rw [← h1]; abel
+  · -- `cayleyChart (cayleyInv w) = w`
+    rw [cayleyChart, ← mul_inv_of_mul_eq3 (hdet w) (hKA w), skewVee_skewHat]
+
+/-- The cube identity `K³ = -|n|² K` for `K = n̂`. -/
+private theorem skewHat_cube (n : Fin 3 → ℝ) :
+    skewHat n * skewHat n * skewHat n =
+      -(n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2) • skewHat n := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skewHat, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+
+private theorem skewHat_smul (t : ℝ) (n : Fin 3 → ℝ) : skewHat (t • n) = t • skewHat n := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skewHat]
+
+/-- **The Cayley chart (the formula).** For the rotation by $\theta < \pi$ about $\mathbf{n}$,
+$c\big( R(\mathbf{n}, \theta) \big) = -\tan(\theta/2) \, \mathbf{n}$.
+
+In Lean: the unit vector `n` has `n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1`, the angle is in `[0, π)`, and
+the rotation `rotAxisAngle n θ` is in the domain `V` of the chart. -/
+@[book "prop:smf-cayley"]
+theorem cayley_rotAxisAngle {n : Fin 3 → ℝ} (hn : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1) {θ : ℝ}
+    (h0 : 0 ≤ θ) (hπ : θ < Real.pi) :
+    rotAxisAngle n θ ∈ cayleyDomain ∧ cayleyChart (rotAxisAngle n θ) = -Real.tan (θ / 2) • n := by
+  obtain ⟨-, hmem, -, hc⟩ := cayley_chart_facts
+  set K := skewHat n with hKdef
+  set s := Real.sin θ with hsdef
+  set c := Real.cos θ with hcdef
+  set t := Real.tan (θ / 2) with htdef
+  have hcos2 : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos],
+    by linarith⟩
+  have hs : s = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
+    rw [hsdef, ← Real.sin_two_mul]; ring_nf
+  have hcc : c = 2 * Real.cos (θ / 2) ^ 2 - 1 := by
+    rw [hcdef, ← Real.cos_two_mul]; ring_nf
+  have ht : t = Real.sin (θ / 2) / Real.cos (θ / 2) := Real.tan_eq_sin_div_cos _
+  have ht1 : t * (1 + c) = s := by
+    rw [ht, hcc, hs]; field_simp; ring
+  have ht2 : t * s = 1 - c := by
+    rw [ht, hcc, hs]; field_simp
+    nlinarith [Real.sin_sq_add_cos_sq (θ / 2)]
+  have hK3 : K * K * K = -K := by
+    rw [hKdef, skewHat_cube, hn, neg_smul, one_smul]
+  -- `R (I + K') = I - K'` for `K' = -t K`
+  have hR : rotAxisAngle n θ * (1 + skewHat (-t • n)) = 1 - skewHat (-t • n) := by
+    rw [skewHat_smul, ← hKdef, rotAxisAngle, ← hKdef]
+    have e1 : (1 + s • K + (1 - c) • (K * K)) * (1 + (-t) • K) =
+        1 + (s - t + (1 - c) * t) • K + ((1 - c) - s * t) • (K * K) := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, Matrix.smul_mul,
+        Matrix.mul_smul, hK3]
+      module
+    have e2 : s - t + (1 - c) * t = t := by linear_combination -ht1
+    have e3 : (1 - c) - s * t = 0 := by linear_combination -ht2
+    rw [e1, e2, e3, zero_smul, add_zero, neg_smul, sub_neg_eq_add]
+  have hRe : rotAxisAngle n θ = cayleyInv (-t • n) :=
+    mul_inv_of_mul_eq3 (det_skew_ne _) hR
+  rw [hRe]
+  exact ⟨hmem _, hc _⟩
+
+private theorem continuous_skewHat : Continuous skewHat := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  fin_cases i <;> fin_cases j <;> simp [skewHat, continuous_apply, continuous_const]
+
+private theorem continuous_skewVee : Continuous skewVee := by
+  have hent : ∀ a b : Fin 3, Continuous fun S : Matrix (Fin 3) (Fin 3) ℝ => S a b :=
+    fun a b => (continuous_apply b).comp (continuous_apply a)
+  refine continuous_pi fun i => ?_
+  fin_cases i <;> simp [skewVee, hent]
+
+private theorem inv_eq_adj3 (B : Matrix (Fin 3) (Fin 3) ℝ) : B⁻¹ = (B.det)⁻¹ • B.adjugate := by
+  rw [Matrix.inv_def, Ring.inverse_eq_inv']
+
+/-- The Cayley chart as a homeomorphism of `V` onto `ℝ³`. -/
+noncomputable def cayleyHomeomorph : cayleyDomain ≃ₜ (Fin 3 → ℝ) where
+  toFun A := cayleyChart A
+  invFun w := ⟨cayleyInv w, cayley_chart_facts.2.1 w⟩
+  left_inv A := Subtype.ext (cayley_chart_facts.2.2.1 A A.2)
+  right_inv w := cayley_chart_facts.2.2.2 w
+  continuous_toFun := by
+    have h : ContinuousOn (fun A : Matrix (Fin 3) (Fin 3) ℝ => (1 - A) * (1 + A)⁻¹)
+        cayleyDomain := by
+      simp only [inv_eq_adj3]
+      have h1 : Continuous fun A : Matrix (Fin 3) (Fin 3) ℝ => 1 + A :=
+        continuous_const.add continuous_id
+      have h2 : Continuous fun A : Matrix (Fin 3) (Fin 3) ℝ => 1 - A :=
+        continuous_const.sub continuous_id
+      have h3 : ContinuousOn (fun A : Matrix (Fin 3) (Fin 3) ℝ => ((1 + A).det)⁻¹)
+          cayleyDomain :=
+        h1.matrix_det.continuousOn.inv₀ fun A hA => hA.2.2
+      have h4 : Continuous fun A : Matrix (Fin 3) (Fin 3) ℝ => (1 + A).adjugate :=
+        h1.matrix_adjugate
+      exact h2.continuousOn.mul (h3.smul h4.continuousOn)
+    exact continuous_skewVee.comp (h.comp_continuous continuous_subtype_val fun A => A.2)
+  continuous_invFun := by
+    refine Continuous.subtype_mk (f := cayleyInv) ?_ _
+    have e : cayleyInv = fun w => (1 - skewHat w) * (((1 + skewHat w).det)⁻¹ •
+        (1 + skewHat w).adjugate) := funext fun w => by rw [cayleyInv, inv_eq_adj3]
+    rw [e]
+    have h1 : Continuous fun w => 1 + skewHat w := continuous_const.add continuous_skewHat
+    have h2 : Continuous fun w => 1 - skewHat w := continuous_const.sub continuous_skewHat
+    have h3 : Continuous fun w => ((1 + skewHat w).det)⁻¹ :=
+      h1.matrix_det.inv₀ fun w => det_skew_ne w
+    exact h2.mul (h3.smul h1.matrix_adjugate)
+
+/-- **The Cayley chart.** The map $c(A) = \mathbf{w}$, where
+$\hat{\mathbf{w}} = (I - A)(I + A)^{-1}$, is a homeomorphism of $V$ onto $\mathbb{R}^3$, with the
+inverse $\mathbf{w} \mapsto (I - \hat{\mathbf{w}})(I + \hat{\mathbf{w}})^{-1}$. For the rotation
+by $\theta < \pi$ about $\mathbf{n}$, $c\big( R(\mathbf{n}, \theta) \big) = -\tan(\theta/2) \,
+\mathbf{n}$.
+
+In Lean: `V` is `cayleyDomain`, the set of the matrices with `Aᵀ A = I`, `det A = 1` and
+`det (I + A) ≠ 0`. The homeomorphism is `cayleyHomeomorph`, and the formula is
+`cayley_rotAxisAngle`. -/
+@[book "prop:smf-cayley"]
+theorem cayley_homeomorph : ∃ e : cayleyDomain ≃ₜ (Fin 3 → ℝ),
+    (∀ A, e A = cayleyChart A) ∧ ∀ w, (e.symm w : Matrix (Fin 3) (Fin 3) ℝ) = cayleyInv w :=
+  ⟨cayleyHomeomorph, fun _ => rfl, fun _ => rfl⟩
+
+private theorem skewHat_sq (n : Fin 3 → ℝ) :
+    skewHat n * skewHat n =
+      vecMulVec n n - (n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skewHat, vecMulVec_apply] <;> ring
+
+private theorem dot_self_eq3 {n : Fin 3 → ℝ} (hn : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1) :
+    n ⬝ᵥ n = 1 := by
+  simp only [dotProduct, Fin.sum_univ_three]
+  linear_combination hn
+
+/-- **Each rotation has an axis (the formulas).** The angle is determined by
+$\operatorname{tr} A = 1 + 2\cos\theta$. For $0 < \theta < \pi$ the axis $\mathbf{n}$ is
+determined by $A - A^{\mathsf T} = 2\sin\theta \, \hat{\mathbf{n}}$. For $\theta = \pi$ it is
+determined up to its sign by $A = 2\mathbf{n}\mathbf{n}^{\mathsf T} - I$, and for $\theta = 0$,
+$A = I$ for every $\mathbf{n}$.
+
+In Lean: the four identities hold for `A = rotAxisAngle n θ` with a unit vector `n`, and
+`vecMulVec n n` is the matrix `n nᵀ`. -/
+@[book "lem:smf-axis"]
+theorem rotAxisAngle_props {n : Fin 3 → ℝ} (hn : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1) (θ : ℝ) :
+    (rotAxisAngle n θ).trace = 1 + 2 * Real.cos θ ∧
+    rotAxisAngle n θ - (rotAxisAngle n θ)ᵀ = (2 * Real.sin θ) • skewHat n ∧
+    rotAxisAngle n Real.pi = (2 : ℝ) • vecMulVec n n - 1 ∧ rotAxisAngle n 0 = 1 := by
+  have hK2 : skewHat n * skewHat n = vecMulVec n n - 1 := by
+    rw [skewHat_sq, hn, one_smul]
+  have htr : (skewHat n).trace = 0 := by
+    simp [skewHat, trace_fin_three]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [rotAxisAngle, hK2]
+    simp only [trace_add, trace_smul, trace_sub, trace_one, trace_vecMulVec, htr, dot_self_eq3 hn,
+      Fintype.card_fin, smul_eq_mul]
+    push_cast
+    ring
+  · simp only [rotAxisAngle, transpose_add, transpose_smul, transpose_one, transpose_mul,
+      transpose_skewHat, neg_mul_neg]
+    module
+  · rw [rotAxisAngle, Real.sin_pi, Real.cos_pi, hK2]
+    module
+  · simp [rotAxisAngle]
+
+private theorem eq_zero_of_trace_mul_transpose3 {X : Matrix (Fin 3) (Fin 3) ℝ}
+    (h : (X * Xᵀ).trace = 0) : X = 0 := by
+  have h2 : ∑ i, ∑ k, X i k * X i k = 0 := by
+    simpa only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply] using h
+  ext i k
+  rw [Matrix.zero_apply]
+  have hi := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
+    Finset.sum_nonneg fun k _ => mul_self_nonneg (X i k)).1 h2 i (Finset.mem_univ _)
+  have hk := (Finset.sum_eq_zero_iff_of_nonneg fun k _ =>
+    mul_self_nonneg (X i k)).1 hi k (Finset.mem_univ _)
+  exact mul_self_eq_zero.1 hk
+
+private theorem cayley_hamilton3 (A : Matrix (Fin 3) (Fin 3) ℝ) :
+    A * A * A - A.trace • (A * A) + A.adjugate.trace • A - A.det • (1 : Matrix (Fin 3) (Fin 3) ℝ)
+      = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [adjugate_fin_three, det_fin_three, trace_fin_three,
+    Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+
+private theorem det_one_add3 (A : Matrix (Fin 3) (Fin 3) ℝ) :
+    (1 + A).det = 1 + A.trace + A.adjugate.trace + A.det := by
+  simp [adjugate_fin_three, det_fin_three, trace_fin_three]
+  ring
+
+private theorem pos_of_ne_zero3 {v : Fin 3 → ℝ} (hv : v ≠ 0) : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+  by_contra h
+  apply hv
+  have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+  have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+  have h2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+  ext i
+  fin_cases i <;> simp [h0, h1, h2]
+
+private theorem unit_smul3 {v : Fin 3 → ℝ} (hv : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) (c : ℝ)
+    (hc : c ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) :
+    (c⁻¹ • v) 0 ^ 2 + (c⁻¹ • v) 1 ^ 2 + (c⁻¹ • v) 2 ^ 2 = 1 := by
+  have hc0 : c ≠ 0 := by rintro rfl; simp at hc; linarith
+  simp only [Pi.smul_apply, smul_eq_mul]
+  field_simp
+  linarith
+
+/-- The case `det (I + A) = 0`: then `A = 2 m mᵀ - I` for a unit vector `m`. -/
+private theorem axis_of_det_eq_zero {A : Matrix (Fin 3) (Fin 3) ℝ} (hO : Aᵀ * A = 1)
+    (hd : A.det = 1) (hV : (1 + A).det = 0) :
+    ∃ m : Fin 3 → ℝ, m 0 ^ 2 + m 1 ^ 2 + m 2 ^ 2 = 1 ∧ A = (2 : ℝ) • vecMulVec m m - 1 := by
+  have hOt : A * Aᵀ = 1 := mul_eq_one_comm.1 hO
+  have hadj : A.adjugate = Aᵀ := by
+    have h1 : A⁻¹ = Aᵀ := inv_eq_left_inv hO
+    rwa [Matrix.inv_def, hd, Ring.inverse_one, one_smul] at h1
+  have hτ : A.trace = -1 := by
+    have := det_one_add3 A
+    rw [hV, hadj, trace_transpose, hd] at this
+    linarith
+  have hCH := cayley_hamilton3 A
+  rw [hadj, trace_transpose, hτ, hd] at hCH
+  set B := A + 1 with hB
+  set C := (A - 1) * B with hCdef
+  have hCB : C * B = 0 := by
+    calc C * B = A * A * A - (-1 : ℝ) • (A * A) + (-1 : ℝ) • A - (1 : ℝ) • 1 := by
+          rw [neg_one_smul, neg_one_smul, one_smul, hCdef, hB]; noncomm_ring
+      _ = 0 := hCH
+  have hBB : B * Bᵀ = Bᵀ * B := by
+    rw [hB, transpose_add, transpose_one]
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_one, Matrix.one_mul, hO, hOt]
+    abel
+  have hCBt : C * Bᵀ = 0 := by
+    apply eq_zero_of_trace_mul_transpose3
+    calc (C * Bᵀ * (C * Bᵀ)ᵀ).trace = (C * (Bᵀ * B) * Cᵀ).trace := by
+          rw [transpose_mul, transpose_transpose]; simp only [Matrix.mul_assoc]
+      _ = (C * B * Bᵀ * Cᵀ).trace := by rw [← hBB]; simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hCB, Matrix.zero_mul, Matrix.zero_mul, trace_zero]
+  have hC : C = 0 := by
+    apply eq_zero_of_trace_mul_transpose3
+    have e : C * Cᵀ = C * Bᵀ * (A - 1)ᵀ := by
+      rw [hCdef, transpose_mul]; simp only [Matrix.mul_assoc]
+    rw [e, hCBt, Matrix.zero_mul, trace_zero]
+  have hAA : A * A = 1 := by
+    have e : C = A * A - 1 := by rw [hCdef, hB]; noncomm_ring
+    rw [e] at hC
+    exact sub_eq_zero.1 hC
+  have hsym : Aᵀ = A := by
+    calc Aᵀ = Aᵀ * (A * A) := by rw [hAA, Matrix.mul_one]
+      _ = A := by rw [← Matrix.mul_assoc, hO, Matrix.one_mul]
+  have hdet1 : (A - 1).det = 0 := by
+    have e : A - 1 = A * -(A - 1) := by
+      rw [Matrix.mul_neg, Matrix.mul_sub, hAA, Matrix.mul_one]; abel
+    have := congrArg det e
+    rw [det_mul, hd, one_mul, det_neg] at this
+    norm_num at this
+    linarith
+  obtain ⟨v, hv0, hv⟩ := exists_mulVec_eq_zero_iff.2 hdet1
+  have hAv : A *ᵥ v = v := by
+    rw [sub_mulVec, one_mulVec, sub_eq_zero] at hv
+    exact hv
+  have hN := pos_of_ne_zero3 hv0
+  set m := (Real.sqrt (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2))⁻¹ • v with hmdef
+  have hm : m 0 ^ 2 + m 1 ^ 2 + m 2 ^ 2 = 1 := unit_smul3 hN _ (Real.sq_sqrt hN.le)
+  have hAm : A *ᵥ m = m := by rw [hmdef, mulVec_smul, hAv]
+  have hmA : m ᵥ* A = m := by rw [← hsym, vecMul_transpose, hAm]
+  refine ⟨m, hm, ?_⟩
+  set M := vecMulVec m m with hM
+  have hBM : B * M = (2 : ℝ) • M := by
+    rw [hM, hB, mul_vecMulVec, add_mulVec, one_mulVec, hAm, ← two_smul ℝ m, smul_vecMulVec]
+  have hMB : M * B = (2 : ℝ) • M := by
+    rw [hM, hB, vecMulVec_mul, vecMul_add, vecMul_one, hmA, ← two_smul ℝ m, vecMulVec_smul]
+  have hMM : M * M = M := by
+    rw [hM, vecMulVec_mul_vecMulVec, dot_self_eq3 hm, one_smul]
+  have hBB2 : B * B = (2 : ℝ) • B := by
+    rw [hB, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, hAA, two_smul]
+    simp only [Matrix.mul_one, Matrix.one_mul]
+    abel
+  set Q := B - (2 : ℝ) • M with hQ
+  have hQQ : Q * Q = (2 : ℝ) • Q := by
+    rw [hQ, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_smul, hBB2, hBM, hMB, hMM]
+    module
+  have hQt : Qᵀ = Q := by
+    rw [hQ, transpose_sub, transpose_smul, hM, transpose_vecMulVec, hB, transpose_add, hsym,
+      transpose_one]
+  have htQ : Q.trace = 0 := by
+    rw [hQ, trace_sub, trace_smul, hM, trace_vecMulVec, dot_self_eq3 hm, hB, trace_add, hτ,
+      trace_one, Fintype.card_fin]
+    norm_num
+  have hQ0 : Q = 0 := by
+    apply eq_zero_of_trace_mul_transpose3
+    rw [hQt, hQQ, trace_smul, htQ, smul_zero]
+  rw [hQ, sub_eq_zero, hB] at hQ0
+  rw [← hQ0]
+  abel
+
+/-- **Each rotation has an axis.** Each $A \in SO(3)$ equals $R(\mathbf{n}, \theta)$ for a unit
+vector $\mathbf{n}$ and an angle $\theta \in [0, \pi]$.
+
+In Lean: `A ∈ SO(3)` is `Aᵀ A = I` and `det A = 1`. The formulas of the lemma are
+`rotAxisAngle_props`. -/
+@[book "lem:smf-axis"]
+theorem exists_rotAxisAngle {A : Matrix (Fin 3) (Fin 3) ℝ} (hO : Aᵀ * A = 1) (hd : A.det = 1) :
+    ∃ n : Fin 3 → ℝ, n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 ∧
+      ∃ θ ∈ Icc 0 Real.pi, A = rotAxisAngle n θ := by
+  obtain ⟨-, -, hinv, -⟩ := cayley_chart_facts
+  by_cases hV : (1 + A).det = 0
+  · obtain ⟨m, hm, hA⟩ := axis_of_det_eq_zero hO hd hV
+    refine ⟨m, hm, Real.pi, ⟨Real.pi_pos.le, le_rfl⟩, ?_⟩
+    rw [hA, (rotAxisAngle_props hm Real.pi).2.2.1]
+  have hA : A ∈ cayleyDomain := ⟨hO, hd, hV⟩
+  set w := cayleyChart A with hw
+  have hAw : A = cayleyInv w := (hinv A hA).symm
+  by_cases hw0 : w = 0
+  · have hn : (![1, 0, 0] : Fin 3 → ℝ) 0 ^ 2 + (![1, 0, 0] : Fin 3 → ℝ) 1 ^ 2 +
+        (![1, 0, 0] : Fin 3 → ℝ) 2 ^ 2 = 1 := by simp
+    refine ⟨![1, 0, 0], hn, 0, ⟨le_rfl, Real.pi_pos.le⟩, ?_⟩
+    have h0 : skewHat 0 = 0 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [skewHat]
+    rw [(rotAxisAngle_props hn 0).2.2.2, hAw, hw0, cayleyInv, h0]
+    simp
+  have hN := pos_of_ne_zero3 hw0
+  set r := Real.sqrt (w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2) with hr
+  have hr0 : 0 < r := Real.sqrt_pos.2 hN
+  have hn := unit_smul3 hN r (Real.sq_sqrt hN.le)
+  have hn' : (-r⁻¹ • w) 0 ^ 2 + (-r⁻¹ • w) 1 ^ 2 + (-r⁻¹ • w) 2 ^ 2 = 1 := by
+    simp only [Pi.smul_apply, smul_eq_mul] at hn ⊢
+    linear_combination hn
+  have h0 : 0 ≤ 2 * Real.arctan r := by linarith [Real.arctan_pos.2 hr0]
+  have hπ : 2 * Real.arctan r < Real.pi := by linarith [Real.arctan_lt_pi_div_two r]
+  refine ⟨-r⁻¹ • w, hn', 2 * Real.arctan r, ⟨h0, hπ.le⟩, ?_⟩
+  obtain ⟨hR, hc⟩ := cayley_rotAxisAngle hn' h0 hπ
+  have ht : Real.tan (2 * Real.arctan r / 2) = r := by
+    rw [mul_div_cancel_left₀ _ two_ne_zero, Real.tan_arctan]
+  rw [ht, smul_smul, show -r * -r⁻¹ = 1 by field_simp, one_smul] at hc
+  exact hAw.trans ((congrArg cayleyInv hc).symm.trans (hinv _ hR))
+
+end Rotations
 
 end Math3.G4

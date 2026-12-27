@@ -20,17 +20,17 @@ This file states the chapter on covector fields, tensor fields and Riemannian me
 * the round metric of `S²` in the stereographic chart;
 * the length of a piecewise smooth curve and the Riemannian distance;
 * isometries and local isometries;
-* the Riemannian gradient of a function.
+* the Riemannian gradient of a function;
+* the gradient as an orthogonal projection, and the gradient of the height on `S²`.
 
 A covector at `p` is a continuous linear map `TangentSpace I p →L[ℝ] ℝ`, and the cotangent bundle
 is Mathlib's bundle of these maps, with the model fibre `E →L[ℝ] ℝ`.
 
 Not stated here: the angle form, the change of the components of a tensor, the induced metric, the
-existence of Riemannian metrics, the distance as a metric for the topology, the gradient of the
-height function, the Lie derivative and its formulas, the Lie derivative of a vector field as the
-bracket, the product rule, the Lie derivative and `d`, the derivative along a flow, the invariance
-of a tensor under a flow, Killing fields and the Killing fields of the plane and of the sphere. The
-handbook gives the reasons.
+existence of Riemannian metrics, the distance as a metric for the topology, the Lie derivative and
+its formulas, the Lie derivative of a vector field as the bracket, the product rule, the Lie
+derivative and `d`, the derivative along a flow, the invariance of a tensor under a flow, Killing
+fields and the Killing fields of the plane and of the sphere. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -356,5 +356,87 @@ theorem gradient_inner [FiniteDimensional ℝ E] [IsManifold I ∞ M] (g : Riema
     (f : M → ℝ) (p : M) (v : TangentSpace I p) :
     g.inner p (gradient g f p) v = mfderiv I 𝓘(ℝ, ℝ) f p v :=
   LinearMap.BilinForm.apply_toDual_symm_apply (B := g.bilin p) _ v
+
+/-! ### The gradient on a submanifold -/
+
+/-- The field `e₃ - z p` on `ℝ³`, where `z = p 2` is the height of `p`. -/
+noncomputable def heightGradient (p : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  EuclideanSpace.single 2 1 - p 2 • p
+
+/-- **The gradient of the height on the sphere.** Let $M \subseteq \mathbb{R}^N$ be an embedded
+submanifold with the induced metric, and let $f = F|_M$ for a smooth function $F$ on an open set
+of $\mathbb{R}^N$ that contains $M$. Then $\operatorname{grad} f(p)$ is the orthogonal projection
+of $\nabla F(p)$ onto $T_pM$. For the height $h(x, y, z) = z$ on the round $S^2$,
+$\operatorname{grad} h(p) = \mathbf{e}_3 - z \, p$, with $p = (x, y, z)$. This field is $0$ only
+at the poles. At every other point it is tangent to the meridian through $p$, it points to the
+north pole, and it has the length $\sqrt{1 - z^2}$.
+
+In Lean: the first part says that a vector `g` of the subspace `T` with
+`⟨g, v⟩ = ⟨∇F(p), v⟩` for all `v ∈ T` is the orthogonal projection of `G = ∇F(p)` onto `T`, and
+the converse. The second part is for a unit vector `p` of `ℝ³`: the projection of `e₃` onto
+`p^⊥` is `e₃ - z p`, its product with each `v ⊥ p` is `dh(v) = v³`, it is `0` only for `z = ±1`,
+it has the length `√(1 - z²)`, its product with `e₃` is `1 - z²`, and it lies in the plane of
+`p` and `e₃`, which cuts `S²` in the meridian through `p`.
+
+Partial: The induced metric of an embedded submanifold is not defined here. The tangent space
+`T_pM` is a subspace `T` of `ℝ^N`, the vector `G` is `∇F(p)`, and the gradient is given by its
+property `⟨grad f(p), v⟩ = df_p(v) = ∇F(p) · v` for `v ∈ T`. -/
+@[book "prop:tlie-gradient-height"]
+theorem gradient_height {N : ℕ} (T : Submodule ℝ (EuclideanSpace ℝ (Fin N)))
+    (G g : EuclideanSpace ℝ (Fin N)) :
+    ((g ∈ T ∧ ∀ v ∈ T, inner ℝ g v = inner ℝ G v) ↔ g = T.starProjection G) ∧
+    ∀ p : EuclideanSpace ℝ (Fin 3), ‖p‖ = 1 →
+      (ℝ ∙ p)ᗮ.starProjection (EuclideanSpace.single 2 1) = heightGradient p ∧
+      (∀ v, inner ℝ p v = 0 → inner ℝ (heightGradient p) v = v 2) ∧
+      (heightGradient p = 0 ↔ p 2 = 1 ∨ p 2 = -1) ∧
+      ‖heightGradient p‖ = Real.sqrt (1 - p 2 ^ 2) ∧
+      inner ℝ (heightGradient p) (EuclideanSpace.single 2 1) = 1 - p 2 ^ 2 ∧
+      heightGradient p ∈ Submodule.span ℝ {p, EuclideanSpace.single 2 1} := by
+  refine ⟨⟨fun ⟨hg, h⟩ => ?_, ?_⟩, fun p hp => ?_⟩
+  · refine (Submodule.eq_starProjection_of_mem_of_inner_eq_zero hg fun w hw => ?_).symm
+    rw [inner_sub_left, h w hw, sub_self]
+  · rintro rfl
+    refine ⟨Submodule.starProjection_apply_mem _ _, fun v hv => ?_⟩
+    have := Submodule.starProjection_inner_eq_zero G v hv
+    rw [inner_sub_left, sub_eq_zero] at this
+    exact this.symm
+  set e3 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 1 with he3
+  have hpp : inner ℝ p p = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
+  have he3p : inner ℝ e3 p = p 2 := by simp [he3, EuclideanSpace.inner_single_left]
+  have he3v : ∀ v : EuclideanSpace ℝ (Fin 3), inner ℝ v e3 = v 2 := fun v => by
+    simp [he3, EuclideanSpace.inner_single_right]
+  have hee : ‖e3‖ ^ 2 = 1 := by
+    rw [← real_inner_self_eq_norm_sq, he3v, he3]
+    simp
+  have hnorm2 : ‖heightGradient p‖ ^ 2 = 1 - p 2 ^ 2 := by
+    rw [heightGradient, ← he3, norm_sub_sq_real, norm_smul, inner_smul_right, he3p, hp, hee,
+      Real.norm_eq_abs, mul_one, sq_abs]
+    ring
+  have horth : ∀ v, inner ℝ p v = 0 → inner ℝ (heightGradient p) v = v 2 := fun v hv => by
+    rw [heightGradient, ← he3, inner_sub_left, inner_smul_left, hv, real_inner_comm, he3v]
+    simp
+  refine ⟨?_, horth, ?_, ?_, ?_, ?_⟩
+  · refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun w hw => ?_
+    · rw [Submodule.mem_orthogonal_singleton_iff_inner_right, heightGradient, ← he3,
+        inner_sub_right, inner_smul_right, hpp, real_inner_comm, he3p]
+      ring
+    · rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hw
+      rw [heightGradient, ← he3, sub_sub_cancel, inner_smul_left, hw]
+      simp
+  · rw [← norm_eq_zero, ← pow_eq_zero_iff two_ne_zero, hnorm2]
+    constructor
+    · intro h
+      have : (p 2 - 1) * (p 2 + 1) = 0 := by linear_combination -h
+      rcases mul_eq_zero.1 this with h1 | h1
+      · left; linarith
+      · right; linarith
+    · rintro (h | h) <;> rw [h] <;> norm_num
+  · rw [← hnorm2, Real.sqrt_sq (norm_nonneg _)]
+  · rw [heightGradient, ← he3, inner_sub_left, inner_smul_left, he3v, he3v, he3]
+    simp
+    ring
+  · rw [heightGradient]
+    exact Submodule.sub_mem _ (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert _ _)))
 
 end Math3.G4
