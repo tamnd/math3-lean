@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.33 (2026-12-27)
+
 ### Added
 
 - C3 Chapter 5 in `Math3.C3`: the Jordan-Wielandt matrix and its eigenvectors, bidiagonal matrices, the numerical rank, Tikhonov regularization and its form as a least squares problem, and the total least squares problem, with 6 ties (1 partial).
