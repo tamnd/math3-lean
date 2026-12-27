@@ -236,15 +236,84 @@ In Lean: this is stated for a path-connected set. -/
 theorem path_connected {s : Set X} (hs : IsPathConnected s) : IsConnected s :=
   hs.isConnected
 
+/-- Points `x` and `y` are joined by a polygonal path in `U` when there are points
+`x = v 0, v 1, ..., v m = y` such that each segment `[v i, v (i + 1)]` lies in `U`. The path runs
+along these segments, one after the other. For `m = 0` the path stays at the point `x ∈ U`. -/
+def JoinedByPolygonIn {E : Type*} [AddCommGroup E] [Module ℝ E] (U : Set E) (x y : E) : Prop :=
+  x ∈ U ∧ ∃ (m : ℕ) (v : ℕ → E), v 0 = x ∧ v m = y ∧ ∀ i < m, segment ℝ (v i) (v (i + 1)) ⊆ U
+
+section Polygon
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A polygonal path from `x` to `y` followed by one from `y` to `z` is one from `x` to `z`. -/
+theorem JoinedByPolygonIn.trans {U : Set E} {x y z : E} (h₁ : JoinedByPolygonIn U x y)
+    (h₂ : JoinedByPolygonIn U y z) : JoinedByPolygonIn U x z := by
+  obtain ⟨hx, m, v, hv0, hvm, hv⟩ := h₁
+  obtain ⟨-, m', v', hv0', hvm', hv'⟩ := h₂
+  have hw : ∀ i, m ≤ i → (if i ≤ m then v i else v' (i - m)) = v' (i - m) := by
+    intro i hi
+    split_ifs with h
+    · rw [show i = m by omega, Nat.sub_self, hvm, hv0']
+    · rfl
+  refine ⟨hx, m + m', fun i => if i ≤ m then v i else v' (i - m), ?_, ?_, fun i hi => ?_⟩
+  · simp only [Nat.zero_le, ite_true, hv0]
+  · change (if m + m' ≤ m then v (m + m') else v' (m + m' - m)) = z
+    rw [hw (m + m') (by omega), Nat.add_sub_cancel_left, hvm']
+  · by_cases him : i < m
+    · simp only [show i ≤ m by omega, show i + 1 ≤ m by omega, ite_true]
+      exact hv i him
+    · simp only
+      rw [hw i (by omega), hw (i + 1) (by omega), show i + 1 - m = i - m + 1 by omega]
+      exact hv' (i - m) (by omega)
+
+/-- If the segment `[x, y]` lies in `U`, then `x` and `y` are joined by a polygonal path in `U`. -/
+theorem joinedByPolygonIn_of_segment {U : Set E} {x y : E} (h : segment ℝ x y ⊆ U) :
+    JoinedByPolygonIn U x y :=
+  ⟨h (left_mem_segment ℝ x y), 1, fun i => if i = 0 then x else y, by simp, by simp, fun i hi => by
+    obtain rfl : i = 0 := by omega
+    simpa using h⟩
+
+/-- Two points joined by a polygonal path in `U` are joined by a path in `U`. -/
+theorem JoinedByPolygonIn.joinedIn {U : Set E} {x y : E} (h : JoinedByPolygonIn U x y) :
+    JoinedIn U x y := by
+  obtain ⟨hx, m, v, rfl, rfl, hv⟩ := h
+  have key : ∀ k ≤ m, JoinedIn U (v 0) (v k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      exact JoinedIn.refl hx
+    | succ k ih =>
+      intro hk
+      have hs : JoinedIn (segment ℝ (v k) (v (k + 1))) (v k) (v (k + 1)) :=
+        ((convex_segment _ _).isPathConnected ⟨_, left_mem_segment ℝ _ _⟩).joinedIn _
+          (left_mem_segment ℝ _ _) _ (right_mem_segment ℝ _ _)
+      exact (ih (by omega)).trans (hs.mono (hv k (by omega)))
+  exact key m le_rfl
+
+end Polygon
+
 /-- Let `U ⊆ ℝ^n` be open and connected. Then any two points of `U` are joined by a polygonal
 path in `U`. In particular, `U` is path-connected.
 
-In Lean: `U` is path-connected.
-
-Partial: The polygonal path between two points is left out. -/
+In Lean: a connected set of the book is `IsPreconnected`, and the polygonal path is
+`JoinedByPolygonIn`. -/
+@[book "thm:mcon-open-path-connected"]
 theorem open_path_connected {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
-    (hc : IsConnected U) : IsPathConnected U :=
-  hU.isConnected_iff_isPathConnected.mp hc
+    (hc : IsPreconnected U) :
+    (∀ x ∈ U, ∀ y ∈ U, JoinedByPolygonIn U x y) ∧ ∀ x ∈ U, ∀ y ∈ U, JoinedIn U x y := by
+  have hP : ∀ x ∈ U, ∀ y ∈ U, JoinedByPolygonIn U x y := by
+    intro x hx y hy
+    refine hc.induction₂' (JoinedByPolygonIn U) (fun z hz => ?_)
+      (fun a b c _ _ _ hab hbc => hab.trans hbc) hx hy
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU z hz
+    filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds z hr)] with w hw
+    exact ⟨joinedByPolygonIn_of_segment
+        (((convex_ball z r).segment_subset (Metric.mem_ball_self hr) hw).trans hball),
+      joinedByPolygonIn_of_segment
+        (((convex_ball z r).segment_subset hw (Metric.mem_ball_self hr)).trans hball)⟩
+  exact ⟨hP, fun x hx y hy => (hP x hx y hy).joinedIn⟩
 
 /-! ### Uses of connectedness -/
 
