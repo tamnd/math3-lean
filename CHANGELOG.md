@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.36 (2026-12-27)
+
 ### Added
 
 - G4 (#212): new ties for three statements of Chapter 5, and a full tie for a fourth. `def:vff-flow` is `Math3.G4.flowDomain` and `Math3.G4.maxFlow`, with the domain `maxDomain I X p` of the maximal integral curve through `p`. `lem:vff-group-law` is `Math3.G4.group_law`, and `lem:vff-uniform-time` is `Math3.G4.uniform_time`. `thm:vff-integral-curves` (`Math3.G4.integral_curves`) is no longer partial: it now has the smooth curve of part 1, part 2 on all open intervals, and part 3, the maximal integral curve `t ↦ maxFlow I X t p` on `maxDomain I X p`.
