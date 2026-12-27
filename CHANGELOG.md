@@ -6,6 +6,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G4 (#212): new ties for four statements of Chapters 1, 7 and 11. `prop:smf-cayley` is `Math3.G4.cayley_homeomorph`, the homeomorphism `cayleyHomeomorph` of the set `cayleyDomain` onto `ℝ³` with the inverse `cayleyInv`, and `cayley_rotAxisAngle`, the formula `c(R(n, θ)) = -tan(θ/2) n`. `lem:smf-axis` is `exists_rotAxisAngle`, by the Cayley chart and by the case `det (I + A) = 0`, and `rotAxisAngle_props`. `prop:tlie-gradient-height` is `gradient_height` (partial: the tangent space is a subspace of `ℝ^N`). `prop:frb-contact` is `contact_planes`, for the form `dz - y dx`, and `s3_planes`, for the bracket `[jq, kq] = -2 iq` on `ℝ⁴` (partial: the claim that no surface is tangent to `ker θ` is not proved).
 - G4 (#212): new ties for three statements of Chapter 8. `prop:dfm-wedge-basis` is `Math3.G4.wedge_basis`, with the tensors `epsI` as the wedge `wedgeCov` of the dual covectors and the expansion `wedge_expansion`. `prop:dfm-grad-curl-div` is `grad_curl_div`, with the forms `workForm3`, `fluxForm3` and `volForm3` on `ℝ³` and Mathlib's exterior derivative `extDeriv`, and `curl_grad_div_curl`, the rules `curl ∇f = 0` and `div curl F = 0` from `d ∘ d = 0`. `prop:dfm-top-pullback` is `top_pullback`, with the top form `chartVolForm` of a chart and the determinant of the Jacobian matrix of `F` in the charts.
 
 ## v0.2.34 (2026-12-27)
