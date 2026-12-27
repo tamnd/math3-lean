@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.35 (2026-12-27)
+
 ### Added
 
 - G4 (#212): new ties for four statements of Chapters 1, 7 and 11. `prop:smf-cayley` is `Math3.G4.cayley_homeomorph`, the homeomorphism `cayleyHomeomorph` of the set `cayleyDomain` onto `ℝ³` with the inverse `cayleyInv`, and `cayley_rotAxisAngle`, the formula `c(R(n, θ)) = -tan(θ/2) n`. `lem:smf-axis` is `exists_rotAxisAngle`, by the Cayley chart and by the case `det (I + A) = 0`, and `rotAxisAngle_props`. `prop:tlie-gradient-height` is `gradient_height` (partial: the tangent space is a subspace of `ℝ^N`). `prop:frb-contact` is `contact_planes`, for the form `dz - y dx`, and `s3_planes`, for the bracket `[jq, kq] = -2 iq` on `ℝ⁴` (partial: the claim that no surface is tangent to `ker θ` is not proved).
