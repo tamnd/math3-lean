@@ -20,9 +20,10 @@ This file states the chapter on vector fields, integral curves and the Lie brack
 * vector fields and the vector space of the smooth vector fields;
 * a field without zeros on the odd spheres, in the ambient space;
 * the cutoff of a field on a ball;
-* integral curves, their local existence and their uniqueness;
-* complete vector fields, the completeness of fields with compact support, and the Kronecker
-  flows on the torus `S¹ × S¹`;
+* integral curves, their local existence, their uniqueness and the maximal integral curve;
+* the flow domain, the maximal flow and the group law;
+* complete vector fields, the uniform time lemma, the completeness of fields with compact support,
+  and the Kronecker flows on the torus `S¹ × S¹`;
 * related vector fields and the pushforward by a diffeomorphism;
 * related fields in terms of functions, and the derivation `f ↦ X f` of a field;
 * the Lie bracket as an operator on functions, and its bilinearity, antisymmetry and Jacobi
@@ -32,11 +33,10 @@ This file states the chapter on vector fields, integral curves and the Lie brack
 A vector field is a dependent function `Π p, TangentSpace I p`, as in Mathlib. Its smoothness is
 the smoothness of the map `p ↦ (p, X p)` into the tangent bundle.
 
-Not stated here: the restriction of a vector field, the field of a derivation, flows and the group
-law, the smooth dependence on the initial point, the fundamental theorem on flows, the uniform time
-lemma, the escape lemma, one-parameter groups, related flows, the bracket as the gap of flows, the
-Lie derivative of a vector field, commuting flows and the flow box theorem. The handbook gives the
-reasons.
+Not stated here: the restriction of a vector field, the field of a derivation, the smooth
+dependence on the initial point, the fundamental theorem on flows, the escape lemma, one-parameter
+groups, related flows, the bracket as the gap of flows, the Lie derivative of a vector field,
+commuting flows and the flow box theorem. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -92,40 +92,293 @@ def IsIntegralCurve (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I
     (J : Set ℝ) : Prop :=
   IsOpen J ∧ J.OrdConnected ∧ ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ J ∧ IsMIntegralCurveOn γ X J
 
+section MaximalCurves
+
+open Function
+
+set_option backward.isDefEq.respectTransparency false in
+/-- An integral curve of a smooth vector field is smooth. -/
+theorem contMDiffAt_of_isMIntegralCurveAt [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {v : Π x : M, TangentSpace I x} {γ : ℝ → M} {t₀ : ℝ}
+    (hv : ContMDiffAt I I.tangent ∞ (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) (γ t₀))
+    (hγ : IsMIntegralCurveAt γ v t₀) : ContMDiffAt 𝓘(ℝ, ℝ) I ∞ γ t₀ := by
+  rw [contMDiffAt_iff_target]
+  refine ⟨hγ.continuousAt, ?_⟩
+  rw [contMDiffAt_iff_contDiffAt]
+  have hx : I.IsInteriorPoint (γ t₀) := BoundarylessManifold.isInteriorPoint
+  set v' : E → E := fun x ↦
+    tangentCoordChange I ((extChartAt I (γ t₀)).symm x) (γ t₀) ((extChartAt I (γ t₀)).symm x)
+      (v ((extChartAt I (γ t₀)).symm x)) with hv'
+  rw [contMDiffAt_iff] at hv
+  obtain ⟨_, hv⟩ := hv
+  have hvd : ContDiffAt ℝ ∞ v' (extChartAt I (γ t₀) (γ t₀)) :=
+    (hv.contDiffAt (range_mem_nhds_isInteriorPoint hx)).snd
+  have hsrc : ∀ᶠ t in 𝓝 t₀, γ ⁻¹' (extChartAt I (γ t₀)).source ∈ 𝓝 t :=
+    eventually_mem_nhds_iff.mpr <| continuousAt_def.mp hγ.continuousAt _ <|
+      extChartAt_source_mem_nhds (γ t₀)
+  have hdrv : ∀ᶠ t in 𝓝 t₀, HasDerivAt (extChartAt I (γ t₀) ∘ γ)
+      (v' ((extChartAt I (γ t₀) ∘ γ) t)) t := by
+    apply (hsrc.and hγ.eventually_hasDerivAt).mono
+    rintro t ⟨ht1, ht2⟩
+    rw [hv']
+    apply ht2.congr_deriv
+    congr <;> rw [comp_apply, PartialEquiv.left_inv _ (mem_preimage.mp (mem_of_mem_nhds ht1))]
+  have hc : ContinuousAt (extChartAt I (γ t₀) ∘ γ) t₀ :=
+    (continuousAt_extChartAt (γ t₀)).comp hγ.continuousAt
+  rw [contDiffAt_infty]
+  intro n
+  have hvn : ∀ᶠ t in 𝓝 t₀, ContDiffAt ℝ n v' ((extChartAt I (γ t₀) ∘ γ) t) :=
+    Tendsto.eventually hc ((hvd.of_le (by exact_mod_cast le_top)).eventually (by simp))
+  obtain ⟨W, hW, hWo, htW⟩ := eventually_nhds_iff.mp (hdrv.and hvn)
+  have key : ∀ k : ℕ, k ≤ n → ∀ t ∈ W, ContDiffAt ℝ k (extChartAt I (γ t₀) ∘ γ) t := by
+    intro k
+    induction k with
+    | zero =>
+      intro _ t ht
+      exact contDiffAt_zero.2 ⟨W, hWo.mem_nhds ht,
+        fun s hs ↦ (hW s hs).1.continuousAt.continuousWithinAt⟩
+    | succ k ih =>
+      intro hk t ht
+      push_cast
+      refine contDiffAt_succ_iff_hasFDerivAt.2
+        ⟨fun s ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v' ((extChartAt I (γ t₀) ∘ γ) s)),
+          ⟨W, hWo.mem_nhds ht, fun s hs ↦ (hW s hs).1.hasFDerivAt⟩, ?_⟩
+      exact contDiffAt_const.smulRight
+        (((hW t ht).2.of_le (by exact_mod_cast (by omega : k ≤ n))).comp t (ih (by omega) t ht))
+  exact key n le_rfl t₀ htW
+
+/-- A curve on an open interval with the velocity of a smooth field is an integral curve. -/
+theorem IsIntegralCurve.of_isMIntegralCurveOn [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) {γ : ℝ → M} {J : Set ℝ}
+    (hJ : IsOpen J) (hJ' : J.OrdConnected) (hγ : IsMIntegralCurveOn γ X J) :
+    IsIntegralCurve I X γ J :=
+  ⟨hJ, hJ', fun _ ht ↦ (contMDiffAt_of_isMIntegralCurveAt hX.contMDiffAt
+    (hγ.isMIntegralCurveAt (hJ.mem_nhds ht))).contMDiffWithinAt, hγ⟩
+
+/-- A translate in time of an integral curve is an integral curve. -/
+theorem IsIntegralCurve.comp_add {X : Π p : M, TangentSpace I p} {γ : ℝ → M} {J : Set ℝ}
+    (h : IsIntegralCurve I X γ J) (s : ℝ) :
+    IsIntegralCurve I X (fun t ↦ γ (t + s)) {t | t + s ∈ J} := by
+  refine ⟨h.1.preimage (continuous_add_const s),
+    ⟨fun x hx y hy z hz ↦ h.2.1.out hx hy ⟨by linarith [hz.1], by linarith [hz.2]⟩⟩, ?_,
+    h.2.2.2.comp_add s⟩
+  exact h.2.2.1.comp (f := fun t ↦ t + s)
+    (contDiff_id.add contDiff_const).contMDiff.contMDiffOn fun _ ht ↦ ht
+
+/-- Two integral curves on an open interval that agree at one time agree on the interval. -/
+theorem eqOn_of_isMIntegralCurveOn [T2Space M] [BoundarylessManifold I M] [IsManifold I 1 M]
+    {v : Π x : M, TangentSpace I x}
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {γ γ' : ℝ → M} {J : Set ℝ} (hJ : IsOpen J) (hJ' : J.OrdConnected)
+    (hγ : IsMIntegralCurveOn γ v J) (hγ' : IsMIntegralCurveOn γ' v J) {t₀ : ℝ} (ht₀ : t₀ ∈ J)
+    (h : γ t₀ = γ' t₀) : EqOn γ γ' J := by
+  intro s hs
+  have hm : min t₀ s ∈ J := by rcases min_choice t₀ s with e | e <;> rw [e] <;> assumption
+  have hM : max t₀ s ∈ J := by rcases max_choice t₀ s with e | e <;> rw [e] <;> assumption
+  obtain ⟨δ, hδ, h₁⟩ := Metric.isOpen_iff.mp hJ _ hm
+  obtain ⟨δ', hδ', h₂⟩ := Metric.isOpen_iff.mp hJ _ hM
+  have hsub : Ioo (min t₀ s - δ) (max t₀ s + δ') ⊆ J := by
+    intro x hx
+    rcases lt_or_ge x (min t₀ s) with hx₁ | hx₁
+    · exact h₁ (by rw [Real.ball_eq_Ioo]; exact ⟨hx.1, by linarith⟩)
+    rcases lt_or_ge (max t₀ s) x with hx₂ | hx₂
+    · exact h₂ (by rw [Real.ball_eq_Ioo]; exact ⟨by linarith, hx.2⟩)
+    exact hJ'.out hm hM ⟨hx₁, hx₂⟩
+  have hmem : ∀ u, min t₀ s ≤ u → u ≤ max t₀ s → u ∈ Ioo (min t₀ s - δ) (max t₀ s + δ') :=
+    fun u hu₁ hu₂ ↦ ⟨by linarith, by linarith⟩
+  exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless
+    (hmem t₀ (min_le_left _ _) (le_max_left _ _)) hv (hγ.mono hsub) (hγ'.mono hsub) h
+    (hmem s (min_le_right _ _) (le_max_right _ _))
+
+/-- The domain $J_p$ of the maximal integral curve through `p`: the union of the domains of the
+integral curves of `X` that start at `p`. -/
+def maxDomain (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I p) (p : M) : Set ℝ :=
+  ⋃₀ {J | 0 ∈ J ∧ ∃ γ : ℝ → M, γ 0 = p ∧ IsIntegralCurve I X γ J}
+
+/-- **Flow.** Let $X$ be a smooth vector field on $M$, with the maximal integral curves
+$\gamma_p \colon J_p \to M$. The flow domain of $X$ is the set
+$\mathcal{D} = \{ (t, p) \in \mathbb{R} \times M : t \in J_p \}$, and the maximal flow of $X$ is
+the map $\theta \colon \mathcal{D} \to M$, $\theta(t, p) = \gamma_p(t)$. We call it the flow of a
+vector field, and we write $\theta_t(p) = \theta(t, p)$. For each $t$, the map $\theta_t$ is
+defined on the set $M_t = \{ p \in M : (t, p) \in \mathcal{D} \}$.
+
+In Lean: `maxDomain I X p` is $J_p$, the union of the domains of the integral curves that start
+at `p`, as in the proof of `integral_curves`, and `flowDomain I X` is $\mathcal{D}$. The maximal
+flow is `maxFlow`. The set $M_t$ is `{p | (t, p) ∈ flowDomain I X}` and needs no name. -/
+@[book "def:vff-flow"]
+def flowDomain (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I p) : Set (ℝ × M) :=
+  {q | q.1 ∈ maxDomain I X q.2}
+
+open Classical in
+/-- **Flow.** The maximal flow of $X$ is the map $\theta \colon \mathcal{D} \to M$,
+$\theta(t, p) = \gamma_p(t)$, and we write $\theta_t(p) = \theta(t, p)$.
+
+In Lean: `maxFlow I X t p` is $\theta_t(p)$, the value at `t` of an integral curve that starts at
+`p` and is defined at `t`, chosen with `Classical.choice`. Outside $\mathcal{D}$ its value is `p`
+and plays no role. The choice does not matter: when `M` is Hausdorff and has no boundary,
+`t ↦ maxFlow I X t p` is the maximal integral curve $\gamma_p$ on $J_p$, by part 3 of
+`integral_curves`. -/
+@[book "def:vff-flow"]
+noncomputable def maxFlow (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I p) (t : ℝ)
+    (p : M) : M :=
+  if h : ∃ γ : ℝ → M, ∃ J, t ∈ J ∧ 0 ∈ J ∧ γ 0 = p ∧ IsIntegralCurve I X γ J then h.choose t
+  else p
+
+theorem mem_maxDomain {X : Π p : M, TangentSpace I p} {p : M} {t : ℝ} :
+    t ∈ maxDomain I X p ↔ ∃ γ : ℝ → M, ∃ J, t ∈ J ∧ 0 ∈ J ∧ γ 0 = p ∧ IsIntegralCurve I X γ J := by
+  simp only [maxDomain, mem_sUnion, mem_ofPred_eq]
+  constructor
+  · rintro ⟨J, ⟨h0, γ, hp, hγ⟩, ht⟩
+    exact ⟨γ, J, ht, h0, hp, hγ⟩
+  · rintro ⟨γ, J, ht, h0, hp, hγ⟩
+    exact ⟨J, ⟨h0, γ, hp, hγ⟩, ht⟩
+
+theorem maxFlow_zero (X : Π p : M, TangentSpace I p) (p : M) : maxFlow I X 0 p = p := by
+  unfold maxFlow
+  split_ifs with h
+  · exact h.choose_spec.choose_spec.2.2.1
+  · rfl
+
+/-- The maximal flow agrees with each integral curve that starts at `p`. -/
+theorem maxFlow_eq [T2Space M] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) {γ : ℝ → M} {J : Set ℝ}
+    {p : M} (hγ : IsIntegralCurve I X γ J) (h0 : 0 ∈ J) (hp : γ 0 = p) {t : ℝ} (ht : t ∈ J) :
+    maxFlow I X t p = γ t := by
+  have h : ∃ γ : ℝ → M, ∃ J, t ∈ J ∧ 0 ∈ J ∧ γ 0 = p ∧ IsIntegralCurve I X γ J :=
+    ⟨γ, J, ht, h0, hp, hγ⟩
+  unfold maxFlow
+  split_ifs
+  obtain ⟨J', ht', h0', hp', hγ'⟩ := h.choose_spec
+  exact eqOn_of_isMIntegralCurveOn (hX.of_le (by simp)) (hγ'.1.inter hγ.1)
+    (hγ'.2.1.inter hγ.2.1) (hγ'.2.2.2.mono inter_subset_left) (hγ.2.2.2.mono inter_subset_right)
+    ⟨h0', h0⟩ (hp'.trans hp.symm) ⟨ht', ht⟩
+
+/-- The curve `t ↦ maxFlow I X t p` is an integral curve on `maxDomain I X p`. -/
+theorem isIntegralCurve_maxFlow [T2Space M] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) (p : M) :
+    IsIntegralCurve I X (fun t ↦ maxFlow I X t p) (maxDomain I X p) := by
+  refine ⟨isOpen_sUnion fun J ⟨_, _, _, hγ⟩ ↦ hγ.1, isPreconnected_iff_ordConnected.mp
+    (isPreconnected_sUnion 0 _ (fun J hJ ↦ hJ.1) fun J ⟨_, _, _, hγ⟩ ↦ hγ.2.1.isPreconnected),
+    fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+  · obtain ⟨γ, J, htJ, h0, hp, hγ⟩ := mem_maxDomain.mp ht
+    have heq : (fun s ↦ maxFlow I X s p) =ᶠ[𝓝 t] γ :=
+      Filter.eventually_of_mem (hγ.1.mem_nhds htJ) fun s hs ↦ maxFlow_eq hX hγ h0 hp hs
+    exact (((hγ.2.2.1 t htJ).contMDiffAt (hγ.1.mem_nhds htJ)).congr_of_eventuallyEq
+      heq).contMDiffWithinAt
+  · obtain ⟨γ, J, htJ, h0, hp, hγ⟩ := mem_maxDomain.mp ht
+    have heq : (fun s ↦ maxFlow I X s p) =ᶠ[𝓝 t] γ :=
+      Filter.eventually_of_mem (hγ.1.mem_nhds htJ) fun s hs ↦ maxFlow_eq hX hγ h0 hp hs
+    have hd := (hγ.2.2.2.isMIntegralCurveAt (hγ.1.mem_nhds htJ)).hasMFDerivAt
+    have key : ∀ q : M, q = γ t → HasMFDerivWithinAt 𝓘(ℝ, ℝ) I (fun t ↦ maxFlow I X t p)
+        (maxDomain I X p) t ((1 : ℝ →L[ℝ] ℝ).smulRight (X q)) := by
+      rintro q rfl
+      exact (hd.congr_of_eventuallyEq_abuse heq).hasMFDerivWithinAt
+    exact key _ (maxFlow_eq hX hγ h0 hp htJ)
+
+/-- Each integral curve that starts at `p` is a restriction of the maximal one. -/
+theorem subset_maxDomain [T2Space M] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) {γ : ℝ → M} {J : Set ℝ}
+    {p : M} (hγ : IsIntegralCurve I X γ J) (h0 : 0 ∈ J) (hp : γ 0 = p) :
+    J ⊆ maxDomain I X p ∧ EqOn γ (fun t ↦ maxFlow I X t p) J :=
+  ⟨fun _ ht ↦ mem_maxDomain.mpr ⟨γ, J, ht, h0, hp, hγ⟩,
+    fun _ ht ↦ (maxFlow_eq hX hγ h0 hp ht).symm⟩
+
+/-- Through each point there is an integral curve on an interval `(-ε, ε)`. -/
+theorem exists_isIntegralCurve [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) (p : M) :
+    ∃ ε > (0 : ℝ), ∃ γ : ℝ → M, γ 0 = p ∧ IsIntegralCurve I X γ (Ioo (-ε) ε) := by
+  have h1 : ContMDiff I I.tangent 1 (fun p ↦ (⟨p, X p⟩ : TangentBundle I M)) :=
+    ContMDiff.of_le hX (by simp)
+  obtain ⟨γ, h0, hγ⟩ := exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless (t₀ := 0)
+    (h1.contMDiffAt (x := p))
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hγ
+  refine ⟨ε, hε, γ, h0, .of_isMIntegralCurveOn hX isOpen_Ioo ordConnected_Ioo fun t ht ↦ ?_⟩
+  have ht' : t ∈ Metric.ball (0 : ℝ) ε := by
+    rw [Real.ball_eq_Ioo, zero_sub, zero_add]
+    exact ht
+  exact (hball t ht').hasMFDerivWithinAt
+
+theorem zero_mem_maxDomain [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) (p : M) :
+    0 ∈ maxDomain I X p := by
+  obtain ⟨ε, hε, γ, h0, hγ⟩ := exists_isIntegralCurve hX p
+  exact mem_maxDomain.mpr ⟨γ, Ioo (-ε) ε, ⟨by linarith, hε⟩, ⟨by linarith, hε⟩, h0, hγ⟩
+
+end MaximalCurves
+
 /-- **Integral curves.** Let $X$ be a smooth vector field on $M$ and $p \in M$.
 1. There is an $\varepsilon > 0$ and an integral curve $\gamma \colon (-\varepsilon, \varepsilon)
    \to M$ of $X$ with $\gamma(0) = p$.
 2. Two integral curves of $X$ that agree at one time agree on the intersection of their domains.
+3. There is exactly one integral curve $\gamma_p \colon J_p \to M$ with $\gamma_p(0) = p$ whose
+   domain $J_p$ contains the domain of every integral curve that starts at $p$. Each such curve
+   is a restriction of $\gamma_p$.
 
-In Lean: the manifold has no boundary and its model space is complete, for example of finite
-dimension. Part 1 comes from Mathlib's `exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless`,
-and part 2 from `isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless` on the intersection of
-the two intervals. The curves are given by `IsMIntegralCurveOn`, the condition on the velocity.
-
-Partial: Part 3, the maximal integral curve through `p`, is left out. The curve of part 1 is
-given with the right velocity, but its smoothness is not proved here. -/
+In Lean: the manifold has no boundary, it is Hausdorff, and its model space is complete, for
+example of finite dimension. Part 1 comes from Mathlib's
+`exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless`, and the curve is smooth by
+`contMDiffAt_of_isMIntegralCurveAt`. Part 2 comes from
+`isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless` on an interval `Ioo` in the intersection
+of the two domains. In part 3, $J_p$ is `maxDomain I X p`, the union of the domains of the
+integral curves that start at `p`, and $\gamma_p$ is `t ↦ maxFlow I X t p`. The last clause is
+the uniqueness: an integral curve that starts at `p` and whose domain contains the domain of each
+such curve has the domain $J_p$ and agrees with $\gamma_p$. -/
 @[book "thm:vff-integral-curves"]
 theorem integral_curves [CompleteSpace E] [T2Space M] [BoundarylessManifold I M]
     [IsManifold I ∞ M] {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) :
-    (∀ p : M, ∃ ε > 0, ∃ γ : ℝ → M, γ 0 = p ∧ IsMIntegralCurveOn γ X (Ioo (-ε) ε)) ∧
-    (∀ (γ γ' : ℝ → M) (a b c d t₀ : ℝ), IsMIntegralCurveOn γ X (Ioo a b) →
-      IsMIntegralCurveOn γ' X (Ioo c d) → t₀ ∈ Ioo a b ∩ Ioo c d → γ t₀ = γ' t₀ →
-      EqOn γ γ' (Ioo a b ∩ Ioo c d)) := by
-  have h1 : ContMDiff I I.tangent 1 (fun p ↦ (⟨p, X p⟩ : TangentBundle I M)) :=
-    ContMDiff.of_le hX (by simp)
-  refine ⟨fun p ↦ ?_, fun γ γ' a b c d t₀ hγ hγ' ht h ↦ ?_⟩
-  · obtain ⟨γ, h0, hγ⟩ := exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless (t₀ := 0)
-      h1.contMDiffAt
-    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hγ
-    refine ⟨ε, hε, γ, h0, fun t ht ↦ ?_⟩
-    have ht' : t ∈ Metric.ball (0 : ℝ) ε := by
-      rw [Real.ball_eq_Ioo, zero_sub, zero_add]
-      exact ht
-    exact (hball t ht').hasMFDerivWithinAt
-  · rw [Ioo_inter_Ioo] at ht ⊢
-    exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless ht h1
-      (hγ.mono (Ioo_subset_Ioo le_sup_left inf_le_left))
-      (hγ'.mono (Ioo_subset_Ioo le_sup_right inf_le_right)) h
+    (∀ p : M, ∃ ε > 0, ∃ γ : ℝ → M, γ 0 = p ∧ IsIntegralCurve I X γ (Ioo (-ε) ε)) ∧
+    (∀ (γ γ' : ℝ → M) (J J' : Set ℝ) (t₀ : ℝ), IsIntegralCurve I X γ J →
+      IsIntegralCurve I X γ' J' → t₀ ∈ J ∩ J' → γ t₀ = γ' t₀ → EqOn γ γ' (J ∩ J')) ∧
+    (∀ p : M, 0 ∈ maxDomain I X p ∧ maxFlow I X 0 p = p ∧
+      IsIntegralCurve I X (fun t ↦ maxFlow I X t p) (maxDomain I X p) ∧
+      (∀ (γ : ℝ → M) (J : Set ℝ), IsIntegralCurve I X γ J → 0 ∈ J → γ 0 = p →
+        J ⊆ maxDomain I X p ∧ EqOn γ (fun t ↦ maxFlow I X t p) J) ∧
+      (∀ (γ : ℝ → M) (J : Set ℝ), IsIntegralCurve I X γ J → 0 ∈ J → γ 0 = p →
+        (∀ (γ' : ℝ → M) (J' : Set ℝ), IsIntegralCurve I X γ' J' → 0 ∈ J' → γ' 0 = p →
+          J' ⊆ J) →
+        J = maxDomain I X p ∧ EqOn γ (fun t ↦ maxFlow I X t p) J)) := by
+  refine ⟨exists_isIntegralCurve hX, fun γ γ' J J' t₀ hγ hγ' ht h ↦
+    eqOn_of_isMIntegralCurveOn (hX.of_le (by simp)) (hγ.1.inter hγ'.1) (hγ.2.1.inter hγ'.2.1)
+      (hγ.2.2.2.mono inter_subset_left) (hγ'.2.2.2.mono inter_subset_right) ht h,
+    fun p ↦ ⟨zero_mem_maxDomain hX p, maxFlow_zero X p, isIntegralCurve_maxFlow hX p,
+      fun γ J hγ h0 hp ↦ subset_maxDomain hX hγ h0 hp, fun γ J hγ h0 hp hmax ↦ ?_⟩⟩
+  have h := subset_maxDomain hX hγ h0 hp
+  exact ⟨h.1.antisymm (hmax _ _ (isIntegralCurve_maxFlow hX p) (zero_mem_maxDomain hX p)
+    (maxFlow_zero X p)), h.2⟩
+
+/-- **The group law.** Let $p \in M$ and $s \in J_p$, and let $q = \theta_s(p)$. Then
+$J_q = J_p - s = \{ t - s : t \in J_p \}$, and $\theta_t(q) = \theta_{s + t}(p)$ for
+$t \in J_q$.
+
+In Lean: the manifold has no boundary and is Hausdorff. $J_p$ is `maxDomain I X p` and
+$\theta_t(p)$ is `maxFlow I X t p`. As in the book, the translate of $\gamma_p$ by `s` is an
+integral curve that starts at `q`, and the translate of $\gamma_q$ by `-s` is one that starts at
+`p`. The maximality in part 3 of `integral_curves` gives the two inclusions. -/
+@[book "lem:vff-group-law"]
+theorem group_law [T2Space M] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) {p : M} {s : ℝ}
+    (hs : s ∈ maxDomain I X p) :
+    maxDomain I X (maxFlow I X s p) = (fun t ↦ t - s) '' maxDomain I X p ∧
+      ∀ t ∈ maxDomain I X (maxFlow I X s p),
+        maxFlow I X t (maxFlow I X s p) = maxFlow I X (s + t) p := by
+  have h0p : (0 : ℝ) ∈ maxDomain I X p := by
+    obtain ⟨γ, J, -, h0, hp, hγ⟩ := mem_maxDomain.mp hs
+    exact mem_maxDomain.mpr ⟨γ, J, h0, h0, hp, hγ⟩
+  have h1 := subset_maxDomain (p := maxFlow I X s p) hX
+    ((isIntegralCurve_maxFlow hX p).comp_add s) (by simpa using hs) (by simp)
+  have hq : -s ∈ maxDomain I X (maxFlow I X s p) := h1.1 (by simpa using h0p)
+  have hqp : maxFlow I X (-s) (maxFlow I X s p) = p := by
+    rw [← show maxFlow I X (-s + s) p = maxFlow I X (-s) (maxFlow I X s p) from
+      h1.2 (show -s ∈ {t | t + s ∈ maxDomain I X p} by simpa using h0p), neg_add_cancel,
+      maxFlow_zero]
+  have h2 := subset_maxDomain (p := p) hX ((isIntegralCurve_maxFlow hX _).comp_add (-s))
+    (by simpa using hq) (by simpa using hqp)
+  refine ⟨ext fun t ↦ ⟨fun ht ↦ ⟨t + s, h2.1 (by simpa using ht), by simp⟩, ?_⟩, fun t ht ↦ ?_⟩
+  · rintro ⟨u, hu, rfl⟩
+    exact h1.1 (by simpa using hu)
+  · have ht' : t + s ∈ maxDomain I X p := h2.1 (by simpa using ht)
+    rw [add_comm s t]
+    exact (h1.2 (show t ∈ {u | u + s ∈ maxDomain I X p} from ht')).symm
 
 /-- **Complete field.** A smooth vector field $X$ on $M$ is a complete vector field when each of
 its maximal integral curves is defined on all of $\mathbb{R}$, that is, when
@@ -225,56 +478,43 @@ theorem exists_uniform_time [CompleteSpace E] [BoundarylessManifold I M] [IsMani
   rw [← (extChartAt I x₀).right_inv hf3']
   exact hasFDerivWithinAt_tangentCoordChange ⟨hft1, hft2⟩
 
-set_option backward.isDefEq.respectTransparency false in
-/-- An integral curve of a smooth vector field is smooth. -/
-theorem contMDiffAt_of_isMIntegralCurveAt [BoundarylessManifold I M] [IsManifold I ∞ M]
-    {v : Π x : M, TangentSpace I x} {γ : ℝ → M} {t₀ : ℝ}
-    (hv : ContMDiffAt I I.tangent ∞ (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) (γ t₀))
-    (hγ : IsMIntegralCurveAt γ v t₀) : ContMDiffAt 𝓘(ℝ, ℝ) I ∞ γ t₀ := by
-  rw [contMDiffAt_iff_target]
-  refine ⟨hγ.continuousAt, ?_⟩
-  rw [contMDiffAt_iff_contDiffAt]
-  have hx : I.IsInteriorPoint (γ t₀) := BoundarylessManifold.isInteriorPoint
-  set v' : E → E := fun x ↦
-    tangentCoordChange I ((extChartAt I (γ t₀)).symm x) (γ t₀) ((extChartAt I (γ t₀)).symm x)
-      (v ((extChartAt I (γ t₀)).symm x)) with hv'
-  rw [contMDiffAt_iff] at hv
-  obtain ⟨_, hv⟩ := hv
-  have hvd : ContDiffAt ℝ ∞ v' (extChartAt I (γ t₀) (γ t₀)) :=
-    (hv.contDiffAt (range_mem_nhds_isInteriorPoint hx)).snd
-  have hsrc : ∀ᶠ t in 𝓝 t₀, γ ⁻¹' (extChartAt I (γ t₀)).source ∈ 𝓝 t :=
-    eventually_mem_nhds_iff.mpr <| continuousAt_def.mp hγ.continuousAt _ <|
-      extChartAt_source_mem_nhds (γ t₀)
-  have hdrv : ∀ᶠ t in 𝓝 t₀, HasDerivAt (extChartAt I (γ t₀) ∘ γ)
-      (v' ((extChartAt I (γ t₀) ∘ γ) t)) t := by
-    apply (hsrc.and hγ.eventually_hasDerivAt).mono
-    rintro t ⟨ht1, ht2⟩
-    rw [hv']
-    apply ht2.congr_deriv
-    congr <;> rw [comp_apply, PartialEquiv.left_inv _ (mem_preimage.mp (mem_of_mem_nhds ht1))]
-  have hc : ContinuousAt (extChartAt I (γ t₀) ∘ γ) t₀ :=
-    (continuousAt_extChartAt (γ t₀)).comp hγ.continuousAt
-  rw [contDiffAt_infty]
-  intro n
-  have hvn : ∀ᶠ t in 𝓝 t₀, ContDiffAt ℝ n v' ((extChartAt I (γ t₀) ∘ γ) t) :=
-    Tendsto.eventually hc ((hvd.of_le (by exact_mod_cast le_top)).eventually (by simp))
-  obtain ⟨W, hW, hWo, htW⟩ := eventually_nhds_iff.mp (hdrv.and hvn)
-  have key : ∀ k : ℕ, k ≤ n → ∀ t ∈ W, ContDiffAt ℝ k (extChartAt I (γ t₀) ∘ γ) t := by
-    intro k
-    induction k with
-    | zero =>
-      intro _ t ht
-      exact contDiffAt_zero.2 ⟨W, hWo.mem_nhds ht,
-        fun s hs ↦ (hW s hs).1.continuousAt.continuousWithinAt⟩
-    | succ k ih =>
-      intro hk t ht
-      push_cast
-      refine contDiffAt_succ_iff_hasFDerivAt.2
-        ⟨fun s ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v' ((extChartAt I (γ t₀) ∘ γ) s)),
-          ⟨W, hWo.mem_nhds ht, fun s hs ↦ (hW s hs).1.hasFDerivAt⟩, ?_⟩
-      exact contDiffAt_const.smulRight
-        (((hW t ht).2.of_le (by exact_mod_cast (by omega : k ≤ n))).comp t (ih (by omega) t ht))
-  exact key n le_rfl t₀ htW
+/-- Near a compact set the integral curves exist for a uniform time. -/
+theorem exists_uniform_time_of_isCompact [CompleteSpace E] [BoundarylessManifold I M]
+    [IsManifold I 1 M] {v : Π x : M, TangentSpace I x}
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {K : Set M}
+    (hK : IsCompact K) :
+    ∃ ε > (0 : ℝ), ∀ x ∈ K, ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurveOn γ v (Ioo (-ε) ε) := by
+  refine hK.induction_on (p := fun S ↦ ∃ ε > (0 : ℝ), ∀ x ∈ S, ∃ γ : ℝ → M, γ 0 = x ∧
+      IsMIntegralCurveOn γ v (Ioo (-ε) ε)) ⟨1, one_pos, fun _ h ↦ h.elim⟩
+    (fun S T hST ⟨ε, hε, h⟩ ↦ ⟨ε, hε, fun x hx ↦ h x (hST hx)⟩)
+    (fun S T ⟨ε, hε, h⟩ ⟨ε', hε', h'⟩ ↦ ⟨min ε ε', lt_min hε hε', fun x hx ↦ ?_⟩)
+    (fun x _ ↦ ?_)
+  · rcases hx with hx | hx
+    · obtain ⟨γ, h0, hγ⟩ := h x hx
+      exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_left _ _))⟩
+    · obtain ⟨γ, h0, hγ⟩ := h' x hx
+      exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_right _ _))⟩
+  · obtain ⟨ε, hε, h⟩ := exists_uniform_time (hv.contMDiffAt (x := x))
+    exact ⟨_, mem_nhdsWithin_of_mem_nhds h, ε, hε, fun y hy ↦ hy⟩
+
+/-- **A uniform time.** Let $K \subseteq M$ be compact. There is an $\varepsilon > 0$ with
+$(-\varepsilon, \varepsilon) \times K \subseteq \mathcal{D}$.
+
+In Lean: the manifold has no boundary and its model space is complete, for example of finite
+dimension. $\mathcal{D}$ is `flowDomain I X`. The proof does not use the fundamental theorem on
+flows, as the book does. Near each point the integral curves exist for a uniform time, by
+Mathlib's Picard-Lindelöf theorem with the initial point in a ball (`exists_uniform_time`).
+Finitely many of these neighbourhoods cover `K`, and the curves are smooth by
+`contMDiffAt_of_isMIntegralCurveAt`, so their domains lie in the domains $J_p$. -/
+@[book "lem:vff-uniform-time"]
+theorem uniform_time [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) {K : Set M}
+    (hK : IsCompact K) : ∃ ε > (0 : ℝ), Ioo (-ε) ε ×ˢ K ⊆ flowDomain I X := by
+  obtain ⟨ε, hε, h⟩ := exists_uniform_time_of_isCompact (hX.of_le (by simp)) hK
+  refine ⟨ε, hε, fun q ⟨ht, hx⟩ ↦ ?_⟩
+  obtain ⟨γ, h0, hγ⟩ := h q.2 hx
+  exact mem_maxDomain.mpr ⟨γ, _, ht, ⟨by linarith, hε⟩, h0,
+    .of_isMIntegralCurveOn hX isOpen_Ioo ordConnected_Ioo hγ⟩
 
 /-- **Theorem (compact support gives completeness).** A smooth vector field with compact support
 is complete. In particular every smooth vector field on a compact manifold is complete.
@@ -295,21 +535,7 @@ theorem compact_complete [CompleteSpace E] [T2Space M] [BoundarylessManifold I M
     ContMDiff.of_le hX (by simp)
   have hsupp : IsCompact (closure {p | X p ≠ 0}) → IsCompleteVectorField I X := by
     intro hK
-    have hloc : ∃ ε > (0 : ℝ), ∀ x ∈ closure {p | X p ≠ 0}, ∃ γ : ℝ → M, γ 0 = x ∧
-        IsMIntegralCurveOn γ X (Ioo (-ε) ε) := by
-      refine hK.induction_on (p := fun S ↦ ∃ ε > (0 : ℝ), ∀ x ∈ S, ∃ γ : ℝ → M, γ 0 = x ∧
-          IsMIntegralCurveOn γ X (Ioo (-ε) ε)) ⟨1, one_pos, fun _ h ↦ h.elim⟩
-        (fun S T hST ⟨ε, hε, h⟩ ↦ ⟨ε, hε, fun x hx ↦ h x (hST hx)⟩)
-        (fun S T ⟨ε, hε, h⟩ ⟨ε', hε', h'⟩ ↦ ⟨min ε ε', lt_min hε hε', fun x hx ↦ ?_⟩)
-        (fun x _ ↦ ?_)
-      · rcases hx with hx | hx
-        · obtain ⟨γ, h0, hγ⟩ := h x hx
-          exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_left _ _))⟩
-        · obtain ⟨γ, h0, hγ⟩ := h' x hx
-          exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_right _ _))⟩
-      · obtain ⟨ε, hε, h⟩ := exists_uniform_time (h1.contMDiffAt (x := x))
-        exact ⟨_, mem_nhdsWithin_of_mem_nhds h, ε, hε, fun y hy ↦ hy⟩
-    obtain ⟨ε, hε, hloc⟩ := hloc
+    obtain ⟨ε, hε, hloc⟩ := exists_uniform_time_of_isCompact h1 hK
     intro p
     obtain ⟨γ, h0, hγ⟩ := exists_isMIntegralCurve_of_isMIntegralCurveOn h1 hε (fun x ↦ by
       by_cases hx : X x = 0
