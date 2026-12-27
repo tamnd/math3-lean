@@ -11,6 +11,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Probability.CondVar
+import Mathlib.Probability.ConditionalProbability
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Probability.CDF
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
@@ -28,14 +30,13 @@ This module states and proves results of Chapter 9 of the volume P2.
 * Bootstrap samples and the bootstrap distribution, and the number of distinct resamples.
 * The bootstrap standard error and bias, percentile intervals and bootstrap-`t` intervals.
 * Percentile intervals respect nondecreasing maps.
-* The chance that a resample keeps the largest value.
+* The bootstrap of the largest value of a uniform sample fails.
 * The parametric bootstrap.
 * The jackknife, its removal of the `1/n` bias, and the jackknife of the mean.
 * The two errors of the Monte Carlo bootstrap, and the level of a Monte Carlo test.
 * The bound for normal laws with close scales.
 
-Not stated here: the consistency of the bootstrap of the mean, the law of `n(θ - X_(n))` for a
-uniform sample, and the jackknife of the median.
+Not stated here: the consistency of the bootstrap of the mean, and the jackknife of the median.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -180,16 +181,9 @@ theorem boot_percentile_invariance {B : ℕ} (θs : Fin B → ℝ) {m : ℝ → 
   rw [bootPercentile, boot_quantile_comp θs hm hB (by linarith),
     boot_quantile_comp θs hm hB (by linarith)]
 
-/-- Let `X_1, ..., X_n` be i.i.d. uniform on `(0, θ)`. For every sample with distinct values,
-`P*(X*_(n) = X_(n)) = 1 - (1 - 1/n)^n ≥ 1 - e^{-1}`, and this probability tends to
-`1 - e^{-1}`.
-
-In Lean: the resample keeps the largest value `x_{i₀}` when some index `J_j` is `i₀`. The chance of
-that, over the `n^n` index maps, is `1 - (1 - 1/n)^n ≥ 1 - e^{-1}`.
-
-Partial: The limit `1 - e^{-1}`, the true law of `n(θ - X_(n))` and the conclusion that the two
-distribution functions differ by at least `1 - e^{-1}` at `0` are left out. -/
-theorem boot_max_fails {n : ℕ} (hn : 1 ≤ n) (i₀ : Fin n) :
+/-- The chance that a resample keeps the value `x_{i₀}`: some index `J_j` is `i₀`. Over the `n^n`
+index maps it is `1 - (1 - 1/n)^n ≥ 1 - e^{-1}`. -/
+theorem boot_max_count {n : ℕ} (hn : 1 ≤ n) (i₀ : Fin n) :
     (#(univ.filter fun J : Fin n → Fin n => ∃ j, J j = i₀) : ℝ) / n ^ n = 1 - (1 - 1 / n) ^ n ∧
       1 - Real.exp (-1) ≤ 1 - (1 - 1 / n) ^ n := by
   have hc : #(univ.filter fun J : Fin n → Fin n => ¬∃ j, J j = i₀) = (n - 1) ^ n := by
@@ -209,6 +203,120 @@ theorem boot_max_fails {n : ℕ} (hn : 1 ≤ n) (i₀ : Fin n) :
   · rw [hA, sub_div, div_self (pow_ne_zero _ hn0), one_sub_div hn0, div_pow]
   · have := Real.one_sub_div_pow_le_exp_neg (n := n) (t := 1) (by exact_mod_cast hn)
     linarith
+
+/-- The largest value `x_(n)` of a sample of size `n ≥ 1`. -/
+def bootMax {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) : ℝ :=
+  univ.sup' (univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) x
+
+/-- The law of an i.i.d. sample `X_1, ..., X_n` from the uniform law on `(0, θ)`. -/
+def bootUnifSample (θ : ℝ) (n : ℕ) : Measure (Fin n → ℝ) :=
+  Measure.pi fun _ => volume[|Set.Ioo 0 θ]
+
+/-- For a sample with distinct values, the resample keeps the largest value `x_{i₀}` exactly when
+some index `J_j` is `i₀`. -/
+theorem bootMax_comp_eq_iff {n : ℕ} (hn : 1 ≤ n) {x : Fin n → ℝ} (hx : Function.Injective x)
+    {i₀ : Fin n} (hi₀ : bootMax hn x = x i₀) (J : Fin n → Fin n) :
+    bootMax hn (x ∘ J) = bootMax hn x ↔ ∃ j, J j = i₀ := by
+  constructor
+  · intro h
+    obtain ⟨j, -, hj⟩ :=
+      exists_mem_eq_sup' (⟨⟨0, hn⟩, mem_univ _⟩ : (univ : Finset (Fin n)).Nonempty) (x ∘ J)
+    exact ⟨j, hx (by rw [← hi₀, ← h, bootMax, hj, Function.comp_apply])⟩
+  · rintro ⟨j, hj⟩
+    refine le_antisymm (sup'_le _ _ fun j _ => le_sup' x (mem_univ (J j))) ?_
+    rw [hi₀, ← hj]
+    exact le_sup' (x ∘ J) (mem_univ j)
+
+/-- The law of `n(θ - X_(n))` for an i.i.d. sample from the uniform law on `(0, θ)`:
+`P(n(θ - X_(n)) ≤ t) = 1 - (1 - t/(nθ))^n` for `0 ≤ t ≤ nθ`. -/
+theorem boot_unif_max_law {n : ℕ} (hn : 1 ≤ n) {θ : ℝ} (hθ : 0 < θ) {t : ℝ} (ht : 0 ≤ t)
+    (htθ : t ≤ n * θ) :
+    bootUnifSample θ n {z | n * (θ - bootMax hn z) ≤ t} =
+      ENNReal.ofReal (1 - (1 - t / (n * θ)) ^ n) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  set c := θ - t / n with hc
+  have hc0 : 0 ≤ c := by
+    rw [hc, sub_nonneg, div_le_iff₀ hn0]
+    linarith
+  have hcθ : c ≤ θ := by
+    rw [hc]
+    linarith [div_nonneg ht hn0.le]
+  have hset : {z : Fin n → ℝ | n * (θ - bootMax hn z) ≤ t} =
+      (Set.pi Set.univ fun _ => Set.Iio c)ᶜ := by
+    ext z
+    have : (n : ℝ) * (θ - bootMax hn z) ≤ t ↔ c ≤ bootMax hn z := by
+      rw [hc, ← le_div_iff₀' hn0]
+      constructor <;> intro h <;> linarith
+    change (n : ℝ) * (θ - bootMax hn z) ≤ t ↔ z ∈ (Set.pi Set.univ fun _ => Set.Iio c)ᶜ
+    rw [this, bootMax, le_sup'_iff]
+    simp
+  have hvol : volume (Set.Ioo (0 : ℝ) θ) = ENNReal.ofReal θ := by simp [Real.volume_Ioo]
+  have : IsProbabilityMeasure (volume[|Set.Ioo (0 : ℝ) θ]) :=
+    cond_isProbabilityMeasure_of_finite (by simp [hvol, hθ]) (by simp [hvol])
+  have hone : volume[|Set.Ioo (0 : ℝ) θ] (Set.Iio c) = ENNReal.ofReal (c / θ) := by
+    rw [cond_apply measurableSet_Ioo, Set.Ioo_inter_Iio, min_eq_right hcθ, hvol, Real.volume_Ioo,
+      sub_zero, ENNReal.ofReal_div_of_pos hθ, ENNReal.div_eq_inv_mul]
+  have hq : c / θ = 1 - t / (n * θ) := by
+    rw [hc, sub_div, div_self hθ.ne', div_div]
+  rw [bootUnifSample, hset,
+    prob_compl_eq_one_sub (MeasurableSet.univ_pi fun _ => measurableSet_Iio), Measure.pi_pi,
+    prod_const, card_univ, Fintype.card_fin, hone,
+    ← ENNReal.ofReal_pow (div_nonneg hc0 hθ.le), ← ENNReal.ofReal_one,
+    ← ENNReal.ofReal_sub _ (pow_nonneg (div_nonneg hc0 hθ.le) _), hq]
+
+open Filter Topology in
+/-- Let `X_1, ..., X_n` be i.i.d. uniform on `(0, θ)`. For every sample with distinct values,
+`P*(X*_(n) = X_(n)) = 1 - (1 - 1/n)^n ≥ 1 - e^{-1}`, and this probability tends to
+`1 - e^{-1}`. The true law of `n(θ - X_(n))` has no atom: for `0 ≤ t ≤ nθ`,
+`P(n(θ - X_(n)) ≤ t) = 1 - (1 - t/(nθ))^n → 1 - e^{-t/θ}`. So the bootstrap distribution
+function of `n(X_(n) - X*_(n))` differs from the true distribution function of `n(θ - X_(n))` by
+at least `1 - e^{-1}` at the point `0`, for every `n`.
+
+In Lean: `P*` is the share of the `n^n` index maps `J`, with the resample `x ∘ J`. The true law
+is `bootUnifSample θ n`. The limits are those of the two formulas, over the sample size `m`. -/
+@[book "thm:boot-max-fails"]
+theorem boot_max_fails {n : ℕ} (hn : 1 ≤ n) {x : Fin n → ℝ} (hx : Function.Injective x) {θ : ℝ}
+    (hθ : 0 < θ) :
+    (#(univ.filter fun J : Fin n → Fin n => bootMax hn (x ∘ J) = bootMax hn x) : ℝ) / n ^ n =
+        1 - (1 - 1 / n) ^ n ∧
+      1 - Real.exp (-1) ≤ 1 - (1 - 1 / n) ^ n ∧
+      Tendsto (fun m : ℕ => 1 - (1 - 1 / (m : ℝ)) ^ m) atTop (𝓝 (1 - Real.exp (-1))) ∧
+      (∀ t, 0 ≤ t → t ≤ n * θ → bootUnifSample θ n {z | n * (θ - bootMax hn z) ≤ t} =
+        ENNReal.ofReal (1 - (1 - t / (n * θ)) ^ n)) ∧
+      (∀ t, Tendsto (fun m : ℕ => 1 - (1 - t / (m * θ)) ^ m) atTop
+        (𝓝 (1 - Real.exp (-t / θ)))) ∧
+      1 - Real.exp (-1) ≤
+        (#(univ.filter fun J : Fin n → Fin n => n * (bootMax hn x - bootMax hn (x ∘ J)) ≤ 0) : ℝ) /
+          n ^ n - (bootUnifSample θ n {z | n * (θ - bootMax hn z) ≤ 0}).toReal := by
+  obtain ⟨i₀, -, hi₀⟩ := exists_mem_eq_sup'
+    (⟨⟨0, hn⟩, mem_univ _⟩ : (univ : Finset (Fin n)).Nonempty) x
+  have hfil : (univ.filter fun J : Fin n → Fin n => bootMax hn (x ∘ J) = bootMax hn x) =
+      univ.filter fun J : Fin n → Fin n => ∃ j, J j = i₀ :=
+    filter_congr fun J _ => bootMax_comp_eq_iff hn hx hi₀ J
+  have hc := boot_max_count hn i₀
+  rw [← hfil] at hc
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hfil0 : (univ.filter fun J : Fin n → Fin n => n * (bootMax hn x - bootMax hn (x ∘ J)) ≤ 0) =
+      univ.filter fun J : Fin n → Fin n => bootMax hn (x ∘ J) = bootMax hn x := by
+    refine filter_congr fun J _ => ?_
+    have hle : bootMax hn (x ∘ J) ≤ bootMax hn x :=
+      sup'_le _ _ fun j _ => le_sup' x (mem_univ (J j))
+    constructor
+    · intro h
+      refine le_antisymm hle ?_
+      by_contra hcon
+      have := mul_pos hn0 (sub_pos.mpr (not_le.mp hcon))
+      linarith
+    · intro h
+      rw [h, sub_self, mul_zero]
+  refine ⟨hc.1, hc.2, ?_, fun t ht htθ => boot_unif_max_law hn hθ ht htθ, fun t => ?_, ?_⟩
+  · refine (tendsto_const_nhds.sub (Real.tendsto_one_add_div_pow_exp (-1))).congr fun m => ?_
+    rw [show 1 + -1 / (m : ℝ) = 1 - 1 / m by ring]
+  · refine (tendsto_const_nhds.sub (Real.tendsto_one_add_div_pow_exp (-t / θ))).congr fun m => ?_
+    rw [show 1 + -t / θ / (m : ℝ) = 1 - t / (m * θ) by ring]
+  · rw [hfil0, hc.1, boot_unif_max_law hn hθ le_rfl (by positivity), zero_div, sub_zero, one_pow,
+      sub_self, ENNReal.ofReal_zero, ENNReal.toReal_zero, sub_zero]
+    exact hc.2
 
 /-- Let `θ̂` be an estimate of `θ` in the model `{P_θ}`. The **parametric bootstrap** draws
 samples `X_1*, ..., X_n*` i.i.d. from `P_θ̂` and computes the statistic on each of them.

@@ -5,6 +5,8 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.NumberTheory.Chebyshev
+import Mathlib.NumberTheory.EulerProduct.Basic
+import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.NumberTheory.PrimesCongruentOne
 import Mathlib.NumberTheory.SumPrimeReciprocals
@@ -20,8 +22,8 @@ Mathlib's `Nat.primeCounting`, the functions `θ` and `ψ` of Chebyshev are `Che
 the primorial `n#` is Mathlib's `primorial n`. Mathlib gives the number of carries of
 `prop:cheb-kummer` as the number of `i ≥ 1` with `p^i ≤ (m mod p^i) + (n mod p^i)`.
 
-These statements are not stated here: Chebyshev's bounds `thm:cheb-bounds`, `prop:cheb-gaps`,
-and `prop:cheb-reciprocals` (only its last claim, the divergence of the sum, is stated).
+These statements are not stated here: Chebyshev's bounds `thm:cheb-bounds` and
+`prop:cheb-gaps`.
 -/
 
 namespace Math3.T1
@@ -151,12 +153,101 @@ In Lean: Mathlib's `Nat.exists_prime_lt_and_le_two_mul`. -/
 theorem bertrand {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ n < p ∧ p ≤ 2 * n :=
   Nat.exists_prime_lt_and_le_two_mul n hn
 
-/-- The sum of `1/p` over all primes `p` diverges. This is the last claim of
-**Proposition (Euler's divergence)** of the book.
+/-- The sum of `1/p` over all primes `p` diverges.
 
 In Lean: Mathlib's `Nat.Primes.not_summable_one_div`. -/
 theorem not_summable_one_div_primes : ¬Summable (fun p : Nat.Primes => (1 / p : ℝ)) :=
   Nat.Primes.not_summable_one_div
+
+/-- The bound of **Proposition (Euler's divergence)**: `∑_{p ≤ x} 1/p > log log x - 1` for
+every real `x ≥ 2`. The primes `p ≤ x` are `Nat.primesBelow (⌊x⌋₊ + 1)`. -/
+theorem sum_one_div_primes_gt (x : ℝ) (hx : 2 ≤ x) :
+    Real.log (Real.log x) - 1 < ∑ p ∈ Nat.primesBelow (⌊x⌋₊ + 1), (1 / p : ℝ) := by
+  classical
+  set N := ⌊x⌋₊ with hN
+  have hN2 : 2 ≤ N := Nat.le_floor (by exact_mod_cast hx)
+  have hxN : x < N + 1 := Nat.lt_floor_add_one x
+  set S := Nat.primesBelow (N + 1) with hS_def
+  let f : ℕ →* ℝ := ⟨⟨fun n => (n : ℝ)⁻¹, by simp⟩, fun m n => by simp only [Nat.cast_mul, mul_inv]⟩
+  have hf : ∀ {p : ℕ}, p.Prime → ‖f p‖ < 1 := by
+    intro p hp
+    change ‖((p : ℝ))⁻¹‖ < 1
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
+  have hsum :=
+    (EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_geometric hf (N + 1)).2
+  have hH : ∑ m ∈ Finset.Icc 1 N, (m : ℝ)⁻¹ ≤ ∏ p ∈ S, (1 - (p : ℝ)⁻¹)⁻¹ := by
+    have hmem : ∀ m ∈ Finset.Icc 1 N, m ∈ (N + 1).smoothNumbers := by
+      intro m hm
+      rw [Finset.mem_Icc] at hm
+      exact Nat.mem_smoothNumbers_of_lt (by omega) (by omega)
+    rw [← Finset.sum_subtype_of_mem (fun m : ℕ => (m : ℝ)⁻¹) hmem]
+    exact sum_le_hasSum _ (fun m _ => by positivity) hsum
+  have hlogH : Real.log x < ∑ m ∈ Finset.Icc 1 N, (m : ℝ)⁻¹ := by
+    have h1 := log_add_one_le_harmonic N
+    have h2 : (harmonic N : ℝ) = ∑ m ∈ Finset.Icc 1 N, (m : ℝ)⁻¹ := by
+      simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
+    have h3 : Real.log x < Real.log ↑(N + 1) :=
+      Real.log_lt_log (by linarith) (by push_cast; linarith)
+    linarith
+  have hlogx : 0 < Real.log x := Real.log_pos (by linarith)
+  have hS2 : ∀ p ∈ S, (2 : ℝ) ≤ p := fun p hp => by
+    exact_mod_cast (Nat.prime_of_mem_primesBelow hp).two_le
+  have hfac : ∀ p ∈ S, 0 < (1 - (p : ℝ)⁻¹)⁻¹ := by
+    intro p hp
+    have h2 := hS2 p hp
+    have : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by linarith)
+    exact inv_pos.mpr (by linarith)
+  have hlogP : Real.log (∏ p ∈ S, (1 - (p : ℝ)⁻¹)⁻¹) ≤
+      ∑ p ∈ S, ((1 / p : ℝ) + 1 / (p * (p - 1))) := by
+    rw [Real.log_prod (fun p hp => (hfac p hp).ne')]
+    apply Finset.sum_le_sum
+    intro p hp
+    have h2 := hS2 p hp
+    have hp0 : (p : ℝ) ≠ 0 := by positivity
+    have hp1 : (p : ℝ) - 1 ≠ 0 := by intro h; linarith
+    refine (Real.log_le_sub_one_of_pos (hfac p hp)).trans (le_of_eq ?_)
+    field_simp
+    ring
+  have htel : ∀ M : ℕ, 1 ≤ M → ∑ n ∈ Finset.Icc 2 M, (1 / (n * (n - 1)) : ℝ) = 1 - 1 / M := by
+    intro M hM
+    induction M, hM using Nat.le_induction with
+    | base => rw [Finset.Icc_eq_empty (by norm_num)]; norm_num
+    | succ M hM ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), ih]
+      have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
+      have hM0 : (M : ℝ) ≠ 0 := by positivity
+      push_cast
+      rw [show (M : ℝ) + 1 - 1 = M by ring]
+      field_simp
+      ring
+  have hSsub : S ⊆ Finset.Icc 2 N := fun p hp =>
+    Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primesBelow hp).two_le,
+      Nat.lt_succ_iff.mp (Nat.lt_of_mem_primesBelow hp)⟩
+  have hsq : ∑ p ∈ S, (1 / (p * (p - 1)) : ℝ) ≤ 1 := by
+    calc _ ≤ ∑ n ∈ Finset.Icc 2 N, (1 / (n * (n - 1)) : ℝ) := by
+          refine Finset.sum_le_sum_of_subset_of_nonneg hSsub fun n hn _ => ?_
+          have : (2 : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Icc.mp hn).1
+          exact (one_div_pos.mpr (by nlinarith)).le
+      _ = 1 - 1 / N := htel N (by omega)
+      _ ≤ 1 := by
+          have : (0 : ℝ) ≤ 1 / N := by positivity
+          linarith
+  have hlt : Real.log (Real.log x) < Real.log (∏ p ∈ S, (1 - (p : ℝ)⁻¹)⁻¹) :=
+    Real.log_lt_log hlogx (hlogH.trans_le hH)
+  rw [Finset.sum_add_distrib] at hlogP
+  linarith
+
+/-- **Proposition (Euler's divergence).** For every real `x ≥ 2`,
+`∑_{p ≤ x} 1/p > log log x - 1`, so the sum of `1/p` over all primes diverges.
+
+In Lean: the primes `p ≤ x` are `Nat.primesBelow (⌊x⌋₊ + 1)`. -/
+@[book "prop:cheb-reciprocals"]
+theorem cheb_reciprocals :
+    (∀ x : ℝ, 2 ≤ x →
+      Real.log (Real.log x) - 1 < ∑ p ∈ Nat.primesBelow (⌊x⌋₊ + 1), (1 / p : ℝ)) ∧
+    ¬Summable (fun p : Nat.Primes => (1 / p : ℝ)) :=
+  ⟨sum_one_div_primes_gt, not_summable_one_div_primes⟩
 
 /-! ### Primes in arithmetic progressions -/
 
