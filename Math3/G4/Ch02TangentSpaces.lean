@@ -30,9 +30,10 @@ This file states the chapter on smooth maps and tangent spaces. It covers:
   open set and the dimension of the tangent space;
 * the differential of a smooth map and the chain rule;
 * the differential of a map between Euclidean spaces as the Jacobian matrix;
-* the coordinate tangent vectors and the velocity of a curve;
+* the coordinate tangent vectors, the change of coordinates and the velocity of a curve;
+* each tangent vector as the velocity of a curve;
 * the tangent bundle as a manifold and the global differential;
-* the cotangent space and the cotangent bundle;
+* the cotangent space, the dual basis of a chart and the cotangent bundle;
 * the invariance of the dimension, and the interior and the boundary of a manifold with
   boundary.
 
@@ -41,9 +42,8 @@ builds the tangent bundle and the derivative `mfderiv` on another model of the t
 `TangentSpace I p`, which is the vector space `E` of the model, read in the chart at `p`. The
 coordinate vectors, the velocity, the tangent bundle and the cotangent space use this model.
 
-Not stated here: the change of coordinates, the velocity as a derivation, the tangent space of a
-level set, the inverse function theorem, the double cover and the dual basis. The handbook gives
-the reasons.
+Not stated here: the tangent space of a level set, the inverse function theorem and the double
+cover. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -777,6 +777,165 @@ noncomputable def velocity (I : ModelWithCorners ℝ E H) (γ : ℝ → M) (J : 
     TangentSpace I (γ t₀) :=
   mfderivWithin 𝓘(ℝ, ℝ) I γ J t₀ (1 : ℝ)
 
+/-- **Each tangent vector is a velocity.** Let $v \in T_pM$. There is a smooth curve
+$\gamma \colon (-\delta, \delta) \to M$ with $\gamma(0) = p$ and $\gamma'(0) = v$. If
+$F \colon M \to N$ is smooth, then $(F \circ \gamma)'(0) = dF_p(v)$.
+
+In Lean: the curve is `γ = φ⁻¹ ∘ ℓ` for the chart `φ` at `p` and the line `ℓ t = φ p + t • v`,
+with `δ` small enough that the line stays in the target of the chart. Its velocity at `0` is
+`velocity I γ (Ioo (-δ) δ) 0`. The chain rule holds for each map `F` that is differentiable at
+`p`, which a smooth map is. The manifolds of the book have no boundary, so the model `I` is
+boundaryless. -/
+@[book "prop:tgt-velocity-derivation"]
+theorem exists_curve_velocity [I.Boundaryless] [IsManifold I ∞ M] (p : M)
+    (v : TangentSpace I p) :
+    ∃ δ > 0, ∃ γ : ℝ → M, ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ (Ioo (-δ) δ) ∧ γ 0 = p ∧
+      velocity I γ (Ioo (-δ) δ) 0 = v ∧
+      ∀ F : M → M', MDifferentiableAt I I' F p →
+        mfderivWithin 𝓘(ℝ, ℝ) I' (F ∘ γ) (Ioo (-δ) δ) 0 (1 : ℝ) = mfderiv I I' F p v := by
+  let w : E := v
+  have hT : (extChartAt I p).target ∈ 𝓝 (extChartAt I p p) :=
+    (isOpen_extChartAt_target p).mem_nhds (mem_extChartAt_target p)
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hT
+  have hw : 0 < ‖w‖ + 1 := by positivity
+  obtain ⟨δ, hδ, hδε⟩ : ∃ δ > 0, δ * (‖w‖ + 1) = ε :=
+    ⟨ε / (‖w‖ + 1), div_pos hε hw, div_mul_cancel₀ _ hw.ne'⟩
+  let ℓ : ℝ → E := fun t => extChartAt I p p + t • w
+  have hℓ : MapsTo ℓ (Ioo (-δ) δ) (extChartAt I p).target := by
+    intro t ht
+    apply hball
+    rw [Metric.mem_ball, dist_eq_norm]
+    simp only [ℓ, add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
+    have ht' : |t| < δ := abs_lt.2 ht
+    calc |t| * ‖w‖ ≤ |t| * (‖w‖ + 1) := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg t)
+      _ < δ * (‖w‖ + 1) := mul_lt_mul_of_pos_right ht' hw
+      _ = ε := hδε
+  have hℓs : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ ℓ :=
+    (contDiff_const.add (contDiff_id.smul contDiff_const)).contMDiff
+  have hℓ0 : ℓ 0 = extChartAt I p p := by simp [ℓ]
+  have hJ : Ioo (-δ) δ ∈ 𝓝 (0 : ℝ) := Ioo_mem_nhds (by linarith) hδ
+  let γ : ℝ → M := (extChartAt I p).symm ∘ ℓ
+  have hγs : ContMDiffOn 𝓘(ℝ, ℝ) I ∞ γ (Ioo (-δ) δ) :=
+    (contMDiffOn_extChartAt_symm p).comp hℓs.contMDiffOn hℓ
+  have hγ0 : γ 0 = p := by simp [γ, hℓ0]
+  have hγd : MDifferentiableAt 𝓘(ℝ, ℝ) I γ 0 :=
+    ((hγs 0 (mem_of_mem_nhds hJ)).mdifferentiableWithinAt (by simp)).mdifferentiableAt hJ
+  have hsymm : MDifferentiableAt 𝓘(ℝ, E) I (extChartAt I p).symm (ℓ 0) := by
+    rw [hℓ0]
+    have h := mdifferentiableWithinAt_extChartAt_symm (I := I) (mem_extChartAt_target p)
+    rw [I.range_eq_univ, mdifferentiableWithinAt_univ] at h
+    exact h
+  have hid : ∀ u : E, mfderiv 𝓘(ℝ, E) I (extChartAt I p).symm (ℓ 0) u = u := by
+    rw [hℓ0]
+    intro u
+    have h := mfderivWithin_range_extChartAt_symm (I := I) (x := p)
+    rw [I.range_eq_univ, mfderivWithin_univ] at h
+    rw [h]
+    rfl
+  have hder : HasDerivAt ℓ w 0 := by
+    simpa [ℓ] using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add (extChartAt I p p)
+  have hℓd : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ℓ 0 := hℓs.mdifferentiableAt (by simp)
+  have hl : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ℓ 0 (1 : ℝ) = w :=
+    (DFunLike.congr_fun hder.hasFDerivAt.hasMFDerivAt.mfderiv (1 : ℝ)).trans (by
+      change ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) w (1 : ℝ) = w
+      simp)
+  have hvel : mfderiv 𝓘(ℝ, ℝ) I γ 0 (1 : ℝ) = v := by
+    refine (DFunLike.congr_fun (mfderiv_comp 0 hsymm hℓd) (1 : ℝ)).trans ?_
+    change mfderiv 𝓘(ℝ, E) I (extChartAt I p).symm (ℓ 0) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ℓ 0 (1 : ℝ)) = v
+    exact (congrArg (mfderiv 𝓘(ℝ, E) I (extChartAt I p).symm (ℓ 0)) hl).trans (hid w)
+  refine ⟨δ, hδ, γ, hγs, hγ0, ?_, ?_⟩
+  · unfold velocity
+    rw [mfderivWithin_of_mem_nhds hJ]
+    exact hvel
+  · intro F hF
+    rw [← hγ0] at hF
+    rw [mfderivWithin_of_mem_nhds hJ]
+    refine (DFunLike.congr_fun (mfderiv_comp 0 hF hγd) (1 : ℝ)).trans ?_
+    change mfderiv I I' F (γ 0) (mfderiv 𝓘(ℝ, ℝ) I γ 0 (1 : ℝ)) = _
+    rw [hvel]
+    clear_value γ
+    subst hγ0
+    rfl
+
+section Coordinates
+
+variable {n : ℕ} {I : ModelWithCorners ℝ (EuclideanSpace ℝ (Fin n)) H}
+
+private theorem euclidean_eq_sum_single (u : EuclideanSpace ℝ (Fin n)) :
+    u = ∑ i, u i • EuclideanSpace.single i 1 := by
+  conv_lhs => rw [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr u]
+  simp
+
+
+/-- **The change of coordinates rule.** Let $(x^i)$ and $(\tilde{x}^j)$ be the coordinates of
+two smooth charts at $p$. Then
+$\partial/\partial x^i|_p = \sum_j \partial \tilde{x}^j/\partial x^i(p) \,
+\partial/\partial \tilde{x}^j|_p$, where $\partial \tilde{x}^j/\partial x^i(p)$ is the partial
+derivative of the transition map $\tilde{\varphi} \circ \varphi^{-1}$ at $\varphi(p)$. The
+components of $v \in T_pM$ change by $\tilde{v}^j = \sum_i \partial \tilde{x}^j/\partial x^i(p) \,
+v^i$.
+
+In Lean: the two charts are the charts at `x` and at `y`, and `e` and `e'` are the
+trivializations of the tangent bundle at `x` and at `y`. The components of `v` in the chart at
+`x` are `e.continuousLinearMapAt ℝ p v`, and the coordinate vector `∂/∂x^i|_p` is
+`e.symmL ℝ p (EuclideanSpace.single i 1)`. The map `J` is the derivative of the transition map at
+`φ p`, so `J (EuclideanSpace.single i 1) j` is the partial derivative of the `j`-th coordinate
+of the chart at `y` by the `i`-th coordinate of the chart at `x`. The manifolds of the book have
+no boundary, so the model `I` is boundaryless. -/
+@[book "prop:tgt-change-of-coordinates"]
+theorem change_of_coordinates [I.Boundaryless] [IsManifold I ∞ M] {x y p : M}
+    (hx : p ∈ (chartAt H x).source) (hy : p ∈ (chartAt H y).source) :
+    let e := trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace I) x
+    let e' := trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace I) y
+    let J := fderiv ℝ (extChartAt I y ∘ (extChartAt I x).symm) (extChartAt I x p)
+    (∀ i, e.symmL ℝ p (EuclideanSpace.single i 1) =
+      ∑ j, J (EuclideanSpace.single i 1) j • e'.symmL ℝ p (EuclideanSpace.single j 1)) ∧
+    ∀ (v : TangentSpace I p) (j : Fin n),
+      e'.continuousLinearMapAt ℝ p v j =
+        ∑ i, J (EuclideanSpace.single i 1) j * e.continuousLinearMapAt ℝ p v i := by
+  intro e e' J
+  have hJ : J = tangentCoordChange I x y p := by
+    rw [tangentCoordChange_def, I.range_eq_univ, fderivWithin_univ]
+  have hp : p ∈ (chartAt H p).source := mem_chart_source H p
+  have hexp := euclidean_eq_sum_single (n := n)
+  constructor
+  · intro i
+    have key : ∀ u, e'.symmL ℝ p (J u) = e.symmL ℝ p u := by
+      intro u
+      rw [TangentBundle.symmL_trivializationAt_eq_core hx,
+        TangentBundle.symmL_trivializationAt_eq_core hy, hJ]
+      exact tangentCoordChange_comp (I := I) (w := x) (x := y) (y := p) (z := p) (by
+        simp only [extChartAt_source]; exact ⟨⟨hx, hy⟩, hp⟩)
+    rw [← key]
+    conv_lhs => rw [hexp (J (EuclideanSpace.single i 1))]
+    rw [map_sum]
+    simp_rw [map_smul]
+  · intro v j
+    have key : e'.continuousLinearMapAt ℝ p v = J (e.continuousLinearMapAt ℝ p v) := by
+      rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hx,
+        TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hy, hJ]
+      exact (tangentCoordChange_comp (I := I) (w := p) (x := x) (y := y) (z := p) (by
+        simp only [extChartAt_source]; exact ⟨⟨hp, hx⟩, hy⟩)).symm
+    rw [key]
+    set u := e.continuousLinearMapAt ℝ p v
+    conv_lhs => rw [hexp u, map_sum]
+    simp [mul_comm]
+
+private theorem mfderiv_chart_coord [IsManifold I ∞ M] {x p : M}
+    (hx : p ∈ (chartAt H x).source) (i : Fin n) (w : TangentSpace I p) :
+    mfderiv I 𝓘(ℝ, ℝ) (fun q => extChartAt I x q i) p w =
+      (trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace I) x).continuousLinearMapAt ℝ p
+        w i := by
+  have hc := mfderiv_comp p
+    (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).mdifferentiableAt
+    (mdifferentiableAt_extChartAt (I := I) hx)
+  refine (DFunLike.congr_fun hc w).trans ?_
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.mfderiv_eq,
+    ← TangentBundle.continuousLinearMapAt_trivializationAt hx]
+  rfl
+
+end Coordinates
+
 /-! ### The tangent bundle -/
 
 /-- **Tangent bundle.** The tangent bundle of a smooth manifold $M$ is the disjoint union of its
@@ -829,6 +988,104 @@ In Lean: the dual `Module.Dual ℝ (TangentSpace I p)` of Mathlib's tangent spac
 @[book "def:tgt-cotangent-space"]
 abbrev CotangentSpace (I : ModelWithCorners ℝ E H) (p : M) : Type _ :=
   Module.Dual ℝ (TangentSpace I p)
+
+section Coordinates
+
+variable {n : ℕ} {I : ModelWithCorners ℝ (EuclideanSpace ℝ (Fin n)) H}
+
+/-- **The dual basis of a chart.** Let $(x^i)$ be the coordinates of a smooth chart at $p$. The
+covectors $dx^1|_p, \dots, dx^n|_p$ form the dual basis of the basis
+$\partial/\partial x^1|_p, \dots, \partial/\partial x^n|_p$. For a smooth $f$ near $p$, and for
+each covector $\omega \in T_p^*M$,
+$df_p = \sum_i \partial f/\partial x^i(p) \, dx^i|_p$ and
+$\omega = \sum_i \omega(\partial/\partial x^i|_p) \, dx^i|_p$. If $(\tilde{x}^j)$ are the
+coordinates of a second chart, then
+$d\tilde{x}^j|_p = \sum_i \partial \tilde{x}^j/\partial x^i(p) \, dx^i|_p$ and
+$\omega_i = \sum_j \partial \tilde{x}^j/\partial x^i(p) \, \tilde{\omega}_j$, where $\omega_i$ and
+$\tilde{\omega}_j$ are the components of $\omega$ in the two dual bases.
+
+In Lean: the two charts are the charts at `x` and at `y`. The covector `dx i` is the derivative
+`mfderiv` of the coordinate function `q ↦ (extChartAt I x q) i`, and `dv i` is the coordinate
+vector `∂/∂x^i|_p`, as in `change_of_coordinates`. The covectors `dx'` and the vectors `dv'` are
+those of the chart at `y`, and `J` is the derivative of the transition map. The partial
+derivative `∂f/∂x^i (p)` is the derivative of `f ∘ φ⁻¹` at `φ p` on the `i`-th basis vector. The
+covector `φ` is an element of `CotangentSpace I p`, with the components `φ (dv i)` and
+`φ (dv' j)`. The formula for `df_p` holds for each `f` that is differentiable at `p`. -/
+@[book "prop:tgt-dual-basis"]
+theorem dual_basis [I.Boundaryless] [IsManifold I ∞ M] {x y p : M}
+    (hx : p ∈ (chartAt H x).source) (hy : p ∈ (chartAt H y).source) :
+    let e := trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace I) x
+    let e' := trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace I) y
+    let dx : Fin n → TangentSpace I p →L[ℝ] ℝ := fun i =>
+      mfderiv I 𝓘(ℝ, ℝ) (fun q => extChartAt I x q i) p
+    let dx' : Fin n → TangentSpace I p →L[ℝ] ℝ := fun j =>
+      mfderiv I 𝓘(ℝ, ℝ) (fun q => extChartAt I y q j) p
+    let dv : Fin n → TangentSpace I p := fun i => e.symmL ℝ p (EuclideanSpace.single i 1)
+    let dv' : Fin n → TangentSpace I p := fun j => e'.symmL ℝ p (EuclideanSpace.single j 1)
+    let J := fderiv ℝ (extChartAt I y ∘ (extChartAt I x).symm) (extChartAt I x p)
+    (∀ i j, dx i (dv j) = if i = j then 1 else 0) ∧
+    (∀ f : M → ℝ, MDifferentiableAt I 𝓘(ℝ, ℝ) f p → ∀ w,
+      mfderiv I 𝓘(ℝ, ℝ) f p w = ∑ i,
+        fderiv ℝ (f ∘ (extChartAt I x).symm) (extChartAt I x p) (EuclideanSpace.single i 1) *
+          dx i w) ∧
+    (∀ (φ : CotangentSpace I p) w, φ w = ∑ i, φ (dv i) * dx i w) ∧
+    (∀ j w, dx' j w = ∑ i, J (EuclideanSpace.single i 1) j * dx i w) ∧
+    ∀ (φ : CotangentSpace I p) i, φ (dv i) = ∑ j, J (EuclideanSpace.single i 1) j * φ (dv' j) := by
+  intro e e' dx dx' dv dv' J
+  have hb : p ∈ e.baseSet := by simpa [e] using hx
+  have hdx : ∀ i w, dx i w = e.continuousLinearMapAt ℝ p w i := mfderiv_chart_coord hx
+  have hexp := euclidean_eq_sum_single (n := n)
+  have hcoc := change_of_coordinates (I := I) hx hy
+  have hL : ∀ (L : TangentSpace I p →ₗ[ℝ] ℝ) w, L w = ∑ i, L (dv i) * dx i w := by
+    intro L w
+    conv_lhs =>
+      rw [← e.symmL_continuousLinearMapAt (R := ℝ) hb w, hexp (e.continuousLinearMapAt ℝ p w)]
+    simp [dv, hdx, mul_comm]
+  refine ⟨?_, ?_, fun φ w => hL φ w, ?_, ?_⟩
+  · intro i j
+    rw [hdx]
+    simp only [dv]
+    rw [e.continuousLinearMapAt_symmL (R := ℝ) hb]
+    simp [PiLp.single_apply]
+  · intro f hf w
+    have hpt : (extChartAt I x).symm (extChartAt I x p) = p :=
+      (extChartAt I x).left_inv (by simpa using hx)
+    have hf' : MDifferentiableAt I 𝓘(ℝ, ℝ) f ((extChartAt I x).symm (extChartAt I x p)) := by
+      rw [hpt]; exact hf
+    have hsymm : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) I (extChartAt I x).symm
+        (extChartAt I x p) := by
+      have h := mdifferentiableWithinAt_extChartAt_symm (I := I)
+        ((extChartAt I x).map_source (by simpa using hx))
+      rw [I.range_eq_univ, mdifferentiableWithinAt_univ] at h
+      exact h
+    have hS : (e.symmL ℝ p : EuclideanSpace ℝ (Fin n) →L[ℝ] TangentSpace I p) =
+        mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) I (extChartAt I x).symm
+          (extChartAt I x p) := by
+      rw [TangentBundle.symmL_trivializationAt hx, I.range_eq_univ, mfderivWithin_univ]
+    have hq : ∀ q, (extChartAt I x).symm (extChartAt I x p) = q →
+        (mfderiv I 𝓘(ℝ, ℝ) f q : TangentSpace I p →L[ℝ] ℝ) =
+          mfderiv I 𝓘(ℝ, ℝ) f ((extChartAt I x).symm (extChartAt I x p)) := by
+      rintro q rfl; rfl
+    have hpart : ∀ i, mfderiv I 𝓘(ℝ, ℝ) f p (dv i) =
+        fderiv ℝ (f ∘ (extChartAt I x).symm) (extChartAt I x p)
+          (EuclideanSpace.single i 1) := by
+      intro i
+      refine (DFunLike.congr_fun (hq p hpt) (dv i)).trans ?_
+      refine (congrArg (mfderiv I 𝓘(ℝ, ℝ) f ((extChartAt I x).symm (extChartAt I x p)))
+        (DFunLike.congr_fun hS (EuclideanSpace.single i 1))).trans ?_
+      refine (DFunLike.congr_fun (mfderiv_comp (extChartAt I x p) hf' hsymm) _).symm.trans ?_
+      exact DFunLike.congr_fun mfderiv_eq_fderiv _
+    exact (hL (mfderiv I 𝓘(ℝ, ℝ) f p).toLinearMap w).trans
+      (Finset.sum_congr rfl fun i _ => by rw [← hpart i]; rfl)
+  · intro j w
+    refine ((mfderiv_chart_coord hy j w).trans (hcoc.2 w j)).trans ?_
+    exact Finset.sum_congr rfl fun i _ => by rw [hdx]
+  · intro φ i
+    rw [show dv i = _ from hcoc.1 i, map_sum]
+    simp only [map_smul, smul_eq_mul]
+    rfl
+
+end Coordinates
 
 /-- **Cotangent bundle.** The cotangent bundle of $M$ is the disjoint union
 $T^*M = \bigsqcup_{p \in M} T_p^*M$ of the cotangent spaces, with the projection

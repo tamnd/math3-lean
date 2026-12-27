@@ -24,6 +24,7 @@ This file states the chapter on bump functions, partitions of unity and their us
 * exhaustion functions and their existence, and closed sets as zero sets of smooth functions;
 * sets of measure zero in `ℝ^n` and in a manifold, their images under `C¹` maps, and compact sets
   with null slices;
+* the image of a manifold of lower dimension has measure zero;
 * the embedding of a compact manifold in some `ℝ^N`;
 * smooth homotopies and transverse maps.
 
@@ -369,6 +370,103 @@ theorem measure_zero_of_slices {m : ℕ} {K : Set (ℝ × EuclideanSpace ℝ (Fi
   rw [Measure.volume_eq_prod]
   exact Measure.measure_prod_null_of_ae_null hK.isClosed.measurableSet
     (Eventually.of_forall fun t => h t)
+
+/-- **Images of manifolds of lower dimension.** If $m < n$ and $G \colon \mathbb{R}^m \to
+\mathbb{R}^n$ is differentiable on $A$, then $G(A)$ has measure zero. This is the first step of
+the proof of `hasMeasureZeroIn_range`.
+
+In Lean: `ℝ^n` is identified with `ℝ^m × ℝ^(n-m)`, and `G` is the restriction of the map
+`(x, y) ↦ G x` to the subspace `ℝ^m × 0`, which has measure zero. -/
+theorem hasMeasureZero_image_of_lt {m n : ℕ} (hmn : m < n) {A : Set (EuclideanSpace ℝ (Fin m))}
+    {G : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)} (hG : DifferentiableOn ℝ G A) :
+    HasMeasureZero (G '' A) := by
+  have hrank : finrank ℝ (EuclideanSpace ℝ (Fin n)) =
+      finrank ℝ (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin (n - m))) := by
+    rw [Module.finrank_prod]
+    simp only [finrank_euclideanSpace_fin]
+    omega
+  let L : EuclideanSpace ℝ (Fin n) ≃L[ℝ]
+      EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin (n - m)) :=
+    (LinearEquiv.ofFinrankEq _ _ hrank).toContinuousLinearEquiv
+  let J : EuclideanSpace ℝ (Fin m) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) :=
+    L.symm.toLinearMap ∘ₗ LinearMap.inl ℝ _ _
+  have hJ : ∀ a, L (J a) = (a, 0) := fun a => L.apply_symm_apply (a, 0)
+  have hne : LinearMap.range J ≠ ⊤ := by
+    intro h
+    let v : EuclideanSpace ℝ (Fin (n - m)) := EuclideanSpace.single ⟨0, by omega⟩ 1
+    have hv : v ≠ 0 := by
+      intro h0
+      have := congrArg (fun u : EuclideanSpace ℝ (Fin (n - m)) => u ⟨0, by omega⟩) h0
+      simp [v] at this
+    obtain ⟨a, ha⟩ :=
+      LinearMap.mem_range.1 (h ▸ Submodule.mem_top : L.symm (0, v) ∈ LinearMap.range J)
+    have := congrArg L ha
+    rw [hJ, L.apply_symm_apply] at this
+    exact hv (congrArg Prod.snd this).symm
+  have hS : volume (J '' A) = 0 :=
+    measure_mono_null (image_subset_range _ _) (Measure.addHaar_submodule volume _ hne)
+  let G' : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
+    G ∘ (ContinuousLinearMap.fst ℝ _ _ ∘L L.toContinuousLinearMap)
+  have himage : G' '' (J '' A) = G '' A := by
+    rw [image_image]
+    refine image_congr fun a _ => ?_
+    simp only [G', comp_apply, ContinuousLinearMap.comp_apply]
+    change G (L (J a)).1 = G a
+    rw [hJ]
+  have hG' : DifferentiableOn ℝ G' (J '' A) := by
+    rintro _ ⟨a, ha, rfl⟩
+    have hP : (ContinuousLinearMap.fst ℝ _ _ ∘L L.toContinuousLinearMap) (J a) = a := by
+      change (L (J a)).1 = a
+      rw [hJ]
+    refine DifferentiableWithinAt.comp (J a) (hP ▸ hG a ha)
+      (ContinuousLinearMap.differentiableWithinAt _) ?_
+    rintro _ ⟨b, hb, rfl⟩
+    change (L (J b)).1 ∈ A
+    rw [hJ]
+    exact hb
+  rw [HasMeasureZero, ← himage]
+  exact addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume hG' hS
+
+/-- **Images of manifolds of lower dimension.** Let $M$ be a smooth $m$-manifold and $N$ a smooth
+$n$-manifold with $m < n$, and let $F \colon M \to N$ be smooth. Then $F(M)$ has measure zero in
+$N$.
+
+In Lean: `M` and `N` have the models `𝓡 m` and `𝓡 n`, and `M` is second countable, as the
+manifolds of the book are. Countably many chart domains of `M` cover `M`, and on each of them the
+local representative of `F` in a chart of `N` is a smooth map from `ℝ^m` to `ℝ^n`, so
+`hasMeasureZero_image_of_lt` applies. -/
+@[book "prop:pou-mini-sard"]
+theorem hasMeasureZeroIn_range {m n : ℕ} {M N : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin m)) M] [IsManifold (𝓡 m) ∞ M] [SecondCountableTopology M]
+    [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ (Fin n)) N] [IsManifold (𝓡 n) ∞ N]
+    (hmn : m < n) {F : M → N} (hF : ContMDiff (𝓡 m) (𝓡 n) ∞ F) :
+    HasMeasureZeroIn (n := n) (range F) := by
+  intro e he
+  obtain ⟨s, hs, hcov⟩ := TopologicalSpace.countable_cover_nhds fun x : M =>
+    (chartAt (EuclideanSpace ℝ (Fin m)) x).open_source.mem_nhds
+      (mem_chart_source (EuclideanSpace ℝ (Fin m)) x)
+  have hsub : e '' (range F ∩ e.source) ⊆ ⋃ x ∈ s,
+      (e ∘ F ∘ (chartAt (EuclideanSpace ℝ (Fin m)) x).symm) ''
+        ((chartAt (EuclideanSpace ℝ (Fin m)) x) ''
+          ((chartAt (EuclideanSpace ℝ (Fin m)) x).source ∩ F ⁻¹' e.source)) := by
+    rintro _ ⟨_, ⟨⟨q, rfl⟩, hq⟩, rfl⟩
+    have hq' : q ∈ ⋃ x ∈ s, (chartAt (EuclideanSpace ℝ (Fin m)) x).source := hcov ▸ mem_univ q
+    obtain ⟨x, hx, hqx⟩ := mem_iUnion₂.1 hq'
+    refine mem_iUnion₂.2 ⟨x, hx, chartAt (EuclideanSpace ℝ (Fin m)) x q,
+      ⟨q, ⟨hqx, hq⟩, rfl⟩, ?_⟩
+    simp [(chartAt (EuclideanSpace ℝ (Fin m)) x).left_inv hqx]
+  refine measure_mono_null hsub ((measure_biUnion_null_iff hs).2 fun x _ => ?_)
+  refine hasMeasureZero_image_of_lt hmn ?_
+  set φ := chartAt (EuclideanSpace ℝ (Fin m)) x
+  have hA : φ '' (φ.source ∩ F ⁻¹' e.source) ⊆ φ.target := by
+    rintro _ ⟨q, hq, rfl⟩
+    exact φ.map_source hq.1
+  have hmaps : MapsTo (F ∘ φ.symm) (φ '' (φ.source ∩ F ⁻¹' e.source)) e.source := by
+    rintro _ ⟨q, hq, rfl⟩
+    simpa [φ.left_inv hq.1] using hq.2
+  have hφ : ContMDiffOn (𝓡 m) (𝓡 m) ∞ φ.symm φ.target := contMDiffOn_chart_symm
+  have h := (contMDiffOn_of_mem_maximalAtlas he).comp (hF.comp_contMDiffOn (hφ.mono hA)) hmaps
+  exact (contMDiffOn_iff_contDiffOn.1 h).differentiableOn (by simp)
 
 /-! ### Embeddings, homotopies and transversality -/
 

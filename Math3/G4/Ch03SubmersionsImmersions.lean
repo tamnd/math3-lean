@@ -5,7 +5,9 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
@@ -21,6 +23,7 @@ This file states the chapter on maps of constant rank and submanifolds. It cover
 
 * the rank of a smooth map at a point, and maps of constant rank;
 * immersions, submersions and smooth embeddings;
+* the rank can only go up near a point;
 * a proper injective immersion is an embedding with a closed image;
 * the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is an injective immersion, but not a
   smooth embedding;
@@ -32,12 +35,11 @@ The rank, immersions and submersions use Mathlib's derivative `mfderiv`. Mathlib
 `Manifold.IsImmersion` and `Manifold.IsSmoothEmbedding` use charts in which the map is linear;
 they are not used here.
 
-Not stated here: the lower semicontinuity of the rank, the rank theorem and the local forms of
-immersions and submersions, the dense line on the torus, the slice chart theorem, the tangent space
-of a submanifold, the regular level set theorem, the orthogonal group and `SO(3)` as level sets, the
-Lorentz group, local sections of submersions, submersions as open maps, the characteristic property
-of submersions, the Hopf map, and the smooth structure of an immersed submanifold. The handbook
-gives the reasons.
+Not stated here: the rank theorem and the local forms of immersions and submersions, the dense
+line on the torus, the slice chart theorem, the tangent space of a submanifold, the regular level
+set theorem, the orthogonal group and `SO(3)` as level sets, the Lorentz group, local sections of
+submersions, submersions as open maps, the characteristic property of submersions, the Hopf map,
+and the smooth structure of an immersed submanifold. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -86,6 +88,95 @@ In Lean: `F` is smooth, and `mfderiv I I' F p` is onto at each point. -/
 @[book "def:sie-submersion"]
 def IsSmoothSubmersion (F : M → N) : Prop :=
   ContMDiff I I' ∞ F ∧ ∀ p, Surjective (mfderiv I I' F p)
+
+open Filter in
+open scoped Topology in
+/-- **The rank can only go up nearby.** Let $F \colon M \to N$ be smooth and
+$\operatorname{rank}_p F = r$. Then $p$ has a neighbourhood $U$ with
+$\operatorname{rank}_q F \ge r$ for all $q \in U$. In particular, if $F$ is an immersion or a
+submersion at $p$, then it is one on a neighbourhood of $p$.
+
+In Lean: the neighbourhood is a statement `∀ᶠ q in 𝓝 p`, and `F` is an immersion or a submersion
+at `p` when `mfderiv I I' F p` is injective or onto. The model spaces are finite dimensional. The
+proof reads `dF_q` in the trivializations of the tangent bundles at `p` and at `F p`, where it is
+continuous in `q`. A basis of the range at `p` lifts to vectors whose images stay linearly
+independent near `p`. -/
+@[book "prop:sie-rank-semicontinuous"]
+theorem rankAt_eventually_ge [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I ∞ M]
+    [IsManifold I' ∞ N] {F : M → N} (hF : ContMDiff I I' ∞ F) (p : M) :
+    (∀ᶠ q in 𝓝 p, rankAt I I' F p ≤ rankAt I I' F q) ∧
+    (Injective (mfderiv I I' F p) → ∀ᶠ q in 𝓝 p, Injective (mfderiv I I' F q)) ∧
+    (Surjective (mfderiv I I' F p) → ∀ᶠ q in 𝓝 p, Surjective (mfderiv I I' F q)) := by
+  let A : M → E →L[ℝ] E' := inTangentCoordinates I I' id F (fun q => mfderiv I I' F q) p
+  have hA : ContinuousAt A p :=
+    ((hF p).mfderiv_const (m := 0) (by simp)).continuousAt
+  have hS : ∀ v : E, (trivializationAt E (TangentSpace I) p).symmL ℝ p v = v := by
+    intro v
+    rw [TangentBundle.symmL_trivializationAt_eq_core (mem_chart_source H p)]
+    exact tangentCoordChange_self (I := I) (mem_extChartAt_source p)
+  have hL : ∀ v : E', (trivializationAt E' (TangentSpace I') (F p)).continuousLinearMapAt ℝ (F p) v
+      = v := by
+    intro v
+    rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core (mem_chart_source H' (F p))]
+    exact tangentCoordChange_self (I := I') (mem_extChartAt_source (F p))
+  have hAp : ∀ v, A p v = mfderiv I I' F p v := by
+    intro v
+    change (trivializationAt E' (TangentSpace I') (F p)).continuousLinearMapAt ℝ (F p)
+      (mfderiv I I' F p ((trivializationAt E (TangentSpace I) p).symmL ℝ p v)) = _
+    rw [hS]
+    exact hL _
+  set K := LinearMap.range (mfderiv I I' F p).toLinearMap
+  let b := Module.finBasis ℝ K
+  have hu : ∀ i, ∃ u : E, mfderiv I I' F p u = b i := fun i => (b i).2
+  choose u hu using hu
+  have hind : LinearIndependent ℝ (fun i => A p (u i)) := by
+    have : (fun i => A p (u i)) = K.subtype ∘ b := by
+      funext i
+      rw [hAp]
+      exact hu i
+    rw [this]
+    exact b.linearIndependent.map' K.subtype K.ker_subtype
+  have hcont : ContinuousAt (fun q => fun i => A q (u i)) p :=
+    continuousAt_pi.2 fun i => hA.clm_apply continuousAt_const
+  have hev : ∀ᶠ q in 𝓝 p, LinearIndependent ℝ (fun i => A q (u i)) :=
+    hcont.preimage_mem_nhds (isOpen_setOfPred_linearIndependent.mem_nhds hind)
+  have hrank : ∀ᶠ q in 𝓝 p, rankAt I I' F p ≤ rankAt I I' F q := by
+    filter_upwards [hev] with q hq
+    let S := (trivializationAt E (TangentSpace I) p).symmL ℝ q
+    let L := (trivializationAt E' (TangentSpace I') (F p)).continuousLinearMapAt ℝ (F q)
+    have h1 : LinearIndependent ℝ (fun i => mfderiv I I' F q (S (u i))) :=
+      LinearIndependent.of_comp L.toLinearMap hq
+    let w : Fin (finrank ℝ K) → LinearMap.range (mfderiv I I' F q).toLinearMap :=
+      fun i => ⟨mfderiv I I' F q (S (u i)), LinearMap.mem_range_self _ _⟩
+    have h2 : LinearIndependent ℝ w :=
+      LinearIndependent.of_comp (LinearMap.range (mfderiv I I' F q).toLinearMap).subtype h1
+    have := h2.fintype_card_le_finrank
+    simpa [rankAt, K] using this
+  have inj_iff : ∀ L : E →ₗ[ℝ] E', Injective L ↔ finrank ℝ E ≤ finrank ℝ (LinearMap.range L) := by
+    intro L
+    have := L.finrank_range_add_finrank_ker
+    constructor
+    · intro h
+      rw [LinearMap.finrank_range_of_inj h]
+    · intro h
+      have h0 : finrank ℝ (LinearMap.ker L) = 0 := by omega
+      exact LinearMap.ker_eq_bot.1 (Submodule.finrank_eq_zero.1 h0)
+  have surj_iff : ∀ L : E →ₗ[ℝ] E',
+      Surjective L ↔ finrank ℝ E' ≤ finrank ℝ (LinearMap.range L) := by
+    intro L
+    constructor
+    · intro h
+      rw [LinearMap.range_eq_top.2 h, finrank_top]
+    · intro h
+      exact LinearMap.range_eq_top.1
+        (Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) h))
+  refine ⟨hrank, fun h => ?_, fun h => ?_⟩
+  · filter_upwards [hrank] with q hq
+    exact (inj_iff (mfderiv I I' F q).toLinearMap).2
+      (((inj_iff (mfderiv I I' F p).toLinearMap).1 h).trans hq)
+  · filter_upwards [hrank] with q hq
+    exact (surj_iff (mfderiv I I' F q).toLinearMap).2
+      (((surj_iff (mfderiv I I' F p).toLinearMap).1 h).trans hq)
 
 /-- **Smooth embedding.** A smooth embedding is a smooth map $F \colon M \to N$ that is an
 immersion and a topological embedding, that is, a homeomorphism of $M$ onto the subspace $F(M)$
