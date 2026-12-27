@@ -20,8 +20,9 @@ This file states the chapter on vector fields, integral curves and the Lie brack
 * a field without zeros on the odd spheres, in the ambient space;
 * the cutoff of a field on a ball;
 * integral curves, their local existence and their uniqueness;
-* complete vector fields;
+* complete vector fields, and the Kronecker flows on the torus `S¹ × S¹`;
 * related vector fields and the pushforward by a diffeomorphism;
+* related fields in terms of functions, and the derivation `f ↦ X f` of a field;
 * the Lie bracket as an operator on functions, and its bilinearity, antisymmetry and Jacobi
   identity;
 * the bracket on an open set of `ℝⁿ` and the brackets of the rotation fields of `ℝ³`.
@@ -29,11 +30,11 @@ This file states the chapter on vector fields, integral curves and the Lie brack
 A vector field is a dependent function `Π p, TangentSpace I p`, as in Mathlib. Its smoothness is
 the smoothness of the map `p ↦ (p, X p)` into the tangent bundle.
 
-Not stated here: the restriction of a vector field, vector fields as derivations, the Kronecker
-flow, flows and the group law, the smooth dependence on the initial point, the fundamental theorem
-on flows, the uniform time lemma, the completeness of fields on compact manifolds, the escape lemma,
-one-parameter groups, related functions and flows, the bracket as the gap of flows, the Lie
-derivative of a vector field, commuting flows and the flow box theorem. The handbook gives the
+Not stated here: the restriction of a vector field, the field of a derivation, flows and the group
+law, the smooth dependence on the initial point, the fundamental theorem on flows, the uniform time
+lemma, the completeness of fields on compact manifolds, the escape lemma, one-parameter groups,
+related flows, the bracket as the gap of flows, the Lie derivative of a vector field, commuting
+flows and the flow box theorem. The handbook gives the
 reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
@@ -135,6 +136,117 @@ through `p`. -/
 @[book "def:vff-complete"]
 def IsCompleteVectorField (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I p) : Prop :=
   ∀ p : M, ∃ γ : ℝ → M, γ 0 = p ∧ IsIntegralCurve I X γ univ
+
+/-! ### Kronecker flows -/
+
+section Kronecker
+
+open Function Real
+
+/-- The point `x(u, v)` of the torus, as the point `(e^{iu}, e^{iv})` of `S¹ × S¹`. -/
+noncomputable def torusParam (u v : ℝ) : Circle × Circle := (Circle.exp u, Circle.exp v)
+
+/-- The field `∂/∂u + α ∂/∂v` on the torus. -/
+noncomputable def kroneckerField (α : ℝ) (p : Circle × Circle) :
+    TangentSpace ((𝓡 1).prod (𝓡 1)) p :=
+  mfderiv 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (fun s ↦ p * torusParam s (α * s)) 0 (1 : ℝ)
+
+/-- The curve `t ↦ x(u₀ + t, v₀ + α t)`. -/
+noncomputable def kroneckerCurve (α u₀ v₀ t : ℝ) : Circle × Circle :=
+  torusParam (u₀ + t) (v₀ + α * t)
+
+theorem contMDiff_kroneckerCurve (α u₀ v₀ : ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) ∞ (kroneckerCurve α u₀ v₀) :=
+  (contMDiff_circleExp.comp (contDiff_const.add contDiff_id).contMDiff).prodMk
+    (contMDiff_circleExp.comp (contDiff_const.add (contDiff_const.mul contDiff_id)).contMDiff)
+
+theorem kroneckerCurve_add (α u₀ v₀ t s : ℝ) :
+    kroneckerCurve α u₀ v₀ t * torusParam s (α * s) = kroneckerCurve α u₀ v₀ (t + s) := by
+  simp only [kroneckerCurve, torusParam, Prod.mk_mul_mk, ← Circle.exp_add]
+  congr 2 <;> ring
+
+/-- The velocity at `0` of `s ↦ γ (t + s)` is the velocity of `γ` at `t`. -/
+theorem mfderiv_comp_add_left {γ h : ℝ → M} {t : ℝ}
+    (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I γ t) (hh : h = γ ∘ (fun s : ℝ ↦ t + s)) :
+    (mfderiv 𝓘(ℝ, ℝ) I h 0 (1 : ℝ) : E) = (mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ) : E) := by
+  subst hh
+  have hs : HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s : ℝ ↦ t + s) 0 (ContinuousLinearMap.id ℝ ℝ) :=
+    ((hasFDerivAt_id (0 : ℝ)).const_add t).hasMFDerivAt
+  have hγ' : MDifferentiableAt 𝓘(ℝ, ℝ) I γ (t + 0) := by rwa [add_zero]
+  rw [(hγ'.hasMFDerivAt.comp 0 hs).mfderiv]
+  change (mfderiv 𝓘(ℝ, ℝ) I γ (t + 0) (1 : ℝ) : E) = _
+  rw [add_zero]
+
+theorem kronecker_isIntegralCurve (α u₀ v₀ : ℝ) :
+    IsIntegralCurve ((𝓡 1).prod (𝓡 1)) (kroneckerField α) (kroneckerCurve α u₀ v₀) univ := by
+  refine ⟨isOpen_univ, ordConnected_univ, (contMDiff_kroneckerCurve α u₀ v₀).contMDiffOn,
+    fun t _ ↦ ?_⟩
+  let V := EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)
+  have hd : MDifferentiableAt 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (kroneckerCurve α u₀ v₀) t :=
+    (contMDiff_kroneckerCurve α u₀ v₀).mdifferentiableAt (by simp)
+  have hX : (kroneckerField α (kroneckerCurve α u₀ v₀ t) : V) =
+      (mfderiv 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (kroneckerCurve α u₀ v₀) t (1 : ℝ) : V) :=
+    mfderiv_comp_add_left hd (funext fun s ↦ kroneckerCurve_add α u₀ v₀ t s)
+  refine hd.hasMFDerivAt.hasMFDerivWithinAt.congr_mfderiv ?_
+  rw [hX]
+  refine ContinuousLinearMap.ext_ring ?_
+  exact (one_smul ℝ _).symm
+
+theorem kronecker_periodic {α : ℝ} {a b : ℤ} (hb : 0 < b) (hα : α = a / b) (u₀ v₀ t : ℝ) :
+    kroneckerCurve α u₀ v₀ (t + 2 * π * b) = kroneckerCurve α u₀ v₀ t := by
+  have hb' : (b : ℝ) ≠ 0 := by exact_mod_cast hb.ne'
+  simp only [kroneckerCurve, torusParam, Prod.mk.injEq]
+  constructor
+  · rw [← add_assoc, Circle.exp_add, Circle.exp_two_pi_mul_int, mul_one]
+  · rw [show v₀ + α * (t + 2 * π * b) = v₀ + α * t + 2 * π * a by rw [hα]; field_simp; ring,
+      Circle.exp_add, Circle.exp_two_pi_mul_int, mul_one]
+
+theorem kroneckerCurve_eq (α u₀ v₀ : ℝ) :
+    kroneckerCurve α u₀ v₀ =
+      (fun q ↦ torusParam u₀ v₀ * q) ∘ denseLine α ∘ (fun t ↦ t / (2 * π)) := by
+  ext1 t
+  have hπ : (2 * π) ≠ 0 := by positivity
+  simp only [kroneckerCurve, torusParam, denseLine, comp_apply, Prod.mk_mul_mk, ← Circle.exp_add]
+  congr 2 <;> field_simp
+
+/-- **Proposition (Kronecker flows).** Let $\alpha \in \mathbb{R}$, and let
+$X = \partial/\partial u + \alpha \, \partial/\partial v$ on the torus $T^2$ of @eq:smf-torus.
+The maximal integral curve through $\mathbf{x}(u_0, v_0)$ is
+$$ \gamma(t) = \mathbf{x}(u_0 + t, \ v_0 + \alpha t) , \qquad t \in \mathbb{R} . $$
+1. If $\alpha = a/b$ with integers $a$ and $b > 0$, then $\gamma(t + 2\pi b) = \gamma(t)$ for all
+   $t$, and the image of $\gamma$ is a closed curve.
+2. If $\alpha$ is irrational, then $\gamma$ is one to one, and its image is dense in $T^2$.
+
+In Lean: the torus is `Circle × Circle`, and the point $\mathbf{x}(u, v)$ is
+`torusParam u v = (e^{iu}, e^{iv})`. The field `kroneckerField α` is the velocity at `0` of
+`s ↦ p * torusParam s (α s)`, which is $\partial/\partial u + \alpha \, \partial/\partial v$ in
+these coordinates. The curve `kroneckerCurve α u₀ v₀` is an integral curve on all of `ℝ`, so it is
+the maximal one, and it starts at `torusParam u₀ v₀`. Part 1 gives the period `2πb`, and part 2
+the injectivity and the dense range.
+
+Partial: The torus is `S¹ × S¹`, not the surface of revolution of @eq:smf-torus in `ℝ³`; the two
+are diffeomorphic, but this is not proved here. In part 1 the image is not shown to be a closed
+curve beyond the period. -/
+@[book "prop:vff-kronecker"]
+theorem kronecker {α : ℝ} (u₀ v₀ : ℝ) :
+    (IsIntegralCurve ((𝓡 1).prod (𝓡 1)) (kroneckerField α) (kroneckerCurve α u₀ v₀) univ ∧
+      kroneckerCurve α u₀ v₀ 0 = torusParam u₀ v₀) ∧
+    (∀ a b : ℤ, 0 < b → α = a / b →
+      ∀ t, kroneckerCurve α u₀ v₀ (t + 2 * π * b) = kroneckerCurve α u₀ v₀ t) ∧
+    (Irrational α → Injective (kroneckerCurve α u₀ v₀) ∧ DenseRange (kroneckerCurve α u₀ v₀)) := by
+  refine ⟨⟨kronecker_isIntegralCurve α u₀ v₀, by simp [kroneckerCurve]⟩,
+    fun a b hb hα t ↦ kronecker_periodic hb hα u₀ v₀ t, fun hα ↦ ⟨?_, ?_⟩⟩
+  · have hπ : (2 * π) ≠ 0 := by positivity
+    rw [kroneckerCurve_eq]
+    exact (mul_right_injective _).comp ((denseLine_injective hα).comp
+      fun s t hst ↦ by simpa [hπ] using hst)
+  · rw [kroneckerCurve_eq]
+    have hs : Surjective fun t : ℝ ↦ t / (2 * π) := fun s ↦ ⟨s * (2 * π), by field_simp⟩
+    exact (mul_left_surjective _ |>.denseRange).comp
+      ((denseRange_denseLine hα).comp hs.denseRange (contMDiff_denseLine α).continuous)
+      (by fun_prop)
+
+end Kronecker
 
 /-! ### Related fields and the pushforward -/
 
@@ -332,6 +444,96 @@ theorem bracket_jacobi [CompleteSpace E] [IsManifold I ∞ M]
   simp only [Pi.add_apply] at hLp ⊢
   rw [hYZX, hZXY, hLp, Pi.zero_apply]
   abel
+
+/-! ### Fields acting on functions -/
+
+section OnFunctions
+
+open Function
+
+/-- **Lemma (related fields on functions).** $X$ and $Y$ are $F$-related exactly when
+$X(f \circ F) = (Yf) \circ F$ for each $f \in C^\infty(N)$.
+
+In Lean: `F` is smooth, the target `M'` is Hausdorff and its model space has finite dimension, so
+that there are smooth bump functions. The derivative `X f` along a field is `derivAlong I X f`. -/
+@[book "lem:vff-related-functions"]
+theorem related_functions [FiniteDimensional ℝ E'] [T2Space M'] [IsManifold I ∞ M]
+    [IsManifold I' ∞ M'] {F : M → M'} (hF : ContMDiff I I' ∞ F)
+    (X : Π p : M, TangentSpace I p) (Y : Π q : M', TangentSpace I' q) :
+    AreRelated I I' F X Y ↔ ∀ f : M' → ℝ, ContMDiff I' 𝓘(ℝ, ℝ) ∞ f →
+      derivAlong I X (f ∘ F) = derivAlong I' Y f ∘ F := by
+  have chain : ∀ f : M' → ℝ, ContMDiff I' 𝓘(ℝ, ℝ) ∞ f → ∀ p,
+      derivAlong I X (f ∘ F) p = mfderiv I' 𝓘(ℝ, ℝ) f (F p) (mfderiv I I' F p (X p)) := by
+    intro f hf p
+    simp only [derivAlong]
+    rw [mfderiv_comp p (hf.mdifferentiableAt (by simp)) (hF.mdifferentiableAt (by simp))]
+    rfl
+  constructor
+  · intro hXY f hf
+    ext p
+    rw [chain f hf p, hXY p]
+    rfl
+  · intro h p
+    set c := F p
+    refine (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ) (V := E')).2 fun ℓ ↦ ?_
+    obtain ⟨φ⟩ : Nonempty (SmoothBumpFunction I' c) := inferInstance
+    set f : M' → ℝ := fun x ↦ φ x • ℓ (extChartAt I' c x)
+    have hf : ContMDiff I' 𝓘(ℝ, ℝ) ∞ f :=
+      φ.contMDiff_smul (ℓ.contDiff.contMDiff.comp_contMDiffOn contMDiffOn_extChartAt)
+    have hfe : f =ᶠ[𝓝 c] ℓ ∘ extChartAt I' c := by
+      filter_upwards [φ.eventuallyEq_one] with x hx
+      simp only [f, hx, Pi.one_apply, one_smul]
+      rfl
+    have hd : mfderiv I' 𝓘(ℝ, ℝ) f c = ℓ := by
+      rw [hfe.mfderiv_eq, mfderiv_comp c ℓ.mdifferentiableAt
+        (mdifferentiableAt_extChartAt (mem_chart_source H' c)), mfderiv_extChartAt_self,
+        mfderiv_eq_fderiv, ℓ.fderiv]
+      rfl
+    have := congrFun (h f hf) p
+    rw [chain f hf p, comp_apply] at this
+    simp only [derivAlong] at this
+    rw [hd] at this
+    exact this
+
+/-- **Proposition (fields are derivations).** Let $X$ be a smooth vector field on $M$.
+1. For $f \in C^\infty(M)$, the function $Xf$ is smooth. The map $f \mapsto Xf$ is linear on
+   $C^\infty(M)$ and obeys $X(fg) = f \, Xg + g \, Xf$.
+2. Conversely, let $D \colon C^\infty(M) \to C^\infty(M)$ be linear with
+   $D(fg) = f \, Dg + g \, Df$. Then there is exactly one smooth vector field $X$ with $Xf = Df$
+   for each $f$.
+
+In Lean: the function $Xf$ is `derivAlong I X f`. Part 1 gives the smoothness of `X f`, the
+linearity as the rule for `a • f + b • g`, and the Leibniz rule.
+
+Partial: Part 2, that each derivation of $C^\infty(M)$ comes from exactly one smooth vector
+field, is left out. -/
+@[book "prop:vff-derivation"]
+theorem fields_derivations [IsManifold I ∞ M] {X : Π p : M, TangentSpace I p}
+    (hX : IsSmoothVectorField I X) :
+    (∀ f : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ f → ContMDiff I 𝓘(ℝ, ℝ) ∞ (derivAlong I X f)) ∧
+    (∀ f g : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ f → ContMDiff I 𝓘(ℝ, ℝ) ∞ g → ∀ a b : ℝ,
+      derivAlong I X (a • f + b • g) = a • derivAlong I X f + b • derivAlong I X g) ∧
+    (∀ f g : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ f → ContMDiff I 𝓘(ℝ, ℝ) ∞ g →
+      derivAlong I X (f * g) = f * derivAlong I X g + g * derivAlong I X f) := by
+  refine ⟨fun f hf ↦ ?_, fun f g hf hg a b ↦ ?_, fun f g hf hg ↦ ?_⟩
+  · have h1 := ((contMDiff_tangentBundleModelSpaceHomeomorph (I := 𝓘(ℝ, ℝ))).comp
+      ((hf.contMDiff_tangentMap (m := ∞) (by simp)).comp hX))
+    have h2 := contDiff_snd.contMDiff.comp ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).contMDiff.comp h1)
+    convert h2 using 1
+    funext p
+    rfl
+  · ext p
+    have hfp := (hf.mdifferentiableAt (x := p) (by simp)).hasMFDerivAt
+    have hgp := (hg.mdifferentiableAt (x := p) (by simp)).hasMFDerivAt
+    simp only [derivAlong, ((hfp.const_smul a).add (hgp.const_smul b)).mfderiv]
+    rfl
+  · ext p
+    have hfp := (hf.mdifferentiableAt (x := p) (by simp)).hasMFDerivAt
+    have hgp := (hg.mdifferentiableAt (x := p) (by simp)).hasMFDerivAt
+    simp only [derivAlong, (hfp.mul hgp).mfderiv]
+    rfl
+
+end OnFunctions
 
 /-! ### The bracket in coordinates and the rotation fields -/
 
