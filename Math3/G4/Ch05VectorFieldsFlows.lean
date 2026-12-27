@@ -6,6 +6,7 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
+import Mathlib.Geometry.Manifold.IntegralCurve.UniformTime
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
 import Mathlib.LinearAlgebra.CrossProduct
@@ -20,7 +21,8 @@ This file states the chapter on vector fields, integral curves and the Lie brack
 * a field without zeros on the odd spheres, in the ambient space;
 * the cutoff of a field on a ball;
 * integral curves, their local existence and their uniqueness;
-* complete vector fields, and the Kronecker flows on the torus `S¹ × S¹`;
+* complete vector fields, the completeness of fields with compact support, and the Kronecker
+  flows on the torus `S¹ × S¹`;
 * related vector fields and the pushforward by a diffeomorphism;
 * related fields in terms of functions, and the derivation `f ↦ X f` of a field;
 * the Lie bracket as an operator on functions, and its bilinearity, antisymmetry and Jacobi
@@ -32,9 +34,8 @@ the smoothness of the map `p ↦ (p, X p)` into the tangent bundle.
 
 Not stated here: the restriction of a vector field, the field of a derivation, flows and the group
 law, the smooth dependence on the initial point, the fundamental theorem on flows, the uniform time
-lemma, the completeness of fields on compact manifolds, the escape lemma, one-parameter groups,
-related flows, the bracket as the gap of flows, the Lie derivative of a vector field, commuting
-flows and the flow box theorem. The handbook gives the
+lemma, the escape lemma, one-parameter groups, related flows, the bracket as the gap of flows, the
+Lie derivative of a vector field, commuting flows and the flow box theorem. The handbook gives the
 reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
@@ -136,6 +137,190 @@ through `p`. -/
 @[book "def:vff-complete"]
 def IsCompleteVectorField (I : ModelWithCorners ℝ E H) (X : Π p : M, TangentSpace I p) : Prop :=
   ∀ p : M, ∃ γ : ℝ → M, γ 0 = p ∧ IsIntegralCurve I X γ univ
+
+/-! ### Completeness of fields with compact support -/
+
+section CompactComplete
+
+open Function ODE
+open scoped NNReal
+
+/-- Picard-Lindelöf with the bound on the solution: it stays in the ball of the conditions. -/
+theorem picard_exists_mem_closedBall [CompleteSpace E] {f : ℝ → E → E} {tmin tmax : ℝ}
+    {t₀ : Icc tmin tmax} {x₀ x : E} {a r L K : ℝ≥0} (hf : IsPicardLindelof f t₀ x₀ a r L K)
+    (hx : x ∈ Metric.closedBall x₀ r) :
+    ∃ α : ℝ → E, α t₀ = x ∧ ∀ t ∈ Icc tmin tmax,
+      HasDerivWithinAt α (f t (α t)) (Icc tmin tmax) t ∧ α t ∈ Metric.closedBall x₀ a := by
+  obtain ⟨α, hα⟩ := FunSpace.exists_isFixedPt_next hf hx
+  refine ⟨α.compProj, by rw [FunSpace.compProj_val, ← hα, FunSpace.next_apply₀],
+    fun t ht ↦ ⟨?_, α.compProj_mem_closedBall hf.mul_max_le⟩⟩
+  apply hasDerivWithinAt_picard_Icc t₀.2 hf.continuousOn_uncurry
+    α.continuous_compProj.continuousOn (fun _ _ ↦ α.compProj_mem_closedBall hf.mul_max_le)
+    x ht |>.congr_of_mem _ ht
+  intro t' ht'
+  nth_rw 1 [← hα]
+  rw [FunSpace.compProj_of_mem ht', FunSpace.next_apply]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Near each point the integral curves exist for a uniform time. -/
+theorem exists_uniform_time [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M]
+    {v : Π x : M, TangentSpace I x} {x₀ : M}
+    (hv : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀) :
+    ∃ ε > (0 : ℝ), ∀ᶠ x in 𝓝 x₀, ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurveOn γ v (Ioo (-ε) ε) := by
+  have hx : I.IsInteriorPoint x₀ := BoundarylessManifold.isInteriorPoint
+  rw [contMDiffAt_iff] at hv
+  obtain ⟨_, hv⟩ := hv
+  obtain ⟨ε, hε, a, r, L, K, hr, hpl⟩ := IsPicardLindelof.of_contDiffAt_one
+    (hv.contDiffAt (range_mem_nhds_isInteriorPoint hx)).snd
+  have hint : interior (extChartAt I x₀).target ∈ 𝓝 (extChartAt I x₀ x₀) :=
+    isOpen_interior.mem_nhds ((I.isInteriorPoint_iff).mp hx)
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hint
+  have har : (r : ℝ) ≤ a := by
+    have h1 := (hpl 0).mul_max_le
+    have h2 : (0 : ℝ) ≤ L * max (0 + ε - 0) (0 - (0 - ε)) :=
+      mul_nonneg L.2 (le_max_of_le_left (by linarith))
+    linarith
+  set a' : ℝ≥0 := min a ⟨δ / 2, by linarith⟩ with ha'
+  have ha'0 : (0 : ℝ) < a' := by
+    rw [ha', NNReal.coe_min]
+    exact lt_min (lt_of_lt_of_le (by exact_mod_cast hr) har) (show (0 : ℝ) < δ / 2 by linarith)
+  have ha'δ : (a' : ℝ) < δ := by
+    rw [ha', NNReal.coe_min]
+    exact lt_of_le_of_lt (min_le_right _ _) (show δ / 2 < δ by linarith)
+  obtain ⟨ε', hε', hpl'⟩ := (hpl 0).exists_shrink_radius hε (a' := a') (r' := a' / 2)
+    (min_le_left _ _) (by rw [← NNReal.coe_lt_coe]; push_cast; linarith)
+  refine ⟨ε', hε', ?_⟩
+  have hr' : (0 : ℝ) < ((a' / 2 : ℝ≥0) : ℝ) := by push_cast; linarith
+  filter_upwards [extChartAt_source_mem_nhds (I := I) x₀,
+    (continuousAt_extChartAt (I := I) x₀).preimage_mem_nhds
+      (Metric.closedBall_mem_nhds _ hr')] with x hxs hxb
+  obtain ⟨f, hf1, hf2⟩ := picard_exists_mem_closedBall hpl' hxb
+  refine ⟨(extChartAt I x₀).symm ∘ f, by
+    simp only [comp_apply]
+    rw [show f 0 = extChartAt I x₀ x from hf1, PartialEquiv.left_inv _ hxs], fun t ht ↦ ?_⟩
+  have htI : t ∈ Ioo (0 - ε') (0 + ε') := by rwa [zero_sub, zero_add]
+  obtain ⟨hd, hm⟩ := hf2 t (Ioo_subset_Icc_self htI)
+  let xₜ : M := (extChartAt I x₀).symm (f t)
+  have h : HasDerivAt f (x := t) <| fderivWithin ℝ (extChartAt I x₀ ∘ (extChartAt I xₜ).symm)
+      (range I) (extChartAt I xₜ xₜ) (v xₜ) := hd.hasDerivAt (Icc_mem_nhds htI.1 htI.2)
+  rw [← tangentCoordChange_def] at h
+  have hf3 : f t ∈ interior (extChartAt I x₀).target :=
+    hball (Metric.closedBall_subset_ball ha'δ hm)
+  have hf3' := mem_of_mem_of_subset hf3 interior_subset
+  have hft1 := mem_preimage.mp <|
+    mem_of_mem_of_subset hf3' (extChartAt I x₀).target_subset_preimage_source
+  have hft2 := mem_extChartAt_source (I := I) xₜ
+  apply HasMFDerivAt.hasMFDerivWithinAt
+  refine ⟨(continuousAt_extChartAt_symm'' hf3').comp h.continuousAt,
+    HasDerivWithinAt.hasFDerivWithinAt ?_⟩
+  simp only [mfld_simps, hasDerivWithinAt_univ]
+  change HasDerivAt ((extChartAt I xₜ ∘ (extChartAt I x₀).symm) ∘ f) (v xₜ) t
+  rw [← tangentCoordChange_self (I := I) (x := xₜ) (z := xₜ) (v := v xₜ) hft2,
+    ← tangentCoordChange_comp (x := x₀) ⟨⟨hft2, hft1⟩, hft2⟩]
+  apply HasFDerivAt.comp_hasDerivAt _ _ h
+  apply HasFDerivWithinAt.hasFDerivAt (s := range I) _ <|
+    mem_nhds_iff.mpr ⟨interior (extChartAt I x₀).target,
+      subset_trans interior_subset (extChartAt_target_subset_range ..),
+      isOpen_interior, hf3⟩
+  rw [← (extChartAt I x₀).right_inv hf3']
+  exact hasFDerivWithinAt_tangentCoordChange ⟨hft1, hft2⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- An integral curve of a smooth vector field is smooth. -/
+theorem contMDiffAt_of_isMIntegralCurveAt [BoundarylessManifold I M] [IsManifold I ∞ M]
+    {v : Π x : M, TangentSpace I x} {γ : ℝ → M} {t₀ : ℝ}
+    (hv : ContMDiffAt I I.tangent ∞ (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) (γ t₀))
+    (hγ : IsMIntegralCurveAt γ v t₀) : ContMDiffAt 𝓘(ℝ, ℝ) I ∞ γ t₀ := by
+  rw [contMDiffAt_iff_target]
+  refine ⟨hγ.continuousAt, ?_⟩
+  rw [contMDiffAt_iff_contDiffAt]
+  have hx : I.IsInteriorPoint (γ t₀) := BoundarylessManifold.isInteriorPoint
+  set v' : E → E := fun x ↦
+    tangentCoordChange I ((extChartAt I (γ t₀)).symm x) (γ t₀) ((extChartAt I (γ t₀)).symm x)
+      (v ((extChartAt I (γ t₀)).symm x)) with hv'
+  rw [contMDiffAt_iff] at hv
+  obtain ⟨_, hv⟩ := hv
+  have hvd : ContDiffAt ℝ ∞ v' (extChartAt I (γ t₀) (γ t₀)) :=
+    (hv.contDiffAt (range_mem_nhds_isInteriorPoint hx)).snd
+  have hsrc : ∀ᶠ t in 𝓝 t₀, γ ⁻¹' (extChartAt I (γ t₀)).source ∈ 𝓝 t :=
+    eventually_mem_nhds_iff.mpr <| continuousAt_def.mp hγ.continuousAt _ <|
+      extChartAt_source_mem_nhds (γ t₀)
+  have hdrv : ∀ᶠ t in 𝓝 t₀, HasDerivAt (extChartAt I (γ t₀) ∘ γ)
+      (v' ((extChartAt I (γ t₀) ∘ γ) t)) t := by
+    apply (hsrc.and hγ.eventually_hasDerivAt).mono
+    rintro t ⟨ht1, ht2⟩
+    rw [hv']
+    apply ht2.congr_deriv
+    congr <;> rw [comp_apply, PartialEquiv.left_inv _ (mem_preimage.mp (mem_of_mem_nhds ht1))]
+  have hc : ContinuousAt (extChartAt I (γ t₀) ∘ γ) t₀ :=
+    (continuousAt_extChartAt (γ t₀)).comp hγ.continuousAt
+  rw [contDiffAt_infty]
+  intro n
+  have hvn : ∀ᶠ t in 𝓝 t₀, ContDiffAt ℝ n v' ((extChartAt I (γ t₀) ∘ γ) t) :=
+    Tendsto.eventually hc ((hvd.of_le (by exact_mod_cast le_top)).eventually (by simp))
+  obtain ⟨W, hW, hWo, htW⟩ := eventually_nhds_iff.mp (hdrv.and hvn)
+  have key : ∀ k : ℕ, k ≤ n → ∀ t ∈ W, ContDiffAt ℝ k (extChartAt I (γ t₀) ∘ γ) t := by
+    intro k
+    induction k with
+    | zero =>
+      intro _ t ht
+      exact contDiffAt_zero.2 ⟨W, hWo.mem_nhds ht,
+        fun s hs ↦ (hW s hs).1.continuousAt.continuousWithinAt⟩
+    | succ k ih =>
+      intro hk t ht
+      push_cast
+      refine contDiffAt_succ_iff_hasFDerivAt.2
+        ⟨fun s ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v' ((extChartAt I (γ t₀) ∘ γ) s)),
+          ⟨W, hWo.mem_nhds ht, fun s hs ↦ (hW s hs).1.hasFDerivAt⟩, ?_⟩
+      exact contDiffAt_const.smulRight
+        (((hW t ht).2.of_le (by exact_mod_cast (by omega : k ≤ n))).comp t (ih (by omega) t ht))
+  exact key n le_rfl t₀ htW
+
+/-- **Theorem (compact support gives completeness).** A smooth vector field with compact support
+is complete. In particular every smooth vector field on a compact manifold is complete.
+
+In Lean: the manifold has no boundary, it is Hausdorff, and its model space is complete, for
+example of finite dimension. The support of `X` is the closure of the set where `X` is not zero.
+Near each point the integral curves exist for a uniform time, by Mathlib's Picard-Lindelöf theorem
+`IsPicardLindelof.of_contDiffAt_one` with the initial point in a ball (`exists_uniform_time`). A
+finite cover of the support gives one time for all points, since the constant curve is an
+integral curve at the zeros of `X`. Then Mathlib's `exists_isMIntegralCurve_of_isMIntegralCurveOn`
+gives the curves on all of `ℝ`, and they are smooth by `contMDiffAt_of_isMIntegralCurveAt`. -/
+@[book "thm:vff-compact-complete"]
+theorem compact_complete [CompleteSpace E] [T2Space M] [BoundarylessManifold I M]
+    [IsManifold I ∞ M] {X : Π p : M, TangentSpace I p} (hX : IsSmoothVectorField I X) :
+    (IsCompact (closure {p | X p ≠ 0}) → IsCompleteVectorField I X) ∧
+      (CompactSpace M → IsCompleteVectorField I X) := by
+  have h1 : ContMDiff I I.tangent 1 (fun p ↦ (⟨p, X p⟩ : TangentBundle I M)) :=
+    ContMDiff.of_le hX (by simp)
+  have hsupp : IsCompact (closure {p | X p ≠ 0}) → IsCompleteVectorField I X := by
+    intro hK
+    have hloc : ∃ ε > (0 : ℝ), ∀ x ∈ closure {p | X p ≠ 0}, ∃ γ : ℝ → M, γ 0 = x ∧
+        IsMIntegralCurveOn γ X (Ioo (-ε) ε) := by
+      refine hK.induction_on (p := fun S ↦ ∃ ε > (0 : ℝ), ∀ x ∈ S, ∃ γ : ℝ → M, γ 0 = x ∧
+          IsMIntegralCurveOn γ X (Ioo (-ε) ε)) ⟨1, one_pos, fun _ h ↦ h.elim⟩
+        (fun S T hST ⟨ε, hε, h⟩ ↦ ⟨ε, hε, fun x hx ↦ h x (hST hx)⟩)
+        (fun S T ⟨ε, hε, h⟩ ⟨ε', hε', h'⟩ ↦ ⟨min ε ε', lt_min hε hε', fun x hx ↦ ?_⟩)
+        (fun x _ ↦ ?_)
+      · rcases hx with hx | hx
+        · obtain ⟨γ, h0, hγ⟩ := h x hx
+          exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_left _ _))⟩
+        · obtain ⟨γ, h0, hγ⟩ := h' x hx
+          exact ⟨γ, h0, hγ.mono (Ioo_subset_Ioo (by simp) (min_le_right _ _))⟩
+      · obtain ⟨ε, hε, h⟩ := exists_uniform_time (h1.contMDiffAt (x := x))
+        exact ⟨_, mem_nhdsWithin_of_mem_nhds h, ε, hε, fun y hy ↦ hy⟩
+    obtain ⟨ε, hε, hloc⟩ := hloc
+    intro p
+    obtain ⟨γ, h0, hγ⟩ := exists_isMIntegralCurve_of_isMIntegralCurveOn h1 hε (fun x ↦ by
+      by_cases hx : X x = 0
+      · exact ⟨fun _ ↦ x, rfl, (isMIntegralCurve_const hx).isMIntegralCurveOn _⟩
+      · exact hloc x (subset_closure hx)) p
+    exact ⟨γ, h0, isOpen_univ, ordConnected_univ,
+      fun t _ ↦ (contMDiffAt_of_isMIntegralCurveAt hX.contMDiffAt
+        (hγ.isMIntegralCurveAt t)).contMDiffWithinAt, hγ.isMIntegralCurveOn _⟩
+  exact ⟨hsupp, fun _ ↦ hsupp isClosed_closure.isCompact⟩
+
+end CompactComplete
 
 /-! ### Kronecker flows -/
 
