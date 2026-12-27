@@ -3,11 +3,17 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.IsManifold.Basic
+import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Projectivization.Basic
 import Math3.Core
 
@@ -17,6 +23,7 @@ import Math3.Core
 This file states the chapter on smooth manifolds. It covers:
 
 * the transition map of two charts, smoothly compatible charts and smooth atlases;
+* the stereographic charts of `S²` and their transition map, the inversion in the unit circle;
 * two charts that are compatible with a smooth atlas are compatible with each other;
 * maximal atlases, the maximal atlas that contains a given atlas, smooth structures, smooth
   manifolds and smooth charts;
@@ -27,11 +34,10 @@ This file states the chapter on smooth manifolds. It covers:
 * the closed upper half-space, manifolds with boundary, and the boundary and interior of a
   manifold.
 
-Not stated here: the transition map of the stereographic charts, the line with two origins, the
-chart lemma, the charts of a graph, the spheres and the projective spaces as manifolds, the
-dimension of the Grassmannian, the axis of a rotation, the rotations near the identity, the Cayley
-map, the group `SO(3)` as a manifold, the boundary as a manifold and the regular surfaces. The
-handbook gives the reasons.
+Not stated here: the line with two origins, the chart lemma, the charts of a graph, the spheres and
+the projective spaces as manifolds, the dimension of the Grassmannian, the axis of a rotation, the
+rotations near the identity, the Cayley map, the group `SO(3)` as a manifold, the boundary as a
+manifold and the regular surfaces. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -223,6 +229,156 @@ def SmoothStructure (M : Type*) [TopologicalSpace M] : Type _ :=
   {A : Set (OpenPartialHomeomorph M H) // IsMaximalAtlas I A}
 
 end Atlas
+
+/-! ### The stereographic charts of the sphere -/
+
+/-- The stereographic chart $\varphi_N(x, y, z) = (x, y)/(1 - z)$ of $S^2$ from the north pole
+$N = (0, 0, 1)$, as a formula on $\mathbb{R}^3$. -/
+noncomputable def stereoNorth (p : Fin 3 → ℝ) : Fin 2 → ℝ := ![p 0 / (1 - p 2), p 1 / (1 - p 2)]
+
+/-- The stereographic chart $\varphi_S(x, y, z) = (x, y)/(1 + z)$ of $S^2$ from the south pole
+$S = (0, 0, -1)$, as a formula on $\mathbb{R}^3$. -/
+noncomputable def stereoSouth (p : Fin 3 → ℝ) : Fin 2 → ℝ := ![p 0 / (1 + p 2), p 1 / (1 + p 2)]
+
+/-- The inverse of the north chart,
+$$ \varphi_N^{-1}(\mathbf{u}) = \frac{(2\mathbf{u}, \lVert \mathbf{u} \rVert^2 - 1)}
+{\lVert \mathbf{u} \rVert^2 + 1} . $$ -/
+noncomputable def stereoNorthInv (u : Fin 2 → ℝ) : Fin 3 → ℝ :=
+  ![2 * u 0 / (u 0 ^ 2 + u 1 ^ 2 + 1), 2 * u 1 / (u 0 ^ 2 + u 1 ^ 2 + 1),
+    (u 0 ^ 2 + u 1 ^ 2 - 1) / (u 0 ^ 2 + u 1 ^ 2 + 1)]
+
+/-- The inversion $\iota(\mathbf{u}) = \mathbf{u}/\lVert \mathbf{u} \rVert^2$ in the unit circle of
+$\mathbb{R}^2$. -/
+noncomputable def circleInversion (u : Fin 2 → ℝ) : Fin 2 → ℝ := (u 0 ^ 2 + u 1 ^ 2)⁻¹ • u
+
+/-- A nonzero vector of $\mathbb{R}^2$ has $(u^1)^2 + (u^2)^2 \ne 0$. -/
+theorem sq_add_sq_ne_zero_of_ne {u : Fin 2 → ℝ} (hu : u ≠ 0) : u 0 ^ 2 + u 1 ^ 2 ≠ 0 := by
+  intro h
+  apply hu
+  have h0 : u 0 ^ 2 = 0 := by linarith [sq_nonneg (u 0), sq_nonneg (u 1)]
+  have h1 : u 1 ^ 2 = 0 := by linarith [sq_nonneg (u 0), sq_nonneg (u 1)]
+  have h0' : u 0 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h0
+  have h1' : u 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h1
+  funext i
+  fin_cases i <;> simp [h0', h1']
+
+/-- The point $\varphi_N^{-1}(\mathbf{u})$ is on $S^2$. -/
+theorem stereoNorthInv_mem (u : Fin 2 → ℝ) :
+    stereoNorthInv u 0 ^ 2 + stereoNorthInv u 1 ^ 2 + stereoNorthInv u 2 ^ 2 = 1 := by
+  have hr : u 0 ^ 2 + u 1 ^ 2 + 1 ≠ 0 := by positivity
+  simp only [stereoNorthInv, Matrix.cons_val]
+  field_simp
+  ring
+
+/-- The map $\varphi_N^{-1}$ is a right inverse of $\varphi_N$. -/
+theorem stereoNorth_stereoNorthInv (u : Fin 2 → ℝ) : stereoNorth (stereoNorthInv u) = u := by
+  have hr : u 0 ^ 2 + u 1 ^ 2 + 1 ≠ 0 := by positivity
+  have h2 : 1 - (u 0 ^ 2 + u 1 ^ 2 - 1) / (u 0 ^ 2 + u 1 ^ 2 + 1) ≠ 0 := by
+    rw [one_sub_div hr]
+    exact div_ne_zero (by ring_nf; norm_num) hr
+  have e0 : stereoNorthInv u 0 = 2 * u 0 / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  have e1 : stereoNorthInv u 1 = 2 * u 1 / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  have e2 : stereoNorthInv u 2 = (u 0 ^ 2 + u 1 ^ 2 - 1) / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  funext i
+  fin_cases i
+  · simp only [Fin.zero_eta, stereoNorth, Matrix.cons_val_zero]
+    rw [e0, e2]
+    field_simp
+    ring
+  · simp only [Fin.mk_one, stereoNorth, Matrix.cons_val_one, Matrix.cons_val_zero]
+    rw [e1, e2]
+    field_simp
+    ring
+
+/-- The transition map $\varphi_S \circ \varphi_N^{-1}$ is the inversion on
+$\mathbb{R}^2 \setminus \{ \mathbf{0} \}$. -/
+theorem stereoSouth_stereoNorthInv {u : Fin 2 → ℝ} (hu : u ≠ 0) :
+    stereoSouth (stereoNorthInv u) = circleInversion u := by
+  have hr0 := sq_add_sq_ne_zero_of_ne hu
+  have hr : u 0 ^ 2 + u 1 ^ 2 + 1 ≠ 0 := by positivity
+  have h3 : 1 + (u 0 ^ 2 + u 1 ^ 2 - 1) / (u 0 ^ 2 + u 1 ^ 2 + 1) =
+      2 * (u 0 ^ 2 + u 1 ^ 2) / (u 0 ^ 2 + u 1 ^ 2 + 1) := by
+    field_simp
+    ring
+  have e0 : stereoNorthInv u 0 = 2 * u 0 / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  have e1 : stereoNorthInv u 1 = 2 * u 1 / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  have e2 : stereoNorthInv u 2 = (u 0 ^ 2 + u 1 ^ 2 - 1) / (u 0 ^ 2 + u 1 ^ 2 + 1) := rfl
+  funext i
+  fin_cases i
+  · simp only [Fin.zero_eta, stereoSouth, circleInversion, Matrix.cons_val_zero, Pi.smul_apply,
+      smul_eq_mul]
+    rw [e0, e2, h3]
+    field_simp
+  · simp only [Fin.mk_one, stereoSouth, circleInversion, Matrix.cons_val_one, Matrix.cons_val_zero,
+      Pi.smul_apply, smul_eq_mul]
+    rw [e1, e2, h3]
+    field_simp
+
+/-- The inversion is its own inverse. -/
+theorem circleInversion_circleInversion {u : Fin 2 → ℝ} (hu : u ≠ 0) :
+    circleInversion (circleInversion u) = u := by
+  have hr := sq_add_sq_ne_zero_of_ne hu
+  have key : circleInversion u 0 ^ 2 + circleInversion u 1 ^ 2 = (u 0 ^ 2 + u 1 ^ 2)⁻¹ := by
+    simp only [circleInversion, Pi.smul_apply, smul_eq_mul]
+    field_simp
+  funext i
+  change (circleInversion u 0 ^ 2 + circleInversion u 1 ^ 2)⁻¹ * circleInversion u i = u i
+  rw [key, inv_inv]
+  simp only [circleInversion, Pi.smul_apply, smul_eq_mul]
+  field_simp
+
+/-- The inversion is smooth on $\mathbb{R}^2 \setminus \{ \mathbf{0} \}$. -/
+theorem contDiffAt_circleInversion {u : Fin 2 → ℝ} (hu : u ≠ 0) :
+    ContDiffAt ℝ ∞ circleInversion u := by
+  have hr := sq_add_sq_ne_zero_of_ne hu
+  have hg : ContDiff ℝ ∞ fun v : Fin 2 → ℝ => v 0 ^ 2 + v 1 ^ 2 := by fun_prop
+  exact (hg.contDiffAt.inv hr).smul contDiffAt_id
+
+/-- The Jacobian determinant of the inversion is $-1/\lVert \mathbf{u} \rVert^4$. -/
+theorem det_fderiv_circleInversion {u : Fin 2 → ℝ} (hu : u ≠ 0) :
+    LinearMap.det (fderiv ℝ circleInversion u : (Fin 2 → ℝ) →ₗ[ℝ] Fin 2 → ℝ) =
+      -1 / (u 0 ^ 2 + u 1 ^ 2) ^ 2 := by
+  have hr := sq_add_sq_ne_zero_of_ne hu
+  have hg := ((hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : Fin 2 => ℝ) 0 u).pow 2).add
+    ((hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : Fin 2 => ℝ) 1 u).pow 2)
+  have hc := (hasFDerivAt_inv (𝕜 := ℝ) hr).comp u hg
+  have hD : HasFDerivAt circleInversion _ u := hc.smul (hasFDerivAt_id u)
+  rw [hD.fderiv, ← LinearMap.det_toMatrix', Matrix.det_fin_two]
+  simp [LinearMap.toMatrix'_apply]
+  field_simp
+  ring
+
+/-- **Proposition (the stereographic transition map).** The stereographic charts $\varphi_N$ and
+$\varphi_S$ of $S^2$ overlap in $S^2 \setminus \{ N, S \}$, whose images are
+$\mathbb{R}^2 \setminus \{ \mathbf{0} \}$. The transition map is
+$$ \varphi_S \circ \varphi_N^{-1}(\mathbf{u}) = \frac{\mathbf{u}}{\lVert \mathbf{u} \rVert^2} ,
+\qquad \mathbf{u} \ne \mathbf{0} , $$
+and it is its own inverse. Its Jacobian determinant is $-1/\lVert \mathbf{u} \rVert^4$. So the
+two charts are smoothly compatible.
+
+In Lean: a point of $\mathbb{R}^3$ or $\mathbb{R}^2$ is a function on `Fin 3` or `Fin 2`, and
+$\lVert \mathbf{u} \rVert^2$ is `u 0 ^ 2 + u 1 ^ 2`. The first part says that $\varphi_N^{-1}$
+takes values in $S^2$ and is a right inverse of $\varphi_N$. The second part says, for
+$\mathbf{u} \ne \mathbf{0}$, that $\varphi_S \circ \varphi_N^{-1}$ is the inversion
+`circleInversion`, that the inversion is its own inverse and smooth at $\mathbf{u}$, and that
+the determinant of its derivative is $-1/\lVert \mathbf{u} \rVert^4$.
+
+Partial: the charts are formulas on $\mathbb{R}^3$, not charts of a manifold structure on the
+sphere. The Lean statement does not show that the images of the overlap are
+$\mathbb{R}^2 \setminus \{ \mathbf{0} \}$. -/
+@[book "prop:smf-stereographic-transition"]
+theorem stereographic_transition :
+    (∀ u : Fin 2 → ℝ,
+      stereoNorthInv u 0 ^ 2 + stereoNorthInv u 1 ^ 2 + stereoNorthInv u 2 ^ 2 = 1 ∧
+        stereoNorth (stereoNorthInv u) = u) ∧
+    ∀ u : Fin 2 → ℝ, u ≠ 0 →
+      stereoSouth (stereoNorthInv u) = circleInversion u ∧
+        circleInversion (circleInversion u) = u ∧ ContDiffAt ℝ ∞ circleInversion u ∧
+        LinearMap.det (fderiv ℝ circleInversion u : (Fin 2 → ℝ) →ₗ[ℝ] Fin 2 → ℝ) =
+          -1 / (u 0 ^ 2 + u 1 ^ 2) ^ 2 :=
+  ⟨fun u => ⟨stereoNorthInv_mem u, stereoNorth_stereoNorthInv u⟩, fun _ hu =>
+    ⟨stereoSouth_stereoNorthInv hu, circleInversion_circleInversion hu,
+      contDiffAt_circleInversion hu, det_fderiv_circleInversion hu⟩⟩
 
 /-! ### Two smooth structures on the line -/
 
