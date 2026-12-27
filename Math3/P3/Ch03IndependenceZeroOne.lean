@@ -263,7 +263,7 @@ theorem indep_kolmogorov_extension (ν : ∀ n, Measure (Fin n → ℝ))
     ∃! μ : Measure (ℕ → ℝ), IsProbabilityMeasure μ ∧
       ∀ n (B : Set (Fin n → ℝ)), MeasurableSet B → μ {x | (fun i : Fin n ↦ x i) ∈ B} = ν n B := by
   have hP := indepFamily_projective ν hν
-  haveI : ∀ J, IsProbabilityMeasure (indepFamily ν J) :=
+  have : ∀ J, IsProbabilityMeasure (indepFamily ν J) :=
     fun J ↦ (Measure.isProbabilityMeasure_map_iff (measurable_indepRead J).aemeasurable).2
       inferInstance
   have hfirst : ∀ n, Measurable (fun (x : ℕ → ℝ) (i : Fin n) ↦ x i) :=
@@ -497,7 +497,7 @@ theorem indep_xor [IsProbabilityMeasure P] (B : Fin k → Ω → Fin 2) (hB : �
   let T : Finset (Fin k) := {⟨1, by omega⟩}
   have hS : S.Nonempty := Finset.singleton_nonempty _
   have hT : T.Nonempty := Finset.singleton_nonempty _
-  have hST : S ≠ T := fun e ↦ by simpa [S, T] using e
+  have hST : S ≠ T := fun e ↦ by simp [S, T] at e
   have hU : (symmDiff S T).Nonempty := Finset.symmDiff_nonempty.2 hST
   have hSU : S ≠ symmDiff S T := fun e ↦ hT.ne_empty (symmDiff_eq_left.1 e.symm)
   have hTU : T ≠ symmDiff S T := fun e ↦ hS.ne_empty (symmDiff_eq_right.1 e.symm)

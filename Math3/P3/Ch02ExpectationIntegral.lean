@@ -106,7 +106,7 @@ theorem pexp_eLpNorm_indicator_eq (P : Measure Ω) (X : Ω → ℝ) (C : ℝ≥0
     eLpNorm ({x | C ≤ ‖X x‖₊}.indicator X) 1 P =
       ∫⁻ ω, {ω | (C : ℝ) ≤ |X ω|}.indicator (fun ω => ‖X ω‖ₑ) ω ∂P := by
   rw [eLpNorm_one_eq_lintegral_eNorm
-    (hX.indicator₀ (nullMeasurableSet_le aestronglyMeasurable_const hX.nnnorm))]
+    (hX.indicator₀ (nullMeasurableSet_le aemeasurable_const hX.aemeasurable.nnnorm))]
   refine lintegral_congr fun ω => ?_
   have hC : C ≤ ‖X ω‖₊ ↔ (C : ℝ) ≤ |X ω| := by
     rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs]
@@ -291,7 +291,8 @@ theorem pexp_vitali [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {Z : Ω �
     refine lt_of_le_of_lt (b := (∑ n ∈ Finset.range N, eLpNorm (X n) 1 P) +
       (eLpNorm Z 1 P + 1)) (iSup_le fun n => ?_) ?_
     · rcases lt_or_ge n N with hn | hn
-      · exact le_add_right (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_range.2 hn))
+      · exact le_add_right (Finset.single_le_sum (f := fun n => eLpNorm (X n) 1 P)
+          (fun _ _ => zero_le) (Finset.mem_range.2 hn))
       · refine le_add_left ?_
         calc eLpNorm (X n) 1 P = eLpNorm (Z + (X n - Z)) 1 P := by rw [add_sub_cancel]
           _ ≤ eLpNorm Z 1 P + eLpNorm (X n - Z) 1 P :=
