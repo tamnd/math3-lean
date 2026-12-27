@@ -16,8 +16,7 @@ The statements of Chapter 9 of G1 Topology. A completely regular space of the bo
 
 These statements are not stated here: the box topology `prop:tych-box`, the choice function of
 Kelley `thm:tych-kelley`, the homeomorphism of the Cantor cube `{0, 1}^ℕ` with the Cantor set in
-`thm:tych-cantor-cube`, the uniqueness of the Stone-Čech compactification in
-`thm:tych-stone-cech`, and the space `βℕ` in `thm:tych-beta-n` and `prop:tych-beta-n-size`.
+`thm:tych-cantor-cube`, and the space `βℕ` in `thm:tych-beta-n` and `prop:tych-beta-n-size`.
 -/
 
 universe u
@@ -90,8 +89,7 @@ def IsStoneCechBook {X : Type u} [TopologicalSpace X] {K : Type u} [TopologicalS
       ∃! g : K → Z, Continuous g ∧ g ∘ ι = f
 
 /-- Each completely regular space `X` has a Stone-Čech compactification, `StoneCech X` of Mathlib.
-
-Partial: The uniqueness up to a homeomorphism is left out. -/
+-/
 theorem stone_cech {X : Type u} [TopologicalSpace X] (hX : IsCompletelyRegularBook X) :
     IsStoneCechBook (stoneCechUnit : X → StoneCech X) := by
   obtain ⟨_, _⟩ := isCompletelyRegularBook_iff.mp hX
@@ -101,5 +99,33 @@ theorem stone_cech {X : Type u} [TopologicalSpace X] (hX : IsCompletelyRegularBo
       stoneCechExtend_extends hf⟩, fun g hg => ?_⟩⟩
   exact stoneCech_hom_ext hg.1 (continuous_stoneCechExtend hf)
     (hg.2.trans (stoneCechExtend_extends hf).symm)
+
+/-- Each completely regular space `X` has a Stone-Čech compactification. If `(βX, ι)` and
+`(β'X, ι')` are two of them, then there is a homeomorphism `h : βX → β'X` with `h ∘ ι = ι'`.
+
+In Lean: the first one is `StoneCech X` of Mathlib. -/
+@[book "thm:tych-stone-cech"]
+theorem stone_cech_exists_unique {X : Type u} [TopologicalSpace X]
+    (hX : IsCompletelyRegularBook X) :
+    IsStoneCechBook (stoneCechUnit : X → StoneCech X) ∧
+    ∀ {K K' : Type u} [TopologicalSpace K] [TopologicalSpace K'] (ι : X → K) (ι' : X → K'),
+      IsStoneCechBook ι → IsStoneCechBook ι' → ∃ h : K ≃ₜ K', h ∘ ι = ι' := by
+  refine ⟨stone_cech hX, fun {K K'} _ _ ι ι' h₁ h₂ => ?_⟩
+  obtain ⟨hK, hK2, he, -, hu⟩ := h₁
+  obtain ⟨hK', hK2', he', -, hu'⟩ := h₂
+  obtain ⟨f, ⟨hf, hfι⟩, -⟩ := hu K' ι' he'.continuous
+  obtain ⟨g, ⟨hg, hgι⟩, -⟩ := hu' K ι he.continuous
+  have h1 : g ∘ f = id :=
+    (hu K ι he.continuous).unique ⟨hg.comp hf, by rw [Function.comp_assoc, hfι, hgι]⟩
+      ⟨continuous_id, Function.id_comp ι⟩
+  have h2 : f ∘ g = id :=
+    (hu' K' ι' he'.continuous).unique ⟨hf.comp hg, by rw [Function.comp_assoc, hgι, hfι]⟩
+      ⟨continuous_id, Function.id_comp ι'⟩
+  exact ⟨{ toFun := f
+           invFun := g
+           left_inv := fun x => congrFun h1 x
+           right_inv := fun y => congrFun h2 y
+           continuous_toFun := hf
+           continuous_invFun := hg }, hfι⟩
 
 end Math3.G1

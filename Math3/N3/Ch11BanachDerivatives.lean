@@ -56,17 +56,9 @@ theorem frechet_unique {f : X → Y} {A B : X →L[ℝ] Y} {a : X} (hA : HasFDer
     (hB : HasFDerivAt f B a) : A = B ∧ ContinuousAt f a :=
   ⟨hA.unique hB, hA.continuousAt⟩
 
-/-- Let `X` be a Banach space, and let `A ∈ GL(X)`.
-1. Each `B ∈ L(X)` with `‖B - A‖ < 1 / ‖A⁻¹‖` is invertible. So `GL(X)` is open in `L(X)`.
-2. The map `inv(B) = B⁻¹` is differentiable at `A`, with `D inv(A) H = -A⁻¹ H A⁻¹`.
-3. The map `inv` is continuous at `A`.
-
-In Lean: for `X = Y`, where `L(X)` is a ring and `GL(X)` is its group of units, and `Ring.inverse`
-is the inverse.
-
-Partial: The case of two different spaces `X` and `Y`, and the bound `‖B⁻¹‖ ≤ β / (1 - β ‖B - A‖)`,
-are left out. -/
-theorem inverse_operators [CompleteSpace X] (A : (X →L[ℝ] X)ˣ) :
+/-- The case `X = Y` of `prop:bder-inverse-operators`, in the ring `L(X)`, whose group of units is
+`GL(X)`. -/
+theorem inverse_operators_self [CompleteSpace X] (A : (X →L[ℝ] X)ˣ) :
     (∀ B : X →L[ℝ] X, ‖B - A‖ < ‖(↑A⁻¹ : X →L[ℝ] X)‖⁻¹ → IsUnit B) ∧
     IsOpen {B : X →L[ℝ] X | IsUnit B} ∧
     (∃ D : (X →L[ℝ] X) →L[ℝ] (X →L[ℝ] X), HasFDerivAt Ring.inverse D (A : X →L[ℝ] X) ∧
@@ -74,6 +66,80 @@ theorem inverse_operators [CompleteSpace X] (A : (X →L[ℝ] X)ˣ) :
     ContinuousAt Ring.inverse (A : X →L[ℝ] X) :=
   ⟨fun B h => (A.ofNearby B h).isUnit, Units.isOpen,
     ⟨_, hasFDerivAt_ringInverse A, fun H => by simp⟩, NormedRing.inverse_continuousAt A⟩
+
+/-- Let `X` and `Y` be Banach spaces, and let `A ∈ GL(X, Y)` with `β = ‖A⁻¹‖`.
+1. Each `B ∈ L(X, Y)` with `‖B - A‖ < 1 / β` is invertible, and
+   `‖B⁻¹‖ ≤ β / (1 - β ‖B - A‖)`. So `GL(X, Y)` is open in `L(X, Y)`.
+2. The map `inv(B) = B⁻¹` on `GL(X, Y)` is differentiable at `A`, with
+   `D inv(A) H = -A⁻¹ H A⁻¹` for `H ∈ L(X, Y)`.
+3. The map `inv` is continuous.
+
+In Lean: `A` is a continuous linear equivalence `X ≃L[ℝ] Y`. A map `B` is in `GL(X, Y)` when
+`B.IsInvertible`, that is, when it comes from such an equivalence `e`, and then `B⁻¹` is `e.symm`.
+The map `inv` is `ContinuousLinearMap.inverse`. Part 1 is stated for `β ‖B - A‖ < 1`, which is
+`‖B - A‖ < 1 / β` when `β ≠ 0`. -/
+@[book "prop:bder-inverse-operators"]
+theorem inverse_operators [CompleteSpace X] (A : X ≃L[ℝ] Y) :
+    let β := ‖(A.symm : Y →L[ℝ] X)‖
+    (∀ B : X →L[ℝ] Y, β * ‖B - (A : X →L[ℝ] Y)‖ < 1 → ∃ e : X ≃L[ℝ] Y, (e : X →L[ℝ] Y) = B ∧
+      ‖(e.symm : Y →L[ℝ] X)‖ ≤ β / (1 - β * ‖B - (A : X →L[ℝ] Y)‖)) ∧
+    IsOpen {B : X →L[ℝ] Y | B.IsInvertible} ∧
+    (∃ D : (X →L[ℝ] Y) →L[ℝ] (Y →L[ℝ] X),
+      HasFDerivAt ContinuousLinearMap.inverse D (A : X →L[ℝ] Y) ∧
+      ∀ H, D H = -((A.symm : Y →L[ℝ] X) ∘L H ∘L (A.symm : Y →L[ℝ] X))) ∧
+    ∀ B : X →L[ℝ] Y, B.IsInvertible → ContinuousAt ContinuousLinearMap.inverse B := by
+  intro β
+  have hβ : 0 ≤ β := norm_nonneg _
+  refine ⟨fun B hB => ?_, ?_, ?_, fun B hB => (hB.contDiffAt_map_inverse (n := 0)).continuousAt⟩
+  · set c := ‖B - (A : X →L[ℝ] Y)‖ with hc
+    set T : X →L[ℝ] X := (A.symm : Y →L[ℝ] X) ∘L ((A : X →L[ℝ] Y) - B) with hT
+    have hTn : ‖T‖ < 1 := by
+      calc ‖T‖ ≤ β * ‖(A : X →L[ℝ] Y) - B‖ := ContinuousLinearMap.opNorm_comp_le _ _
+        _ = β * c := by rw [norm_sub_rev]
+        _ < 1 := hB
+    let e : X ≃L[ℝ] Y := (ContinuousLinearEquiv.unitsEquiv ℝ X (Units.oneSub T hTn)).trans A
+    have he : (e : X →L[ℝ] Y) = B := by
+      ext x
+      simp [e, T, Units.oneSub]
+    refine ⟨e, he, ?_⟩
+    have hd : 0 < 1 - β * c := by linarith
+    refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hβ hd.le) fun y => ?_
+    set x := (e.symm : Y →L[ℝ] X) y with hx
+    have hBx : B x = y := by
+      rw [← he, hx]
+      simp
+    have h1 : ‖x‖ ≤ β * ‖A x‖ := by
+      calc ‖x‖ = ‖(A.symm : Y →L[ℝ] X) (A x)‖ := by simp
+        _ ≤ β * ‖A x‖ := ContinuousLinearMap.le_opNorm _ _
+    have h2 : ‖A x‖ ≤ ‖y‖ + c * ‖x‖ := by
+      calc ‖A x‖ = ‖y - (B - (A : X →L[ℝ] Y)) x‖ := by
+            rw [sub_apply, hBx]
+            simp
+        _ ≤ ‖y‖ + ‖(B - (A : X →L[ℝ] Y)) x‖ := norm_sub_le _ _
+        _ ≤ ‖y‖ + c * ‖x‖ := by
+            gcongr
+            exact ContinuousLinearMap.le_opNorm _ _
+    have h3 := mul_le_mul_of_nonneg_left h2 hβ
+    rw [div_mul_eq_mul_div, le_div_iff₀ hd]
+    nlinarith
+  · exact ContinuousLinearEquiv.isOpen
+  · let S : Y →L[ℝ] X := A.symm
+    let L₂ : (X →L[ℝ] Y) →L[ℝ] (X →L[ℝ] X) := ContinuousLinearMap.compL ℝ X Y X S
+    let L₁ : (X →L[ℝ] X) →L[ℝ] (Y →L[ℝ] X) := (ContinuousLinearMap.compL ℝ Y X X).flip S
+    have hfun : ContinuousLinearMap.inverse = L₁ ∘ Ring.inverse ∘ L₂ := funext fun f => by
+      rw [ContinuousLinearMap.inverse_eq_ringInverse A f]
+      rfl
+    have h1 : L₂ (A : X →L[ℝ] Y) = ((1 : (X →L[ℝ] X)ˣ) : X →L[ℝ] X) := by
+      ext x
+      simp [L₂, S]
+    have hR := hasFDerivAt_ringInverse (𝕜 := ℝ) (1 : (X →L[ℝ] X)ˣ)
+    rw [← h1] at hR
+    refine ⟨L₁ ∘L (-ContinuousLinearMap.mulLeftRight ℝ (X →L[ℝ] X) ↑(1 : (X →L[ℝ] X)ˣ)⁻¹
+      ↑(1 : (X →L[ℝ] X)ˣ)⁻¹) ∘L L₂, ?_, fun H => ?_⟩
+    · rw [hfun]
+      exact L₁.hasFDerivAt.comp _ (hR.comp _ L₂.hasFDerivAt)
+    · ext y
+      simp [L₁, L₂, S]
 
 /-! ### The Gâteaux derivative -/
 

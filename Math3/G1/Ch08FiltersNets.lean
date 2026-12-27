@@ -19,8 +19,7 @@ The statements of Chapter 8 of G1 Topology. A directed set of the book is a preo
 of Mathlib on filters is opposite to the inclusion of the families of sets: a filter `G` that
 contains `F` is `G ≤ F`, and `F → x` is `F ≤ 𝓝 x`.
 
-These statements are not stated here: the space `[0, ω₁]` in `prop:fil-omega-one`, and parts 2
-and 3 of `thm:fil-nets-filters`, about the net of a filter.
+These statements are not stated here: the space `[0, ω₁]` in `prop:fil-omega-one`.
 -/
 
 universe u
@@ -295,9 +294,7 @@ theorem closure_filters :
 
 /-- 1. A net converges to `p` exactly when its filter of tails converges to `p`, and `p` is a
 cluster point of the net exactly when it is a cluster point of its filter of tails. 4. The
-filter of tails of a subnet contains the filter of tails of the net.
-
-Partial: Parts 2 and 3, on the net of a filter, are left out. -/
+filter of tails of a subnet contains the filter of tails of the net. -/
 theorem nets_filters {D : Type u} [Preorder D] (hD : IsDirectedBook D) (x : D → X) (p : X) :
     (NetTendstoBook x p ↔ map x atTop ≤ 𝓝 p) ∧
     (IsNetClusterPtBook x p ↔ ClusterPt p (map x atTop)) ∧
@@ -313,6 +310,76 @@ theorem nets_filters {D : Type u} [Preorder D] (hD : IsDirectedBook D) (x : D �
     subst hy
     rw [← map_map]
     exact map_mono (tendsto_atTop_atTop.mpr hφ)
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- The index set `D_F` of the net of a filter `F`: the pairs `(x, A)` with `A ∈ F` and `x ∈ A`.
+-/
+def FilterNetIndex (F : Filter X) : Type _ :=
+  {q : X × Set X // q.2 ∈ F ∧ q.1 ∈ q.2}
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- The order on `D_F`: `(x, A) ≤ (y, B)` when `B ⊆ A`. -/
+instance (F : Filter X) : Preorder (FilterNetIndex F) where
+  le a b := b.1.2 ⊆ a.1.2
+  le_refl _ := subset_rfl
+  le_trans _ _ _ hab hbc := hbc.trans hab
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- The net of a filter `F`: the net `x_(x, A) = x` on the index set `D_F`. -/
+def filterNet (F : Filter X) : FilterNetIndex F → X :=
+  fun d => d.1.1
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- For a filter `F` of the book, `D_F` is a directed set, and the filter of tails of the net of
+`F` is `F`. -/
+theorem filterNet_tails (F : Filter X) [hF : F.NeBot] :
+    IsDirectedBook (FilterNetIndex F) ∧ map (filterNet F) atTop = F := by
+  have hD : IsDirectedBook (FilterNetIndex F) := by
+    obtain ⟨x, -⟩ := hF.nonempty_of_mem univ_mem
+    refine ⟨⟨⟨(x, univ), univ_mem, mem_univ x⟩⟩, fun d e => ?_⟩
+    obtain ⟨z, hz⟩ := hF.nonempty_of_mem (inter_mem d.2.1 e.2.1)
+    exact ⟨⟨(z, d.1.2 ∩ e.1.2), inter_mem d.2.1 e.2.1, hz⟩, inter_subset_left,
+      inter_subset_right⟩
+  refine ⟨hD, ?_⟩
+  obtain ⟨_, _⟩ := (isDirectedBook_iff _).mp hD
+  ext s
+  rw [mem_map, mem_atTop_sets]
+  constructor
+  · rintro ⟨a, ha⟩
+    refine mem_of_superset a.2.1 fun y hy => ?_
+    exact ha ⟨(y, a.1.2), a.2.1, hy⟩ (subset_rfl : a.1.2 ⊆ a.1.2)
+  · intro hs
+    obtain ⟨x, hx⟩ := hF.nonempty_of_mem hs
+    refine ⟨⟨(x, s), hs, hx⟩, fun b hb => ?_⟩
+    have hbs : b.1.2 ⊆ s := hb
+    exact hbs b.2.2
+
+/-- 1. A net converges to `x` exactly when its filter of tails converges to `x`, and `x` is a
+cluster point of the net exactly when it is a cluster point of its filter of tails.
+2. The filter of tails of the net of a filter `F` is `F`.
+3. A filter converges to `x` exactly when its net converges to `x`, and the two have the same
+   cluster points.
+4. The filter of tails of a subnet contains the filter of tails of the net.
+
+In Lean: the net of `F` is `filterNet F` on the directed set `FilterNetIndex F`. -/
+@[book "thm:fil-nets-filters"]
+theorem nets_and_filters :
+    (∀ {D : Type u} [Preorder D], IsDirectedBook D → ∀ (x : D → X) (p : X),
+      (NetTendstoBook x p ↔ map x atTop ≤ 𝓝 p) ∧
+      (IsNetClusterPtBook x p ↔ ClusterPt p (map x atTop))) ∧
+    (∀ (F : Filter X) [F.NeBot],
+      IsDirectedBook (FilterNetIndex F) ∧ map (filterNet F) atTop = F) ∧
+    (∀ (F : Filter X) [F.NeBot] (p : X), (F ≤ 𝓝 p ↔ NetTendstoBook (filterNet F) p) ∧
+      (ClusterPt p F ↔ IsNetClusterPtBook (filterNet F) p)) ∧
+    ∀ {D E : Type u} [Preorder D] [Preorder E], IsDirectedBook D → IsDirectedBook E →
+      ∀ (x : D → X) (y : E → X), IsSubnetBook x y → map y atTop ≤ map x atTop := by
+  refine ⟨fun hD x p => ⟨(nets_filters hD x p).1, (nets_filters hD x p).2.1⟩,
+    fun F _ => filterNet_tails F, fun F _ p => ?_,
+    fun hD hE x y hxy => (nets_filters hD x (x hD.1.some)).2.2 hE y hxy⟩
+  · obtain ⟨hD, hmap⟩ := filterNet_tails F
+    have h := nets_filters hD (filterNet F) p
+    rw [hmap] at h
+    exact ⟨h.1.symm, h.2.1.symm⟩
 
 /-- An ultrafilter converges to each of its cluster points. -/
 @[book "lem:fil-ultra-cluster"]
