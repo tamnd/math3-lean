@@ -29,15 +29,18 @@ This file states the chapter on smooth manifolds. It covers:
   manifolds and smooth charts;
 * the chart `t³` of the line, which gives a second smooth structure on `ℝ`;
 * charts that come from the ambient space;
+* the graph of a smooth map, with its one chart `π(x, y) = x`;
+* the line with two origins: a smooth atlas of two charts on a space that is second countable
+  and not Hausdorff;
 * open subsets and products of smooth manifolds;
 * the real projective space and the Grassmannian;
 * the closed upper half-space, manifolds with boundary, and the boundary and interior of a
   manifold.
 
-Not stated here: the line with two origins, the chart lemma, the charts of a graph, the spheres and
-the projective spaces as manifolds, the dimension of the Grassmannian, the axis of a rotation, the
-rotations near the identity, the Cayley map, the group `SO(3)` as a manifold, the boundary as a
-manifold and the regular surfaces. The handbook gives the reasons.
+Not stated here: the chart lemma, the spheres and the projective spaces as manifolds, the dimension
+of the Grassmannian, the axis of a rotation, the rotations near the identity, the Cayley map, the
+group `SO(3)` as a manifold, the boundary as a manifold and the regular surfaces. The handbook gives
+the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -607,6 +610,226 @@ theorem smoothlyCompatible_of_ambient {N n : ℕ} {M : Set (EuclideanSpace ℝ (
     mem_contDiffGroupoid_self_iff.2 ⟨h2, hs _ _ h1⟩⟩
 
 end Ambient
+
+/-! ### Graphs of smooth maps -/
+
+section Graph
+
+variable {E F : Type*} [TopologicalSpace E] [TopologicalSpace F]
+
+open Classical in
+/-- The chart $\pi(\mathbf{x}, \mathbf{y}) = \mathbf{x}$ of the graph `U.graphOn f` of a map
+`f` that is continuous on an open set `U`. Its inverse is $\mathbf{x} \mapsto (\mathbf{x},
+f(\mathbf{x}))$ on `U`; off `U` it takes the point `(x₀, f x₀)` of the graph. -/
+noncomputable def graphChart {U : Set E} (hU : IsOpen U) {f : E → F} (hf : ContinuousOn f U)
+    {x₀ : E} (hx₀ : x₀ ∈ U) : OpenPartialHomeomorph (U.graphOn f) E where
+  toFun p := (p : E × F).1
+  invFun x := if h : x ∈ U then ⟨(x, f x), mem_image_of_mem _ h⟩ else
+    ⟨(x₀, f x₀), mem_image_of_mem _ hx₀⟩
+  source := univ
+  target := U
+  map_source' p _ := (mem_graphOn.1 p.2).1
+  map_target' _ _ := mem_univ _
+  left_inv' p _ := by
+    obtain ⟨⟨x, y⟩, hp⟩ := p
+    have hx : x ∈ U := (mem_graphOn.1 hp).1
+    have hy : f x = y := (mem_graphOn.1 hp).2
+    subst hy
+    simp [hx]
+  right_inv' x hx := by
+    simp only [hx, dite_true]
+  open_source := isOpen_univ
+  open_target := hU
+  continuousOn_toFun := (continuous_fst.comp continuous_subtype_val).continuousOn
+  continuousOn_invFun := by
+    refine continuousOn_iff_continuous_domRestrict.2 ?_
+    convert (continuous_subtype_val.prodMk hf.domRestrict).subtype_mk
+      (p := fun q => q ∈ U.graphOn f) (fun x => mem_image_of_mem _ x.2) using 1
+    funext x
+    exact dite_eq_left x.2
+
+@[simp]
+theorem graphChart_apply {U : Set E} (hU : IsOpen U) {f : E → F} (hf : ContinuousOn f U)
+    {x₀ : E} (hx₀ : x₀ ∈ U) (p : U.graphOn f) : graphChart hU hf hx₀ p = (p : E × F).1 :=
+  rfl
+
+open Classical in
+theorem graphChart_symm_apply {U : Set E} (hU : IsOpen U) {f : E → F} (hf : ContinuousOn f U)
+    {x₀ : E} (hx₀ : x₀ ∈ U) {x : E} (hx : x ∈ U) :
+    ((graphChart hU hf hx₀).symm x : E × F) = (x, f x) := by
+  change ((if h : x ∈ U then _ else _ : U.graphOn f) : E × F) = _
+  rw [dite_eq_left hx]
+
+/-- **Proposition (graphs of smooth maps).** Let $U \subseteq \mathbb{R}^n$ be open and
+$f \colon U \to \mathbb{R}^k$ smooth. Its graph
+$\Gamma(f) = \{ (\mathbf{x}, f(\mathbf{x})) : \mathbf{x} \in U \} \subseteq \mathbb{R}^{n+k}$
+with the subspace topology is a topological $n$-manifold, and the one chart
+$\pi(\mathbf{x}, \mathbf{y}) = \mathbf{x}$ is a smooth atlas of it.
+
+In Lean: `ℝ^(n+k)` is the product `ℝ^n × ℝ^k`, and the graph is Mathlib's `U.graphOn f`. The
+statement gives that the graph is Hausdorff and second countable, and a chart with the domain all
+of the graph, the image `U` and the formula `π`. So the graph is a topological `n`-manifold, and
+the chart alone is a smooth atlas. The set `U` is not empty, because the inverse of a chart is a
+map on all of `ℝ^n` into the graph; for an empty `U` the graph is empty. -/
+@[book "prop:smf-graph-charts"]
+theorem graph_charts {n k : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
+    (hU₀ : U.Nonempty) {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin k)}
+    (hf : ContDiffOn ℝ ∞ f U) :
+    T2Space (U.graphOn f) ∧ SecondCountableTopology (U.graphOn f) ∧
+      ∃ e : OpenPartialHomeomorph (U.graphOn f) (EuclideanSpace ℝ (Fin n)),
+        e.source = univ ∧ e.target = U ∧
+          (∀ p, e p = (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin k)).1) ∧
+          IsSmoothAtlas 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) {e} :=
+  ⟨inferInstance, inferInstance, graphChart hU hf.continuousOn hU₀.some_mem, rfl, rfl,
+    fun _ => rfl, isSmoothAtlas_singleton _ rfl⟩
+
+end Graph
+
+/-! ### The line with two origins -/
+
+section TwoOrigins
+
+/-- The relation on `ℝ × Bool` that glues the two copies of `ℝ` along `ℝ \ {0}`: the points
+`(x, a)` and `(y, b)` are related when `x = y` and, for `x = 0`, also `a = b`. -/
+@[instance_reducible]
+def twoOriginsSetoid : Setoid (ℝ × Bool) where
+  r p q := p.1 = q.1 ∧ (p.1 ≠ 0 ∨ p.2 = q.2)
+  iseqv :=
+    { refl := fun _ => ⟨rfl, Or.inr rfl⟩
+      symm := fun {p q} h => ⟨h.1.symm, h.2.imp (fun h0 => h.1 ▸ h0) Eq.symm⟩
+      trans := fun {p q r} h h' => ⟨h.1.trans h'.1, by
+        rcases h.2 with h0 | h2
+        · exact Or.inl h0
+        · rcases h'.2 with h0 | h2'
+          · exact Or.inl (h.1 ▸ h0)
+          · exact Or.inr (h2.trans h2')⟩ }
+
+/-- The line with two origins: two copies of `ℝ`, glued along `ℝ \ {0}`, with the quotient
+topology. The points `0_true` and `0_false` are its two origins. -/
+abbrev LineTwoOrigins : Type := Quotient twoOriginsSetoid
+
+attribute [local instance] twoOriginsSetoid
+
+theorem twoOrigins_rel_iff {p q : ℝ × Bool} :
+    Quotient.mk twoOriginsSetoid p = Quotient.mk twoOriginsSetoid q ↔
+      p.1 = q.1 ∧ (p.1 ≠ 0 ∨ p.2 = q.2) :=
+  Quotient.eq
+
+/-- The chart $\varphi_b$ of the line with two origins: its domain is the copy `b` of `ℝ`, and it
+takes each point `(x, b)` to `x`. -/
+def twoOriginsChart (b : Bool) : OpenPartialHomeomorph LineTwoOrigins ℝ where
+  toFun := Quotient.lift Prod.fst fun _ _ h => h.1
+  invFun x := Quotient.mk _ (x, b)
+  source := range fun x => Quotient.mk twoOriginsSetoid (x, b)
+  target := univ
+  map_source' _ _ := mem_univ _
+  map_target' x _ := ⟨x, rfl⟩
+  left_inv' := by
+    rintro _ ⟨x, rfl⟩
+    rfl
+  right_inv' _ _ := rfl
+  open_source := by
+    refine isQuotientMap_quotient_mk'.isOpen_preimage.1 ?_
+    have : (Quotient.mk' : ℝ × Bool → LineTwoOrigins) ⁻¹'
+        (range fun x => Quotient.mk twoOriginsSetoid (x, b)) =
+        {p | p.1 ≠ 0} ∪ {p | p.2 = b} := by
+      ext ⟨x, c⟩
+      simp only [mem_preimage, mem_range, mem_union, mem_ofPred_eq]
+      constructor
+      · rintro ⟨y, hy⟩
+        obtain ⟨h1, h2⟩ := twoOrigins_rel_iff.1 hy
+        subst h1
+        exact h2.imp id Eq.symm
+      · intro h
+        exact ⟨x, twoOrigins_rel_iff.2 ⟨rfl, h.imp id Eq.symm⟩⟩
+    rw [this]
+    exact (isOpen_ne_fun continuous_fst continuous_const).union
+      (isOpen_discrete {b} |>.preimage continuous_snd)
+  open_target := isOpen_univ
+  continuousOn_toFun := (continuous_fst.quotient_lift _).continuousOn
+  continuousOn_invFun :=
+    (continuous_quotient_mk'.comp (continuous_id.prodMk continuous_const)).continuousOn
+
+theorem isOpenMap_twoOrigins :
+    IsOpenMap (Quotient.mk' : ℝ × Bool → LineTwoOrigins) := by
+  intro W hW
+  refine isQuotientMap_quotient_mk'.isOpen_preimage.1 ?_
+  have : (Quotient.mk' : ℝ × Bool → LineTwoOrigins) ⁻¹' (Quotient.mk' '' W) =
+      W ∪ ((fun p : ℝ × Bool => (p.1, !p.2)) ⁻¹' W ∩ {p | p.1 ≠ 0}) := by
+    ext ⟨x, c⟩
+    simp only [mem_preimage, mem_image, mem_union, mem_inter_iff, mem_ofPred_eq]
+    constructor
+    · rintro ⟨⟨y, d⟩, hy, he⟩
+      obtain ⟨h1 : y = x, h2 : y ≠ 0 ∨ d = c⟩ := twoOrigins_rel_iff.1 he
+      subst h1
+      by_cases hdc : d = c
+      · subst hdc
+        exact Or.inl hy
+      · rcases h2 with h0 | h2
+        · refine Or.inr ⟨?_, h0⟩
+          have : d = !c := by cases c <;> cases d <;> simp_all
+          rwa [← this]
+        · exact absurd h2 hdc
+    · rintro (h | ⟨h, h0⟩)
+      · exact ⟨_, h, rfl⟩
+      · exact ⟨(x, !c), h, twoOrigins_rel_iff.2 ⟨rfl, Or.inl h0⟩⟩
+  rw [this]
+  exact hW.union ((hW.preimage (continuous_fst.prodMk
+    ((continuous_of_discreteTopology (f := not)).comp continuous_snd))).inter
+    (isOpen_ne_fun continuous_fst continuous_const))
+
+/-- **Proposition (the line with two origins has a smooth atlas).** Let $L$ be the line with two
+origins, with the charts $\varphi_i \colon U_i \to \mathbb{R}$ that take $0_i$ to $0$ and each
+other point $x$ to $x$. The two charts form a smooth atlas, and $L$ is second countable and not
+Hausdorff.
+
+In Lean: `L` is the quotient `LineTwoOrigins` of `ℝ × Bool`, and the charts are
+`twoOriginsChart true` and `twoOriginsChart false`. Each transition map is the identity on its
+domain. The quotient map is open, so `L` is second countable. Each pair of neighbourhoods of the
+two origins meets in a point `x ≠ 0`. -/
+@[book "prop:smf-two-origins"]
+theorem lineTwoOrigins_smoothAtlas :
+    IsSmoothAtlas 𝓘(ℝ, ℝ) {twoOriginsChart true, twoOriginsChart false} ∧
+      SecondCountableTopology LineTwoOrigins ∧ ¬ T2Space LineTwoOrigins := by
+  refine ⟨⟨?_, ?_⟩, TopologicalSpace.Quotient.secondCountableTopology isOpenMap_twoOrigins, ?_⟩
+  · refine eq_univ_of_forall fun q => ?_
+    induction q using Quotient.inductionOn with
+    | h p =>
+      simp only [mem_insert_iff, mem_singleton_iff, iUnion_iUnion_eq_or_left, iUnion_iUnion_eq_left,
+        mem_union]
+      cases h : p.2
+      · exact Or.inr ⟨p.1, by rw [← h]⟩
+      · exact Or.inl ⟨p.1, by rw [← h]⟩
+  · intro e he e' he'
+    have hc : ∀ a b : Bool,
+        SmoothlyCompatible 𝓘(ℝ, ℝ) (twoOriginsChart a) (twoOriginsChart b) := by
+      intro a b
+      refine ⟨mem_contDiffGroupoid_self_iff.2 ⟨contDiffOn_id.congr fun _ _ => rfl,
+        contDiffOn_id.congr fun _ _ => rfl⟩, mem_contDiffGroupoid_self_iff.2
+          ⟨contDiffOn_id.congr fun _ _ => rfl, contDiffOn_id.congr fun _ _ => rfl⟩⟩
+    rcases he with rfl | rfl <;> rcases he' with rfl | rfl <;> exact hc _ _
+  · intro hT
+    have hne : Quotient.mk twoOriginsSetoid (0, true) ≠ Quotient.mk twoOriginsSetoid (0, false) :=
+      fun h => by simpa using twoOrigins_rel_iff.1 h
+    obtain ⟨A, B, hA, hB, hxA, hyB, hAB⟩ := t2_separation hne
+    have hc : ∀ b : Bool, Continuous fun x : ℝ => Quotient.mk twoOriginsSetoid (x, b) :=
+      fun b => continuous_quotient_mk'.comp (continuous_id.prodMk continuous_const)
+    have hS : (fun x : ℝ => Quotient.mk twoOriginsSetoid (x, true)) ⁻¹' A ∩
+        (fun x : ℝ => Quotient.mk twoOriginsSetoid (x, false)) ⁻¹' B ∈ nhds (0 : ℝ) :=
+      Filter.inter_mem ((hA.preimage (hc true)).mem_nhds hxA)
+        ((hB.preimage (hc false)).mem_nhds hyB)
+    obtain ⟨ε, hε, hεS⟩ := Metric.mem_nhds_iff.1 hS
+    have hx : ε / 2 ∈ Metric.ball (0 : ℝ) ε := by
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (half_pos hε)]
+      exact half_lt_self hε
+    obtain ⟨h1, h2⟩ := hεS hx
+    have heq : Quotient.mk twoOriginsSetoid (ε / 2, true) =
+        Quotient.mk twoOriginsSetoid (ε / 2, false) :=
+      twoOrigins_rel_iff.2 ⟨rfl, Or.inl (half_pos hε).ne'⟩
+    rw [mem_preimage, heq] at h1
+    exact hAB.ne_of_mem h1 h2 rfl
+
+end TwoOrigins
 
 /-! ### Projective spaces and Grassmannians -/
 
