@@ -3,10 +3,12 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Separation.Hausdorff
@@ -20,7 +22,8 @@ This file states the chapter on maps of constant rank and submanifolds. It cover
 * the rank of a smooth map at a point, and maps of constant rank;
 * immersions, submersions and smooth embeddings;
 * a proper injective immersion is an embedding with a closed image;
-* the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is not a smooth embedding;
+* the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is an injective immersion, but not a
+  smooth embedding;
 * slice charts, embedded submanifolds and immersed submanifolds;
 * critical points, critical values, regular values and regular level sets.
 
@@ -122,16 +125,9 @@ of dimension $1$. -/
 noncomputable def figureEightDomain : TopologicalSpace.Opens ℝ :=
   ⟨Ioo (-Real.pi) Real.pi, isOpen_Ioo⟩
 
-/-- **Proposition (the figure eight is not an embedding).** The injective immersion
-$\beta \colon (-\pi, \pi) \to \mathbb{R}^2$, $\beta(t) = (\sin 2t, \sin t)$, is not a smooth
-embedding.
-
-In Lean: the interval is the open subset `figureEightDomain` of `ℝ`. The proof shows that `β` is
-not a topological embedding: its image is also the image of the compact interval $[-\pi, \pi]$,
-but $(-\pi, \pi)$ is not compact. The facts that `β` is injective and an immersion are not part
-of the Lean statement. -/
-@[book "prop:sie-figure-eight"]
-theorem figureEight_not_smoothEmbedding :
+/-- The figure eight is not a topological embedding of $(-\pi, \pi)$: its image is also the image
+of the compact interval $[-\pi, \pi]$, but $(-\pi, \pi)$ is not compact. -/
+theorem not_isSmoothEmbedding_figureEight :
     ¬ IsSmoothEmbedding 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ)
       (fun t : figureEightDomain => figureEight t) := by
   rintro ⟨-, he⟩
@@ -167,6 +163,89 @@ theorem figureEight_not_smoothEmbedding :
   rw [image_univ, Subtype.range_coe] at hI
   have := isCompact_Ioo_iff.mp hI
   linarith [Real.pi_pos]
+
+/-- The figure eight is injective on $(-\pi, \pi)$. If $\sin t = \sin s \ne 0$, then
+$\sin 2t = \sin 2s$ gives $\cos t = \cos s$, so $\cos(t - s) = 1$ and $t = s$. -/
+theorem figureEight_injOn : InjOn figureEight (Ioo (-Real.pi) Real.pi) := by
+  intro t ht s hs h
+  simp only [figureEight, Prod.mk.injEq] at h
+  obtain ⟨h2, h1⟩ := h
+  rw [Real.sin_two_mul, Real.sin_two_mul, h1] at h2
+  by_cases hz : Real.sin s = 0
+  · have ht0 : t = 0 := (Real.sin_eq_zero_iff_of_lt_of_lt ht.1 ht.2).1 (h1.trans hz)
+    have hs0 : s = 0 := (Real.sin_eq_zero_iff_of_lt_of_lt hs.1 hs.2).1 hz
+    rw [ht0, hs0]
+  · have hc : Real.cos t = Real.cos s := by
+      have e : 2 * Real.sin s * (Real.cos t - Real.cos s) = 0 := by linarith
+      have := (mul_eq_zero.1 e).resolve_left (mul_ne_zero two_ne_zero hz)
+      linarith
+    have h3 : Real.cos (t - s) = 1 := by
+      rw [Real.cos_sub, hc, h1, ← sq, ← sq, Real.cos_sq_add_sin_sq]
+    have := (Real.cos_eq_one_iff_of_lt_of_lt (by linarith [ht.1, hs.2])
+      (by linarith [ht.2, hs.1])).1 h3
+    linarith
+
+open scoped Topology in
+/-- The figure eight is an immersion of $(-\pi, \pi)$: its velocity
+$\beta'(t) = (2 \cos 2t, \cos t)$ is never $0$, because $\cos t = 0$ gives $\cos 2t = -1$. The
+derivative `mfderiv` on the open subset is the derivative `fderiv` of `β`, through Mathlib's
+`chartAt_subtype_val_symm_eventuallyEq`. -/
+theorem figureEight_isSmoothImmersion :
+    IsSmoothImmersion 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ) (fun t : figureEightDomain => figureEight t) := by
+  have hβ : ContDiff ℝ ∞ figureEight := by
+    unfold figureEight
+    fun_prop
+  have hs : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ) ∞ (fun t : figureEightDomain => figureEight t) :=
+    hβ.contMDiff.comp contMDiff_subtype_val
+  refine ⟨hs, fun x => ?_⟩
+  have hd : ∀ t, HasDerivAt figureEight (2 * Real.cos (2 * t), Real.cos t) t := fun t => by
+    have h1 := HasDerivAt.sin (HasDerivAt.const_mul 2 (hasDerivAt_id' t))
+    have h2 := Real.hasDerivAt_sin t
+    refine HasDerivAt.congr_deriv (HasDerivAt.prodMk h1 h2) ?_
+    exact Prod.ext (by dsimp only; ring) rfl
+  have hne : ∀ t, ((2 * Real.cos (2 * t), Real.cos t) : ℝ × ℝ) ≠ 0 := by
+    intro t h
+    have h1 : 2 * Real.cos (2 * t) = 0 := congrArg Prod.fst h
+    have h2 : Real.cos t = 0 := congrArg Prod.snd h
+    rw [Real.cos_two_mul, h2] at h1
+    norm_num at h1
+  have he : (fun t : figureEightDomain => figureEight t) ∘ (chartAt ℝ x).symm =ᶠ[𝓝 (x : ℝ)]
+      figureEight := by
+    have h := figureEightDomain.chartAt_subtype_val_symm_eventuallyEq (H := ℝ) (x := x)
+    simp only [chartAt_self_eq, OpenPartialHomeomorph.refl_symm] at h
+    filter_upwards [h] with y hy
+    simp only [Function.comp_apply] at hy ⊢
+    rw [← hy]
+    rfl
+  rw [((hs x).mdifferentiableAt (by simp)).mfderiv]
+  simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend, chartAt_self_eq,
+    OpenPartialHomeomorph.refl_partialEquiv, modelWithCornersSelf_partialEquiv,
+    PartialEquiv.trans_refl, PartialEquiv.refl_coe, PartialHomeomorph.coe_toPartialEquiv_symm,
+    OpenPartialHomeomorph.coe_toPartialHomeomorph_symm, CompTriple.comp_eq,
+    modelWithCornersSelf_coe, range_id, PartialHomeomorph.toFun_eq_coe,
+    OpenPartialHomeomorph.coe_toPartialHomeomorph, fderivWithin_univ]
+  rw [show (chartAt ℝ x) x = (x : ℝ) from rfl, he.fderiv_eq, (hd x).hasFDerivAt.fderiv,
+    ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp]
+  refine (ContinuousLinearEquiv.injective _).comp (Injective.comp (fun a b hab => ?_)
+    (ContinuousLinearEquiv.injective _))
+  rw [ContinuousLinearMap.toSpanSingleton_apply, ContinuousLinearMap.toSpanSingleton_apply] at hab
+  exact smul_left_injective ℝ (hne x) hab
+
+/-- **Proposition (the figure eight is not an embedding).** The injective immersion
+$\beta \colon (-\pi, \pi) \to \mathbb{R}^2$, $\beta(t) = (\sin 2t, \sin t)$, is not a smooth
+embedding.
+
+In Lean: the interval is the open subset `figureEightDomain` of `ℝ`. The statement gives the three
+facts: `β` is injective on the interval, `β` is a smooth immersion, and `β` is not a smooth
+embedding. -/
+@[book "prop:sie-figure-eight"]
+theorem figureEight_not_smoothEmbedding :
+    Injective (fun t : figureEightDomain => figureEight t) ∧
+      IsSmoothImmersion 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ) (fun t : figureEightDomain => figureEight t) ∧
+      ¬ IsSmoothEmbedding 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ)
+        (fun t : figureEightDomain => figureEight t) :=
+  ⟨fun a b h => Subtype.ext (figureEight_injOn a.2 b.2 h), figureEight_isSmoothImmersion,
+    not_isSmoothEmbedding_figureEight⟩
 
 /-! ### Submanifolds -/
 
