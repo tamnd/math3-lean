@@ -6,11 +6,15 @@ Authors: Duc-Tam Nguyen
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.Instances.Real
+import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+import Mathlib.NumberTheory.DiophantineApproximation.Basic
+import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Separation.Hausdorff
@@ -27,6 +31,8 @@ This file states the chapter on maps of constant rank and submanifolds. It cover
 * a proper injective immersion is an embedding with a closed image;
 * the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is an injective immersion, but not a
   smooth embedding;
+* the line `t ↦ (e^{2πit}, e^{2πiαt})` on the torus, for irrational `α`, is an injective immersion
+  with a dense image, and not a smooth embedding;
 * slice charts, embedded submanifolds and immersed submanifolds;
 * the graph of a smooth map on an open set of `ℝ^m` is an embedded submanifold;
 * critical points, critical values, regular values and regular level sets.
@@ -35,11 +41,11 @@ The rank, immersions and submersions use Mathlib's derivative `mfderiv`. Mathlib
 `Manifold.IsImmersion` and `Manifold.IsSmoothEmbedding` use charts in which the map is linear;
 they are not used here.
 
-Not stated here: the rank theorem and the local forms of immersions and submersions, the dense
-line on the torus, the slice chart theorem, the tangent space of a submanifold, the regular level
-set theorem, the orthogonal group and `SO(3)` as level sets, the Lorentz group, local sections of
-submersions, submersions as open maps, the characteristic property of submersions, the Hopf map,
-and the smooth structure of an immersed submanifold. The handbook gives the reasons.
+Not stated here: the rank theorem and the local forms of immersions and submersions, the slice
+chart theorem, the tangent space of a submanifold, the regular level set theorem, the orthogonal
+group and `SO(3)` as level sets, the Lorentz group, local sections of submersions, submersions as
+open maps, the characteristic property of submersions, the Hopf map, and the smooth structure of
+an immersed submanifold. The handbook gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -338,6 +344,143 @@ theorem figureEight_not_smoothEmbedding :
         (fun t : figureEightDomain => figureEight t) :=
   ⟨fun a b h => Subtype.ext (figureEight_injOn a.2 b.2 h), figureEight_isSmoothImmersion,
     not_isSmoothEmbedding_figureEight⟩
+
+/-! ### The dense line on the torus -/
+
+section DenseLine
+
+open Filter Real
+open scoped Topology
+
+/-- The line `t ↦ (e^{2πit}, e^{2πiαt})` on the torus `S¹ × S¹`. -/
+noncomputable def denseLine (α t : ℝ) : Circle × Circle :=
+  (Circle.exp (2 * π * t), Circle.exp (2 * π * (α * t)))
+
+theorem denseLine_injective {α : ℝ} (hα : Irrational α) : Injective (denseLine α) := by
+  intro s t h
+  simp only [denseLine, Prod.mk.injEq, Circle.exp_eq_exp] at h
+  obtain ⟨⟨m, hm⟩, ⟨n, hn⟩⟩ := h
+  have hπ : (2 * π) ≠ 0 := by positivity
+  have hs : s = t + m := by
+    apply mul_left_cancel₀ hπ; linear_combination hm
+  have hn' : α * m = n := by
+    apply mul_left_cancel₀ hπ; rw [hs] at hn; linear_combination hn
+  by_cases hm0 : (m : ℝ) = 0
+  · rw [hs, hm0, add_zero]
+  · exact absurd (by field_simp; linarith [hn'] : α = (n : ℝ) / m)
+      ((irrational_iff_ne_rational α).1 hα n m (by exact_mod_cast hm0))
+
+theorem contMDiff_denseLine (α : ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) ∞ (denseLine α) := by
+  refine ContMDiff.prodMk ?_ ?_
+  · exact contMDiff_circleExp.comp (contDiff_const.mul contDiff_id).contMDiff
+  · exact contMDiff_circleExp.comp
+      (contDiff_const.mul (contDiff_const.mul contDiff_id)).contMDiff
+
+theorem contMDiff_circle_coe : ContMDiff (𝓡 1) 𝓘(ℝ, ℂ) ∞ (fun z : Circle ↦ (z : ℂ)) := by
+  have : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by simp⟩
+  exact contMDiff_coe_sphere
+
+theorem injective_mfderiv_denseLine (α t : ℝ) :
+    Injective (mfderiv 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (denseLine α) t) := by
+  rw [injective_iff_map_eq_zero]
+  intro v hv
+  have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (denseLine α) t :=
+    (contMDiff_denseLine α).mdifferentiableAt (by simp)
+  have hc : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun z : Circle ↦ (z : ℂ)) (denseLine α t).1 :=
+    contMDiff_circle_coe.mdifferentiableAt (by simp)
+  have hf : MDifferentiableAt ((𝓡 1).prod (𝓡 1)) (𝓡 1) (Prod.fst : Circle × Circle → Circle)
+      (denseLine α t) := mdifferentiableAt_fst
+  have key :
+      mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℂ) ((fun z : Circle ↦ (z : ℂ)) ∘ Prod.fst ∘ denseLine α) t v = 0 := by
+    rw [mfderiv_comp t hc (hf.comp t hγ), mfderiv_comp t hf hγ]
+    simp only [ContinuousLinearMap.comp_apply, hv, map_zero]
+  have hg : ((fun z : Circle ↦ (z : ℂ)) ∘ Prod.fst ∘ denseLine α) =
+      fun s : ℝ ↦ Complex.exp (((2 * π * s : ℝ) : ℂ) * Complex.I) := by
+    ext s; simp [denseLine, Circle.coe_exp]
+  have h1 : HasDerivAt (fun s : ℝ ↦ ((2 * π * s : ℝ) : ℂ) * Complex.I)
+      ((2 * π : ℝ) * Complex.I) t := by
+    have := ((hasDerivAt_id t).const_mul (2 * π)).ofReal_comp
+    simpa using this.mul_const Complex.I
+  rw [hg, mfderiv_eq_fderiv, h1.cexp.hasFDerivAt.fderiv] at key
+  have hne : Complex.exp (((2 * π * t : ℝ) : ℂ) * Complex.I) * ((2 * π : ℝ) * Complex.I) ≠ 0 :=
+    mul_ne_zero (Complex.exp_ne_zero _)
+      (mul_ne_zero (by exact_mod_cast (by positivity : (2 * π) ≠ 0)) Complex.I_ne_zero)
+  simpa [hne] using key
+
+theorem denseRange_denseLine {α : ℝ} (hα : Irrational α) : DenseRange (denseLine α) := by
+  set G : AddSubgroup ℝ := AddSubgroup.closure {α, 1}
+  have hG : Dense (G : Set ℝ) := dense_addSubgroupClosure_pair_iff.2 (by simpa using hα)
+  set Q : ℝ × ℝ → Circle × Circle := fun x ↦
+    (Circle.exp (2 * π * x.1), Circle.exp (2 * π * (α * x.1 + x.2)))
+  have hQc : Continuous Q := by fun_prop
+  have hQs : Surjective Q := by
+    rintro ⟨z, w⟩
+    obtain ⟨u, rfl⟩ := Circle.exp_surjective z
+    obtain ⟨v, rfl⟩ := Circle.exp_surjective w
+    refine ⟨(u / (2 * π), v / (2 * π) - α * (u / (2 * π))), ?_⟩
+    simp only [Q, Prod.mk.injEq]
+    constructor
+    · congr 1; field_simp
+    · congr 1; field_simp; ring
+  have hD : Dense (Q '' (univ ×ˢ (G : Set ℝ))) :=
+    hQs.denseRange.dense_image hQc (dense_univ.prod hG)
+  refine hD.mono ?_
+  rintro _ ⟨⟨s, d⟩, ⟨-, hd⟩, rfl⟩
+  obtain ⟨m, n, rfl⟩ := AddSubgroup.mem_closure_pair.1 hd
+  refine ⟨s + m, ?_⟩
+  simp only [denseLine, Q, Prod.mk.injEq, zsmul_eq_mul, mul_one]
+  constructor
+  · rw [mul_add, Circle.exp_add, Circle.exp_two_pi_mul_int, mul_one]
+  · rw [show 2 * π * (α * s + (m * α + n)) = 2 * π * (α * (s + m)) + 2 * π * n by ring,
+      Circle.exp_add, Circle.exp_two_pi_mul_int, mul_one]
+
+theorem not_isEmbedding_denseLine (α : ℝ) : ¬ Topology.IsEmbedding (denseLine α) := by
+  intro he
+  have h0 : Ioo (-1 / 2 : ℝ) (1 / 2) ∈ 𝓝 (0 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
+  rw [he.isInducing.nhds_eq_comap, mem_comap] at h0
+  obtain ⟨U, hU, hUsub⟩ := h0
+  set g : ℝ → Circle × Circle := fun x ↦ (1, Circle.exp (2 * π * x))
+  have hg0 : g 0 = denseLine α 0 := by simp [g, denseLine]
+  have hgc : Continuous g := by fun_prop
+  have hgU : g ⁻¹' U ∈ 𝓝 (0 : ℝ) := hgc.continuousAt.preimage_mem_nhds (by rwa [hg0])
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hgU
+  obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ
+  obtain ⟨j, k, hk0, -, hk⟩ := Real.exists_int_int_abs_mul_sub_le α (n := n + 1) (by omega)
+  have hx : (k * α - j : ℝ) ∈ Metric.ball (0 : ℝ) δ := by
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero]
+    push_cast at hk
+    have : 1 / ((n : ℝ) + 1 + 1) ≤ 1 / ((n : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity) (by linarith)
+    linarith
+  have hgk : g (k * α - j) = denseLine α k := by
+    simp only [g, denseLine, Prod.mk.injEq]
+    constructor
+    · rw [Circle.exp_two_pi_mul_int]
+    · rw [show 2 * π * (k * α - j) = 2 * π * (α * k) + 2 * π * (-j : ℤ) by push_cast; ring,
+        Circle.exp_add, Circle.exp_two_pi_mul_int, mul_one]
+  have hk' := hUsub (show denseLine α k ∈ U by rw [← hgk]; exact hball hx)
+  have : (1 : ℝ) ≤ k := by exact_mod_cast hk0
+  simp only [mem_Ioo] at hk'
+  linarith [hk'.2]
+
+/-- **Proposition (the dense line).** Let $\alpha$ be an irrational number and let
+$\gamma \colon \mathbb{R} \to T^2$, $\gamma(t) = \big( e^{2\pi i t}, e^{2\pi i \alpha t} \big)$.
+Then $\gamma$ is an injective immersion, its image is dense in $T^2$, and $\gamma$ is not a smooth
+embedding.
+
+In Lean: the torus is `Circle × Circle`, with Mathlib's smooth structure on the unit circle of
+`ℂ`, and the curve is `denseLine α`. The statement gives the four facts: `γ` is a smooth
+immersion, `γ` is injective, its range is dense, and `γ` is not a smooth embedding. -/
+@[book "prop:sie-dense-line"]
+theorem dense_line {α : ℝ} (hα : Irrational α) :
+    IsSmoothImmersion 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (denseLine α) ∧ Injective (denseLine α) ∧
+      DenseRange (denseLine α) ∧
+      ¬ IsSmoothEmbedding 𝓘(ℝ, ℝ) ((𝓡 1).prod (𝓡 1)) (denseLine α) :=
+  ⟨⟨contMDiff_denseLine α, injective_mfderiv_denseLine α⟩, denseLine_injective hα,
+    denseRange_denseLine hα, fun h ↦ not_isEmbedding_denseLine α h.2⟩
+
+end DenseLine
 
 /-! ### Submanifolds -/
 
