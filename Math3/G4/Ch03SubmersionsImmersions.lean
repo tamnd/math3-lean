@@ -12,7 +12,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Separation.Hausdorff
-import Math3.Core
+import Math3.G4.Ch01SmoothManifolds
 
 /-!
 # G4 Manifolds, Chapter 3: Submersions, immersions and embeddings
@@ -25,6 +25,7 @@ This file states the chapter on maps of constant rank and submanifolds. It cover
 * the figure eight `t ↦ (sin 2t, sin t)` on `(-π, π)` is an injective immersion, but not a
   smooth embedding;
 * slice charts, embedded submanifolds and immersed submanifolds;
+* the graph of a smooth map on an open set of `ℝ^m` is an embedded submanifold;
 * critical points, critical values, regular values and regular level sets.
 
 The rank, immersions and submersions use Mathlib's derivative `mfderiv`. Mathlib's own
@@ -32,11 +33,11 @@ The rank, immersions and submersions use Mathlib's derivative `mfderiv`. Mathlib
 they are not used here.
 
 Not stated here: the lower semicontinuity of the rank, the rank theorem and the local forms of
-immersions and submersions, the dense line on the torus, the slice chart theorem, graphs as
-submanifolds, the tangent space of a submanifold, the regular level set theorem, the orthogonal
-group and `SO(3)` as level sets, the Lorentz group, local sections of submersions, submersions as
-open maps, the characteristic property of submersions, the Hopf map, and the smooth structure of an
-immersed submanifold. The handbook gives the reasons.
+immersions and submersions, the dense line on the torus, the slice chart theorem, the tangent space
+of a submanifold, the regular level set theorem, the orthogonal group and `SO(3)` as level sets, the
+Lorentz group, local sections of submersions, submersions as open maps, the characteristic property
+of submersions, the Hopf map, and the smooth structure of an immersed submanifold. The handbook
+gives the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -282,6 +283,64 @@ transition maps, and the inclusion
 @[book "def:sie-immersed-submanifold"]
 def IsImmersedSubmanifold (S : Set M) [TopologicalSpace S] [ChartedSpace H' S] : Prop :=
   IsManifold I' ∞ S ∧ IsSmoothImmersion I' I (Subtype.val : S → M)
+
+open scoped Topology in
+/-- **Proposition (graphs are embedded submanifolds).** Let $U \subseteq \mathbb{R}^m$ be open
+and $f \colon U \to \mathbb{R}^n$ smooth. The graph
+$\Gamma(f) = \{ (\mathbf{x}, f(\mathbf{x})) : \mathbf{x} \in U \}$ is an embedded submanifold of
+$\mathbb{R}^{m+n}$ of dimension $m$.
+
+In Lean: `ℝ^(m+n)` is the product `ℝ^m × ℝ^n`, and the graph is Mathlib's `U.graphOn f`, with
+the one chart `graphChart` of `graph_charts`. The proof does not use the slice chart theorem: the
+inclusion is smooth since it is `x ↦ (x, f x)` after the chart, and its derivative
+`v ↦ (v, df v)` is injective. The set `U` is not empty, as in `graph_charts`. -/
+@[book "prop:sie-graph"]
+theorem graph_isEmbeddedSubmanifold {m n : ℕ} {U : Set (EuclideanSpace ℝ (Fin m))}
+    (hU : IsOpen U) (hU₀ : U.Nonempty)
+    {f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)} (hf : ContDiffOn ℝ ∞ f U) :
+    ∃ _ : ChartedSpace (EuclideanSpace ℝ (Fin m)) (U.graphOn f),
+      IsEmbeddedSubmanifold 𝓘(ℝ, EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n))
+        (U.graphOn f) m := by
+  set e := graphChart hU hf.continuousOn hU₀.some_mem
+  let c : ChartedSpace (EuclideanSpace ℝ (Fin m)) (U.graphOn f) := e.singletonChartedSpace rfl
+  refine ⟨c, ?_⟩
+  have hman : IsManifold (𝓡 m) ∞ (U.graphOn f) := e.isManifold_singleton rfl
+  have hchart : ∀ p : U.graphOn f, chartAt (EuclideanSpace ℝ (Fin m)) p = e := fun _ => rfl
+  have hcont : ContMDiff (𝓡 m) (𝓡 m) ∞ e := by
+    have h := contMDiffOn_chart (I := 𝓡 m) (n := ∞) (x := e.symm hU₀.some)
+    rw [hchart, show e.source = univ from rfl, contMDiffOn_univ] at h
+    exact h
+  have hg : ContMDiffOn (𝓡 m) 𝓘(ℝ, EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ∞
+      (fun x => (x, f x)) U :=
+    (contDiffOn_id.prodMk hf).contMDiffOn
+  have hval : (Subtype.val : U.graphOn f → _) = (fun x => (x, f x)) ∘ e := by
+    funext p
+    obtain ⟨⟨x, y⟩, hp⟩ := p
+    exact Prod.ext rfl (mem_graphOn.1 hp).2.symm
+  have hs : ContMDiff (𝓡 m) 𝓘(ℝ, EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ∞
+      (Subtype.val : U.graphOn f → _) := by
+    rw [hval]
+    exact hg.comp_contMDiff hcont fun p => e.map_source (mem_univ p)
+  refine ⟨hman, ⟨hs, fun p => ?_⟩, Topology.IsEmbedding.subtypeVal⟩
+  have hpU : e p ∈ U := e.map_source (mem_univ p)
+  have heq : (Subtype.val : U.graphOn f → _) ∘ e.symm =ᶠ[𝓝 (e p)] fun x => (x, f x) := by
+    filter_upwards [hU.mem_nhds hpU] with x hx
+    exact graphChart_symm_apply hU _ _ hx
+  have hd : HasFDerivAt (fun x => (x, f x))
+      ((ContinuousLinearMap.id ℝ _).prod (fderiv ℝ f (e p))) (e p) :=
+    (hasFDerivAt_id _).prodMk
+      (((hf.differentiableOn (by simp)) _ hpU).differentiableAt (hU.mem_nhds hpU)).hasFDerivAt
+  rw [((hs p).mdifferentiableAt (by simp)).mfderiv]
+  simp only [writtenInExtChartAt, extChartAt, OpenPartialHomeomorph.extend, hchart, chartAt_self_eq,
+    OpenPartialHomeomorph.refl_partialEquiv, modelWithCornersSelf_partialEquiv,
+    PartialEquiv.trans_refl, PartialEquiv.refl_coe, PartialHomeomorph.coe_toPartialEquiv_symm,
+    OpenPartialHomeomorph.coe_toPartialHomeomorph_symm, CompTriple.comp_eq,
+    modelWithCornersSelf_coe, range_id, PartialHomeomorph.toFun_eq_coe,
+    OpenPartialHomeomorph.coe_toPartialHomeomorph, fderivWithin_univ]
+  rw [heq.fderiv_eq, hd.fderiv, ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp]
+  refine (ContinuousLinearEquiv.injective _).comp (Injective.comp (fun a b hab => ?_)
+    (ContinuousLinearEquiv.injective _))
+  exact congrArg Prod.fst hab
 
 /-! ### Critical points and regular values -/
 

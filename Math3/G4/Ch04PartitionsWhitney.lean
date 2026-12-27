@@ -20,14 +20,14 @@ This file states the chapter on bump functions, partitions of unity and their us
 
 * the flat function `g` and the smooth step `h` built from it;
 * bump functions, smooth partitions of unity and their existence, and compact exhaustions;
-* exhaustion functions, and closed sets as zero sets of smooth functions;
+* the extension of smooth functions from closed sets;
+* exhaustion functions and their existence, and closed sets as zero sets of smooth functions;
 * sets of measure zero in `ℝ^n` and in a manifold, their images under `C¹` maps, and compact sets
   with null slices;
 * the embedding of a compact manifold in some `ℝ^N`;
 * smooth homotopies and transverse maps.
 
-Not stated here: the extension of smooth functions from closed sets, the existence of exhaustion
-functions, the easy case and the full form of Sard's theorem, Whitney's embedding theorem in
+Not stated here: the easy case and the full form of Sard's theorem, Whitney's embedding theorem in
 `ℝ^(2n+1)`, the embedding of the projective plane in `ℝ^4`, the transversality theorem and its
 parametric form, the approximation of continuous maps, the classification of compact
 `1`-manifolds, the stack of records, the homotopy count, the homogeneity lemma, the degree mod
@@ -221,6 +221,101 @@ theorem exists_zero_set {A : Set M} (hA : IsClosed A) :
   obtain ⟨f, hf, hr, h0, -⟩ := exists_contMDiff_zero_iff_one_iff_of_isClosed I (n := ⊤) hA
     isClosed_empty (disjoint_empty A)
   exact ⟨f, hf, hr, ext fun x => (h0 x).symm⟩
+
+/-- **Extension of smooth functions.** Let $A \subseteq M$ be closed, let
+$f \colon A \to \mathbb{R}^k$ be smooth on $A$, and let $U \supseteq A$ be open. Then there is a
+smooth $F \colon M \to \mathbb{R}^k$ with $F = f$ on $A$ and $\operatorname{supp} F \subseteq U$.
+
+In Lean: `ℝ^k` may be any real normed space `F`. The map `f` is smooth on `A` when each point
+`p ∈ A` has an open neighbourhood `W` and a map `g` that is smooth on `W` and agrees with `f` on
+`A ∩ W`. The proof takes an open `V` with `A ⊆ V` and `closure V ⊆ U`, and asks for a value in
+the convex set `{f y}` at `y ∈ A`, any value at the other points of `V`, and the value `0` off
+`V`. Mathlib's `exists_contMDiffMap_forall_mem_convex_of_local` glues the local maps with a
+smooth partition of unity. -/
+@[book "prop:pou-extension"]
+theorem exists_smooth_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {A U : Set M} (hA : IsClosed A) (hU : IsOpen U) (hAU : A ⊆ U) (f : A → F)
+    (hf : ∀ p ∈ A, ∃ W : Set M, IsOpen W ∧ p ∈ W ∧ ∃ g : M → F,
+      ContMDiffOn I 𝓘(ℝ, F) ∞ g W ∧ ∀ y (hy : y ∈ A), y ∈ W → g y = f ⟨y, hy⟩) :
+    ∃ G : M → F, ContMDiff I 𝓘(ℝ, F) ∞ G ∧ (∀ y : A, G y = f y) ∧ tsupport G ⊆ U := by
+  classical
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  obtain ⟨V, hVo, hAV, hVU⟩ := normal_exists_closure_subset hA hU hAU
+  let t : M → Set F := fun y => if h : y ∈ A then {f ⟨y, h⟩} else if y ∈ V then univ else {0}
+  have ht : ∀ y, Convex ℝ (t y) := by
+    intro y
+    simp only [t]
+    split_ifs
+    exacts [convex_singleton _, convex_univ, convex_singleton _]
+  have hloc : ∀ x : M, ∃ W ∈ 𝓝 x, ∃ g : M → F, ContMDiffOn I 𝓘(ℝ, F) ∞ g W ∧
+      ∀ y ∈ W, g y ∈ t y := by
+    intro x
+    by_cases hx : x ∈ A
+    · obtain ⟨W, hWo, hxW, g, hg, hgf⟩ := hf x hx
+      refine ⟨W ∩ V, inter_mem (hWo.mem_nhds hxW) (hVo.mem_nhds (hAV hx)), g,
+        hg.mono inter_subset_left, fun y hy => ?_⟩
+      simp only [t]
+      split_ifs with h1 h2
+      · exact mem_singleton_iff.2 (hgf y h1 hy.1)
+      · exact mem_univ _
+      · exact absurd hy.2 h2
+    · refine ⟨Aᶜ, hA.isOpen_compl.mem_nhds hx, 0, contMDiffOn_const, fun y hy => ?_⟩
+      simp only [t]
+      split_ifs with h1 h2
+      · exact absurd h1 hy
+      · exact mem_univ _
+      · exact mem_singleton_iff.2 rfl
+  obtain ⟨g, hg⟩ := exists_contMDiffMap_forall_mem_convex_of_local I (n := ⊤) ht hloc
+  refine ⟨g, g.contMDiff, fun y => ?_, ?_⟩
+  · have h := hg y
+    simp only [t, dite_eq_left y.2, mem_singleton_iff] at h
+    exact h
+  · refine (closure_mono fun y hy => ?_).trans hVU
+    by_contra hyV
+    have h := hg y
+    simp only [t, dite_eq_right (fun h => hyV (hAV h)), ite_eq_right hyV, mem_singleton_iff] at h
+    exact hy h
+
+/-- **Exhaustion functions exist.** Each smooth manifold $M$ has a smooth exhaustion function
+$f \colon M \to [1, \infty)$.
+
+In Lean: the proof takes a compact exhaustion `K` of `M` and asks for a value at least
+`find y + 1` at each point `y`, where `find y` is the first index `j` with `y ∈ K j`. Near a point
+`x` the constant `find x + 2` is such a value, because `x` lies in the interior of
+`K (find x + 1)`. Mathlib's `exists_contMDiffMap_forall_mem_convex_of_local_const` glues these
+constants. The sublevel set `f ≤ c` is closed and lies in the compact set `K ⌈c⌉₊`. -/
+@[book "prop:pou-exhaustion"]
+theorem exists_exhaustionFunction :
+    ∃ f : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) ∞ f ∧ (∀ x, 1 ≤ f x) ∧ IsExhaustionFunction f := by
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  let K := CompactExhaustion.choice M
+  have hloc : ∀ x : M, ∃ c : ℝ, ∀ᶠ y in 𝓝 x, c ∈ Ici ((K.find y : ℝ) + 1) := by
+    intro x
+    refine ⟨(K.find x : ℝ) + 2, ?_⟩
+    filter_upwards [mem_interior_iff_mem_nhds.1 (K.subset_interior_succ _ (K.mem_find x))]
+      with y hy
+    have h : K.find y ≤ K.find x + 1 := K.mem_iff_find_le.1 hy
+    have h' : (K.find y : ℝ) ≤ K.find x + 1 := by exact_mod_cast h
+    rw [mem_Ici]
+    linarith
+  obtain ⟨g, hg⟩ :=
+    exists_contMDiffMap_forall_mem_convex_of_local_const I (n := ⊤)
+      (fun _ => convex_Ici _) hloc
+  refine ⟨g, g.contMDiff, fun x => ?_, g.contMDiff.continuous, fun c => ?_⟩
+  · have h := hg x
+    have h0 : (0 : ℝ) ≤ K.find x := Nat.cast_nonneg _
+    rw [mem_Ici] at h
+    linarith
+  · refine (K.isCompact ⌈c⌉₊).of_isClosed_subset
+      (isClosed_Iic.preimage g.contMDiff.continuous) fun y hy => ?_
+    rw [K.mem_iff_find_le]
+    have h := hg y
+    rw [mem_Ici] at h
+    rw [mem_preimage, mem_Iic] at hy
+    have h' : (K.find y : ℝ) ≤ ⌈c⌉₊ := by linarith [Nat.le_ceil c]
+    exact_mod_cast h'
 
 end Manifold
 
