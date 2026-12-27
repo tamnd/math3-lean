@@ -6,6 +6,12 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ### Added
 
+- G4 (#212): new ties for five statements of Chapters 1, 3 and 12. `prop:smf-stereographic-transition` is `Math3.G4.stereographic_transition`, with the charts `stereoNorth` and `stereoSouth` as formulas on `ℝ³` and the inversion `circleInversion` (partial: the charts are formulas, not charts of the sphere). `prop:sie-figure-eight` is `figureEight_not_smoothEmbedding`. `prop:lgp-rodrigues` is `exp_hatMap` (partial: the formula only). `prop:lgp-det-exp` is `det_exp`, and `prop:lgp-sl2-not-onto` is `exp_sl2_not_onto`.
+
+## v0.2.33 (2026-12-27)
+
+### Added
+
 - C3 Chapter 5 in `Math3.C3`: the Jordan-Wielandt matrix and its eigenvectors, bidiagonal matrices, the numerical rank, Tikhonov regularization and its form as a least squares problem, and the total least squares problem, with 6 ties (1 partial).
 - C3 Chapter 6 in `Math3.C3`: left eigenvectors, the departure from normality, canonical angles between subspaces, the pseudospectrum, and the field of values with the spectrum in it, with 6 ties (1 partial).
 - C3 Chapter 7 in `Math3.C3`: unreduced Hessenberg matrices, the stall of the Rayleigh shift on a matrix of order 2, the first column of the double shift matrix and the algebra of two shifted steps, the real Schur form, and the secular equation of a rank one change of a diagonal matrix, with 6 ties (2 partial).
@@ -19,6 +25,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 - C3 Chapter 13 in `Math3.C3`: left, right and split preconditioning, spectral equivalence, incomplete LU on a pattern, the Neumann series preconditioner, the factor of the SSOR preconditioner, the sparse approximate inverse and the three eigenvalues of the block diagonal preconditioner of a saddle point matrix, with 8 ties (4 partial).
 - The Lean exercises of C3 Chapters 11 to 13 in `Math3.Exercises.C3`, with their solutions in `Math3.Solutions.C3`.
 - G4 (#212): new ties for nine statements. `prop:smf-cube-root` is `Math3.G4.cube_chart`, with the chart `cubeChart` of the line and the manifold `RealCube`. `lem:smf-ambient-charts` is `smoothlyCompatible_of_ambient`. `prop:tgt-cube-root` is `cube_diffeo` and `prop:tgt-local` is `derivationAt_local`. `prop:vff-odd-spheres` is `oddSphereField_spec`, `lem:vff-cutoff` is `exists_cutoff_field`, `prop:vff-bracket-coordinates` is `lieBracketOp_eq_fderiv` and `prop:vff-rotation-brackets` is `lieBracket_rotationField`. `prop:tlie-round-metric` is `round_metric_stereographic`. Four of these ties are partial: the odd spheres, the bracket and the rotation fields are in the ambient space, and the round metric is in the coordinates of the chart.
+- G4 (#212): new ties for five statements of Chapter 2. `prop:tgt-hadamard` is `Math3.G4.hadamard`, Hadamard's lemma on a convex open set. `thm:tgt-basis` is `tangentSpace_euclidean`, with the directional derivations `dirDerivation` and the coordinates `coordFun` (partial: on the whole space). `prop:tgt-open-subset` is `tangentSpace_open`, with the restriction `restrictFun` and the extension `extendFun` by a bump function. `cor:tgt-dimension` is `finrank_derivationAt`. `prop:tgt-jacobian` is `fdifferential_dirDerivation` and `fdifferential_coordinates` (partial: on the whole spaces).
 
 ## v0.2.32 (2026-12-27)
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Manifold.BumpFunction
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
@@ -12,6 +13,7 @@ import Mathlib.Geometry.Manifold.Diffeomorph
 import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Math3.G4.Ch01SmoothManifolds
 
 /-!
@@ -24,7 +26,10 @@ This file states the chapter on smooth maps and tangent spaces. It covers:
 * derivations at a point and the tangent space, and the derivations of constants;
 * derivations are local;
 * a bump function at a point;
+* Hadamard's lemma, the basis of the tangent space of Euclidean space, the tangent space of an
+  open set and the dimension of the tangent space;
 * the differential of a smooth map and the chain rule;
+* the differential of a map between Euclidean spaces as the Jacobian matrix;
 * the coordinate tangent vectors and the velocity of a curve;
 * the tangent bundle as a manifold and the global differential;
 * the cotangent space and the cotangent bundle;
@@ -36,10 +41,9 @@ builds the tangent bundle and the derivative `mfderiv` on another model of the t
 `TangentSpace I p`, which is the vector space `E` of the model, read in the chart at `p`. The
 coordinate vectors, the velocity, the tangent bundle and the cotangent space use this model.
 
-Not stated here: the tangent space of an open set, Hadamard's lemma, the basis of the coordinate
-vectors and the dimension of the tangent space, the Jacobian matrix, the change of coordinates, the
-velocity as a derivation, the tangent space of a level set, the inverse function theorem, the double
-cover and the dual basis. The handbook gives the reasons.
+Not stated here: the change of coordinates, the velocity as a derivation, the tangent space of a
+level set, the inverse function theorem, the double cover and the dual basis. The handbook gives
+the reasons.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book. The Lean exercise of the chapter is in
@@ -231,6 +235,356 @@ theorem derivationAt_local [T2Space M] [FiniteDimensional ℝ E] [IsManifold I �
   rw [h0, h1, h2, one_mul, zero_mul, add_zero, h3] at h
   exact sub_eq_zero.1 h.symm
 
+/-! ### Hadamard's lemma and the tangent space of Euclidean space -/
+
+/-- **Hadamard's lemma.** The form without coordinates: on a convex open set `U` about `a`, a
+smooth `f` is `f x = f a + g x (x - a)` with a smooth map `g` to the dual space and
+`g a = Df(a)`.
+
+In Lean: `g x` is the integral of `Df (a + t (x - a))` over `t ∈ [0, 1]`. It is smooth by the
+differentiation under the integral sign, `ContDiffOn.parametric_intervalIntegral`, and the
+formula is the fundamental theorem of calculus. -/
+theorem exists_hadamard {U : Set E} (hU : IsOpen U) (hc : Convex ℝ U) {a : E} (ha : a ∈ U)
+    {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f U) :
+    ∃ g : E → E →L[ℝ] ℝ, ContDiffOn ℝ ∞ g U ∧ (∀ x ∈ U, f x = f a + g x (x - a)) ∧
+      g a = fderiv ℝ f a := by
+  have hseg : ∀ x ∈ U, ∀ t ∈ Icc (0 : ℝ) 1, a + t • (x - a) ∈ U := fun x hx t ht =>
+    hc.add_smul_sub_mem ha hx ht
+  have hdf : ContDiffOn ℝ ∞ (fderiv ℝ f) U := hf.fderiv_of_isOpen hU (by simp)
+  have hline : ContDiff ℝ ∞ fun q : E × ℝ => a + q.2 • (q.1 - a) := by fun_prop
+  refine ⟨fun x => ∫ t in (0 : ℝ)..1, fderiv ℝ f (a + t • (x - a)), ?_, ?_, ?_⟩
+  · apply ContDiffOn.parametric_intervalIntegral hU
+    refine hdf.comp hline.contDiffOn ?_
+    rintro ⟨x, t⟩ ⟨hx, ht⟩
+    rw [uIcc_of_le zero_le_one] at ht
+    exact hseg x hx t ht
+  · intro x hx
+    have hcont : ContinuousOn (fun t : ℝ => fderiv ℝ f (a + t • (x - a))) (uIcc 0 1) := by
+      refine hdf.continuousOn.comp (by fun_prop) ?_
+      intro t ht
+      rw [uIcc_of_le zero_le_one] at ht
+      exact hseg x hx t ht
+    have hderiv : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ => f (a + t • (x - a)))
+        (fderiv ℝ f (a + t • (x - a)) (x - a)) t := by
+      intro t ht
+      rw [uIcc_of_le zero_le_one] at ht
+      have h1 : HasFDerivAt f (fderiv ℝ f (a + t • (x - a))) (a + t • (x - a)) :=
+        ((hf.contDiffAt (hU.mem_nhds (hseg x hx t ht))).differentiableAt (by simp)).hasFDerivAt
+      have h2 : HasDerivAt (fun t : ℝ => a + t • (x - a)) (x - a) t :=
+        HasDerivAt.congr_deriv
+          (HasDerivAt.add (hasDerivAt_const t a) (HasDerivAt.smul_const (hasDerivAt_id t) (x - a)))
+          (by simp)
+      exact HasFDerivAt.comp_hasDerivAt t h1 h2
+    have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+      ((hcont.clm_apply continuousOn_const).intervalIntegrable)
+    rw [ContinuousLinearMap.intervalIntegral_apply hcont.intervalIntegrable, hint]
+    simp
+  · simp
+
+/-- **Hadamard's lemma.** Let $U \subseteq \mathbb{R}^n$ be an open ball about $\mathbf{a}$, or
+$\mathbb{R}^n$, and let $f \in C^\infty(U)$. There are $g_1, \dots, g_n \in C^\infty(U)$ such that
+$f(\mathbf{x}) = f(\mathbf{a}) + \sum_{i=1}^n (x^i - a^i) \, g_i(\mathbf{x})$ for
+$\mathbf{x} \in U$, and $g_i(\mathbf{a}) = \partial f / \partial x^i(\mathbf{a})$.
+
+In Lean: `U` is a convex open set about `a`, which covers a ball and the whole space. The
+function `f` is defined on `ℝⁿ` and smooth on `U`, and `g i x` is the value of the map `g` of
+`exists_hadamard` on the basis vector `eᵢ`. The partial derivative is `Df(a) eᵢ`. -/
+@[book "prop:tgt-hadamard"]
+theorem hadamard {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U) (hc : Convex ℝ U)
+    {a : EuclideanSpace ℝ (Fin n)} (ha : a ∈ U) {f : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hf : ContDiffOn ℝ ∞ f U) :
+    ∃ g : Fin n → EuclideanSpace ℝ (Fin n) → ℝ, (∀ i, ContDiffOn ℝ ∞ (g i) U) ∧
+      (∀ x ∈ U, f x = f a + ∑ i, (x i - a i) * g i x) ∧
+      ∀ i, g i a = fderiv ℝ f a (EuclideanSpace.single i 1) := by
+  obtain ⟨G, hG, hfG, hGa⟩ := exists_hadamard hU hc ha hf
+  refine ⟨fun i x => G x (EuclideanSpace.single i 1), fun i => hG.clm_apply contDiffOn_const,
+    fun x hx => ?_, fun i => congrArg (fun L => L (EuclideanSpace.single i 1)) hGa⟩
+  rw [hfG x hx]
+  congr 1
+  conv_lhs => rw [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr (x - a)]
+  simp [map_sum, EuclideanSpace.basisFun_apply]
+
+/-- A smooth function on `E` is differentiable. -/
+theorem smoothFun_differentiableAt (f : C^∞⟮𝓘(ℝ, E), E; ℝ⟯) (a : E) : DifferentiableAt ℝ f a :=
+  (contMDiff_iff_contDiff.1 f.contMDiff).differentiable (by simp) a
+
+/-- The directional derivative `D_w` at `a` along a vector `w`, as a derivation at `a`. It sends
+`f` to `Df(a) w`. -/
+noncomputable def dirDerivation (a w : E) : DerivationAt 𝓘(ℝ, E) a :=
+  Derivation.mk'
+    { toFun := fun f => fderiv ℝ f a w
+      map_add' := fun f g => by
+        have hf : DifferentiableAt ℝ (fun x => f x) a := smoothFun_differentiableAt f a
+        have hg : DifferentiableAt ℝ (fun x => g x) a := smoothFun_differentiableAt g a
+        change fderiv ℝ (fun x => f x + g x) a w =
+          fderiv ℝ (fun x => f x) a w + fderiv ℝ (fun x => g x) a w
+        rw [fderiv_fun_add hf hg]
+        rfl
+      map_smul' := fun c f => by
+        have hf : DifferentiableAt ℝ (fun x => f x) a := smoothFun_differentiableAt f a
+        change fderiv ℝ (fun x => c * f x) a w = c * fderiv ℝ (fun x => f x) a w
+        rw [fderiv_const_mul hf c]
+        rfl }
+    fun f g => by
+      have hf : DifferentiableAt ℝ (fun x => f x) a := smoothFun_differentiableAt f a
+      have hg : DifferentiableAt ℝ (fun x => g x) a := smoothFun_differentiableAt g a
+      change fderiv ℝ (fun x => f x * g x) a w =
+        f a * fderiv ℝ (fun x => g x) a w + g a * fderiv ℝ (fun x => f x) a w
+      rw [fderiv_fun_mul hf hg]
+      simp only [add_apply, smul_apply, smul_eq_mul]
+
+/-- The value of `D_w` on a function. -/
+theorem dirDerivation_apply (a w : E) (f : C^∞⟮𝓘(ℝ, E), E; ℝ⟯) :
+    dirDerivation a w f = fderiv ℝ f a w :=
+  rfl
+
+/-- The coordinate function `x ↦ x i` of `ℝⁿ`, as a smooth function. -/
+noncomputable def coordFun {n : ℕ} (i : Fin n) : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
+    EuclideanSpace ℝ (Fin n); ℝ⟯ :=
+  ⟨fun x => x i, contMDiff_iff_contDiff.2 (contDiff_piLp_apply 2)⟩
+
+/-- Each derivation `v` at `a` acts on `f` as `∑ i, v (xⁱ) ∂f/∂xⁱ(a)`. The proof applies `v` to
+Hadamard's lemma for `f` on `ℝⁿ`. -/
+theorem derivationAt_eq_sum {n : ℕ} (a : EuclideanSpace ℝ (Fin n))
+    (v : DerivationAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) a)
+    (f : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n); ℝ⟯) :
+    v f = ∑ i, v (coordFun i) * fderiv ℝ f a (EuclideanSpace.single i 1) := by
+  obtain ⟨g, hg, hfg, hga⟩ := hadamard isOpen_univ convex_univ (mem_univ a)
+    (contMDiff_iff_contDiff.1 f.contMDiff).contDiffOn
+  let G : Fin n → C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n); ℝ⟯ := fun i =>
+    ⟨g i, contMDiff_iff_contDiff.2 (contDiffOn_univ.1 (hg i))⟩
+  let c : ℝ → C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n); ℝ⟯ :=
+    algebraMap ℝ _
+  have hf : f = c (f a) + ∑ i, (coordFun i - c (a i)) * G i := by
+    ext x
+    have key : ∀ F : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n); ℝ⟯,
+        F x = ContMDiffMap.coeFnAlgHom F x := fun _ => rfl
+    rw [key (c (f a) + _)]
+    simp only [map_add, map_sum, map_mul, map_sub, c, AlgHom.commutes, Pi.add_apply,
+      Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.algebraMap_apply, Algebra.algebraMap_self,
+      RingHom.id_apply]
+    exact hfg x (mem_univ x)
+  have hterm : ∀ i, v ((coordFun i - c (a i)) * G i) =
+      v (coordFun i) * fderiv ℝ f a (EuclideanSpace.single i 1) := by
+    intro i
+    rw [DerivationAt.leibniz]
+    have h1 : (coordFun i - c (a i)) a = 0 := sub_self (a i)
+    have h2 : v (coordFun i - c (a i)) = v (coordFun i) - v (c (a i)) :=
+      map_sub v (coordFun i) (c (a i))
+    have h3 : v (c (a i)) = 0 := (derivationAt_const_mul a v).1 (a i)
+    have h4 : G i a = fderiv ℝ f a (EuclideanSpace.single i 1) := hga i
+    rw [h1, h2, h3, h4, zero_mul, zero_add, sub_zero, mul_comm]
+  have e1 : v (c (f a) + ∑ i, (coordFun i - c (a i)) * G i) =
+      v (c (f a)) + v (∑ i, (coordFun i - c (a i)) * G i) := map_add v _ _
+  have e2 : v (∑ i, (coordFun i - c (a i)) * G i) = ∑ i, v ((coordFun i - c (a i)) * G i) :=
+    map_sum v _ _
+  have e3 : v (c (f a)) = 0 := (derivationAt_const_mul a v).1 (f a)
+  conv_lhs => rw [hf]
+  rw [e1, e2, e3, zero_add]
+  exact Finset.sum_congr rfl fun i _ => hterm i
+
+/-- The value of `D_w` on the coordinate `xʲ` is `wʲ`. -/
+theorem dirDerivation_coordFun {n : ℕ} (a w : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
+    dirDerivation a w (coordFun j) = w j := by
+  rw [dirDerivation_apply]
+  change fderiv ℝ (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) → ℝ) a w = w j
+  rw [ContinuousLinearMap.fderiv]
+  rfl
+
+/-- The map `w ↦ D_w` at `a`, as a linear map. -/
+noncomputable def dirDerivationₗ (a : E) : E →ₗ[ℝ] DerivationAt 𝓘(ℝ, E) a where
+  toFun := dirDerivation a
+  map_add' w w' := by
+    ext f
+    change fderiv ℝ f a (w + w') = fderiv ℝ f a w + fderiv ℝ f a w'
+    exact map_add _ w w'
+  map_smul' c w := by
+    ext f
+    change fderiv ℝ f a (c • w) = c * fderiv ℝ f a w
+    exact map_smul _ c w
+
+/-- **The tangent space of Euclidean space.** Let $\mathbf{a} \in \mathbb{R}^n$. The derivations
+$\partial/\partial x^1|_{\mathbf{a}}, \dots, \partial/\partial x^n|_{\mathbf{a}}$ form a basis of
+$T_{\mathbf{a}}\mathbb{R}^n$. Each $v \in T_{\mathbf{a}}\mathbb{R}^n$ is the directional derivative
+$D_{\mathbf{v}}|_{\mathbf{a}}$ along the vector $\mathbf{v} = (v(x^1), \dots, v(x^n))$:
+$v = \sum_{i=1}^n v(x^i) \, \partial/\partial x^i|_{\mathbf{a}}$. So
+$\mathbf{v} \mapsto D_{\mathbf{v}}|_{\mathbf{a}}$ is an isomorphism
+$\mathbb{R}^n \to T_{\mathbf{a}}\mathbb{R}^n$, and $\dim T_{\mathbf{a}}\mathbb{R}^n = n$. The same
+holds for $T_{\mathbf{a}}U$, for each open set $U \ni \mathbf{a}$.
+
+In Lean: the first part is the formula on each `f`, where `∂f/∂xⁱ(a)` is `Df(a) eᵢ`. The second
+part is a linear isomorphism `e` from `ℝⁿ` with `e w f = Df(a) w`, so `e w` is `D_w` and the images
+`e eᵢ` of the basis vectors are the coordinate derivations. The last part is the dimension.
+
+Partial: the Lean statement is for the whole space `ℝⁿ`. For an open set `U`, the theorem
+`tangentSpace_open` gives the isomorphism of `T_aU` with `T_aℝⁿ`, and `finrank_derivationAt`
+gives the dimension, but the formula is not stated for `U` itself. -/
+@[book "thm:tgt-basis"]
+theorem tangentSpace_euclidean {n : ℕ} (a : EuclideanSpace ℝ (Fin n)) :
+    (∀ (v : DerivationAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) a)
+        (f : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n); ℝ⟯),
+        v f = ∑ i, v (coordFun i) * fderiv ℝ f a (EuclideanSpace.single i 1)) ∧
+      ∃ e : EuclideanSpace ℝ (Fin n) ≃ₗ[ℝ] DerivationAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) a,
+        (∀ w f, e w f = fderiv ℝ f a w) ∧
+          finrank ℝ (DerivationAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) a) = n := by
+  have hinj : Function.Injective (dirDerivationₗ a) := by
+    intro w w' h
+    ext j
+    have := congrArg (fun v : DerivationAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) a => v (coordFun j)) h
+    simpa [dirDerivationₗ, dirDerivation_coordFun] using this
+  have hsurj : Function.Surjective (dirDerivationₗ a) := by
+    intro v
+    refine ⟨WithLp.toLp 2 fun i => v (coordFun i), ?_⟩
+    ext f
+    change fderiv ℝ f a _ = v f
+    rw [derivationAt_eq_sum a v f]
+    conv_lhs => rw [← (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr (WithLp.toLp 2 _)]
+    simp [map_sum, EuclideanSpace.basisFun_apply]
+    rfl
+  let e := LinearEquiv.ofBijective (dirDerivationₗ a) ⟨hinj, hsurj⟩
+  refine ⟨derivationAt_eq_sum a, e, fun w f => rfl, ?_⟩
+  rw [← e.finrank_eq, finrank_euclideanSpace_fin]
+
+/-! ### The tangent space of an open subset -/
+
+section OpenSubset
+
+open TopologicalSpace
+
+/-- The restriction `f|_U` of a smooth function to an open set. -/
+def restrictFun (U : Opens M) (f : C^∞⟮I, M; ℝ⟯) : C^∞⟮I, U; ℝ⟯ :=
+  ⟨fun y => f y, f.contMDiff.comp contMDiff_subtype_val⟩
+
+/-- The map `T_pU → T_pM` that sends `v` to the derivation `f ↦ v (f|_U)`. -/
+noncomputable def derivationOfOpen (U : Opens M) (p : U) :
+    DerivationAt I p →ₗ[ℝ] DerivationAt I (p : M) where
+  toFun v := Derivation.mk'
+    { toFun := fun f => v (restrictFun U f)
+      map_add' := fun f g => map_add v (restrictFun U f) (restrictFun U g)
+      map_smul' := fun c f => v.map_smul c (restrictFun U f) }
+    fun f g => DerivationAt.leibniz p v (restrictFun U f) (restrictFun U g)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- The value of the map `T_pU → T_pM`. -/
+theorem derivationOfOpen_apply (U : Opens M) (p : U) (v : DerivationAt I p)
+    (f : C^∞⟮I, M; ℝ⟯) : derivationOfOpen U p v f = v (restrictFun U f) :=
+  rfl
+
+variable [T2Space M] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+
+/-- A bump function on `M` that is `1` near a point `p` of `U` and whose restriction to `U` has a
+compact support. It comes from `exists_bump`. -/
+theorem exists_bump_open (U : Opens M) (p : U) :
+    ∃ β : C^∞⟮I, M; ℝ⟯, (∀ᶠ x in 𝓝 (p : M), β x = 1) ∧ HasCompactSupport fun y : U => β y := by
+  obtain ⟨β, hβ, -, h1, K, hK, hKU, hK0⟩ := exists_bump (I := I) U.isOpen p.2
+  refine ⟨⟨β, hβ⟩, h1, HasCompactSupport.intro (K := Subtype.val ⁻¹' K) ?_ fun y hy => hK0 y hy⟩
+  rw [Subtype.isCompact_iff, image_preimage_eq_of_subset fun x hx => ⟨⟨x, hKU hx⟩, rfl⟩]
+  exact hK
+
+/-- A bump function that is `1` near `p` and has a compact support in `U`. -/
+noncomputable def openBump (U : Opens M) (p : U) : C^∞⟮I, M; ℝ⟯ :=
+  (exists_bump_open (I := I) U p).choose
+
+/-- The extension `β f` by `0` of a smooth function on `U`. -/
+noncomputable def extendFun (U : Opens M) (p : U) (f : C^∞⟮I, U; ℝ⟯) : C^∞⟮I, M; ℝ⟯ :=
+  ⟨Subtype.val.extend (fun y : U => openBump U p y * f y) 0,
+    ContMDiff.extend_zero (HasCompactSupport.mul_right (exists_bump_open U p).choose_spec.2)
+      (((openBump U p).contMDiff.comp contMDiff_subtype_val).mul f.contMDiff)⟩
+
+/-- Near `p`, the extension `β f` agrees with `f`. -/
+theorem extendFun_eventually (U : Opens M) (p : U) (f : C^∞⟮I, U; ℝ⟯) :
+    ∀ᶠ x in 𝓝 (p : M), ∃ h : x ∈ U, extendFun U p f x = f ⟨x, h⟩ := by
+  filter_upwards [U.isOpen.mem_nhds p.2, (exists_bump_open (I := I) U p).choose_spec.1]
+    with x hx h1
+  refine ⟨hx, ?_⟩
+  change Subtype.val.extend (fun y : U => openBump U p y * f y) 0 ((⟨x, hx⟩ : U) : M) = _
+  rw [Subtype.val_injective.extend_apply]
+  change openBump U p x * f ⟨x, hx⟩ = f ⟨x, hx⟩
+  rw [show openBump U p x = 1 from h1, one_mul]
+
+/-- The extension `β f` has the value `f p` at `p`. -/
+theorem extendFun_self (U : Opens M) (p : U) (f : C^∞⟮I, U; ℝ⟯) : extendFun U p f p = f p := by
+  obtain ⟨_, h⟩ := (extendFun_eventually U p f).self_of_nhds
+  exact h
+
+/-- The inverse map `T_pM → T_pU`, which sends `w` to `f ↦ w (β f)`. -/
+noncomputable def derivationToOpen (U : Opens M) (p : U) (w : DerivationAt I (p : M)) :
+    DerivationAt I p :=
+  Derivation.mk'
+    { toFun := fun f => w (extendFun U p f)
+      map_add' := fun f g => by
+        change w (extendFun U p (f + g)) = w (extendFun U p f) + w (extendFun U p g)
+        have e : w (extendFun U p f + extendFun U p g) =
+            w (extendFun U p f) + w (extendFun U p g) := map_add w _ _
+        rw [← e]
+        apply derivationAt_local
+        filter_upwards [extendFun_eventually U p (f + g), extendFun_eventually U p f,
+          extendFun_eventually U p g] with x ⟨_, h1⟩ ⟨_, h2⟩ ⟨_, h3⟩
+        change _ = extendFun U p f x + extendFun U p g x
+        rw [h1, h2, h3]
+        rfl
+      map_smul' := fun c f => by
+        change w (extendFun U p (c • f)) = c • w (extendFun U p f)
+        have e : w (c • extendFun U p f) = c • w (extendFun U p f) := w.map_smul c _
+        rw [← e]
+        apply derivationAt_local
+        filter_upwards [extendFun_eventually U p (c • f), extendFun_eventually U p f]
+          with x ⟨_, h1⟩ ⟨_, h2⟩
+        change _ = c * extendFun U p f x
+        rw [h1, h2]
+        rfl }
+    fun f g => by
+      change w (extendFun U p (f * g)) = f p * w (extendFun U p g) + g p * w (extendFun U p f)
+      have e : w (extendFun U p f * extendFun U p g) = extendFun U p f p * w (extendFun U p g) +
+          extendFun U p g p * w (extendFun U p f) := DerivationAt.leibniz _ w _ _
+      have s1 : extendFun U p f (p : M) = f p := extendFun_self U p f
+      have s2 : extendFun U p g (p : M) = g p := extendFun_self U p g
+      rw [s1, s2] at e
+      rw [← e]
+      apply derivationAt_local
+      filter_upwards [extendFun_eventually U p (f * g), extendFun_eventually U p f,
+        extendFun_eventually U p g] with x ⟨_, h1⟩ ⟨_, h2⟩ ⟨_, h3⟩
+      change _ = extendFun U p f x * extendFun U p g x
+      rw [h1, h2, h3]
+      rfl
+
+/-- The value of the map `T_pM → T_pU`. -/
+theorem derivationToOpen_apply (U : Opens M) (p : U) (w : DerivationAt I (p : M))
+    (f : C^∞⟮I, U; ℝ⟯) : derivationToOpen U p w f = w (extendFun U p f) :=
+  rfl
+
+/-- **The tangent space of an open subset.** Let $U$ be an open subset of $M$ and $p \in U$. The
+map $T_pU \to T_pM$ that sends $v$ to the derivation $f \mapsto v(f|_U)$ is an isomorphism of
+vector spaces.
+
+In Lean: `U` is an open set of `M`, a manifold with the induced charts, and `p` is a point of
+`U`. The inverse sends `w` to `f ↦ w (β f)`, where `β f` is the product of `f` with a bump
+function `β` at `p`, extended by `0` outside `U`. The two maps are inverse because derivations
+are local, `derivationAt_local`, on `M` and on `U`. The manifold is Hausdorff and its model space
+has finite dimension. -/
+@[book "prop:tgt-open-subset"]
+theorem tangentSpace_open (U : Opens M) (p : U) :
+    ∃ e : DerivationAt I p ≃ₗ[ℝ] DerivationAt I (p : M),
+      ∀ v f, e v f = v (restrictFun U f) := by
+  refine ⟨{ derivationOfOpen U p with
+    invFun := derivationToOpen U p
+    left_inv := fun v => ?_
+    right_inv := fun w => ?_ }, fun v f => rfl⟩
+  · ext f
+    change v (restrictFun U (extendFun U p f)) = v f
+    apply derivationAt_local
+    have h := (continuous_subtype_val.tendsto p).eventually (extendFun_eventually U p f)
+    filter_upwards [h] with y ⟨_, hy⟩
+    exact hy
+  · ext f
+    change w (extendFun U p (restrictFun U f)) = w f
+    apply derivationAt_local
+    filter_upwards [extendFun_eventually U p (restrictFun U f)] with x ⟨_, hx⟩
+    exact hx
+
+end OpenSubset
+
 /-! ### The differential -/
 
 /-- **Differential.** Let $F \colon M \to N$ be a smooth map and $p \in M$. The differential of
@@ -273,6 +627,115 @@ theorem chain_rule_diffeo (F : M ≃ₘ^∞⟮I, I'⟯ M') (p : M) :
     change v ((g.comp F.toContMDiffMap).comp F.symm.toContMDiffMap) = v g
     exact congrArg v (ContMDiffMap.ext fun x => congrArg g (F.apply_symm_apply x) :
       (g.comp F.toContMDiffMap).comp F.symm.toContMDiffMap = g)
+
+/-! ### The Jacobian matrix -/
+
+/-- **The differential is the Jacobian.** Let $U \subseteq \mathbb{R}^n$ and
+$V \subseteq \mathbb{R}^m$ be open, and let $F \colon U \to V$ be smooth. Then
+$dF_{\mathbf{a}}(\partial/\partial x^j|_{\mathbf{a}}) = \sum_{i=1}^m
+\partial F^i/\partial x^j(\mathbf{a}) \, \partial/\partial y^i|_{F(\mathbf{a})}$. So in the bases
+of coordinate derivations, $dF_{\mathbf{a}}$ has the Jacobian matrix
+$(\partial F^i/\partial x^j(\mathbf{a}))$, and $dF_{\mathbf{a}}(D_{\mathbf{v}}) = D_{\mathbf{w}}$
+with $\mathbf{w} = DF(\mathbf{a})\mathbf{v}$.
+
+In Lean: this is the last form, `dF_a (D_v) = D_w` with `w = DF(a) v`, for a smooth map between
+two normed spaces. The proof is the chain rule `fderiv_comp`.
+
+Partial: the Lean statement takes `U` and `V` to be the whole spaces. -/
+@[book "prop:tgt-jacobian"]
+theorem fdifferential_dirDerivation
+    (F : C^∞⟮𝓘(ℝ, E), E; 𝓘(ℝ, E'), E'⟯) (a w : E) :
+    𝒅 F a (dirDerivation a w) = dirDerivation (F a) (fderiv ℝ F a w) := by
+  ext g
+  change fderiv ℝ (fun x => g (F x)) a w = fderiv ℝ (fun y => g y) (F a) (fderiv ℝ F a w)
+  have hF : DifferentiableAt ℝ (fun x => F x) a :=
+    ((contMDiff_iff_contDiff.1 F.contMDiff).differentiable (by simp)) a
+  have hg : DifferentiableAt ℝ (fun y => g y) (F a) :=
+    ((contMDiff_iff_contDiff.1 g.contMDiff).differentiable (by simp)) (F a)
+  change fderiv ℝ ((fun y => g y) ∘ fun x => F x) a w = _
+  rw [fderiv_comp a hg hF]
+  rfl
+
+/-- **The differential is the Jacobian.** The form in the coordinate derivations:
+$dF_{\mathbf{a}}(\partial/\partial x^j|_{\mathbf{a}}) = \sum_{i=1}^m
+\partial F^i/\partial x^j(\mathbf{a}) \, \partial/\partial y^i|_{F(\mathbf{a})}$.
+
+In Lean: the coordinate derivation `∂/∂xʲ` at `a` is `D_{eⱼ}`, and the entry
+`∂Fⁱ/∂xʲ(a)` of the Jacobian matrix is the component `i` of `DF(a) eⱼ`.
+
+Partial: the Lean statement takes `U` and `V` to be the whole spaces `ℝⁿ` and `ℝᵐ`. -/
+@[book "prop:tgt-jacobian"]
+theorem fdifferential_coordinates {n m : ℕ}
+    (F : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n);
+      𝓘(ℝ, EuclideanSpace ℝ (Fin m)), EuclideanSpace ℝ (Fin m)⟯)
+    (a : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
+    𝒅 F a (dirDerivation a (EuclideanSpace.single j 1)) =
+      ∑ i, fderiv ℝ F a (EuclideanSpace.single j 1) i •
+        dirDerivation (F a) (EuclideanSpace.single i 1) := by
+  rw [fdifferential_dirDerivation]
+  have h := (EuclideanSpace.basisFun (Fin m) ℝ).sum_repr (fderiv ℝ F a (EuclideanSpace.single j 1))
+  simp only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] at h
+  conv_lhs => rw [← h]
+  change dirDerivationₗ (F a) _ = _
+  simp only [map_sum, map_smul]
+  rfl
+
+/-! ### The dimension of the tangent space -/
+
+section Dimension
+
+open TopologicalSpace
+
+/-- **The dimension of the tangent space.** Let $M$ be a smooth $n$-manifold and $p \in M$. Then
+$\dim T_pM = n$.
+
+In Lean: `M` is a Hausdorff smooth manifold modelled on `ℝⁿ`. The chart at `p` is a
+diffeomorphism from its source `U` onto its target `V`, so its differential is an isomorphism
+`T_pU ≅ T_φ(p)V`. With `tangentSpace_open` for `U` and for `V`, and `tangentSpace_euclidean`,
+this gives `T_pM ≅ ℝⁿ`. So the tangent space has finite dimension `n`. -/
+@[book "cor:tgt-dimension"]
+theorem finrank_derivationAt {n : ℕ} {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [T2Space M] [IsManifold (𝓡 n) ∞ M] (p : M) :
+    FiniteDimensional ℝ (DerivationAt (𝓡 n) p) ∧ finrank ℝ (DerivationAt (𝓡 n) p) = n := by
+  let φ := chartAt (EuclideanSpace ℝ (Fin n)) p
+  let U : Opens M := ⟨φ.source, φ.open_source⟩
+  let V : Opens (EuclideanSpace ℝ (Fin n)) := ⟨φ.target, φ.open_target⟩
+  let p' : U := ⟨p, mem_chart_source _ p⟩
+  have hF : ContMDiff (𝓡 n) (𝓡 n) ∞ fun y : U => (⟨φ y, φ.map_source y.2⟩ : V) := by
+    rw [← ContMDiff.subtypeVal_comp_iff]
+    intro y
+    exact contMDiffAt_subtype_iff.2
+      ((contMDiffOn_chart (x := p)).contMDiffAt (φ.open_source.mem_nhds y.2))
+  have hG : ContMDiff (𝓡 n) (𝓡 n) ∞ fun z : V => (⟨φ.symm z, φ.map_target z.2⟩ : U) := by
+    rw [← ContMDiff.subtypeVal_comp_iff]
+    intro z
+    exact contMDiffAt_subtype_iff.2
+      ((contMDiffOn_chart_symm (x := p)).contMDiffAt (φ.open_target.mem_nhds z.2))
+  let F : C^∞⟮𝓡 n, U; 𝓡 n, V⟯ := ⟨_, hF⟩
+  let G : C^∞⟮𝓡 n, V; 𝓡 n, U⟯ := ⟨_, hG⟩
+  have hGF : ∀ y, G (F y) = y := fun y => Subtype.ext (φ.left_inv y.2)
+  have hFG : ∀ z, F (G z) = z := fun z => Subtype.ext (φ.right_inv z.2)
+  let A : DerivationAt (𝓡 n) p' →ₗ[ℝ] DerivationAt (𝓡 n) (F p') := 𝒅 F p'
+  let B : DerivationAt (𝓡 n) (F p') →ₗ[ℝ] DerivationAt (𝓡 n) p' := 𝒅ₕ (hGF p')
+  have hAB : A.comp B = LinearMap.id := by
+    refine LinearMap.ext fun w => Derivation.ext fun g => ?_
+    change w ((g.comp F).comp G) = w g
+    exact congrArg w (ContMDiffMap.ext fun z => congrArg g (hFG z))
+  have hBA : B.comp A = LinearMap.id := by
+    refine LinearMap.ext fun v => Derivation.ext fun g => ?_
+    change v ((g.comp G).comp F) = v g
+    exact congrArg v (ContMDiffMap.ext fun y => congrArg g (hGF y))
+  let eUV : DerivationAt (𝓡 n) p' ≃ₗ[ℝ] DerivationAt (𝓡 n) (F p') :=
+    LinearEquiv.ofLinearMap A B hAB hBA
+  obtain ⟨eU, -⟩ := tangentSpace_open (I := 𝓡 n) U p'
+  obtain ⟨eV, -⟩ := tangentSpace_open (I := 𝓡 n) V (F p')
+  obtain ⟨-, eE, -, hE⟩ := tangentSpace_euclidean (φ p)
+  let e : DerivationAt (𝓡 n) p ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n) :=
+    eU.symm.trans (eUV.trans (eV.trans eE.symm))
+  have : FiniteDimensional ℝ (DerivationAt (𝓡 n) p) := e.symm.finiteDimensional
+  exact ⟨this, by rw [e.finrank_eq, finrank_euclideanSpace_fin]⟩
+
+end Dimension
 
 /-! ### Coordinate vectors and velocities -/
 
