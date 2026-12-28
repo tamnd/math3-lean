@@ -7,6 +7,7 @@ import Math3.P3.Ch01MeasureFoundations
 import Math3.P3.Ch02ExpectationIntegral
 import Math3.P3.Ch03IndependenceZeroOne
 import Math3.P3.Ch04StrongLaw
+import Math3.P3.Ch09ConditionalExpectations
 
 /-!
 # P3 Probability Theory
