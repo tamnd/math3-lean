@@ -4,6 +4,11 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- N23 (#3387): the new library `Math3.N23` for N23 Special Functions, Asymptotics and Approximation, with ties for 98 statements of 12 chapters. Chapter 1 has the Bohr-Mollerup theorem, Gauss's bounds, the reflection rule of the digamma function, the product of the sine, the incomplete gamma function and the bounds of the error function (11 statements). Chapter 2 has the Bernoulli polynomials with their signs and Fourier series, and the Euler-Maclaurin formula (5, `prop:eums-fourier` is partial). Chapter 3 has the theorem of Silverman and Toeplitz, the core, and the methods of Cesàro, Euler, Nörlund and Borel (11). Chapter 4 has Tauber's two theorems, the Fejér kernel, the Abel kernel, Chebyshev's bound and the prime number theorem, which Mathlib has (7). Chapter 5 has asymptotic scales, the uniqueness of an expansion and the rules for sums, products and quotients (4). Chapter 7 has the hypergeometric function and the generalized series with their convergence (2).
+- N23 (#3387), continued. Chapter 8 has the polynomials of Jacobi, Gegenbauer, Laguerre and Hermite, with existence and uniqueness, the formulas of Rodrigues and the norms (3). Chapter 9 has the Wronskian of two Bessel functions (1). Chapter 10 has completely monotone functions (1). Chapter 11 has the fundamental strip of the Mellin transform, the inversion theorem and harmonic sums (4). Chapter 12 has the best uniform approximation: existence, Haar spaces, the criterion of Kolmogorov, duality, the alternation theorem, strong uniqueness, the exchange method, growth outside the interval and Newman's theorem on rational approximation of `|x|` (21). Chapter 13 has the moduli of smoothness, the theorems of Jackson and Favard, the inequalities of Riesz, Bernstein, Schur and Markov, the inverse theorems, the analytic case, the theorems of Popoviciu and Voronovskaya, saturation and lethargy (28).
+
 ## v0.2.37 (2026-12-28)
 
 ### Added

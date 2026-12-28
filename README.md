@@ -76,6 +76,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `S11` | `Math3.S11`, `Math3/S11/` | `Math3.S11` | S11 Expressions and Equations (school shelf) |
 | `S23` | `Math3.S23`, `Math3/S23/` | `Math3.S23` | S23 Vectors and Complex Numbers (school shelf) |
 | `P3` | `Math3.P3`, `Math3/P3/` | `Math3.P3` | P3 Probability Theory |
+| `N23` | `Math3.N23`, `Math3/N23/` | `Math3.N23` | N23 Special Functions, Asymptotics and Approximation |
 | `Exercises` | `Math3.Exercises`, `Math3/Exercises/` | `Math3.Exercises.<code>` | The Lean form of the exercises, each with a stub that holds `sorry` |
 | `Solutions` | `Math3.Solutions`, `Math3/Solutions/` | `Math3.Solutions.<code>` | One complete proof for each exercise |
 
