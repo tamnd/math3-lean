@@ -10,6 +10,10 @@ import Mathlib.Probability.Moments.Variance
 import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
+import Mathlib.Probability.IdentDistrib
+import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 import Math3.Core
 
@@ -27,10 +31,16 @@ This module states and proves results of Chapter 3 of the volume P3.
   independence.
 * The tail σ-algebra, Kolmogorov's 0-1 law and constant tail variables.
 * The exchangeable σ-algebra and the approximation of an event by a finite part.
+* The second Borel-Cantelli lemma for pairwise independent events, and the runs of heads of length
+  `c log₂ n` for `c > 1`.
+* The Hewitt-Savage 0-1 law, and the 0-1 laws for the returns to `0` and the upper limit of a
+  random walk.
 
-Not stated here: the Borel-Cantelli lemma for pairwise independent events, the runs of heads, the
-radius of a random power series, the Hewitt-Savage 0-1 law, the 0-1 laws for a random walk, and the
-algorithms of the chapter.
+Not stated here: the runs of heads for `c < 1` and the longest run of heads, which need the
+variance of the count of overlapping run events and a bound by disjoint blocks; the radius of a
+random power series, which needs the root test for the series and the tail sums of the law of
+`log⁺ |X_1|`; the values `±∞` of the upper limit of a random walk and the walk with a symmetric
+step; and the two algorithms of the chapter, which are programs and not statements.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -680,5 +690,524 @@ theorem indep_approximation [IsProbabilityMeasure P] (F : ℕ → MeasurableSpac
   rwa [symmDiff_comm] at ht
 
 end Tail
+
+section Counting
+
+variable {Ω : Type*} [m0 : MeasurableSpace Ω] {P : Measure Ω}
+
+/-- The number `N_n = ∑_{k < n} 1_{A_k}` of the events `A_0, …, A_{n-1}` that happen. -/
+noncomputable def indepCount (A : ℕ → Set Ω) (n : ℕ) (ω : Ω) : ℝ :=
+  ∑ k ∈ Finset.range n, (A k).indicator (fun _ ↦ (1 : ℝ)) ω
+
+theorem indepCount_memLp [IsFiniteMeasure P] {A : ℕ → Set Ω} (hA : ∀ n, MeasurableSet (A n))
+    (n : ℕ) : MemLp (indepCount A n) 2 P := by
+  change MemLp (fun ω ↦ ∑ k ∈ Finset.range n, (A k).indicator (fun _ ↦ (1 : ℝ)) ω) 2 P
+  exact memLp_finsetSum _ fun k _ ↦ (memLp_const 1).indicator (hA k).nullMeasurableSet
+
+theorem indepCount_integral [IsFiniteMeasure P] {A : ℕ → Set Ω} (hA : ∀ n, MeasurableSet (A n))
+    (n : ℕ) : P[indepCount A n] = ∑ k ∈ Finset.range n, P.real (A k) := by
+  unfold indepCount
+  rw [integral_finsetSum _ fun k _ ↦ (integrable_const (1 : ℝ)).indicator (hA k)]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [integral_indicator_const _ (hA k), smul_eq_mul, mul_one]
+
+omit m0 in
+theorem indepCount_le {A : ℕ → Set Ω} {K n : ℕ} {ω : Ω} (hn : K ≤ n)
+    (hω : ∀ j, K ≤ j → ω ∉ A j) : indepCount A n ω ≤ K := by
+  unfold indepCount
+  rw [← Finset.sum_range_add_sum_Ico _ hn]
+  have h0 : ∑ k ∈ Finset.Ico K n, (A k).indicator (fun _ ↦ (1 : ℝ)) ω = 0 :=
+    Finset.sum_eq_zero fun k hk ↦ Set.indicator_of_notMem (hω k (Finset.mem_Ico.1 hk).1) _
+  rw [h0, add_zero]
+  calc ∑ k ∈ Finset.range K, (A k).indicator (fun _ ↦ (1 : ℝ)) ω
+      ≤ ∑ _k ∈ Finset.range K, (1 : ℝ) :=
+        Finset.sum_le_sum fun k _ ↦
+          Set.indicator_apply_le' (fun _ ↦ le_rfl) (fun _ ↦ zero_le_one)
+    _ = K := by simp
+
+omit m0 in
+theorem indepCount_nonneg {A : ℕ → Set Ω} {n : ℕ} {ω : Ω} : 0 ≤ indepCount A n ω :=
+  Finset.sum_nonneg fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
+
+theorem indep_indicator_indepFun {s t : Set Ω} (h : IndepSet s t P) :
+    IndepFun (s.indicator fun _ ↦ (1 : ℝ)) (t.indicator fun _ ↦ (1 : ℝ)) P := by
+  have hmeas : Measurable[generateFrom {t}] (t.indicator fun _ ↦ (1 : ℝ)) :=
+    measurable_const.indicator (measurableSet_generateFrom (Set.mem_singleton t))
+  exact Indep.indicator_indepFun (m := generateFrom {s}) (1 : ℝ)
+    (measurableSet_generateFrom (Set.mem_singleton s))
+    (indep_of_indep_of_le_right ((IndepSet_iff_Indep s t P).1 h) hmeas.comap_le)
+
+theorem indep_variance_indicator_le [IsProbabilityMeasure P] {s : Set Ω} (hs : MeasurableSet s) :
+    variance (s.indicator fun _ ↦ (1 : ℝ)) P ≤ P.real s := by
+  rw [variance_eq_sub ((memLp_const 1).indicator hs.nullMeasurableSet)]
+  have e : (s.indicator fun _ ↦ (1 : ℝ)) ^ 2 = s.indicator fun _ ↦ (1 : ℝ) := by
+    funext ω
+    by_cases h : ω ∈ s <;> simp [h]
+  rw [e, integral_indicator_const _ hs, smul_eq_mul, mul_one]
+  nlinarith [sq_nonneg (P.real s)]
+
+theorem indep_count_tendsto [IsProbabilityMeasure P] {A : ℕ → Set Ω}
+    (hA : ∀ n, MeasurableSet (A n)) (hm : Tendsto (fun n ↦ P[indepCount A n]) atTop atTop)
+    (hv : Tendsto (fun n ↦ variance (indepCount A n) P / P[indepCount A n] ^ 2) atTop (𝓝 0)) :
+    TendstoInMeasure P (fun n ω ↦ indepCount A n ω / P[indepCount A n]) atTop (fun _ ↦ 1) := by
+  rw [tendstoInMeasure_iff_norm]
+  intro ε hε
+  have hlim : Tendsto (fun n ↦ ENNReal.ofReal
+      (variance (indepCount A n) P / P[indepCount A n] ^ 2 / ε ^ 2)) atTop (𝓝 0) := by
+    have := ENNReal.tendsto_ofReal (hv.div_const (ε ^ 2))
+    rwa [zero_div, ENNReal.ofReal_zero] at this
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  filter_upwards [hm.eventually_gt_atTop 0] with n hn
+  calc P {ω | ε ≤ ‖indepCount A n ω / P[indepCount A n] - 1‖}
+      ≤ P {ω | ε * P[indepCount A n] ≤ |indepCount A n ω - P[indepCount A n]|} := by
+        refine measure_mono fun ω hω ↦ ?_
+        have hω' : ε ≤ ‖indepCount A n ω / P[indepCount A n] - 1‖ := hω
+        change ε * P[indepCount A n] ≤ |indepCount A n ω - P[indepCount A n]|
+        have e : indepCount A n ω / P[indepCount A n] - 1 =
+            (indepCount A n ω - P[indepCount A n]) / P[indepCount A n] := by
+          rw [sub_div, div_self hn.ne']
+        rw [Real.norm_eq_abs, e, abs_div, abs_of_pos hn, le_div_iff₀ hn] at hω'
+        exact hω'
+    _ ≤ ENNReal.ofReal (variance (indepCount A n) P / (ε * P[indepCount A n]) ^ 2) :=
+        meas_ge_le_variance_div_sq (indepCount_memLp hA n) (mul_pos hε hn)
+    _ = ENNReal.ofReal (variance (indepCount A n) P / P[indepCount A n] ^ 2 / ε ^ 2) := by
+        congr 1
+        ring
+
+theorem indep_limsup_of_tendsto [IsProbabilityMeasure P] {A : ℕ → Set Ω}
+    (hA : ∀ n, MeasurableSet (A n)) (hm : Tendsto (fun n ↦ P[indepCount A n]) atTop atTop)
+    (hc : TendstoInMeasure P (fun n ω ↦ indepCount A n ω / P[indepCount A n]) atTop
+      (fun _ ↦ 1)) : P (limsup A atTop) = 1 := by
+  rw [tendstoInMeasure_iff_norm] at hc
+  have hB : ∀ K : ℕ, P {ω | ∀ j, K ≤ j → ω ∉ A j} = 0 := by
+    intro K
+    refine le_antisymm (ge_of_tendsto (hc (1 / 2) (by norm_num)) ?_) zero_le
+    filter_upwards [hm.eventually_ge_atTop (2 * (K : ℝ) + 1), eventually_ge_atTop K]
+      with n hn hK
+    refine measure_mono fun ω hω ↦ ?_
+    have hω' : ∀ j, K ≤ j → ω ∉ A j := hω
+    change (1 / 2 : ℝ) ≤ ‖indepCount A n ω / P[indepCount A n] - 1‖
+    have hle := indepCount_le hK hω'
+    have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+    have hpos : (0 : ℝ) < P[indepCount A n] := by linarith
+    have hq : indepCount A n ω / P[indepCount A n] ≤ 1 / 2 := by
+      rw [div_le_iff₀ hpos]
+      linarith
+    rw [Real.norm_eq_abs]
+    exact le_abs.2 (Or.inr (by linarith))
+  rw [← prob_compl_eq_zero_iff (MeasurableSet.measurableSet_limsup hA)]
+  refine measure_mono_null (fun ω hω ↦ ?_) (measure_iUnion_null hB)
+  rw [Set.mem_compl_iff, mem_limsup_iff_frequently_mem, not_frequently, eventually_atTop] at hω
+  obtain ⟨K, hK⟩ := hω
+  exact Set.mem_iUnion.2 ⟨K, hK⟩
+
+theorem indep_count_variance_le [IsProbabilityMeasure P] {A : ℕ → Set Ω}
+    (hA : ∀ n, MeasurableSet (A n)) (hind : Pairwise fun i j ↦ IndepSet (A i) (A j) P)
+    (n : ℕ) : variance (indepCount A n) P ≤ P[indepCount A n] := by
+  have e : indepCount A n = ∑ k ∈ Finset.range n, (A k).indicator fun _ ↦ (1 : ℝ) := by
+    funext ω
+    simp [indepCount, Finset.sum_apply]
+  rw [indepCount_integral hA, e, IndepFun.variance_sum
+    (fun k _ ↦ (memLp_const 1).indicator (hA k).nullMeasurableSet)
+    (fun i _ j _ hij ↦ indep_indicator_indepFun (hind hij))]
+  exact Finset.sum_le_sum fun k _ ↦ indep_variance_indicator_le (hA k)
+
+theorem indep_count_mean_tendsto [IsProbabilityMeasure P] {A : ℕ → Set Ω}
+    (hA : ∀ n, MeasurableSet (A n)) (hsum : ∑' n, P (A n) = ∞) :
+    Tendsto (fun n ↦ P[indepCount A n]) atTop atTop := by
+  have e : (fun n ↦ P[indepCount A n]) = fun n ↦ ∑ k ∈ Finset.range n, P.real (A k) :=
+    funext (indepCount_integral hA)
+  rw [e]
+  refine (not_summable_iff_tendsto_nat_atTop_of_nonneg fun n ↦ measureReal_nonneg).1
+    fun hs ↦ ?_
+  have e2 : ∑' n, P (A n) = ENNReal.ofReal (∑' n, P.real (A n)) := by
+    rw [ENNReal.ofReal_tsum_of_nonneg (fun n ↦ measureReal_nonneg) hs]
+    exact tsum_congr fun n ↦ (ofReal_measureReal (measure_ne_top P _)).symm
+  rw [e2] at hsum
+  exact ENNReal.ofReal_ne_top hsum
+
+/-- **Theorem (the second lemma for pairwise independent events).** Let
+`N_n = ∑_{k ≤ n} 1_{A_k}` be the number of the events `A_1, …, A_n` that happen, and let
+`m_n = E[N_n] = ∑_{k ≤ n} P(A_k)`.
+1. Suppose that `m_n → ∞` and `Var(N_n) / m_n² → 0`. Then `N_n / m_n → 1` in probability, and
+   `P(limsup_n A_n) = 1`.
+2. If the events `A_n` are pairwise independent and `∑_n P(A_n) = ∞`, then `Var(N_n) ≤ m_n`,
+   and so `P(limsup_n A_n) = 1`.
+
+In Lean: the events are indexed from `0`, and `N_n` is `indepCount A n`, the sum over `k < n`;
+convergence in probability is Mathlib's `TendstoInMeasure`, and pairwise independence is
+`IndepSet` for each pair. Part 1 is Chebyshev's inequality `meas_ge_le_variance_div_sq`; in
+part 2 the variances add by `IndepFun.variance_sum`, and each is at most `P(A_k)`. -/
+@[book "thm:indep-borel-cantelli-pairwise"]
+theorem indep_borel_cantelli_pairwise [IsProbabilityMeasure P] {A : ℕ → Set Ω}
+    (hA : ∀ n, MeasurableSet (A n)) :
+    (Tendsto (fun n ↦ P[indepCount A n]) atTop atTop →
+      Tendsto (fun n ↦ variance (indepCount A n) P / P[indepCount A n] ^ 2) atTop (𝓝 0) →
+      TendstoInMeasure P (fun n ω ↦ indepCount A n ω / P[indepCount A n]) atTop (fun _ ↦ 1) ∧
+        P (limsup A atTop) = 1) ∧
+    ((Pairwise fun i j ↦ IndepSet (A i) (A j) P) → ∑' n, P (A n) = ∞ →
+      (∀ n, variance (indepCount A n) P ≤ P[indepCount A n]) ∧ P (limsup A atTop) = 1) := by
+  refine ⟨fun hm hv ↦ ⟨indep_count_tendsto hA hm hv,
+    indep_limsup_of_tendsto hA hm (indep_count_tendsto hA hm hv)⟩, fun hind hsum ↦ ?_⟩
+  have hvar := indep_count_variance_le hA hind
+  have hm := indep_count_mean_tendsto hA hsum
+  have hv : Tendsto (fun n ↦ variance (indepCount A n) P / P[indepCount A n] ^ 2) atTop
+      (𝓝 0) := by
+    have h1 : Tendsto (fun n ↦ (P[indepCount A n])⁻¹) atTop (𝓝 0) := hm.inv_tendsto_atTop
+    refine squeeze_zero' (Eventually.of_forall fun n ↦
+      div_nonneg (variance_nonneg _ _) (sq_nonneg _)) ?_ h1
+    filter_upwards [hm.eventually_gt_atTop 0] with n hn
+    have e : (P[indepCount A n])⁻¹ = P[indepCount A n] / P[indepCount A n] ^ 2 := by
+      rw [sq, div_mul_eq_div_div, div_self hn.ne', one_div]
+    rw [e]
+    exact div_le_div_of_nonneg_right (hvar n) (sq_nonneg _)
+  exact ⟨hvar, indep_limsup_of_tendsto hA hm (indep_count_tendsto hA hm hv)⟩
+
+/-- The event that a run of at least `r_n = ⌈c log₂ n⌉` heads starts at the toss `n`, for
+`n ≥ 2`; it is empty for `n < 2`. -/
+noncomputable def indepRunEvent (X : ℕ → Ω → Bool) (c : ℝ) (n : ℕ) : Set Ω :=
+  if n < 2 then ∅ else {ω | ∀ i < ⌈c * Real.logb 2 n⌉₊, X (n + i) ω = true}
+
+theorem indep_run_prob [IsProbabilityMeasure P] (X : ℕ → Ω → Bool) (hind : iIndepFun X P)
+    (hfair : ∀ i, P (X i ⁻¹' {true}) = 2⁻¹) (n r : ℕ) :
+    P {ω | ∀ i < r, X (n + i) ω = true} = 2⁻¹ ^ r := by
+  have e : {ω | ∀ i < r, X (n + i) ω = true} =
+      ⋂ i ∈ (Finset.range r).image (n + ·), X i ⁻¹' {true} := by
+    ext ω
+    simp
+  rw [e, hind.measure_inter_preimage_eq_mul _ (fun _ _ ↦ measurableSet_singleton true),
+    Finset.prod_congr rfl fun i _ ↦ hfair i, Finset.prod_const,
+    Finset.card_image_of_injective _ (add_right_injective n), Finset.card_range]
+
+theorem indep_run_bound {c : ℝ} {n : ℕ} (hn : 2 ≤ n) :
+    (2⁻¹ : ℝ) ^ ⌈c * Real.logb 2 n⌉₊ ≤ ((n : ℝ) ^ c)⁻¹ := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have e : (n : ℝ) ^ c = (2 : ℝ) ^ (c * Real.logb 2 n) := by
+    rw [mul_comm, Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      Real.rpow_logb (by norm_num : (0 : ℝ) < 2) (by norm_num : (2 : ℝ) ≠ 1) hn0]
+  rw [inv_pow, e]
+  apply inv_anti₀ (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) _)
+  rw [← Real.rpow_natCast]
+  exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
+
+/-- **Proposition (runs of length `c log₂ n`).** Toss a fair coin forever. For `c > 0` and
+`n ≥ 2` put `r_n = ⌈c log₂ n⌉`, and let `A_n` be the event that the tosses
+`n, n + 1, …, n + r_n - 1` are all heads; put `A_1 = ∅`. With probability `1`, infinitely many
+`A_n` happen for `c < 1`, and only finitely many for `c > 1`.
+
+In Lean: the tosses are independent `Bool` variables `X n` with `P(X n = true) = 1/2`, and
+`A_n` is `indepRunEvent X c n`. Then `P(A_n) = 2^{-r_n} ≤ n^{-c}`, and the first lemma, Mathlib's
+`ae_eventually_notMem`, gives the case `c > 1`.
+
+Partial: only the case `c > 1`; the clause that infinitely many `A_n` happen for `c < 1` is not
+stated. -/
+@[book "prop:indep-runs-io"]
+theorem indep_runs_io [IsProbabilityMeasure P] (X : ℕ → Ω → Bool) (hind : iIndepFun X P)
+    (hfair : ∀ i, P (X i ⁻¹' {true}) = 2⁻¹) {c : ℝ} (hc : 1 < c) :
+    ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∉ indepRunEvent X c n := by
+  apply ae_eventually_notMem
+  have hb : ∀ n, P (indepRunEvent X c n) ≤ ENNReal.ofReal ((n : ℝ) ^ c)⁻¹ := by
+    intro n
+    unfold indepRunEvent
+    split_ifs with h
+    · simp
+    · rw [indep_run_prob X hind hfair]
+      have e : (2⁻¹ : ℝ≥0∞) ^ ⌈c * Real.logb 2 n⌉₊ =
+          ENNReal.ofReal ((2⁻¹ : ℝ) ^ ⌈c * Real.logb 2 n⌉₊) := by
+        rw [ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2⁻¹),
+          ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 2)]
+        simp
+      rw [e]
+      exact ENNReal.ofReal_le_ofReal (indep_run_bound (by omega))
+  have hs : Summable fun n : ℕ ↦ ((n : ℝ) ^ c)⁻¹ := Real.summable_nat_rpow_inv.2 hc
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hb)
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ inv_nonneg.2 (Real.rpow_nonneg n.cast_nonneg _))
+    hs]
+  exact ENNReal.ofReal_ne_top
+
+end Counting
+
+section HewittSavage
+
+variable {Ω : Type*} [m0 : MeasurableSpace Ω] {P : Measure Ω}
+
+/-- The swap of the blocks `[0, n)` and `[n, 2n)` of `ℕ`. -/
+def indepBlockSwap (n i : ℕ) : ℕ := if i < n then i + n else if i < 2 * n then i - n else i
+
+theorem indepBlockSwap_involutive (n : ℕ) : Involutive (indepBlockSwap n) := by
+  intro i
+  unfold indepBlockSwap
+  split_ifs <;> omega
+
+/-- The first `n` coordinates `(X_0, …, X_{n-1})` of a sequence of random variables. -/
+def indepFirst (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : Fin n → ℝ := fun i ↦ X i ω
+
+theorem measurable_indepFirst {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i)) (n : ℕ) :
+    Measurable (indepFirst X n) :=
+  Measurable.of_eval fun i ↦ hX i
+
+theorem indep_map_perm [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (hX : ∀ i, Measurable (X i))
+    (hind : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (π : Equiv.Perm ℕ) :
+    P.map (fun ω i ↦ X (π i) ω) = P.map (fun ω i ↦ X i ω) := by
+  have h1 := (hind.precomp π.injective).map_fun_eq_infinitePi_map (fun i ↦ hX (π i))
+  refine h1.trans (Eq.trans ?_ (hind.map_fun_eq_infinitePi_map hX).symm)
+  congr 1
+  funext i
+  rw [(hident (π i)).map_eq, (hident i).map_eq]
+
+theorem indep_hs_key [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (hX : ∀ i, Measurable (X i))
+    (hind : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) {B : Set (ℕ → ℝ)}
+    (hB : MeasurableSet B) (hBsym : IndepSymmetric B) {n : ℕ} {C : Set (Fin n → ℝ)}
+    (hC : MeasurableSet C) {δ : ℝ}
+    (hd : P.real (symmDiff ((fun ω i ↦ X i ω) ⁻¹' B) (indepFirst X n ⁻¹' C)) ≤ δ) :
+    |P.real ((fun ω i ↦ X i ω) ⁻¹' B) -
+      P.real ((fun ω i ↦ X i ω) ⁻¹' B) * P.real ((fun ω i ↦ X i ω) ⁻¹' B)| ≤ 4 * δ := by
+  have hXv : Measurable (fun ω i ↦ X i ω) := Measurable.of_eval hX
+  let π : Equiv.Perm ℕ := (indepBlockSwap_involutive n).toPerm (indepBlockSwap n)
+  have hπ : ∀ i : ℕ, i < n → π i = i + n := fun i hi ↦ by
+    change indepBlockSwap n i = i + n
+    unfold indepBlockSwap
+    simp only [hi, ↓reduceIte]
+  have hπfin : IndepFinitePerm π := by
+    change {i | π i ≠ i}.Finite
+    refine (Set.finite_Iio (2 * n)).subset fun i hi ↦ Set.mem_Iio.2 ?_
+    have hi' : π i ≠ i := hi
+    by_contra h
+    apply hi'
+    change indepBlockSwap n i = i
+    unfold indepBlockSwap
+    split_ifs <;> omega
+  have hXπ : Measurable (fun ω i ↦ X (π i) ω) := Measurable.of_eval fun i ↦ hX (π i)
+  have hlaw := indep_map_perm X hX hind hident π
+  have hlawD : ∀ D, MeasurableSet D →
+      P.real ((fun ω i ↦ X (π i) ω) ⁻¹' D) = P.real ((fun ω i ↦ X i ω) ⁻¹' D) := by
+    intro D hD
+    rw [← map_measureReal_apply hXπ hD, ← map_measureReal_apply hXv hD, hlaw]
+  let Cv : Set (ℕ → ℝ) := (fun x (i : Fin n) ↦ x i) ⁻¹' C
+  have hCv : MeasurableSet Cv :=
+    hC.preimage (Measurable.of_eval fun i ↦ measurable_pi_apply _)
+  have hAeq : (fun ω i ↦ X (π i) ω) ⁻¹' B = (fun ω i ↦ X i ω) ⁻¹' B := by
+    ext ω
+    exact hBsym π hπfin (fun i ↦ X i ω)
+  have hd2 : P.real (symmDiff ((fun ω i ↦ X i ω) ⁻¹' B) ((fun ω i ↦ X (π i) ω) ⁻¹' Cv)) =
+      P.real (symmDiff ((fun ω i ↦ X i ω) ⁻¹' B) (indepFirst X n ⁻¹' C)) := by
+    have h := hlawD _ (hB.symmDiff hCv)
+    rw [Set.preimage_symmDiff, Set.preimage_symmDiff, hAeq] at h
+    exact h
+  have hq : P.real ((fun ω i ↦ X (π i) ω) ⁻¹' Cv) = P.real (indepFirst X n ⁻¹' C) :=
+    hlawD Cv hCv
+  have hST : Disjoint (Finset.range n) (Finset.Ico n (2 * n)) := by
+    rw [Finset.disjoint_left]
+    intro a ha hb
+    rw [Finset.mem_range] at ha
+    rw [Finset.mem_Ico] at hb
+    omega
+  have hI := hind.indepFun_finset _ _ hST hX
+  have hmem : ∀ i : Fin n, (i : ℕ) + n ∈ Finset.Ico n (2 * n) := fun i ↦ by
+    have := i.2
+    exact Finset.mem_Ico.2 ⟨by omega, by omega⟩
+  let C1 : Set (Finset.range n → ℝ) :=
+    (fun y (i : Fin n) ↦ y ⟨i, Finset.mem_range.2 i.2⟩) ⁻¹' C
+  let C2 : Set (Finset.Ico n (2 * n) → ℝ) := (fun y (i : Fin n) ↦ y ⟨(i : ℕ) + n, hmem i⟩) ⁻¹' C
+  have hC1 : MeasurableSet C1 := hC.preimage (Measurable.of_eval fun i ↦ measurable_pi_apply _)
+  have hC2 : MeasurableSet C2 := hC.preimage (Measurable.of_eval fun i ↦ measurable_pi_apply _)
+  have hE1 : indepFirst X n ⁻¹' C = (fun ω (i : Finset.range n) ↦ X i ω) ⁻¹' C1 := rfl
+  have hE2 : (fun ω i ↦ X (π i) ω) ⁻¹' Cv =
+      (fun ω (i : Finset.Ico n (2 * n)) ↦ X i ω) ⁻¹' C2 := by
+    ext ω
+    change (fun i : Fin n ↦ X (π i) ω) ∈ C ↔ (fun i : Fin n ↦ X ((i : ℕ) + n) ω) ∈ C
+    have e : (fun i : Fin n ↦ X (π i) ω) = fun i : Fin n ↦ X ((i : ℕ) + n) ω :=
+      funext fun i ↦ by rw [hπ i i.2]
+    rw [e]
+  have hmul := hI.measure_inter_preimage_eq_mul C1 C2 hC1 hC2
+  rw [← hE1, ← hE2] at hmul
+  have hAm : MeasurableSet ((fun ω i ↦ X i ω) ⁻¹' B) := hXv hB
+  have hAnm : MeasurableSet (indepFirst X n ⁻¹' C) := measurable_indepFirst hX n hC
+  have hA'm : MeasurableSet ((fun ω i ↦ X (π i) ω) ⁻¹' Cv) := hXπ hCv
+  set A := (fun ω i ↦ X i ω) ⁻¹' B
+  set An := indepFirst X n ⁻¹' C
+  set A' := (fun ω i ↦ X (π i) ω) ⁻¹' Cv
+  have hq2 : P.real (An ∩ A') = P.real An * P.real An := by
+    change (P (An ∩ A')).toReal = P.real An * P.real An
+    rw [hmul, ENNReal.toReal_mul]
+    change P.real An * P.real A' = P.real An * P.real An
+    rw [hq]
+  have h1 : |P.real A - P.real An| ≤ δ :=
+    (abs_measureReal_sub_le_measureReal_symmDiff hAm.nullMeasurableSet
+      hAnm.nullMeasurableSet).trans hd
+  have hsub : symmDiff A (An ∩ A') ⊆ symmDiff A An ∪ symmDiff A A' := by
+    intro ω hω
+    simp only [Set.mem_symmDiff, Set.mem_inter_iff, Set.mem_union] at hω ⊢
+    tauto
+  have h2 : |P.real A - P.real An * P.real An| ≤ 2 * δ := by
+    rw [← hq2]
+    refine (abs_measureReal_sub_le_measureReal_symmDiff hAm.nullMeasurableSet
+      (hAnm.inter hA'm).nullMeasurableSet).trans ?_
+    calc P.real (symmDiff A (An ∩ A')) ≤ P.real (symmDiff A An ∪ symmDiff A A') :=
+          measureReal_mono hsub
+      _ ≤ P.real (symmDiff A An) + P.real (symmDiff A A') := measureReal_union_le _ _
+      _ ≤ 2 * δ := by linarith
+  have hp0 : 0 ≤ P.real A := measureReal_nonneg
+  have hp1 : P.real A ≤ 1 := measureReal_le_one
+  have hq0 : 0 ≤ P.real An := measureReal_nonneg
+  have hq1 : P.real An ≤ 1 := measureReal_le_one
+  have h3 : |P.real An * P.real An - P.real A * P.real A| ≤ 2 * δ := by
+    rw [show P.real An * P.real An - P.real A * P.real A =
+        (P.real An - P.real A) * (P.real An + P.real A) by ring, abs_mul,
+      abs_of_nonneg (by linarith : 0 ≤ P.real An + P.real A)]
+    rw [abs_sub_comm] at h1
+    calc |P.real An - P.real A| * (P.real An + P.real A)
+        ≤ |P.real An - P.real A| * 2 := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+      _ ≤ 2 * δ := by linarith
+  calc |P.real A - P.real A * P.real A|
+      = |(P.real A - P.real An * P.real An) + (P.real An * P.real An - P.real A * P.real A)| := by
+        congr 1
+        ring
+    _ ≤ |P.real A - P.real An * P.real An| + |P.real An * P.real An - P.real A * P.real A| :=
+        abs_add_le _ _
+    _ ≤ 4 * δ := by linarith
+
+/-- **Theorem (Hewitt-Savage 0-1 law).** Let `X_1, X_2, …` be independent and identically
+distributed. Then each exchangeable event has the probability `0` or `1`.
+
+In Lean: the sequence is indexed by `ℕ`, and the exchangeable events are those of
+`indepExchangeable`. An exchangeable event `A` is close to an event `A_n` of the first `n`
+variables (`indep_approximation`); the swap of the blocks `[0, n)` and `[n, 2n)` keeps `A` and the
+law of the sequence (`iIndepFun.map_fun_eq_infinitePi_map`), and sends `A_n` to an independent
+event with the same probability. So `P(A) = P(A)²`. -/
+@[book "thm:indep-hewitt-savage"]
+theorem indep_hewitt_savage [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (hX : ∀ i, Measurable (X i))
+    (hind : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (A : Set Ω)
+    (hA : MeasurableSet[indepExchangeable fun ω i ↦ X i ω] A) : P A = 0 ∨ P A = 1 := by
+  obtain ⟨B, hB, hBsym, rfl⟩ := (indepExchangeable_measurableSet_iff _ A).1 hA
+  have hmono : Monotone fun n ↦ MeasurableSpace.comap (indepFirst X n) MeasurableSpace.pi := by
+    intro n m h
+    change MeasurableSpace.comap (indepFirst X n) MeasurableSpace.pi ≤
+      MeasurableSpace.comap (indepFirst X m) MeasurableSpace.pi
+    have e : indepFirst X n = indepTrunc h ∘ indepFirst X m := rfl
+    rw [e, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono (measurable_indepTrunc h).comap_le
+  have hle : MeasurableSpace.comap (fun ω i ↦ X i ω) MeasurableSpace.pi ≤
+      generateFrom (⋃ n, {s | MeasurableSet[MeasurableSpace.comap (indepFirst X n)
+        MeasurableSpace.pi] s}) := by
+    rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]
+    refine iSup_le fun i ↦ ?_
+    rw [MeasurableSpace.comap_comp]
+    have e : (fun x : ℕ → ℝ ↦ x i) ∘ (fun ω j ↦ X j ω) =
+        (fun y : Fin (i + 1) → ℝ ↦ y (Fin.last i)) ∘ indepFirst X (i + 1) := rfl
+    rw [e, ← MeasurableSpace.comap_comp]
+    refine (MeasurableSpace.comap_mono (measurable_pi_apply (Fin.last i)).comap_le).trans ?_
+    exact fun s hs ↦ measurableSet_generateFrom (Set.mem_iUnion.2 ⟨i + 1, hs⟩)
+  have hgen := hle _ (MeasurableSpace.measurableSet_comap.2 ⟨B, hB, rfl⟩)
+  have key : ∀ δ : ℝ, 0 < δ → |P.real ((fun ω i ↦ X i ω) ⁻¹' B) -
+      P.real ((fun ω i ↦ X i ω) ⁻¹' B) * P.real ((fun ω i ↦ X i ω) ⁻¹' B)| ≤ 4 * δ := by
+    intro δ hδ
+    obtain ⟨n, An, hAn, hd⟩ := indep_approximation (P := P)
+      (fun n ↦ MeasurableSpace.comap (indepFirst X n) MeasurableSpace.pi) hmono
+      (fun n ↦ (measurable_indepFirst hX n).comap_le) hgen (ENNReal.ofReal_pos.2 hδ)
+    obtain ⟨C, hC, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hAn
+    exact indep_hs_key X hX hind hident hB hBsym hC (ENNReal.toReal_lt_of_lt_ofReal hd).le
+  set A := (fun ω i ↦ X i ω) ⁻¹' B
+  have hpp : P.real A - P.real A * P.real A = 0 := by
+    by_contra hne
+    have hpos : 0 < |P.real A - P.real A * P.real A| := abs_pos.2 hne
+    have := key (|P.real A - P.real A * P.real A| / 8) (by linarith)
+    linarith
+  have h01 : P.real A * (1 - P.real A) = 0 := by linear_combination hpp
+  rcases mul_eq_zero.1 h01 with h | h
+  · left
+    exact (measureReal_eq_zero_iff (measure_ne_top P _)).1 h
+  · right
+    have e := ofReal_measureReal (μ := P) (s := A) (measure_ne_top P _)
+    rw [show P.real A = 1 by linarith, ENNReal.ofReal_one] at e
+    exact e.symm
+
+theorem indep_sum_perm_eventually {π : Equiv.Perm ℕ} (hπ : IndepFinitePerm π) (x : ℕ → ℝ) :
+    ∀ᶠ n in atTop, ∑ i ∈ Finset.range n, x (π i) = ∑ i ∈ Finset.range n, x i := by
+  obtain ⟨M, hM⟩ := Set.Finite.bddAbove hπ
+  filter_upwards [eventually_gt_atTop M] with n hn
+  exact Equiv.Perm.sum_comp π (Finset.range n) x fun i hi ↦
+    Finset.mem_coe.2 (Finset.mem_range.2 ((hM hi).trans_lt hn))
+
+/-- The upper limit `limsup_n (x_0 + ⋯ + x_{n-1})` of the partial sums, in `[-∞, ∞]`. -/
+noncomputable def indepSumLimsup (x : ℕ → ℝ) : EReal :=
+  limsup (fun n ↦ ((∑ i ∈ Finset.range n, x i : ℝ) : EReal)) atTop
+
+theorem measurable_indepSumLimsup : Measurable indepSumLimsup := by
+  change Measurable fun x : ℕ → ℝ ↦ limsup (fun n ↦ ((∑ i ∈ Finset.range n, x i : ℝ) : EReal)) atTop
+  exact Measurable.limsup fun n ↦
+    (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i).coe_real_ereal
+
+theorem indepSumLimsup_perm {π : Equiv.Perm ℕ} (hπ : IndepFinitePerm π) (x : ℕ → ℝ) :
+    indepSumLimsup (x ∘ π) = indepSumLimsup x :=
+  Filter.limsup_congr ((indep_sum_perm_eventually hπ x).mono fun _ hn ↦
+    congrArg (fun t : ℝ ↦ (t : EReal)) hn)
+
+/-- **Proposition (zero-one laws for a random walk).** Let `S_n = X_1 + ⋯ + X_n` with i.i.d.
+real steps `X_n`.
+1. `P(S_n = 0 for infinitely many n)` is `0` or `1`.
+2. `limsup_n S_n` is almost surely a constant `c ∈ [-∞, ∞]`. If `X_1` is not almost surely `0`,
+   then `c = +∞` or `c = -∞`.
+3. If `X_1` has a symmetric law, `X_1` and `-X_1` with the same law, and `X_1` is not almost
+   surely `0`, then `limsup_n S_n = +∞` and `liminf_n S_n = -∞` almost surely.
+
+In Lean: the steps are `X 0, X 1, …` and `S_n` is the sum over `i < n`; `[-∞, ∞]` is `EReal`.
+Both events are exchangeable, since a finite permutation changes only finitely many `S_n`, and
+`indep_hewitt_savage` applies.
+
+Partial: part 1 and the first claim of part 2; the claim `c = ±∞` when `X_1` is not almost
+surely `0`, and part 3, are not stated. -/
+@[book "prop:indep-walk-return-01"]
+theorem indep_walk_return_01 [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
+    (P {ω | ∃ᶠ n in atTop, ∑ i ∈ Finset.range n, X i ω = 0} = 0 ∨
+      P {ω | ∃ᶠ n in atTop, ∑ i ∈ Finset.range n, X i ω = 0} = 1) ∧
+    ∃ c : EReal, ∀ᵐ ω ∂P,
+      limsup (fun n ↦ ((∑ i ∈ Finset.range n, X i ω : ℝ) : EReal)) atTop = c := by
+  have hXv : Measurable (fun ω i ↦ X i ω) := Measurable.of_eval hX
+  constructor
+  · let Bz : Set (ℕ → ℝ) := {x | ∃ᶠ n in atTop, ∑ i ∈ Finset.range n, x i = 0}
+    have hBz : MeasurableSet Bz := by
+      have e : Bz = limsup (fun n ↦ {x : ℕ → ℝ | ∑ i ∈ Finset.range n, x i = 0}) atTop := by
+        ext x
+        rw [mem_limsup_iff_frequently_mem]
+        rfl
+      rw [e]
+      exact MeasurableSet.measurableSet_limsup fun n ↦ measurableSet_eq_fun
+        (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i) measurable_const
+    have hBzsym : IndepSymmetric Bz := fun π hπ x ↦ by
+      change (∃ᶠ n in atTop, ∑ i ∈ Finset.range n, x (π i) = 0) ↔
+        ∃ᶠ n in atTop, ∑ i ∈ Finset.range n, x i = 0
+      exact frequently_congr ((indep_sum_perm_eventually hπ x).mono fun n hn ↦ by rw [hn])
+    exact indep_hewitt_savage X hX hind hident _
+      ((indepExchangeable_measurableSet_iff _ _).2 ⟨Bz, hBz, hBzsym, rfl⟩)
+  · set Y : Ω → EReal := fun ω ↦ indepSumLimsup fun i ↦ X i ω
+    have hsep : ∀ U : Set EReal, MeasurableSet U →
+        (∀ᵐ ω ∂P, Y ω ∈ U) ∨ (∀ᵐ ω ∂P, Y ω ∉ U) := by
+      intro U hU
+      have hAm : MeasurableSet (Y ⁻¹' U) := (measurable_indepSumLimsup.comp hXv) hU
+      have hsym : IndepSymmetric (indepSumLimsup ⁻¹' U) := fun π hπ x ↦ by
+        change indepSumLimsup (x ∘ π) ∈ U ↔ indepSumLimsup x ∈ U
+        rw [indepSumLimsup_perm hπ x]
+      rcases indep_hewitt_savage X hX hind hident (Y ⁻¹' U)
+          ((indepExchangeable_measurableSet_iff _ _).2
+            ⟨_, measurable_indepSumLimsup hU, hsym, rfl⟩) with h0 | h1
+      · right
+        rw [ae_iff]
+        have e : {a | ¬ Y a ∉ U} = Y ⁻¹' U := by
+          ext a
+          simp
+        rw [e]
+        exact h0
+      · left
+        rw [ae_iff]
+        exact (prob_compl_eq_zero_iff hAm).2 h1
+    obtain ⟨c, hc⟩ := exists_eventuallyEq_const_of_forall_separating (l := ae P) (f := Y)
+      MeasurableSet hsep
+    exact ⟨c, hc⟩
+
+end HewittSavage
 
 end Math3.P3
