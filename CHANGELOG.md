@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.37 (2026-12-28)
+
 ### Added
 
 - P3 (#214): new ties for four statements of Chapter 1. `prop:pspace-three-models` is `Math3.P3.pspace_three_models`: the binary digit map of `[0, 1)` is measurable, it carries Lebesgue measure to the fair coin law `pspaceCoinLaw`, which gives each cylinder of length `n` the mass `2^(-n)`, and that law is the only such probability. `prop:pspace-cantor-law` is `pspace_cantor_law`: the Cantor variable `pspaceCantor` lies in the Cantor set, which has Lebesgue measure `0`, has no atoms, and has a singular continuous law (partial: the Cantor function as the distribution function, the mean and the variance are not proved). `thm:pspace-lebesgue-decomposition-law` is `pspace_lebesgue_decomposition_law`, the unique split of a law into a discrete, an absolutely continuous and a singular continuous part. `prop:pspace-quantile-sample` is `pspace_quantile_sample`: the quantile transform, through P1's `rv_quantile_transform`, and independent variables with given laws on `[0, 1)` with Lebesgue measure, from blocks of binary digits and Mathlib's `Measure.infinitePi`. The two algorithms of the chapter are programs and get a reason in the module header.
