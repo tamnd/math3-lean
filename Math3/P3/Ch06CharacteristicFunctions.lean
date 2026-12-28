@@ -27,6 +27,11 @@ This module states and proves results of Chapter 6 of the volume P3.
 The module `Math3.P3.Ch06LevyContinuity` has Lévy's continuity theorem and its uses, and the module
 `Math3.P3.Ch06Inversion` has the inversion formula and the results that rest on it.
 
+Not stated here: `alg:chf-empirical` and `alg:chf-inversion`, which are programs. The Go tests of
+the handbook check them. The module `Math3.P3.Ch06CommonLaws` has the table of the
+characteristic functions of common laws, and the module `Math3.P3.Ch06Bochner` has Bochner's
+theorem.
+
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
 -/

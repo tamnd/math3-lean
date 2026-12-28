@@ -25,6 +25,9 @@ This module states and proves results of Chapter 8 of the volume P3.
 
 The module `Math3.P3.Ch08Cramer` has the tilted law and Cramér's theorem.
 
+Not stated here: `alg:ldev-rate` and `alg:ldev-tilted`, which are programs. The Go tests of the
+handbook check them.
+
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
 -/
@@ -435,11 +438,37 @@ theorem ldev_sup_eq_top {L : ℝ → ℝ} {x : ℝ} {l : Filter ℝ} [l.NeBot]
   rw [EReal.coe_sub]
   exact le_iSup (fun θ : ℝ => ((θ * x : ℝ) : EReal) - (L θ : ℝ)) θ
 
+/-- A supremum of the numbers `θx - θa`: it is `0` for `x = a` and `∞` for `x ≠ a`. -/
+theorem ldev_sup_linear {L : ℝ → ℝ} {x a : ℝ} (hL : ∀ θ, L θ = θ * a) :
+    (x = a → ⨆ θ : ℝ, (((θ * x : ℝ) : EReal) - (L θ : ℝ)) = ((0 : ℝ) : EReal)) ∧
+      (x ≠ a → ⨆ θ : ℝ, (((θ * x : ℝ) : EReal) - (L θ : ℝ)) = ⊤) := by
+  have e : (fun θ => θ * x - L θ) = fun θ => θ * (x - a) := by
+    funext θ
+    rw [hL]
+    ring
+  refine ⟨fun hx => ?_, fun hx => ?_⟩
+  · refine ldev_sup_eq (l := pure 0) (fun θ => ?_) ?_
+    · rw [hL, hx, sub_self]
+    · rw [e, hx]
+      simp only [sub_self, mul_zero]
+      exact tendsto_const_nhds
+  · rcases lt_or_gt_of_ne hx with h | h
+    · refine ldev_sup_eq_top (l := atBot) ?_
+      rw [e]
+      exact tendsto_id.atBot_mul_const_of_neg (sub_neg.2 h)
+    · refine ldev_sup_eq_top (l := atTop) ?_
+      rw [e]
+      exact tendsto_id.atTop_mul_const (sub_pos.2 h)
+
 theorem ldevCumulant_bernoulli [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Measurable Y) {p : ℝ}
-    (hp0 : 0 < p) (hp1 : p < 1) (h : P1.DlBernoulli P Y p) (θ : ℝ) :
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (h : P1.DlBernoulli P Y p) (θ : ℝ) :
     ldevCumulant (fun ω => (Y ω : ℝ)) P θ = (Real.log (1 - p + p * Real.exp θ) : ℝ) := by
-  have h1 : 0 < 1 - p + p * Real.exp θ := add_pos (sub_pos.2 hp1) (mul_pos hp0 (Real.exp_pos _))
-  have hq : 0 ≤ 1 - p := sub_nonneg.2 hp1.le
+  have hq : 0 ≤ 1 - p := sub_nonneg.2 hp1
+  have h1 : 0 < 1 - p + p * Real.exp θ := by
+    rcases hp0.eq_or_lt with h0 | h0
+    · rw [← h0]
+      norm_num
+    · exact add_pos_of_nonneg_of_pos hq (mul_pos h0 (Real.exp_pos _))
   have hae : ∀ᵐ ω ∂P, Y ω = 1 ∨ Y ω = 0 := by
     have hd : Disjoint {ω | Y ω = 1} {ω | Y ω = 0} := by
       refine Set.disjoint_left.2 fun ω h1 h0 => ?_
@@ -467,24 +496,20 @@ theorem ldevCumulant_bernoulli [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : M
       ← ofReal_measureReal (measure_ne_top P {ω | Y ω = 0}),
       ← ofReal_measureReal (measure_ne_top P {ω | Y ω = 1}), h.1, h.2, one_mul,
       ← ENNReal.ofReal_mul (Real.exp_pos _).le,
-      ← ENNReal.ofReal_add hq (mul_nonneg (Real.exp_pos _).le hp0.le), mul_comm p]
+      ← ENNReal.ofReal_add hq (mul_nonneg (Real.exp_pos _).le hp0), mul_comm p]
   rw [ldevCumulant, hint, ENNReal.log_ofReal_of_pos h1]
 
-/-- **Proposition (rate functions of common laws), Bernoulli.** The Bernoulli law with
-`P(X = 1) = p` has `Λ(θ) = log(1 - p + pe^θ)` and `I(x) = x log(x/p) + (1 - x) log((1 - x)/(1 - p))`
-for `0 ≤ x ≤ 1`, with `0 log 0 = 0`. Outside this range, `I = ∞`. In Lean: `0 < p < 1`. -/
-@[book "prop:ldev-rate-table"]
-theorem ldev_rate_bernoulli [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Measurable Y) {p : ℝ}
+/-- The rate function of the Bernoulli law for `0 < p < 1`. -/
+theorem ldev_rate_bernoulli_inner [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Measurable Y) {p : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (h : P1.DlBernoulli P Y p) :
-    (∀ θ, ldevCumulant (fun ω => (Y ω : ℝ)) P θ = (Real.log (1 - p + p * Real.exp θ) : ℝ)) ∧
     (∀ x : ℝ, 0 ≤ x → x ≤ 1 → ldevRate (fun ω => (Y ω : ℝ)) P x =
       ((x * Real.log (x / p) + (1 - x) * Real.log ((1 - x) / (1 - p)) : ℝ) : EReal)) ∧
     ∀ x : ℝ, x < 0 ∨ 1 < x → ldevRate (fun ω => (Y ω : ℝ)) P x = ⊤ := by
-  have hΛ := ldevCumulant_bernoulli hY hp0 hp1 h
+  have hΛ := ldevCumulant_bernoulli hY hp0.le hp1.le h
   have hq : 0 < 1 - p := sub_pos.2 hp1
   have hM : ∀ θ : ℝ, 0 < 1 - p + p * Real.exp θ := fun θ =>
     add_pos hq (mul_pos hp0 (Real.exp_pos _))
-  refine ⟨hΛ, fun x hx0 hx1 => ?_, fun x hx => ?_⟩
+  refine ⟨fun x hx0 hx1 => ?_, fun x hx => ?_⟩
   · unfold ldevRate
     simp_rw [hΛ]
     rcases hx0.eq_or_lt with rfl | hx0
@@ -590,6 +615,42 @@ theorem ldev_rate_bernoulli [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Meas
         linarith
       simp only [id]
       linarith
+
+/-- **Proposition (rate functions of common laws), Bernoulli.** The Bernoulli law with
+`P(X = 1) = p` has `Λ(θ) = log(1 - p + pe^θ)` and `I(x) = x log(x/p) + (1 - x) log((1 - x)/(1 - p))`
+for `0 ≤ x ≤ 1`, with `0 log 0 = 0`. Outside this range, `I = ∞`. In Lean: `0 ≤ p ≤ 1`. The formula
+of `I` is stated for `0 < p < 1`. For `p = 0` and `p = 1` the formula has a division by zero with
+the value `∞`, except where its factor is `0`; so these two cases have their own clauses: `I(p) = 0`
+and `I(x) = ∞` for `x ≠ p`. -/
+@[book "prop:ldev-rate-table"]
+theorem ldev_rate_bernoulli [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Measurable Y) {p : ℝ}
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (h : P1.DlBernoulli P Y p) :
+    (∀ θ, ldevCumulant (fun ω => (Y ω : ℝ)) P θ = (Real.log (1 - p + p * Real.exp θ) : ℝ)) ∧
+    (0 < p → p < 1 → ∀ x : ℝ, 0 ≤ x → x ≤ 1 → ldevRate (fun ω => (Y ω : ℝ)) P x =
+      ((x * Real.log (x / p) + (1 - x) * Real.log ((1 - x) / (1 - p)) : ℝ) : EReal)) ∧
+    (p = 0 ∨ p = 1 → ldevRate (fun ω => (Y ω : ℝ)) P p = 0 ∧
+      ∀ x : ℝ, x ≠ p → ldevRate (fun ω => (Y ω : ℝ)) P x = ⊤) ∧
+    ∀ x : ℝ, x < 0 ∨ 1 < x → ldevRate (fun ω => (Y ω : ℝ)) P x = ⊤ := by
+  have hΛ := ldevCumulant_bernoulli hY hp0 hp1 h
+  have hend : p = 0 ∨ p = 1 → ldevRate (fun ω => (Y ω : ℝ)) P p = 0 ∧
+      ∀ x : ℝ, x ≠ p → ldevRate (fun ω => (Y ω : ℝ)) P x = ⊤ := by
+    intro hp
+    have hL : ∀ θ : ℝ, Real.log (1 - p + p * Real.exp θ) = θ * p := by
+      intro θ
+      rcases hp with rfl | rfl
+      · simp
+      · simp
+    unfold ldevRate
+    simp_rw [hΛ]
+    exact ⟨(ldev_sup_linear hL).1 rfl, fun x hx => (ldev_sup_linear hL).2 hx⟩
+  refine ⟨hΛ, fun h0 h1 => (ldev_rate_bernoulli_inner hY h0 h1 h).1, hend, fun x hx => ?_⟩
+  rcases hp0.eq_or_lt with h0 | h0
+  · refine (hend (Or.inl h0.symm)).2 x fun hxp => ?_
+    rcases hx with hx | hx <;> linarith
+  rcases hp1.eq_or_lt with h1 | h1
+  · refine (hend (Or.inr h1)).2 x fun hxp => ?_
+    rcases hx with hx | hx <;> linarith
+  exact (ldev_rate_bernoulli_inner hY h0 h1 h).2 x hx
 
 theorem ldevCumulant_poisson [IsProbabilityMeasure P] {Y : Ω → ℕ} (hY : Measurable Y) {r : ℝ}
     (h : P1.DlPoisson P Y r) (θ : ℝ) :

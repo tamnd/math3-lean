@@ -28,7 +28,8 @@ This module states and proves results of Chapter 5 of the volume P3.
 The module `Math3.P3.Ch05Prokhorov` has the results of the chapter on tight families, on random
 elements of a Polish space and on the distances between laws.
 
-Not stated here: the two algorithms for the distances, which are programs.
+Not stated here: `alg:wconv-kolmogorov-distance` and `alg:wconv-levy-distance`, which are
+programs. The Go tests of the handbook check them.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
