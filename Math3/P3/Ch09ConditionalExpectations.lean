@@ -29,13 +29,12 @@ This module states and proves results of Chapter 9 of the volume P3.
 * Probability kernels, regular conditional laws, their existence for real variables and their
   uniqueness, the disintegration formula, and the law given a null event.
 
-Not stated here: `prop:cexp-random-bias`, because the coin with a random bias needs a model of
-the coins given the bias and the Beta integrals `∫ u^k (1 - u)^(n - k) du`, which are not in this
-library yet; `prop:cexp-gaussian`, because conditioning a Gaussian vector needs the Gaussian
-vectors with their covariance matrices and the independence of uncorrelated Gaussian parts,
-which this library does not have yet; `prop:cexp-kalman`, because the Kalman recursion is
-proved from the conditioning of Gaussian vectors; and the two algorithms of the chapter,
-`alg:cexp-partition` and `alg:cexp-kalman`, which are programs and not statements.
+Not stated here: `prop:cexp-random-bias`, because the model of coins that are independent given
+the random bias is not written in Lean yet; `prop:cexp-gaussian`, because the proof needs the
+results on Gaussian vectors of Chapter 7, and it is not written in Lean yet; `prop:cexp-kalman`,
+because the Kalman recursion is proved from the conditioning of Gaussian vectors; and the two
+algorithms of the chapter, `alg:cexp-partition` and `alg:cexp-kalman`, which are programs and not
+statements.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
