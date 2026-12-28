@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
 import Mathlib.Probability.StrongLaw
+import Mathlib.Probability.CDF
 import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.Martingale.Convergence
 import Mathlib.Probability.Martingale.OptionalStopping
@@ -25,12 +26,11 @@ This module states and proves results of Chapter 4 of the volume P3.
   three series theorem.
 * Kolmogorov's strong law for independent variables with `∑ Var X_n / n² < ∞`.
 * The converse of the strong law, and the strong law for nonnegative variables of infinite mean.
-* The renewal theorem, the pointwise Glivenko-Cantelli limit, and series with random signs.
+* The renewal theorem, the Glivenko-Cantelli theorem, and series with random signs.
 
 Not stated here: the mean and the variance of the limit and the convergence in `L²` in the random
-series theorem, the necessity in the three series theorem, the uniform convergence of the
-empirical distribution function in the Glivenko-Cantelli theorem, the law of the iterated
-logarithm, and the three algorithms of the chapter, which are programs and not statements.
+series theorem, the necessity in the three series theorem, the law of the iterated logarithm, and
+the three algorithms of the chapter, which are programs and not statements.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -748,14 +748,9 @@ theorem slaw_renewal [IsProbabilityMeasure P] {T : ℕ → Ω → ℝ} (hind : i
   filter_upwards [slaw_iid_truncation T hint hind hident] with ω hω
   exact slaw_renewal_det (S := fun n ↦ ∑ i ∈ Finset.range n, T i ω) (by simp) hμ hω
 
-/-- **Proposition (Glivenko-Cantelli).** Let `X_1, X_2, …` be i.i.d. with the distribution
-function `F`. Then `D_n = sup_x |F_n(x) - F(x)| → 0` almost surely.
-
-In Lean: for each real `x`, the fraction `F_n(x)` of `X_1, …, X_n` that are at most `x` tends to
-`F(x) = P(X_1 ≤ x)` almost surely. This is the first step of the proof in the book.
-
-This is the first step of the book's proof of `prop:slaw-glivenko-cantelli`, which has no tie
-here: the uniform convergence `D_n → 0` is not proved in Lean. -/
+/-- The first step of the proof of the Glivenko-Cantelli theorem `slaw_glivenko_cantelli`: for
+each real `x`, the fraction `F_n(x)` of `X_1, …, X_n` that are at most `x` tends to
+`F(x) = P(X_1 ≤ x)` almost surely. -/
 theorem slaw_glivenko_pointwise [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (x : ℝ) :
@@ -785,6 +780,248 @@ theorem slaw_glivenko_pointwise [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ
     simp [hfdef, Set.indicator_apply, Finset.sum_boole]
   simp only [hsum, hmean] at hω
   exact hω
+
+/-- The fraction `F_n(x-)` of `X_1, …, X_n` that are below `x` tends to `F(x-) = P(X_1 < x)`
+almost surely: the strong law for the indicators of `{X_k < x}`. -/
+theorem slaw_glivenko_pointwise_lt [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (x : ℝ) :
+    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ (((Finset.range n).filter fun i ↦ X i ω < x).card : ℝ) / n)
+      atTop (𝓝 (P.real {ω | X 0 ω < x})) := by
+  set f : ℝ → ℝ := (Set.Iio x).indicator 1 with hfdef
+  have hf : Measurable f := measurable_one.indicator measurableSet_Iio
+  have heq : ∀ i, f ∘ X i = (X i ⁻¹' Set.Iio x).indicator 1 := fun i ↦ by
+    funext ω
+    by_cases h : X i ω < x
+    · rw [Set.indicator_of_mem (show ω ∈ X i ⁻¹' Set.Iio x from h)]
+      simp [hfdef, h]
+    · rw [Set.indicator_of_notMem (show ω ∉ X i ⁻¹' Set.Iio x from h)]
+      simp [hfdef, h]
+  have hint : Integrable (f ∘ X 0) P := by
+    rw [heq 0]
+    exact (integrable_const (1 : ℝ)).indicator (hX 0 measurableSet_Iio)
+  have h := slaw_iid_truncation (fun i ↦ f ∘ X i) hint (hind.comp (fun _ ↦ f) fun _ ↦ hf)
+    fun i ↦ (hident i).comp hf
+  have hmean : P[f ∘ X 0] = P.real {ω | X 0 ω < x} := by
+    rw [heq 0, integral_indicator_one (hX 0 measurableSet_Iio)]
+    rfl
+  filter_upwards [h] with ω hω
+  have hsum : ∀ n, ∑ i ∈ Finset.range n, (f ∘ X i) ω =
+      (((Finset.range n).filter fun i ↦ X i ω < x).card : ℝ) := by
+    intro n
+    simp [hfdef, Set.indicator_apply, Finset.sum_boole]
+  simp only [hsum, hmean] at hω
+  exact hω
+
+/-- A quantile: for `0 < c < 1` there is a point `q` with `P(Y < q) ≤ c ≤ P(Y ≤ q)`, and `q` is
+at most each `y` with `c ≤ P(Y ≤ y)`. It is `q = inf {y : F(y) ≥ c}` for the distribution
+function `F`, Mathlib's `cdf` of the law of `Y`. -/
+theorem slaw_quantile [IsProbabilityMeasure P] {Y : Ω → ℝ} (hY : Measurable Y) {c : ℝ}
+    (hc0 : 0 < c) (hc1 : c < 1) :
+    ∃ q : ℝ, c ≤ P.real {ω | Y ω ≤ q} ∧ P.real {ω | Y ω < q} ≤ c ∧
+      ∀ y, c ≤ P.real {ω | Y ω ≤ y} → q ≤ y := by
+  have hν : IsProbabilityMeasure (P.map Y) :=
+    (Measure.isProbabilityMeasure_map_iff hY.aemeasurable).2 inferInstance
+  set F := cdf (P.map Y) with hFdef
+  have hF : ∀ x, P.real {ω | Y ω ≤ x} = F x := fun x ↦ by
+    rw [hFdef, cdf_eq_real, map_measureReal_apply hY measurableSet_Iic]
+    rfl
+  simp only [hF]
+  set A := {x | c ≤ F x}
+  have hne : A.Nonempty := by
+    obtain ⟨x, hx⟩ :=
+      ((tendsto_cdf_atTop (μ := P.map Y)).eventually (eventually_gt_nhds hc1)).exists
+    exact ⟨x, hx.le⟩
+  obtain ⟨a, ha⟩ := eventually_atBot.1
+    ((tendsto_cdf_atBot (μ := P.map Y)).eventually (eventually_lt_nhds hc0))
+  have hbdd : BddBelow A := ⟨a, fun y hy ↦ by
+    by_contra h
+    exact absurd (hy : c ≤ F y) (not_le.2 (ha y (not_le.1 h).le))⟩
+  have hlow : ∀ y, y < sInf A → F y < c := fun y hy ↦ by
+    by_contra h
+    exact absurd (csInf_le hbdd (not_lt.1 h : c ≤ F y)) (not_le.2 hy)
+  refine ⟨sInf A, ?_, ?_, fun y hy ↦ csInf_le hbdd hy⟩
+  · have ht : Tendsto F (𝓝[>] sInf A) (𝓝 (F (sInf A))) :=
+      (F.right_continuous _).mono Set.Ioi_subset_Ici_self
+    refine ge_of_tendsto ht (eventually_nhdsWithin_of_forall fun y hy ↦ ?_)
+    by_contra h
+    have hlb : y ≤ sInf A := le_csInf hne fun b hb ↦ by
+      by_contra hby
+      exact absurd ((hb : c ≤ F b).trans (F.mono (not_le.1 hby).le)) h
+    exact absurd (hy : sInf A < y) (not_lt.2 hlb)
+  · have h := (F.measure_Iio (tendsto_cdf_atBot (P.map Y)) (sInf A))
+    rw [hFdef, measure_cdf] at h
+    have hlim : Function.leftLim F (sInf A) ≤ c :=
+      le_of_tendsto (F.mono.tendsto_leftLim _)
+        (eventually_nhdsWithin_of_forall fun y hy ↦ (hlow y hy).le)
+    have hreal : P.real {ω | Y ω < sInf A} = (P.map Y).real (Set.Iio (sInf A)) := by
+      rw [map_measureReal_apply hY measurableSet_Iio]
+      rfl
+    rw [hreal, measureReal_def, h, ENNReal.toReal_ofReal', sub_zero]
+    exact max_le hlim hc0.le
+
+/-- The bracketing step of the Glivenko-Cantelli theorem. Let `F` and `G` be nondecreasing with
+values in `[0, 1]`, let `Flt` and `H` be the matching functions for strict inequalities, and let
+`q j` be quantiles for the levels `j / m`, `1 ≤ j < m`. If `G` and `H` are within `δ` of `F` and
+`Flt` at these points, then `|G(x) - F(x)| ≤ 1 / m + δ` for each `x`. -/
+theorem slaw_gc_bracket {F Flt G H : ℝ → ℝ} {m : ℕ} (hm : 2 ≤ m) (q : ℕ → ℝ)
+    (hF0 : ∀ x, 0 ≤ F x) (hF1 : ∀ x, F x ≤ 1) (hFm : Monotone F)
+    (hq1 : ∀ j, 1 ≤ j → j < m → (j : ℝ) / m ≤ F (q j))
+    (hq2 : ∀ j, 1 ≤ j → j < m → Flt (q j) ≤ (j : ℝ) / m)
+    (hq3 : ∀ j, 1 ≤ j → j < m → ∀ y, (j : ℝ) / m ≤ F y → q j ≤ y)
+    (hG0 : ∀ x, 0 ≤ G x) (hG1 : ∀ x, G x ≤ 1) (hGm : Monotone G)
+    (hGH : ∀ y s, y < s → G y ≤ H s) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hδG : ∀ j, 1 ≤ j → j < m → |G (q j) - F (q j)| ≤ δ)
+    (hδH : ∀ j, 1 ≤ j → j < m → |H (q j) - Flt (q j)| ≤ δ) (x : ℝ) :
+    |G x - F x| ≤ 1 / m + δ := by
+  have hm0 : (0 : ℝ) < m := by positivity
+  have hmF0 : 0 ≤ (m : ℝ) * F x := mul_nonneg hm0.le (hF0 x)
+  have hk1 := Nat.floor_le hmF0
+  have hk2 := Nat.lt_floor_add_one ((m : ℝ) * F x)
+  have hmF1 : (m : ℝ) * F x ≤ m := mul_le_of_le_one_right hm0.le (hF1 x)
+  refine abs_sub_le_iff.2 ⟨?_, ?_⟩
+  · by_cases hx : (m : ℝ) - 1 ≤ m * F x
+    · have h1 : 1 - F x ≤ 1 / m := by
+        rw [le_div_iff₀ hm0]
+        linarith
+      linarith [hG1 x]
+    · push Not at hx
+      set k := ⌊(m : ℝ) * F x⌋₊
+      have hj1 : 1 ≤ k + 1 := Nat.le_add_left 1 k
+      have hjm : k + 1 < m := by
+        have h : (k : ℝ) + 1 < m := by linarith
+        exact_mod_cast h
+      have hxq : x < q (k + 1) := by
+        by_contra hc
+        have h1 := hq1 (k + 1) hj1 hjm
+        rw [div_le_iff₀ hm0] at h1
+        push_cast at h1
+        have h2 := mul_le_mul_of_nonneg_right (hFm (not_lt.1 hc)) hm0.le
+        linarith
+      have h2 := hq2 (k + 1) hj1 hjm
+      have h3 := (abs_le.1 (hδH (k + 1) hj1 hjm)).2
+      have h4 : ((k + 1 : ℕ) : ℝ) / m ≤ F x + 1 / m := by
+        rw [div_le_iff₀ hm0, add_mul, one_div_mul_cancel hm0.ne']
+        push_cast
+        linarith
+      linarith [hGH x _ hxq]
+  · by_cases hx : (m : ℝ) * F x < 1
+    · have h1 : F x ≤ 1 / m := by
+        rw [le_div_iff₀ hm0]
+        linarith
+      linarith [hG0 x]
+    · push Not at hx
+      obtain ⟨j, hj1, hjm, hjF, hFj⟩ : ∃ j : ℕ, 1 ≤ j ∧ j < m ∧ (j : ℝ) ≤ m * F x ∧
+          (m : ℝ) * F x ≤ j + 1 := by
+        by_cases hkm : ⌊(m : ℝ) * F x⌋₊ < m
+        · exact ⟨_, (Nat.one_le_floor_iff _).2 hx, hkm, hk1, hk2.le⟩
+        · refine ⟨m - 1, by omega, by omega, ?_, ?_⟩
+          · have hmk : (m : ℝ) ≤ ⌊(m : ℝ) * F x⌋₊ := by exact_mod_cast not_lt.1 hkm
+            rw [Nat.cast_sub (show 1 ≤ m by omega), Nat.cast_one]
+            linarith
+          · rw [Nat.cast_sub (show 1 ≤ m by omega), Nat.cast_one]
+            linarith
+      have hqx : q j ≤ x := hq3 j hj1 hjm x ((div_le_iff₀ hm0).2 (by linarith))
+      have h1 := hq1 j hj1 hjm
+      rw [div_le_iff₀ hm0] at h1
+      have h3 := (abs_le.1 (hδG j hj1 hjm)).1
+      have h4 : F x - F (q j) ≤ 1 / m := by
+        rw [le_div_iff₀ hm0]
+        linarith
+      linarith [hGm hqx]
+
+/-- **Proposition (Glivenko-Cantelli).** Let `X_1, X_2, …` be i.i.d. with the distribution
+function `F`. Then `D_n = sup_x |F_n(x) - F(x)| → 0` almost surely.
+
+In Lean: `F_n(x)` is the fraction of `X_1, …, X_n` that are at most `x`, and
+`F(x) = P(X_1 ≤ x)`. The supremum `D_n` is the supremum in `ℝ` over all real `x`; the set of the
+values is bounded, since both functions take values in `[0, 1]`. -/
+@[book "prop:slaw-glivenko-cantelli"]
+theorem slaw_glivenko_cantelli [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
+    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ ⨆ x : ℝ,
+      |(((Finset.range n).filter fun i ↦ X i ω ≤ x).card : ℝ) / n - P.real {ω | X 0 ω ≤ x}|)
+      atTop (𝓝 0) := by
+  have hq : ∀ c : ℝ, ∃ q : ℝ, 0 < c → c < 1 → c ≤ P.real {ω | X 0 ω ≤ q} ∧
+      P.real {ω | X 0 ω < q} ≤ c ∧ ∀ y, c ≤ P.real {ω | X 0 ω ≤ y} → q ≤ y := by
+    intro c
+    by_cases h : 0 < c ∧ c < 1
+    · obtain ⟨q, hq⟩ := slaw_quantile (P := P) (hX 0) h.1 h.2
+      exact ⟨q, fun _ _ ↦ hq⟩
+    · exact ⟨0, fun h0 h1 ↦ absurd ⟨h0, h1⟩ h⟩
+  choose q hq using hq
+  have hae : ∀ᵐ ω ∂P, ∀ m j : ℕ,
+      Tendsto (fun n : ℕ ↦ (((Finset.range n).filter fun i ↦ X i ω ≤ q ((j : ℝ) / m)).card : ℝ) / n)
+        atTop (𝓝 (P.real {ω | X 0 ω ≤ q ((j : ℝ) / m)})) ∧
+      Tendsto (fun n : ℕ ↦ (((Finset.range n).filter fun i ↦ X i ω < q ((j : ℝ) / m)).card : ℝ) / n)
+        atTop (𝓝 (P.real {ω | X 0 ω < q ((j : ℝ) / m)})) := by
+    rw [ae_all_iff]
+    intro m
+    rw [ae_all_iff]
+    intro j
+    filter_upwards [slaw_glivenko_pointwise hX hind hident (q ((j : ℝ) / m)),
+      slaw_glivenko_pointwise_lt hX hind hident (q ((j : ℝ) / m))] with ω h1 h2
+    exact ⟨h1, h2⟩
+  filter_upwards [hae] with ω hω
+  set G : ℕ → ℝ → ℝ := fun n x ↦
+    (((Finset.range n).filter fun i ↦ X i ω ≤ x).card : ℝ) / n
+  set H : ℕ → ℝ → ℝ := fun n x ↦
+    (((Finset.range n).filter fun i ↦ X i ω < x).card : ℝ) / n
+  refine tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun n ↦
+    ha.trans_le (Real.iSup_nonneg fun x ↦ abs_nonneg _), fun b hb ↦ ?_⟩
+  obtain ⟨m, hm⟩ := exists_nat_gt (2 / b + 1)
+  have h2b : 0 < 2 / b := by positivity
+  have hm0 : (0 : ℝ) < m := by linarith
+  have hm2 : 2 ≤ m := by
+    have h : (1 : ℝ) < m := by linarith
+    have h' : 1 < m := by exact_mod_cast h
+    omega
+  have hmb : 1 / (m : ℝ) + 1 / m < b := by
+    have h : 2 / b < m - 1 := by linarith
+    rw [div_lt_iff₀ hb] at h
+    rw [← add_div, div_lt_iff₀ hm0]
+    linarith
+  have hev : ∀ᶠ n in atTop, ∀ j ∈ Finset.range m,
+      |G n (q ((j : ℝ) / m)) - P.real {ω | X 0 ω ≤ q ((j : ℝ) / m)}| < 1 / m ∧
+      |H n (q ((j : ℝ) / m)) - P.real {ω | X 0 ω < q ((j : ℝ) / m)}| < 1 / m := by
+    refine (eventually_all_finset _).2 fun j _ ↦ ?_
+    have hε : (0 : ℝ) < 1 / m := by positivity
+    filter_upwards [Metric.tendsto_nhds.1 (hω m j).1 _ hε, Metric.tendsto_nhds.1 (hω m j).2 _ hε]
+      with n h1 h2
+    rw [Real.dist_eq] at h1 h2
+    exact ⟨h1, h2⟩
+  filter_upwards [hev] with n hn
+  refine lt_of_le_of_lt (ciSup_le fun x ↦ ?_) hmb
+  refine slaw_gc_bracket (F := fun x ↦ P.real {ω | X 0 ω ≤ x})
+    (Flt := fun x ↦ P.real {ω | X 0 ω < x}) (G := G n) (H := H n) (δ := 1 / m) hm2
+    (fun j ↦ q ((j : ℝ) / m)) (fun _ ↦ measureReal_nonneg) (fun _ ↦ measureReal_le_one)
+    (fun x y hxy ↦ measureReal_mono fun ω (hω : X 0 ω ≤ x) ↦ hω.trans hxy) ?_ ?_ ?_
+    (fun x ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) ?_ ?_ ?_ (by positivity)
+    (fun j _ hjm ↦ (hn j (Finset.mem_range.2 hjm)).1.le)
+    (fun j _ hjm ↦ (hn j (Finset.mem_range.2 hjm)).2.le) x
+  · intro j hj1 hjm
+    exact (hq _ (div_pos (Nat.cast_pos.2 (by omega)) hm0)
+      ((div_lt_one hm0).2 (by exact_mod_cast hjm))).1
+  · intro j hj1 hjm
+    exact (hq _ (div_pos (Nat.cast_pos.2 (by omega)) hm0)
+      ((div_lt_one hm0).2 (by exact_mod_cast hjm))).2.1
+  · intro j hj1 hjm
+    exact (hq _ (div_pos (Nat.cast_pos.2 (by omega)) hm0)
+      ((div_lt_one hm0).2 (by exact_mod_cast hjm))).2.2
+  · intro x
+    refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
+    exact_mod_cast (Finset.card_filter_le _ _).trans_eq (Finset.card_range n)
+  · intro x y hxy
+    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+    refine Nat.cast_le.2 (Finset.card_le_card fun i hi ↦ ?_)
+    simp only [Finset.mem_filter] at hi ⊢
+    exact ⟨hi.1, hi.2.trans hxy⟩
+  · intro y s hys
+    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+    refine Nat.cast_le.2 (Finset.card_le_card fun i hi ↦ ?_)
+    simp only [Finset.mem_filter] at hi ⊢
+    exact ⟨hi.1, hi.2.trans_lt hys⟩
 
 /-- A variable measurable for the natural filtration of an independent sequence at the time `n`
 is independent of each function of the next variable `X (n + 1)`. -/
