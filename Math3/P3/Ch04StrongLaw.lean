@@ -286,8 +286,8 @@ In Lean: almost surely the partial sums `X 0 + ⋯ + X (n - 1)` converge. The pr
 Mathlib's martingale convergence theorem `Submartingale.ae_tendsto_limitProcess` to the partial
 sums, which are bounded in `L¹` because `E|S_n| ≤ 1 + E[S_n²] ≤ 1 + ∑_n Var(X_n)`.
 
-Partial: the mean and the variance of the sum `S` and the convergence `S_n → S` in `L²` are not
-stated. -/
+Partial: The almost sure convergence of `∑_n X_n` is proved. The mean and the variance of the
+sum `S` and the convergence `S_n → S` in `L²` are not proved in Lean. -/
 @[book "thm:slaw-variance-series"]
 theorem slaw_variance_series [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
     (hX : ∀ i, Measurable (X i)) (hL2 : ∀ i, MemLp (X i) 2 P) (hind : iIndepFun X P)
@@ -413,9 +413,9 @@ In Lean: the sufficiency. If the three series converge, then almost surely the p
 `slaw_variance_series` to `Y_n - E[Y_n]` and the first Borel-Cantelli lemma to the events
 `{|X_n| > c}`.
 
-Partial: the necessity of the three series and the almost sure divergence when one of them
-diverges are not stated. -/
-@[book "thm:slaw-three-series"]
+This is the sufficiency half of the book's theorem `thm:slaw-three-series`, which has no tie here:
+the necessity of the three series and the almost sure divergence when one of them diverges are
+not proved in Lean. -/
 theorem slaw_three_series [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X P) {c : ℝ} (hc : 0 < c) (h1 : ∑' n, P {ω | c < |X n ω|} ≠ ∞)
     (h2 : ∃ s, Tendsto (fun n ↦ ∑ k ∈ Finset.range n, P[slawTruncation (X k) c]) atTop (𝓝 s))
@@ -754,9 +754,8 @@ function `F`. Then `D_n = sup_x |F_n(x) - F(x)| → 0` almost surely.
 In Lean: for each real `x`, the fraction `F_n(x)` of `X_1, …, X_n` that are at most `x` tends to
 `F(x) = P(X_1 ≤ x)` almost surely. This is the first step of the proof in the book.
 
-Partial: the convergence is stated for each `x` separately; the uniform convergence `D_n → 0` is
-not stated. -/
-@[book "prop:slaw-glivenko-cantelli"]
+This is the first step of the book's proof of `prop:slaw-glivenko-cantelli`, which has no tie
+here: the uniform convergence `D_n → 0` is not proved in Lean. -/
 theorem slaw_glivenko_pointwise [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (x : ℝ) :
