@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- P3 (#214): new ties for four statements of Chapter 3. `thm:indep-borel-cantelli-pairwise` is `Math3.P3.indep_borel_cantelli_pairwise`: for pairwise independent events with a divergent sum of probabilities, the variance of the count `indepCount` is at most its mean, the count divided by its mean tends to 1 in measure, and infinitely many events happen almost surely. `thm:indep-hewitt-savage` is `indep_hewitt_savage`, the Hewitt-Savage 0-1 law for independent real variables with the same law, by the swap of two blocks `indepBlockSwap` and the approximation `indep_approximation`. `prop:indep-runs-io` is `indep_runs_io`: for fair independent bits and `c > 1`, almost surely only finitely many runs of heads of length `⌈c log₂ n⌉` start at `n` (`indepRunEvent`) (partial: the case `c < 1` is not stated). `prop:indep-walk-return-01` is `indep_walk_return_01`: the returns of a random walk to `0` have probability 0 or 1, and the upper limit of the walk is almost surely a constant in `EReal` (`indepSumLimsup`) (partial: the values `±∞` and part 3 are not stated).
+
 ## v0.2.36 (2026-12-27)
 
 ### Added
