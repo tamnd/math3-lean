@@ -22,8 +22,14 @@ polynomial vanishes at the ends of the interval. The structure `PearsonWeight` h
 steps that the three families share are proved for this structure: the derivatives of `w φ^n`, the
 integration by parts, the orthogonality and the uniqueness.
 
-Not stated here: the recurrence, the zeros, the Gauss rule, the theorem of Favard, the differential
-equations, the generating functions and the asymptotic formulas. The handbook gives the reasons.
+The general theory is in the modules `Ch08Measure`, `Ch08Gauss`, `Ch08Favard`, `Ch08Complete` and
+`Ch08Moments` of this folder. The differential equations, the generating functions and the
+expansion in Hermite functions are in `Ch08Classical`, `Ch08Generating` and `Ch08Hermite`. The
+distances of the zeros of the Legendre polynomials are in `Ch08Spacing`, and the formula of Mehler
+and Heine is in `Ch08MehlerHeine`.
+
+Not stated here: the asymptotic formula of the Legendre polynomials inside the interval. The
+handbook gives the reason.
 -/
 
 namespace Math3.N23

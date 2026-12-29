@@ -21,10 +21,8 @@ Borel, and the proposition that `1 + 2 + 3 + ⋯` has no sum by a linear and sta
 A method works on the sequence `(s_n)`. It sums a series `∑ a_n` if it sums the partial sums
 `s_n = a_0 + ⋯ + a_n`, which are `partialSum a n`.
 
-Not stated here: Steinhaus's theorem, the inclusion of the Cesàro orders and their relation to
-Abel's method, the size of the terms, the Abel sums of the zeta function, the Euler transform, the
-consistency of the Nörlund methods and the means with a cutoff function. The handbook gives the
-reasons.
+The other statements of the chapter are in the modules `Ch03Methods`, `Ch03Inclusion`, `Ch03Eta`
+and `Ch03SmoothCutoff` of this folder.
 -/
 
 namespace Math3.N23

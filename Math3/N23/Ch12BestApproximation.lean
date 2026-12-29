@@ -914,7 +914,10 @@ theorem IsHaarSpace.exists_weights {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV :
   obtain ⟨c, hc, -⟩ := finrank_eq_one_iff'.1 (hV.finrank_weights hx).1
   exact ⟨c, c.2, fun h => hc (Subtype.ext h)⟩
 
-/-- For all points the weights give a lower bound for the distance. -/
+/-- *The last inequality of the lower bound.* For all points `x_i` and all weights `c_i`, not only
+for those of a Haar space, the number `|∑ c_i f(x_i)| / ∑ |c_i|` is at most the distance from `f`
+to `V`. -/
+@[book "prop:chba-lower-bound"]
 theorem abs_sum_weights_div_le_infDist {V : Submodule ℝ C(K, ℝ)} {m : ℕ} {x : Fin m → K}
     {c : Fin m → ℝ} (hc : c ∈ weights V x) (f : C(K, ℝ)) :
     |∑ i, c i * f (x i)| / ∑ i, |c i| ≤ Metric.infDist f V := by

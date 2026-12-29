@@ -20,9 +20,12 @@ The Bernoulli numbers are `bernoulli n` of Mathlib, with `B_1 = -1 / 2` as in th
 numbers the Bernoulli polynomial is `bernoulliFun n` of Mathlib. The periodic function
 `B̃_n(x) = B_n(x - ⌊x⌋)` is `periodicBernoulli n`.
 
-Not stated here: the forms of the remainder, the sign of the error, the constant of a sum, the
-formulas for the zeta function and for `log Γ`, the size of the gamma function, the trapezoidal
-rule for holomorphic functions and the formula of Abel and Plana. The handbook gives the reasons.
+The other statements of the chapter with a Lean form are in the modules `Ch02Remainder`,
+`Ch02Constant`, `Ch02Divergence`, `Ch02Fourier`, `Ch02Zeta`, `Ch02Trapezoid`, `Ch02Stirling`,
+`Ch02Binet` and `Ch02GammaSize` of this folder.
+
+Not stated here: the formula of Abel and Plana, and the algorithm for the zeta function. The
+handbook gives the reasons.
 -/
 
 namespace Math3.N23
@@ -225,10 +228,8 @@ noncomputable def periodicBernoulli (n : ℕ) (x : ℝ) : ℝ := bernoulliFun n 
 /-- *Fourier series of the periodic Bernoulli functions.* For `n ≥ 2` and all `x ∈ ℝ`,
 `B̃_n(x) = -n! / (2 π i) ^ n ∑_{k ≠ 0} e ^ (2 π i k x) / k ^ n`. The term for `k = 0` in the sum
 over `ℤ` is `0` in Lean, as `1 / 0 = 0`. The absolute values of the terms do not depend on `x` and
-have a finite sum, so the convergence is absolute and uniform on `ℝ`.
-
-Partial: this is part 1, the case `n ≥ 2`. The case `n = 1`, with the symmetric partial sums, is not
-stated. -/
+have a finite sum, so the convergence is absolute and uniform on `ℝ`. The case `n = 1`, with
+the symmetric partial sums, is `eums_fourier_one`. -/
 @[book "prop:eums-fourier"]
 theorem eums_fourier {n : ℕ} (hn : 2 ≤ n) :
     (Summable fun k : ℤ => ‖(1 : ℂ) / (k : ℂ) ^ n‖) ∧

@@ -17,8 +17,13 @@ Lean form: the Mellin transform with its fundamental strip, its convergence and 
 inversion theorem, and the transform of a harmonic sum. The transform is `mellin` of Mathlib, and
 the inversion theorem rests on `mellinInv_mellin_eq`.
 
-Not stated here: Parseval's formula, the poles of the transform, the sum over divisors, Ramanujan's
-master theorem, the Hankel transform and its uses. The handbook gives the reasons.
+The poles that an expansion of the function gives to its transform are in `Math3.N23.Ch11Direct`,
+Parseval's formula is in `Math3.N23.Ch11Parseval`, the Hankel transform with Lipschitz's integral is
+in `Math3.N23.Ch11Hankel`, and the integral for the disc is in `Math3.N23.Ch11Disc`.
+
+Not stated here: the converse, which gives an expansion from the poles, the sum over divisors,
+Ramanujan's master theorem, and Plancherel's theorem for the Hankel transform.
+The handbook gives the reasons.
 -/
 
 namespace Math3.N23

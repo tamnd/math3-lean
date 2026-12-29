@@ -18,8 +18,13 @@ proof here is not the proof of the book. Both functions are a power times a func
 `w = -(z/2)²`, and the rules for `F(u; w)` show that `z W` is constant. In this way the case of an
 integer `ν` is not special.
 
-Not stated here: the functions of the second kind, the integrals, Hankel's functions, the zeros, the
-modified functions and the expansions. The handbook gives the reasons.
+The functions of the second kind are in `Math3.N23.Ch09Second`, Poisson's integral is in
+`Math3.N23.Ch09Poisson`, the zeros with the orthogonality are in `Math3.N23.Ch09Zeros`, the addition
+theorem is in `Math3.N23.Ch09Addition`, and the expansion of a plane wave is in
+`Math3.N23.Ch09PlaneWave`.
+
+Not stated here: the contour integrals, the product over the zeros, the completeness of the system
+of Fourier and Bessel, and the asymptotic expansions. The handbook gives the reasons.
 -/
 
 namespace Math3.N23
@@ -92,6 +97,11 @@ private theorem hasDerivAt_besselSeries (u w : ℂ) :
     ring
   rw [← h2]
   exact h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun z => besselSeries_eq_tsum u z)
+
+/-- The derivative of `₀F₁(; u; w)/Γ(u)` with respect to `w` has the parameter `u + 1`. -/
+theorem hasDerivAt_regularizedHGFun_zero_singleton (u w : ℂ) :
+    HasDerivAt (fun w : ℂ => regularizedHGFun 0 {u} w) (regularizedHGFun 0 {u + 1} w) w :=
+  hasDerivAt_besselSeries u w
 
 /-- The combination that belongs to `z W / 2`. -/
 private noncomputable def besselCombination (ν w : ℂ) : ℂ :=

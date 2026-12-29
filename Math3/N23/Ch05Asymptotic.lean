@@ -19,8 +19,13 @@ products and quotients of expansions in powers of `1/z`.
 The point `z₀` and the set `D` of the book enter through a filter `l`. For a finite `z₀` the filter
 is `𝓝[D \ {z₀}] z₀`, and for `z₀ = ∞` it is `cobounded ℂ ⊓ 𝓟 D`.
 
-Not stated here: integration and differentiation term by term, the theorem of Borel and Ritt,
-Watson's lemma, differential equations and the Stokes phenomenon. The handbook gives the reasons.
+Integration term by term and Watson's lemma are in `Math3.N23.Ch05Watson`, differentiation and the
+formal solution of a differential equation in `Math3.N23.Ch05Series`, the error of Euler's series
+and the roots of equations in `Math3.N23.Ch05Roots`, and the theorem of Borel and Ritt in
+`Math3.N23.Ch05BorelRitt`.
+
+Not stated here: Watson's lemma in larger sectors and for loops, the true solutions of the
+differential equation at infinity, and the Stokes phenomenon. The handbook gives the reasons.
 -/
 
 namespace Math3.N23
@@ -86,28 +91,28 @@ theorem HasAsymptoticExpansion.unique [l.NeBot] {φ : ℕ → α → ℂ} {f : �
 
 variable {w : α → ℂ}
 
-private theorem tendsto_of_scale (h : IsAsymptoticScale l fun n z => w z ^ n) :
+theorem tendsto_of_scale (h : IsAsymptoticScale l fun n z => w z ^ n) :
     Tendsto w l (𝓝 0) := by
   have h1 := h.isLittleO_succ 0
   simp only [zero_add, pow_one, pow_zero] at h1
   exact (isLittleO_one_iff ℂ).1 h1
 
 /-- The polynomial with the coefficients `a_n` for `n < N`. -/
-private noncomputable def cutPoly (a : ℕ → ℂ) (N : ℕ) : Polynomial ℂ :=
+noncomputable def cutPoly (a : ℕ → ℂ) (N : ℕ) : Polynomial ℂ :=
   ∑ n ∈ range N, Polynomial.C (a n) * Polynomial.X ^ n
 
-private theorem eval_cutPoly (a : ℕ → ℂ) (N : ℕ) (x : ℂ) :
+theorem eval_cutPoly (a : ℕ → ℂ) (N : ℕ) (x : ℂ) :
     (cutPoly a N).eval x = ∑ n ∈ range N, a n * x ^ n := by
   simp [cutPoly, Polynomial.eval_finsetSum]
 
-private theorem coeff_cutPoly (a : ℕ → ℂ) {N d : ℕ} (hd : d < N) :
+theorem coeff_cutPoly (a : ℕ → ℂ) {N d : ℕ} (hd : d < N) :
     (cutPoly a N).coeff d = a d := by
   rw [cutPoly, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq]
   simp [hd]
 
-private theorem coeff_cutPoly_mul (a b : ℕ → ℂ) {N d : ℕ} (hd : d < N) :
+theorem coeff_cutPoly_mul (a b : ℕ → ℂ) {N d : ℕ} (hd : d < N) :
     (cutPoly a N * cutPoly b N).coeff d = ∑ k ∈ range (d + 1), a k * b (d - k) := by
   rw [Polynomial.coeff_mul, ← Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => a i * b j)]
   refine sum_congr rfl fun x hx => ?_
@@ -115,22 +120,22 @@ private theorem coeff_cutPoly_mul (a b : ℕ → ℂ) {N d : ℕ} (hd : d < N) :
   rw [coeff_cutPoly a (by omega), coeff_cutPoly b (by omega)]
 
 /-- A polynomial in `w` is bounded near the point. -/
-private theorem isBigO_eval_one (hw : Tendsto w l (𝓝 0)) (p : Polynomial ℂ) :
+theorem isBigO_eval_one (hw : Tendsto w l (𝓝 0)) (p : Polynomial ℂ) :
     (fun z => p.eval (w z)) =O[l] fun _ => (1 : ℂ) :=
   ((p.continuous.tendsto 0).comp hw).isBigO_one ℂ
 
 /-- A polynomial in `w` without the powers below `N` is `O(w^N)`. -/
-private theorem isBigO_eval_pow (hw : Tendsto w l (𝓝 0)) {p : Polynomial ℂ} {N : ℕ}
+theorem isBigO_eval_pow (hw : Tendsto w l (𝓝 0)) {p : Polynomial ℂ} {N : ℕ}
     (hp : ∀ d < N, p.coeff d = 0) : (fun z => p.eval (w z)) =O[l] fun z => w z ^ N := by
   obtain ⟨q, rfl⟩ := Polynomial.X_pow_dvd_iff.2 hp
   have h1 := (isBigO_refl (fun z => w z ^ N) l).mul (isBigO_eval_one hw q)
   simpa using h1
 
-private theorem isBigO_one_of_expansion {f : α → ℂ} {a : ℕ → ℂ}
+theorem isBigO_one_of_expansion {f : α → ℂ} {a : ℕ → ℂ}
     (hf : HasAsymptoticExpansion l (fun n z => w z ^ n) f a) : f =O[l] fun _ => (1 : ℂ) := by
   simpa using hf.isBigO 0
 
-private theorem tendsto_of_expansion {f : α → ℂ} {a : ℕ → ℂ}
+theorem tendsto_of_expansion {f : α → ℂ} {a : ℕ → ℂ}
     (hf : HasAsymptoticExpansion l (fun n z => w z ^ n) f a) : Tendsto f l (𝓝 (a 0)) := by
   simpa using hf.tendsto_div 0
 
