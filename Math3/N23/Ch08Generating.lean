@@ -95,7 +95,7 @@ theorem summable_laguerreTerm {α : ℝ} (hα : -1 < α) (x : ℂ) {r : ℂ} (hr
 /-- *Generating functions.* Let `α > -1`, `x ∈ ℂ`, and let `r` be complex with `|r| < 1`. Then, with
 the principal power, `∑_n L_n^{(α)}(x) r^n = (1 - r)^{-α - 1} e^{-x r / (1 - r)}`.
 
-Partial: this is part 2 of the theorem. Part 1 is `opol_generating_gegenbauer`, and part 3 is
+Partial: This is part 2 of the theorem. Part 1 is `opol_generating_gegenbauer`, and part 3 is
 `opol_generating_hermite`. -/
 @[book "thm:opol-generating"]
 theorem opol_generating_laguerre {α : ℝ} (hα : -1 < α) {P : ℕ → ℝ[X]}
@@ -378,7 +378,7 @@ Then `∑_n C_n^{(lam)}(x) r^n = (1 - 2 x r + r^2)^{-lam}`. With `x = cos θ` th
 `(1 - r e^{iθ})^{-lam} (1 - r e^{-iθ})^{-lam}` with principal powers. For real `r` it is the usual
 power of a positive number. The book has `lam ≠ 0`; for `lam = 0` there are no such polynomials.
 
-Partial: this is part 1 of the theorem. Part 2 is `opol_generating_laguerre`, and part 3 is
+Partial: This is part 1 of the theorem. Part 2 is `opol_generating_laguerre`, and part 3 is
 `opol_generating_hermite`. -/
 @[book "thm:opol-generating"]
 theorem opol_generating_gegenbauer {lam : ℝ} (hlam : -(1 / 2) < lam) {P : ℕ → ℝ[X]}

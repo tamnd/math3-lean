@@ -23,8 +23,10 @@ open scoped ContDiff
 namespace Math3.N23
 
 /-- *Saddle point of a holomorphic function.* Let `f` be holomorphic and not constant on a region
-`D`. A saddle point of `f` is a point `z₀` of `D` with `f'(z₀) = 0`. It is simple if `f''(z₀) ≠ 0`:
-this is `IsSimpleSaddlePoint`. -/
+`D`. A saddle point of `f` is a point `z₀` of `D` with `f'(z₀) = 0`.
+
+Partial: This is the saddle point. The simple saddle point, with `f''(z₀) ≠ 0`, is left out here,
+it is `IsSimpleSaddlePoint`. -/
 @[book "def:sdpt-saddle"]
 structure IsSaddlePoint (f : ℂ → ℂ) (D : Set ℂ) (z₀ : ℂ) : Prop where
   isOpen : IsOpen D
@@ -34,7 +36,10 @@ structure IsSaddlePoint (f : ℂ → ℂ) (D : Set ℂ) (z₀ : ℂ) : Prop wher
   mem : z₀ ∈ D
   deriv_eq : deriv f z₀ = 0
 
-/-- A saddle point `z₀` is simple if `f''(z₀) ≠ 0`. -/
+/-- A saddle point `z₀` is simple if `f''(z₀) ≠ 0`.
+
+Partial: This is the simple saddle point. The definition of a saddle point is left out here, it is
+`IsSaddlePoint`. -/
 @[book "def:sdpt-saddle"]
 structure IsSimpleSaddlePoint (f : ℂ → ℂ) (D : Set ℂ) (z₀ : ℂ) : Prop extends
     IsSaddlePoint f D z₀ where
@@ -126,7 +131,7 @@ for each `N` and each `x > 0` the integral of `g e^{ixφ}` over `[a, b]` is the 
 `1/(ix)^N` times the integral of `g_N e^{ixφ}`. The functions `g_k` are `endpointSeq φ g a b k`,
 and the derivatives on `[a, b]` are one-sided at the end points.
 
-Partial: this is part 1 of the proposition. Part 2 is `sdpt_endpoints_isBigO`. -/
+Partial: This is part 1 of the proposition. Part 2 is `sdpt_endpoints_isBigO`. -/
 @[book "prop:sdpt-endpoints"]
 theorem sdpt_endpoints (hab : a < b) (hφ : ContDiffOn ℝ ∞ φ (Icc a b))
     (hg : ContDiffOn ℝ ∞ g (Icc a b)) (h0 : ∀ t ∈ Icc a b, derivWithin φ (Icc a b) t ≠ 0) (N : ℕ)
@@ -230,7 +235,7 @@ theorem exists_bound_oscillating {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) 
 support, and let `φ' ≠ 0` on the support of `g`. Then the integral of `g e^{ixφ}` is `O(x^{-N})` as
 `x → ∞` for each `N`.
 
-Partial: this is part 2 of the proposition. Part 1 is `sdpt_endpoints`. -/
+Partial: This is part 2 of the proposition. Part 1 is `sdpt_endpoints`. -/
 @[book "prop:sdpt-endpoints"]
 theorem sdpt_endpoints_isBigO {φ : ℝ → ℝ} {g : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hg : ContDiff ℝ ∞ g)
     (hc : HasCompactSupport g) (h0 : ∀ t ∈ tsupport g, deriv φ t ≠ 0) (N : ℕ) :

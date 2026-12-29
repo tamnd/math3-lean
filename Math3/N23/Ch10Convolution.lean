@@ -297,7 +297,7 @@ theorem convergesAbsolutely_fracKernel {α : ℝ} (hα : 0 < α) {s : ℂ} (hs :
 absolutely at a point `s` with `Re s > 0`. Then the transform of `I^α f` converges absolutely at
 `s`, and it is `s^(-α) F(s)` with the principal branch.
 
-Partial: this is part 3 of the proposition. Parts 1 and 2 are `lopc_fractional`. -/
+Partial: This is part 3 of the proposition. Parts 1 and 2 are `lopc_fractional`. -/
 @[book "prop:lopc-fractional"]
 theorem lopc_fractional_transform {α : ℝ} (hα : 0 < α) {f : ℝ → ℂ} {s : ℂ} (hs : 0 < s.re)
     (h : ConvergesAbsolutely f s) : ConvergesAbsolutely (fractionalIntegral α f) s ∧
@@ -363,7 +363,7 @@ theorem convergesAbsolutely_of_integrable {f : ℝ → ℂ} (hf : Integrable f) 
 of `I^α f` in `L^1[0, T]` is at most `T^α / Γ(α + 1)` times the norm of `f`.
 2. `I^α I^β f = I^(α + β) f` almost everywhere on `[0, T]`.
 
-Partial: these are parts 1 and 2 of the proposition. Part 3 is `lopc_fractional_transform`. -/
+Partial: These are parts 1 and 2 of the proposition. Part 3 is `lopc_fractional_transform`. -/
 @[book "prop:lopc-fractional"]
 theorem lopc_fractional {α β T : ℝ} (hα : 0 < α) (hβ : 0 < β) (hT : 0 < T) {f : ℝ → ℂ}
     (hf : IntegrableOn f (Icc 0 T)) :

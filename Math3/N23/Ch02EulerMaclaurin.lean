@@ -228,8 +228,10 @@ noncomputable def periodicBernoulli (n : ℕ) (x : ℝ) : ℝ := bernoulliFun n 
 /-- *Fourier series of the periodic Bernoulli functions.* For `n ≥ 2` and all `x ∈ ℝ`,
 `B̃_n(x) = -n! / (2 π i) ^ n ∑_{k ≠ 0} e ^ (2 π i k x) / k ^ n`. The term for `k = 0` in the sum
 over `ℤ` is `0` in Lean, as `1 / 0 = 0`. The absolute values of the terms do not depend on `x` and
-have a finite sum, so the convergence is absolute and uniform on `ℝ`. The case `n = 1`, with
-the symmetric partial sums, is `eums_fourier_one`. -/
+have a finite sum, so the convergence is absolute and uniform on `ℝ`.
+
+Partial: This is the case `n ≥ 2`. The case `n = 1`, with the symmetric partial sums, is left out
+here, it is `eums_fourier_one`. -/
 @[book "prop:eums-fourier"]
 theorem eums_fourier {n : ℕ} (hn : 2 ≤ n) :
     (Summable fun k : ℤ => ‖(1 : ℂ) / (k : ℂ) ^ n‖) ∧

@@ -131,8 +131,10 @@ private theorem abs_eulerR (N : ℕ) {x : ℝ} (hx : 0 < x) :
   rw [eulerR_eq N hx, abs_mul, abs_pow, abs_neg, abs_of_pos hx, abs_of_pos (eulerJ_pos N hx)]
 
 /-- *The error of Euler's series.* Let `x > 0` and `N ≥ 0`. Then `R_N(x)` has the sign `(-1)^N` of
-the first omitted term, and `N! x^N / (1 + (N + 1) x) ≤ |R_N(x)| < N! x^N`. The second part of the
-proposition is `asxp_euler_error_best`. -/
+the first omitted term, and `N! x^N / (1 + (N + 1) x) ≤ |R_N(x)| < N! x^N`.
+
+Partial: This is the first part of the proposition. The bound for the best number `N = ⌊1/x⌋` of
+terms is left out here, it is `asxp_euler_error_best`. -/
 @[book "prop:asxp-euler-error"]
 theorem asxp_euler_error (N : ℕ) {x : ℝ} (hx : 0 < x) :
     0 < (-1) ^ N * eulerR N x ∧
@@ -194,7 +196,10 @@ private theorem exp_sub_le {N : ℕ} (hN : 1 ≤ N) {y : ℝ} (h1 : (N : ℝ) �
   linarith
 
 /-- *The error of Euler's series with the best number of terms.* If `0 < x ≤ 1` and
-`N = ⌊1/x⌋`, then `|R_N(x)| < e / √x · e^{-1/x}`. This is the second part of the proposition. -/
+`N = ⌊1/x⌋`, then `|R_N(x)| < e / √x · e^{-1/x}`.
+
+Partial: This is the second part of the proposition. The sign of `R_N(x)` and the two bounds for
+each `N` are left out here, they are `asxp_euler_error`. -/
 @[book "prop:asxp-euler-error"]
 theorem asxp_euler_error_best {x : ℝ} (hx : 0 < x) (hx1 : x ≤ 1) :
     |eulerR ⌊1 / x⌋₊ x| < Real.exp 1 / √x * Real.exp (-(1 / x)) := by

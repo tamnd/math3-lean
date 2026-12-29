@@ -641,16 +641,25 @@ theorem bsfn_second_solution :
 
 /-! ### Hankel functions, modified functions, spherical functions -/
 
-/-- **Hankel function of the first kind.** `H_ν^{(1)}(z) = J_ν(z) + i Y_ν(z)`. -/
+/-- **Hankel function of the first kind.** `H_ν^{(1)}(z) = J_ν(z) + i Y_ν(z)`.
+
+Partial: This is the function of the first kind. The one of the second kind is left out here, it is
+`hankelH2`. -/
 @[book "def:bsfn-hankel-function"]
 noncomputable def hankelH1 (ν z : ℂ) : ℂ := besselJ ν z + I * besselY ν z
 
-/-- **Hankel function of the second kind.** `H_ν^{(2)}(z) = J_ν(z) - i Y_ν(z)`. -/
+/-- **Hankel function of the second kind.** `H_ν^{(2)}(z) = J_ν(z) - i Y_ν(z)`.
+
+Partial: This is the function of the second kind. The one of the first kind is left out here, it is
+`hankelH1`. -/
 @[book "def:bsfn-hankel-function"]
 noncomputable def hankelH2 (ν z : ℂ) : ℂ := besselJ ν z - I * besselY ν z
 
 /-- **Modified Bessel function of the first kind.**
-`I_ν(z) = ∑_m (z/2)^{ν + 2m} / (m! Γ(ν + m + 1))`. -/
+`I_ν(z) = ∑_m (z/2)^{ν + 2m} / (m! Γ(ν + m + 1))`.
+
+Partial: This is the function of the first kind. The one of the second kind is left out here, it is
+`besselK`. -/
 @[book "def:bsfn-modified"]
 noncomputable def besselI (ν z : ℂ) : ℂ :=
   ∑' m : ℕ, 1 / ((m ! : ℂ) * Gamma (ν + m + 1)) * (z / 2) ^ (ν + 2 * m)
@@ -658,7 +667,10 @@ noncomputable def besselI (ν z : ℂ) : ℂ :=
 open Classical in
 /-- **Modified Bessel function of the second kind.** If `ν` is no integer, then
 `K_ν(z) = (π/2) (I_{-ν}(z) - I_ν(z)) / sin νπ`. For an integer `n`, `K_n(z)` is the limit of
-`K_ν(z)` for `ν → n`; `tendsto_besselK` says that it exists. -/
+`K_ν(z)` for `ν → n`; `tendsto_besselK` says that it exists.
+
+Partial: This is the function of the second kind. The one of the first kind is left out here, it is
+`besselI`. -/
 @[book "def:bsfn-modified"]
 noncomputable def besselK (ν z : ℂ) : ℂ :=
   if ν ∈ range ((↑) : ℤ → ℂ) then

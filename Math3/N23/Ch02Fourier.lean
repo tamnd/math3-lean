@@ -272,7 +272,9 @@ theorem bernoulliOneSum_fract (K : ℕ) (x : ℝ) :
 /-- *Fourier series of the periodic Bernoulli functions, the case `n = 1`.* For each real `x` that
 is not an integer, `B̃_1(x) = -1 / (2 π i) ∑_{k ≠ 0} e ^ (2 π i k x) / k`, where the sum is the
 limit of the sums over `0 < |k| ≤ K`. These sums converge uniformly on `[δ, 1 - δ]` for each
-`0 < δ < 1 / 2`. For an integer `x` each of them is `0`. The case `n ≥ 2` is `eums_fourier`. -/
+`0 < δ < 1 / 2`. For an integer `x` each of them is `0`.
+
+Partial: This is the case `n = 1`. The case `n ≥ 2` is left out here, it is `eums_fourier`. -/
 @[book "prop:eums-fourier"]
 theorem eums_fourier_one :
     (∀ x : ℝ, (∀ m : ℤ, x ≠ m) → Tendsto (fun K : ℕ => -(1 / (2 * π * Complex.I)) *

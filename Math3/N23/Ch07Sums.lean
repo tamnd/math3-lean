@@ -492,13 +492,17 @@ theorem hygf_gauss (a b : ℂ) {c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (h : 0 < (
 /-- For `a ∈ ℂ`, `c ∈ ℂ ∖ {0, -1, -2, …}` and `z ∈ ℂ` the *confluent hypergeometric function* `M`
 is `M(a, c, z) = ∑_{n ≥ 0} (a)_n / ((c)_n n!) z^n`. It is the generalized hypergeometric series with
 one parameter above and one below. The formula is `confluentM_eq_tsum`, and the series converges for
-all `z` by `hasSum_confluentM`. -/
+all `z` by `hasSum_confluentM`.
+
+Partial: This is the function `M`. The function `U` is left out here, it is `confluentU`. -/
 @[book "def:hygf-confluent"]
 noncomputable def confluentM (a c z : ℂ) : ℂ := genHypergeometric ![a] ![c] z
 
 /-- For `Re a > 0`, `c ∈ ℂ` and `Re z > 0` let
 `U(a, c, z) = 1 / Γ(a) ∫_0^∞ e^(-z t) t^(a-1) (1 + t)^(c-a-1) dt`. The integral converges by
-`integrableOn_confluentU`. -/
+`integrableOn_confluentU`.
+
+Partial: This is the function `U`. The function `M` is left out here, it is `confluentM`. -/
 @[book "def:hygf-confluent"]
 noncomputable def confluentU (a c z : ℂ) : ℂ :=
   1 / Complex.Gamma a * ∫ t in Set.Ioi (0 : ℝ),

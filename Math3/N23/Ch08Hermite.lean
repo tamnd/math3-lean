@@ -173,7 +173,7 @@ theorem hasSum_exp_quadratic {x u : ℂ} {J : ℕ → ℂ} (h0 : J 0 = 1) (h1 : 
 
 /-- For all complex `x` and `r`, `∑ H_n(x) r^n / n! = e^{2xr - r^2}`.
 
-Partial: this is part 3 of the theorem. Part 1 is `opol_generating_gegenbauer`, and part 2 is
+Partial: This is part 3 of the theorem. Part 1 is `opol_generating_gegenbauer`, and part 2 is
 `opol_generating_laguerre`. -/
 @[book "thm:opol-generating"]
 theorem opol_generating_hermite {H : ℕ → ℝ[X]} (hH : ∀ n, IsHermite n (H n)) (x r : ℂ) :

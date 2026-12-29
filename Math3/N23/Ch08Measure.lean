@@ -577,7 +577,10 @@ theorem integral_re_im (f g : ℝ[X]) :
   rw [integral_const_mul, integral_complex_ofReal, integral_complex_ofReal]
   rfl
 
-/-- The measure `μ` has exactly one sequence of orthonormal polynomials. -/
+/-- The measure `μ` has exactly one sequence of orthonormal polynomials.
+
+Partial: This is the existence and the uniqueness. Two parts are left out here: the coefficients
+are real by `opol_recurrence_unique`, and the recurrence is `opol_recurrence`. -/
 @[book "thm:opol-recurrence"]
 theorem opol_recurrence_existsUnique : ∃! P, IsOrthonormalPolynomials μ P := by
   obtain ⟨P, hP⟩ := exists_orthoSeq fun f hf => hμ.functional_sq_pos hf
@@ -589,7 +592,10 @@ theorem opol_recurrence_existsUnique : ∃! P, IsOrthonormalPolynomials μ P := 
 
 /-- The coefficients of the orthonormal polynomials are real: let the polynomials `q_n` have complex
 coefficients, the degree `n` and a first coefficient `κ > 0`, and let `∫ q_m q_n dμ` be `1` for
-`m = n` and `0` for `m ≠ n`. Then `q_n = p_n` for all `n`. -/
+`m = n` and `0` for `m ≠ n`. Then `q_n = p_n` for all `n`.
+
+Partial: This is the part on the real coefficients. Two parts are left out here: the existence of
+exactly one sequence is `opol_recurrence_existsUnique`, and the recurrence is `opol_recurrence`. -/
 @[book "thm:opol-recurrence"]
 theorem opol_recurrence_unique {P : ℕ → ℝ[X]} (hP : IsOrthonormalPolynomials μ P) {Q : ℕ → ℂ[X]}
     (hd : ∀ n, (Q n).natDegree = n) (hc : ∀ n, ∃ κ : ℝ, 0 < κ ∧ (Q n).leadingCoeff = κ)
@@ -657,7 +663,10 @@ theorem opol_recurrence_unique {P : ℕ → ℝ[X]} (hP : IsOrthonormalPolynomia
 
 /-- With `a_n = κ_{n-1} / κ_n > 0` for `n ≥ 1` and `b_n = ∫ x p_n(x)^2 dμ(x)` the orthonormal
 polynomials satisfy `x p_n = a_{n+1} p_{n+1} + b_n p_n + a_n p_{n-1}` for all `n ≥ 0`, where
-`p_{-1} = 0`. -/
+`p_{-1} = 0`.
+
+Partial: This is the recurrence. Two parts are left out here: the existence of exactly one sequence
+is `opol_recurrence_existsUnique`, and the coefficients are real by `opol_recurrence_unique`. -/
 @[book "thm:opol-recurrence"]
 theorem opol_recurrence {P : ℕ → ℝ[X]} (hP : IsOrthonormalPolynomials μ P) (n : ℕ) :
     0 < recA P (n + 1) ∧ X * P n = C (recA P (n + 1)) * P (n + 1) + C (recB μ P n) * P n +

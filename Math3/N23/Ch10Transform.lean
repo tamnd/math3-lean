@@ -123,17 +123,29 @@ noncomputable def partialLaplace (f : ℝ → ℂ) (s : ℂ) (T : ℝ) : ℂ :=
 
 /-- *Transform of a locally integrable function.* Let `f` be locally integrable on `[0, ∞)`. The
 transform of `f` converges at `s` with the value `F` if `∫_0^T e^{-st} f(t) dt` tends to `F` as
-`T → ∞`. The number `F` is `laplaceTransform f s`, and `ConvergesAbsolutely f s` is absolute
-convergence. In the theorems `f` is a function on `ℝ` with `LocallyIntegrableOn f (Ici 0)`. -/
+`T → ∞`. In the theorems `f` is a function on `ℝ` with `LocallyIntegrableOn f (Ici 0)`.
+
+Partial: This is the convergence at `s`. Two parts are left out here: the value `F(s)` as a function
+of `s` is `laplaceTransform`, and absolute convergence is `ConvergesAbsolutely`. -/
 @[book "def:lopc-transform"]
 def HasLaplaceTransform (f : ℝ → ℂ) (s F : ℂ) : Prop :=
   Tendsto (partialLaplace f s) atTop (𝓝 F)
 
-/-- The value of the transform, as the limit of `∫_0^T e^{-st} f(t) dt`. -/
+/-- The *transform* `F(s)` of `f` is the limit of `∫_0^T e^{-st} f(t) dt` as `T → ∞`. It has a
+meaning at each `s` at which the transform converges.
+
+Partial: This is the value `F(s)`. Two parts are left out here: convergence at `s` is
+`HasLaplaceTransform`, and absolute convergence is `ConvergesAbsolutely`. -/
+@[book "def:lopc-transform"]
 noncomputable def laplaceTransform (f : ℝ → ℂ) (s : ℂ) : ℂ :=
   limUnder atTop (partialLaplace f s)
 
-/-- The transform converges absolutely at `s`. -/
+/-- The transform of `f` *converges absolutely* at `s` if `∫_0^∞ e^{-t Re s} |f(t)| dt` is finite.
+For a locally integrable `f` this says that `e^{-st} f(t)` is integrable on `(0, ∞)`.
+
+Partial: This is absolute convergence. Two parts are left out here: convergence at `s` is
+`HasLaplaceTransform`, and the value `F(s)` is `laplaceTransform`. -/
+@[book "def:lopc-transform"]
 def ConvergesAbsolutely (f : ℝ → ℂ) (s : ℂ) : Prop :=
   IntegrableOn (fun t : ℝ => Complex.exp (-(s * t)) * f t) (Ioi 0)
 
