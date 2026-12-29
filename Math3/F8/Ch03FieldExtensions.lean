@@ -125,11 +125,13 @@ noncomputable def ulprVarPoly {n : ℕ} (g : Fin n → α) : (FreeCommRing α)[X
 noncomputable def ulprVarLow {n : ℕ} (g : Fin n → α) : (FreeCommRing α)[X] :=
   ulprLow fun i => FreeCommRing.of (g i)
 
+omit [Ring.CompatibleRing K] in
 theorem ulpr_varPoly_map {n : ℕ} (g : Fin n → α) (z : α → K) :
     (ulprVarPoly g).map (FreeCommRing.lift z) = ulprPoly fun i => z (g i) := by
   rw [ulprVarPoly, ulpr_poly_map]
   simp only [FreeCommRing.lift_of]
 
+omit [Ring.CompatibleRing K] in
 theorem ulpr_varLow_map {n : ℕ} (g : Fin n → α) (z : α → K) :
     (ulprVarLow g).map (FreeCommRing.lift z) = ulprLow fun i => z (g i) := by
   rw [ulprVarLow, ulpr_low_map]
@@ -151,14 +153,14 @@ theorem ulpr_realize_irreducible {n : ℕ} (hn : 1 ≤ n) (u : Fin n → K) :
       (ulprVarPoly Sum.inl)) : Language.ring.Formula (Fin n)).Realize u ↔
         ∃ v : Fin (k + 1) → K, ulprPoly v ∣ ulprPoly u := fun k => by
     refine Formula.realize_iExs.trans (exists_congr fun v => ?_)
-    refine (ulpr_realize_dvd (ulpr_poly_monic _) _ _).trans ?_
+    refine (ulpr_realize_dvd (A := ulprVarPoly Sum.inr) (ulpr_poly_monic _) _ _).trans ?_
     rw [ulpr_varPoly_map, ulpr_varPoly_map]
     simp only [Sum.elim_inl, Sum.elim_inr]
   rw [(ulpr_poly_monic u).irreducible_iff_lt_natDegree_lt h1, ulpr_poly_natDegree]
   refine Formula.realize_iInf.trans ⟨fun h q hq hd hqu => ?_, fun h k => ?_⟩
   · obtain ⟨hd1, hd2⟩ := Finset.mem_Ioc.1 hd
     obtain ⟨v, hv⟩ := ulpr_exists_poly hq (n := (q.natDegree - 1) + 1) (by omega)
-    exact h ⟨q.natDegree - 1, by omega⟩ ((key _).2 ⟨v, hv ▸ hqu⟩)
+    exact Formula.realize_not.1 (h ⟨q.natDegree - 1, by omega⟩) ((key _).2 ⟨v, hv ▸ hqu⟩)
   · intro hk
     obtain ⟨v, hv⟩ := (key k).1 hk
     refine h _ (ulpr_poly_monic v) ?_ hv
@@ -176,36 +178,49 @@ theorem ulpr_realize_existsSentence {n : ℕ} (hn : 1 ≤ n) :
   rw [Formula.realize_relabel, Sum.elim_comp_inr]
   exact ulpr_realize_irreducible hn u
 
+/-- The part of the sentence `βₙ` after the quantifiers for the tuples `u` and `w`. -/
+noncomputable def ulprRootFormula (n : ℕ) : Language.ring.Formula (Empty ⊕ (Fin n ⊕ Fin n)) :=
+  ((ulprIrreducible n).relabel (Sum.inr ∘ Sum.inl)).imp
+    (((ulprIrreducible n).relabel (Sum.inr ∘ Sum.inr)).imp
+      (Formula.iExs (Fin n) (ulprDvd (ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inl))
+        ((ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inr)).comp (ulprVarLow Sum.inr)))))
+
 /-- The sentence `βₙ`: if the monic polynomials of `u` and `w` are irreducible of degree `n`, then
 the second one has a root `t₀ + ... + tₙ₋₁ xⁿ⁻¹` modulo the first one. -/
 noncomputable def ulprRootSentence (n : ℕ) : Language.ring.Sentence :=
-  Formula.iAlls (Fin n ⊕ Fin n) (((ulprIrreducible n).relabel (Sum.inr ∘ Sum.inl)).imp
-    (((ulprIrreducible n).relabel (Sum.inr ∘ Sum.inr)).imp
+  Formula.iAlls (Fin n ⊕ Fin n) (ulprRootFormula n)
+
+theorem ulpr_realize_rootFormula {n : ℕ} (hn : 1 ≤ n) (z : Empty ⊕ (Fin n ⊕ Fin n) → K) :
+    (ulprRootFormula n).Realize z ↔ (Irreducible (ulprPoly fun i => z (Sum.inr (Sum.inl i))) →
+      Irreducible (ulprPoly fun i => z (Sum.inr (Sum.inr i))) →
+        ∃ t : Fin n → K, ulprPoly (fun i => z (Sum.inr (Sum.inl i))) ∣
+          (ulprPoly fun i => z (Sum.inr (Sum.inr i))).comp (ulprLow t)) := by
+  have key :
       (Formula.iExs (Fin n) (ulprDvd (ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inl))
-        ((ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inr)).comp (ulprVarLow Sum.inr))))))
+        ((ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inr)).comp (ulprVarLow Sum.inr))) :
+          Language.ring.Formula (Empty ⊕ (Fin n ⊕ Fin n))).Realize z ↔
+        ∃ t : Fin n → K, ulprPoly (fun i => z (Sum.inr (Sum.inl i))) ∣
+          (ulprPoly fun i => z (Sum.inr (Sum.inr i))).comp (ulprLow t) := by
+    refine Formula.realize_iExs.trans (exists_congr fun t => ?_)
+    refine (ulpr_realize_dvd (A := ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inl))
+      (ulpr_poly_monic _) _ _).trans ?_
+    rw [Polynomial.map_comp, ulpr_varPoly_map, ulpr_varPoly_map, ulpr_varLow_map]
+    simp only [Function.comp_apply, Sum.elim_inl, Sum.elim_inr]
+  have h1 := Formula.realize_relabel (φ := ulprIrreducible n) (v := z)
+    (g := (Sum.inr ∘ Sum.inl : Fin n → Empty ⊕ (Fin n ⊕ Fin n)))
+  have h2 := Formula.realize_relabel (φ := ulprIrreducible n) (v := z)
+    (g := (Sum.inr ∘ Sum.inr : Fin n → Empty ⊕ (Fin n ⊕ Fin n)))
+  exact Formula.realize_imp.trans (imp_congr (h1.trans (ulpr_realize_irreducible hn _))
+    (Formula.realize_imp.trans (imp_congr (h2.trans (ulpr_realize_irreducible hn _)) key)))
 
 theorem ulpr_realize_rootSentence {n : ℕ} (hn : 1 ≤ n) :
     K ⊨ ulprRootSentence n ↔ ∀ u w : Fin n → K, Irreducible (ulprPoly u) →
       Irreducible (ulprPoly w) →
         ∃ t : Fin n → K, ulprPoly u ∣ (ulprPoly w).comp (ulprLow t) := by
-  have key : ∀ z : Empty ⊕ (Fin n ⊕ Fin n) → K,
-      (Formula.iExs (Fin n) (ulprDvd (ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inl))
-        ((ulprVarPoly (Sum.inl ∘ Sum.inr ∘ Sum.inr)).comp (ulprVarLow Sum.inr))) :
-          Language.ring.Formula (Empty ⊕ (Fin n ⊕ Fin n))).Realize z ↔
-        ∃ t : Fin n → K, ulprPoly (fun i => z (Sum.inr (Sum.inl i))) ∣
-          (ulprPoly fun i => z (Sum.inr (Sum.inr i))).comp (ulprLow t) := fun z => by
-    refine Formula.realize_iExs.trans (exists_congr fun t => ?_)
-    refine (ulpr_realize_dvd (ulpr_poly_monic _) _ _).trans ?_
-    rw [Polynomial.map_comp, ulpr_varPoly_map, ulpr_varPoly_map, ulpr_varLow_map]
-    simp only [Function.comp_apply, Sum.elim_inl, Sum.elim_inr]
-  refine Formula.realize_iAlls.trans ⟨fun h u w hu hw => ?_, fun h z => ?_⟩
-  · have h1 := Formula.realize_imp.1 (Formula.realize_imp.1 (h (Sum.elim u w))
-      (Formula.realize_relabel.2 ((ulpr_realize_irreducible hn u).2 hu)))
-      (Formula.realize_relabel.2 ((ulpr_realize_irreducible hn w).2 hw))
-    exact (key _).1 h1
-  · refine Formula.realize_imp.2 fun hu => Formula.realize_imp.2 fun hw => (key _).2 ?_
-    exact h _ _ ((ulpr_realize_irreducible hn _).1 (Formula.realize_relabel.1 hu))
-      ((ulpr_realize_irreducible hn _).1 (Formula.realize_relabel.1 hw))
+  refine Formula.realize_iAlls.trans ⟨fun h u w => ?_, fun h z => ?_⟩
+  · have h1 := (ulpr_realize_rootFormula hn _).1 (h (Sum.elim u w))
+    exact h1
+  · exact (ulpr_realize_rootFormula hn _).2 (h _ _)
 
 /-- The sentence "if `p = 0`, then each element is a `p`-th power". -/
 noncomputable def ulprPowerSentence (p : ℕ) : Language.ring.Sentence :=

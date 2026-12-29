@@ -237,7 +237,9 @@ theorem ulpr_exists_inside (x : ulprStar U A) :
   obtain ⟨x, a, ha, rfl⟩ := x
   obtain ⟨i₀, hi₀⟩ := ha.exists
   refine ⟨fun i => if h : a i ∈ A then ⟨a i, h⟩ else ⟨a i₀, hi₀⟩, Germ.coe_eq.2 ?_⟩
-  exact ha.mono fun i hi => congrArg Subtype.val (dite_eq_left (P := a i ∈ A) hi)
+  refine ha.mono fun i hi => ?_
+  have hb : (if h : a i ∈ A then (⟨a i, h⟩ : A) else ⟨a i₀, hi₀⟩) = ⟨a i, hi⟩ := dite_eq_left hi
+  exact congrArg Subtype.val hb
 
 /-- The class of a sequence with all values in `A` is in `*A`. -/
 theorem ulpr_seq_mem (a : ℕ → A) : ulprSeq U (fun i => (a i : ℝ)) ∈ ulprStar U A :=
@@ -276,7 +278,7 @@ variable {U : Ultrafilter ℕ} {A : Set ℝ}
 /-- A nonprincipal ultrafilter contains each set of the form `{i : 1 / (i + 1) < r}` with
 `r > 0`. -/
 theorem ulpr_eventually_small (hU : UlprIsNonprincipal U) {r : ℝ} (hr : 0 < r) :
-    ∀ᶠ i in (U : Filter ℕ), 1 / ((i : ℝ) + 1) < r := by
+    ∀ᶠ i : ℕ in (U : Filter ℕ), 1 / ((i : ℝ) + 1) < r := by
   have h1 : (U : Filter ℕ) ≤ atTop := Nat.cofinite_eq_atTop ▸ ulpr_nonprincipal_iff.1 hU
   exact h1 ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).eventually (Iio_mem_nhds hr))
 
@@ -355,7 +357,7 @@ theorem ulpr_heine_cantor {a b : ℝ} (f : Set.Icc a b → ℝ) (hf : Continuous
     · linarith [(c i).2.2, le_abs_self b, abs_nonneg a]
   obtain ⟨r, hr⟩ := ulpr_exists_near hfin
   have hr' : ∀ e : ℝ, 0 < e → ∀ᶠ i in (U : Filter ℕ), |(c i : ℝ) - r| < e :=
-    ulpr_near_seq.1 (b := fun _ => r) (hc.symm ▸ hr)
+    (ulpr_near_seq (b := fun _ => r)).1 (hc.symm ▸ hr)
   have hmem : r ∈ Set.Icc a b := by
     constructor
     · by_contra hcon

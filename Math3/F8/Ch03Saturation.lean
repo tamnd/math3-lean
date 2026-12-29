@@ -33,7 +33,7 @@ theorem ulpr_incomplete_nat {U : Ultrafilter ℕ} (hU : UlprIsNonprincipal U) :
     UlprIsCountablyIncomplete U := by
   refine ⟨Set.Ici, fun n => ?_, Set.eq_empty_iff_forall_notMem.2 fun i hi => ?_⟩
   · refine (ulpr_nonprincipal_iff.1 hU) (Filter.mem_cofinite.2 ((Set.finite_lt_nat n).subset ?_))
-    exact fun i hi => not_le.1 hi
+    exact fun i hi => by simpa using hi
   · exact absurd (Set.mem_iInter.1 hi (i + 1)) (not_le.2 (Nat.lt_succ_self i))
 
 /-- A countable language has countably many formulas with countably many variables. -/

@@ -59,6 +59,7 @@ def cpctPlace (A : Set M) {n : ℕ} (i : Fin n → I) :
     A ⊕ (Fin n × Fin l) → M ⊕ (I × Fin l) :=
   Sum.map (fun p : A => (p : M)) fun x => (i x.1, x.2)
 
+omit [LinearOrder I] in
 theorem cpct_place_comp (A : Set M) {n : ℕ} (i : Fin n → I) {K : Type w''}
     (x : M ⊕ (I × Fin l) → K) :
     x ∘ cpctPlace A i =

@@ -75,7 +75,7 @@ direction holds for all universes, see `ulpr_pseudofinite_of_equivalent`. -/
 theorem ulpr_pseudofinite_ultraproduct (M : Type w) [L.Structure M] [Infinite M] :
     UlprIsPseudofinite L M ↔
       ∃ (I : Type (max u v)) (U : Ultrafilter I) (N : I → UlprStr.{u, v, 0} L),
-        (∀ i, Finite (N i)) ∧ M ≅[L] LskUltraproduct U fun i => N i := by
+        (∀ i, Finite (N i)) ∧ (M ≅[L] LskUltraproduct U fun i => N i) := by
   constructor
   · intro h
     obtain ⟨I, U, N, hN, heq⟩ :=
@@ -92,14 +92,16 @@ theorem ulpr_pseudofinite_formula {M : Type w} [L.Structure M] (hM : UlprIsPseud
     {P : Type w'} (χ : L.Formula P) {a : P → M} (hχ : χ.Realize a) :
     ∃ N : UlprStr.{u, v, 0} L, Finite N ∧ ∃ b : P → N, χ.Realize b := by
   classical
-  have h1 : M ⊨ χ.exClosure := Formula.realize_exClosure.2 ⟨fun p => a p,
-    (BoundedFormula.realize_restrictFreeVar a fun _ => rfl).2 hχ⟩
+  have h0 := BoundedFormula.realize_restrictFreeVar (φ := χ) (f := id) (xs := default)
+    (v := fun p : χ.freeVarFinset => a p) a fun _ => rfl
+  have h1 : M ⊨ χ.exClosure := (Formula.realize_exClosure χ).2 ⟨fun p => a p, h0.2 hχ⟩
   obtain ⟨N, hN, hσ⟩ := hM.2 _ h1
-  obtain ⟨y, hy⟩ := Formula.realize_exClosure.1 hσ
+  obtain ⟨y, hy⟩ := (Formula.realize_exClosure χ).1 hσ
   let b : P → N := fun p => if h : p ∈ χ.freeVarFinset then y ⟨p, h⟩ else Classical.arbitrary N
   have hb : ∀ p : χ.freeVarFinset, b p = y p := fun p => dite_eq_left p.2
-  exact ⟨N, hN, b,
-    (BoundedFormula.realize_restrictFreeVar b fun p => (hb p).symm).1 hy⟩
+  have h2 := BoundedFormula.realize_restrictFreeVar (φ := χ) (f := id) (xs := default)
+    (v := y) b fun p => (hb p).symm
+  exact ⟨N, hN, b, h2.1 hy⟩
 
 end Definition
 
@@ -272,7 +274,7 @@ theorem ulpr_pigeonhole {L : Language.{u, v}} {M : Type w} [L.Structure M]
     Function.Injective f ↔ Function.Surjective f := by
   obtain ⟨φ, hφ⟩ := Set.definable_iff_exists_formula_sum.1 hD
   obtain ⟨ψ, hψ⟩ := Set.definable_iff_exists_formula_sum.1 hf
-  let b : (Set.univ : Set M) → M := fun p => p
+  let b : ↥(Set.univ : Set M) → M := fun p => p
   have hS : ∀ x : Fin k → M, φ.Realize (Sum.elim b x) ↔ x ∈ D := fun x =>
     (Set.ext_iff.1 hφ x).symm
   have hR : ∀ x y : Fin k → M, ψ.Realize (Sum.elim b (Sum.elim x y)) ↔
@@ -312,7 +314,7 @@ theorem ulpr_pigeonhole {L : Language.{u, v}} {M : Type w} [L.Structure M]
       obtain ⟨x, hx⟩ := h ⟨y, (hS y).1 hy⟩
       exact ⟨x, (hR _ _).2 ⟨x, rfl, by rw [hx]⟩⟩
   have key : ∀ χ : L.Formula (Set.univ : Set M), χ.Realize b →
-      ∃ N : UlprStr.{u, v, 0} L, ∃ c : (Set.univ : Set M) → N, χ.Realize c ∧
+      ∃ N : UlprStr.{u, v, 0} L, ∃ c : ↥(Set.univ : Set M) → N, χ.Realize c ∧
         ((ulprInjective ψ).Realize c ↔ (ulprOnto φ ψ).Realize c) := fun χ hχ => by
     obtain ⟨N, hN, c, hc⟩ := ulpr_pseudofinite_formula hM
       (χ ⊓ (ulprInside φ ψ ⊓ (ulprTotal φ ψ ⊓ ulprFunctional ψ)))

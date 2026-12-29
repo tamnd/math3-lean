@@ -121,8 +121,8 @@ theorem mstr_cls_mem_dcl [M ⊨ T] [Nonempty M] (E : MstrEq T) (a : Fin E.n → 
   · rintro ⟨y, hy⟩
     obtain ⟨h1, h2⟩ := Formula.realize_inf.1 hy
     obtain ⟨h2, h3⟩ := Formula.realize_inf.1 h2
-    obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x :=
-      mstr_real_iff.1 (mstr_realize_realF.1 h1)
+    have h0 := mstr_realize_realF.1 h1
+    obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x := mstr_real_iff.1 h0
     have h4 : mstrCls E x = z := (mstr_eq_proj E x).symm.trans (Formula.realize_equal.1 h3)
     rw [← h4]
     exact ((mstr_cls_eq_iff E a x).2 ((key x).1 h2)).symm
@@ -173,15 +173,15 @@ theorem mstr_entry_mem_dcl [M ⊨ T] [Nonempty M] (E : MstrEq T) (a : Fin E.n �
     · exact fun h x => (h1 x).1 (h _)
     · intro h y
       refine Formula.realize_imp.2 fun hy => ?_
-      obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x :=
-        mstr_real_iff.1 (mstr_realize_realF.1 hy)
+      have h0 := mstr_realize_realF.1 hy
+      obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x := mstr_real_iff.1 h0
       exact Formula.realize_imp.1 ((h1 x).2 (h x)) hy
   constructor
   · rintro ⟨y, hy⟩
     obtain ⟨h1, h2⟩ := Formula.realize_inf.1 hy
     obtain ⟨h2, h3⟩ := Formula.realize_inf.1 h2
-    obtain ⟨t, rfl⟩ : ∃ t : Fin m → M, y = mstrInl T ∘ t :=
-      mstr_real_iff.1 (mstr_realize_realF.1 h1)
+    have h0 := mstr_realize_realF.1 h1
+    obtain ⟨t, rfl⟩ : ∃ t : Fin m → M, y = mstrInl T ∘ t := mstr_real_iff.1 h0
     obtain rfl := (key t).1 h3
     exact (Formula.realize_equal.1 h2).symm
   · rintro rfl
@@ -311,7 +311,7 @@ theorem mstr_pairs (T : Language.empty.Theory) (M : Type w) [Infinite M]
       ({a, b} : Set M) = {(Equiv.swap a b ∘ x) 0, (Equiv.swap a b ∘ x) 1} := by
     intro x hx
     have h2 : ({(Equiv.swap a b ∘ x) 0, (Equiv.swap a b ∘ x) 1} : Set M) =
-        Equiv.swap a b '' {x 0, x 1} := (Set.image_pair _ _ _).symm
+        Equiv.swap a b '' {x 0, x 1} := (Set.image_pair (Equiv.swap a b) (x 0) (x 1)).symm
     rw [h2, ← hx, Set.image_pair, Equiv.swap_apply_left, Equiv.swap_apply_right, Set.pair_comm]
   -- The exchange of `a` and `b` fixes `d`, so neither `a` nor `b` is an entry of `d`.
   have h2 : Equiv.swap a b ∘ d = d := by

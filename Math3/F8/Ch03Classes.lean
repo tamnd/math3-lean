@@ -60,7 +60,7 @@ theorem ulpr_equivalent_ultraproduct.{x, y, z, z', z₁} {L : Language.{x, y}}
     (M : Type z) [L.Structure M] (P : UlprStr.{x, y, z'} L → Prop)
     (h : ∀ Δ : Finset L.Sentence, (∀ σ ∈ Δ, M ⊨ σ) → ∃ N, P N ∧ ∀ σ ∈ Δ, N ⊨ σ) :
     ∃ (I : Type (max x y z₁)) (U : Ultrafilter I) (N : I → UlprStr.{x, y, z'} L),
-      (∀ i, P (N i)) ∧ (LskUltraproduct U fun i => N i) ≅[L] M := by
+      (∀ i, P (N i)) ∧ ((LskUltraproduct U fun i => N i) ≅[L] M) := by
   classical
   let J : Type (max x y z₁) := ULift.{z₁} {Δ : Finset L.Sentence // ∀ σ ∈ Δ, M ⊨ σ}
   let X : L.Sentence → Set J := fun σ => {j | σ ∈ j.down.1}
@@ -171,7 +171,7 @@ theorem ulpr_finite_axioms (C : Set (UlprStr.{u, v, max u v w} L)) :
       exact h4 h3
     rw [Theory.isSatisfiable_iff_isFinitelySatisfiable] at hunsat
     have hex : ∃ T₀ : Finset L.Sentence, (T₀ : L.Theory) ⊆ T ∪ T' ∧
-        ¬(T₀ : L.Theory).IsSatisfiable := by
+        ¬Theory.IsSatisfiable (T₀ : L.Theory) := by
       by_contra hcon
       push Not at hcon
       exact hunsat hcon

@@ -72,8 +72,11 @@ theorem ulpr_pairs_finite {S : Set (A × B)}
     exact s.2
   have h1 := (h _ hF).formula (BoundedFormula.restrictFreeVar φ id : L.Formula φ.freeVarFinset)
     (fun s => s.1.1) fun s => Finset.mem_coe.2 (Finset.mem_image_of_mem _ s.2)
-  exact (BoundedFormula.realize_restrictFreeVar (fun s : S => s.1.1) fun _ => rfl).symm.trans
-    (h1.trans (BoundedFormula.realize_restrictFreeVar (fun s : S => s.1.2) fun _ => rfl))
+  have hA := BoundedFormula.realize_restrictFreeVar (φ := φ) (f := id) (xs := default)
+    (v := fun s : φ.freeVarFinset => s.1.1.1) (fun s : S => s.1.1) fun _ => rfl
+  have hB := BoundedFormula.realize_restrictFreeVar (φ := φ) (f := id) (xs := default)
+    (v := fun s : φ.freeVarFinset => s.1.1.2) (fun s : S => s.1.2) fun _ => rfl
+  exact hA.symm.trans (h1.trans hB)
 
 /-- The union of a chain of partial elementary maps is a partial elementary map. The chain can be
 empty, since the structures are elementarily equivalent. -/
