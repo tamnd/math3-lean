@@ -78,6 +78,7 @@ The package is `Math3`. It has one library for Core, one library for each volume
 | `P3` | `Math3.P3`, `Math3/P3/` | `Math3.P3` | P3 Probability Theory |
 | `N23` | `Math3.N23`, `Math3/N23/` | `Math3.N23` | N23 Special Functions, Asymptotics and Approximation |
 | `C7` | `Math3.C7`, `Math3/C7/` | `Math3.C7` | C7 Combinatorial Optimization |
+| `F8` | `Math3.F8`, `Math3/F8/` | `Math3.F8` | F8 Model Theory |
 | `Exercises` | `Math3.Exercises`, `Math3/Exercises/` | `Math3.Exercises.<code>` | The Lean form of the exercises, each with a stub that holds `sorry` |
 | `Solutions` | `Math3.Solutions`, `Math3/Solutions/` | `Math3.Solutions.<code>` | One complete proof for each exercise |
 
