@@ -20,9 +20,10 @@ theorem.
 The prime number theorem is a theorem of Mathlib, which deduces it from a theorem of Wiener and
 Ikehara. The handbook has a different proof, by Wiener's theorem and the transform of a kernel.
 
-Not stated here: the theorems of Karamata, of Hardy and Littlewood, of Wiener, of Pitt and of Wiener
-and Ikehara in the form of the handbook, and the lemmas for their proofs. The handbook gives the
-reasons.
+The theorem of Karamata and its consequences are in `Math3.N23.Ch04Karamata`, the theorem of Wiener
+and Ikehara in `Math3.N23.Ch04Ikehara`, and the kernel for the prime numbers in
+`Math3.N23.Ch04Prime`. The two lemmas on the division of transforms are in `Math3.N23.Ch04Division`,
+and the theorems of Wiener and of Pitt in `Math3.N23.Ch04Wiener`.
 -/
 
 namespace Math3.N23

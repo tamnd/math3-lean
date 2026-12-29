@@ -14,8 +14,12 @@ Lean form: the hypergeometric function, which is `ordinaryHypergeometric` of Mat
 generalized hypergeometric series. Both come with a theorem on the convergence of the series. The
 convergence rests on the radius of the series of `Complex.regularizedHGFun`.
 
-Not stated here: Euler's integral, the continuation, the sums at `1`, the transformations, the
-differential equation and the connection formulas. The handbook gives the reasons.
+The other statements of the chapter with a Lean form are in the modules `Ch07Sums`,
+`Ch07Continuation`, `Ch07Pfaff`, `Ch07Equation`, `Ch07Connection`, `Ch07Quadratic` and `Ch07Watson`
+of this folder.
+
+Not stated here: the logarithmic case, the integrals of Barnes, the asymptotic formulas of the
+confluent functions, and the algorithm that selects a formula. The handbook gives the reasons.
 -/
 
 namespace Math3.N23
@@ -48,7 +52,8 @@ noncomputable def genHypergeometricTerm {p q : ℕ} (a : Fin p → ℂ) (c : Fin
 /-- Let `p, q ≥ 0`, and let no `c_j` be in `{0, -1, -2, …}`. The *generalized hypergeometric
 series* is `∑_{n ≥ 0} (a_1)_n ⋯ (a_p)_n / ((c_1)_n ⋯ (c_q)_n n!) z^n` for all `z` for which it
 converges. The convergence for `p ≤ q`, and for `p = q + 1` and `|z| < 1`, is
-`hasSum_genHypergeometric`. -/
+`hasSum_genHypergeometric`. The definition uses the unconditional sum `∑'` of Mathlib, so its value
+is the sum of the series at each `z` where the series converges absolutely. -/
 @[book "def:hygf-general"]
 noncomputable def genHypergeometric {p q : ℕ} (a : Fin p → ℂ) (c : Fin q → ℂ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, genHypergeometricTerm a c z n

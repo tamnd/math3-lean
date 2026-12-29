@@ -15,9 +15,11 @@ The definition of Chapter 10 of N23 Special Functions, Asymptotics and Approxima
 form: completely monotone functions. The connection with `AbsolutelyMonotoneOn` of Mathlib is
 `isCompletelyMonotone_iff_absolutelyMonotoneOn`.
 
-Not stated here: the transform as a limit with its abscissa, the uniqueness theorem of Lerch, the
-rules, the inversion formulas, the theorems of Post, Widder and Bernstein, and the fractional
-integrals. The handbook gives the reasons.
+The other statements of the chapter with a Lean form are in the modules `Ch10Transform`,
+`Ch10Convolution`, `Ch10Heaviside`, `Ch10Heat` and `Ch10PostWidder` of this folder.
+
+Not stated here: the inversion formulas of Bromwich and by residues, the theorem
+of Bernstein, and the behaviour at large times. The handbook gives the reasons.
 -/
 
 namespace Math3.N23

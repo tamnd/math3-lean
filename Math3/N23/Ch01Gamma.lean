@@ -17,10 +17,12 @@ Lean form: log-convex functions, the theorem of Bohr and Mollerup, the bounds of
 function with its reflection formula, the product of the sines, the incomplete gamma functions and
 the error functions.
 
-Not stated here: Wielandt's theorem, the series of the digamma function, the power series of
-`log Γ` at `1`, the holomorphic integrals, the multiplication formula of Gauss, the products and
-sums of rational functions, Gauss's values of the digamma function, and the integrals of Dirichlet,
-Hankel and Cauchy. The handbook gives the reasons.
+The other statements of the chapter with a Lean form are in the modules `Ch01Wielandt`,
+`Ch01LogGamma`, `Ch01Digamma`, `Ch01GaussDigamma`, `Ch01Multiplication`, `Ch01Dirichlet`,
+`Ch01PBalls` and `Ch01CauchyBeta` of this folder.
+
+Not stated here: Hankel's integral, and the algorithm that computes `Γ` by the shift. The handbook
+gives the reasons.
 -/
 
 namespace Math3.N23
@@ -245,7 +247,7 @@ theorem lowerGamma_eq_sum_add {a : ℂ} (ha : 0 < a.re) {x : ℝ} (hx : 0 < x) (
     ring
 
 /-- *Series for the lower function.* For `Re a > 0` and `x > 0`,
-`γ(a, x) = x ^ a e ^ (-x) ∑_n x ^ n / (a)_{n + 1}`. The series converges absolutely. -/
+`γ(a, x) = x ^ a e ^ (-x) ∑_n x ^ n / (a)_{n + 1}`. -/
 @[book "prop:gmfn-incomplete-series"]
 theorem gmfn_incomplete_series {a : ℂ} (ha : 0 < a.re) {x : ℝ} (hx : 0 < x) :
     HasSum (fun n : ℕ => (x : ℂ) ^ a * Real.exp (-x) *
