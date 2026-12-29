@@ -86,20 +86,20 @@ section NewConstants
 
 variable {L : Language.{u, v}}
 
-/-- The sentence `∀ x, φ(x)` for a formula `φ(x)` with `x = (x₁, …, xₙ)`. -/
-noncomputable def mstrAll {n : ℕ} (φ : L.Formula (Fin n)) : L.Sentence :=
-  Formula.iAlls (Fin n) (φ.relabel Sum.inr : L.Formula (Empty ⊕ Fin n))
+/-- The sentence `∀ x, φ(x)` for a formula `φ(x)` with finitely many variables. -/
+noncomputable def mstrAll {α : Type*} [Finite α] (φ : L.Formula α) : L.Sentence :=
+  Formula.iAlls α (φ.relabel Sum.inr : L.Formula (Empty ⊕ α))
 
-/-- The sentence `∃ x, φ(x)` for a formula `φ(x)` with `x = (x₁, …, xₙ)`. -/
-noncomputable def mstrEx {n : ℕ} (φ : L.Formula (Fin n)) : L.Sentence :=
-  Formula.iExs (Fin n) (φ.relabel Sum.inr : L.Formula (Empty ⊕ Fin n))
+/-- The sentence `∃ x, φ(x)` for a formula `φ(x)` with finitely many variables. -/
+noncomputable def mstrEx {α : Type*} [Finite α] (φ : L.Formula α) : L.Sentence :=
+  Formula.iExs α (φ.relabel Sum.inr : L.Formula (Empty ⊕ α))
 
-theorem mstr_realize_all (M : Type w) [L.Structure M] {n : ℕ} (φ : L.Formula (Fin n)) :
-    M ⊨ mstrAll φ ↔ ∀ x : Fin n → M, φ.Realize x :=
+theorem mstr_realize_all (M : Type w) [L.Structure M] {α : Type*} [Finite α]
+    (φ : L.Formula α) : M ⊨ mstrAll φ ↔ ∀ x : α → M, φ.Realize x :=
   Formula.realize_iAlls.trans (forall_congr' fun _ => Formula.realize_relabel)
 
-theorem mstr_realize_ex (M : Type w) [L.Structure M] {n : ℕ} (φ : L.Formula (Fin n)) :
-    M ⊨ mstrEx φ ↔ ∃ x : Fin n → M, φ.Realize x :=
+theorem mstr_realize_ex (M : Type w) [L.Structure M] {α : Type*} [Finite α]
+    (φ : L.Formula α) : M ⊨ mstrEx φ ↔ ∃ x : α → M, φ.Realize x :=
   Formula.realize_iExs.trans (exists_congr fun _ => Formula.realize_relabel)
 
 /-- **Lemma (New constants).** Let `T` be a set of `L`-sentences, let `φ(x)` be an `L`-formula
