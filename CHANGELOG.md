@@ -20,6 +20,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 ### Fixed
 
 - The imports of C7 and P3, for which `checkimports` reported 4 problems. C7 is now in `volumes.json`, the README, `ci.sh`, `checkaxioms` and `bookexport`, which had all been without it. It requires C4, D3 and D12, as in the handbook, and also F4 for `Math3.F4.farkas`. The proof of `Math3.P4.uniformization_book` moved to `Math3.P3.uniformization`, in the new module `Math3.P3.Ch12Uniformization`, so P3 no longer imports P4. The old name stays as an alias.
+- C7 (#3417): the 17 declarations of the 6 labels of Chapter 2 that are split over several declarations end with a paragraph "Partial:", which names the parts that the declaration leaves out and the declarations that have them, as CONTRIBUTING asks. The labels are `def:pldy-incidence-vector`, `prop:pldy-linear-over-hull`, `cor:pldy-right-system`, `def:pldy-face`, `def:pldy-separation-problem` and `thm:pldy-farkas`.
 
 ## v0.2.37 (2026-12-28)
 

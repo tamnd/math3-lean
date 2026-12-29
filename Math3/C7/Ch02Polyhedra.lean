@@ -43,14 +43,18 @@ vector of `F` is the vector `χ^F ∈ ℝ^E` with `χ^F_e = 1` for `e ∈ F` and
 `e ∈ E \ F`."
 
 In Lean: `pldyChi F` for a finite set `F : Finset E`. The definition does not need `E` to be
-finite; for a finite `E` each subset of `E` is a `Finset`. -/
+finite; for a finite `E` each subset of `E` is a `Finset`.
+
+Partial: The notation `x(F)` of the book is left out here; it is `pldySum`. -/
 @[book "def:pldy-incidence-vector"]
 def pldyChi {E : Type*} [DecidableEq E] (F : Finset E) : E → ℝ :=
   fun e => if e ∈ F then 1 else 0
 
 /-- **Definition (incidence vector), the sum.** "For `x ∈ ℝ^E` we write `x(F) = ∑_{e ∈ F} x_e`."
 
-In Lean: `pldySum x F`. -/
+In Lean: `pldySum x F`.
+
+Partial: The incidence vector `χ^F` is left out here; it is `pldyChi`. -/
 @[book "def:pldy-incidence-vector"]
 def pldySum {E : Type*} (x : E → ℝ) (F : Finset E) : ℝ :=
   ∑ e ∈ F, x e
@@ -116,7 +120,10 @@ is equal to `min {cs : s ∈ S}`. The points of `conv S` with the smallest value
 the points of `S` with this value. The same holds for the maximum."
 
 In Lean: there is a number `μ` that is the least value of `c` on `conv S` and on `S`, and the
-points of `conv S` with value `μ` form the convex hull of the points of `S` with value `μ`. -/
+points of `conv S` with value `μ` form the convex hull of the points of `S` with value `μ`.
+
+Partial: The maximum in part 1 and the whole of part 2 are left out here; they are
+`pldy_linear_over_hull_max` and `pldy_linear_over_hull_corners`. -/
 @[book "prop:pldy-linear-over-hull"]
 theorem pldy_linear_over_hull_min {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S.Nonempty)
     (c : Fin n → ℝ) :
@@ -189,7 +196,10 @@ for the maximum."
 
 In Lean: there is a number `μ` that is the greatest value of `c` on `conv S` and on `S`, and
 the points of `conv S` with value `μ` form the convex hull of the points of `S` with
-value `μ`. -/
+value `μ`.
+
+Partial: The minimum in part 1 and the whole of part 2 are left out here; they are
+`pldy_linear_over_hull_min` and `pldy_linear_over_hull_corners`. -/
 @[book "prop:pldy-linear-over-hull"]
 theorem pldy_linear_over_hull_max {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S.Nonempty)
     (c : Fin n → ℝ) :
@@ -209,7 +219,10 @@ subsets of a finite set `E`. The corners of `P_𝓕` are the incidence vectors `
 `F ∈ 𝓕`, and each of them is a corner."
 
 In Lean: the set of extreme points of `pldyPolytope 𝓕` is the image of `𝓕` under `pldyChi`.
-The set `E` need not be finite here. -/
+The set `E` need not be finite here.
+
+Partial: Part 1, the minimum and the maximum over the hull, is left out here; it is
+`pldy_linear_over_hull_min` and `pldy_linear_over_hull_max`. -/
 @[book "prop:pldy-linear-over-hull"]
 theorem pldy_linear_over_hull_corners {E : Type*} [DecidableEq E] (𝓕 : Set (Finset E)) :
     (pldyPolytope 𝓕).extremePoints ℝ = pldyChi '' 𝓕 := by
@@ -226,7 +239,10 @@ theorem pldy_linear_over_hull_corners {E : Type*} [DecidableEq E] (𝓕 : Set (F
 /-- **Corollary (the right system), first part.** "Let `Q = {x ∈ ℝ^E : Ax ≤ b}` be bounded, and
 let the corners of `Q` be exactly the vectors `χ^F` with `F ∈ 𝓕`. Then `Q = P_𝓕`."
 
-In Lean: `A` is a real matrix with rows `Fin m` and columns `E`, and `b` a real vector. -/
+In Lean: `A` is a real matrix with rows `Fin m` and columns `E`, and `b` a real vector.
+
+Partial: The second claim, for a system whose corners are integer points in the unit cube, is left
+out here; it is `pldy_right_system_integer`. -/
 @[book "cor:pldy-right-system"]
 theorem pldy_right_system {E : Type*} [Fintype E] [DecidableEq E] {m : ℕ}
     (A : Matrix (Fin m) E ℝ) (b : Fin m → ℝ) (𝓕 : Set (Finset E))
@@ -255,7 +271,10 @@ point, `Q ⊆ [0, 1]^E`, and the integer points of `Q` are the vectors `χ^F` wi
 also `Q = P_𝓕`."
 
 In Lean: each extreme point of `Q` is the cast of an integer vector, `Q` lies in the unit
-cube, and the points of `Q` that are casts of integer vectors are the `pldyChi F`. -/
+cube, and the points of `Q` that are casts of integer vectors are the `pldyChi F`.
+
+Partial: The first claim, for a system whose corners are given as the incidence vectors, is left out
+here; it is `pldy_right_system`. -/
 @[book "cor:pldy-right-system"]
 theorem pldy_right_system_integer {E : Type*} [Fintype E] [DecidableEq E] {m : ℕ}
     (A : Matrix (Fin m) E ℝ) (b : Fin m → ℝ) (𝓕 : Set (Finset E))
@@ -287,7 +306,9 @@ a row vector and `δ` a number. The inequality `cx ≤ δ` is a valid inequality
 holds for each `x ∈ P`."
 
 In Lean: `PldyValid P c δ`. The definition is stated for any set `P`; the book uses it for
-polyhedra. -/
+polyhedra.
+
+Partial: Part 2, the face of a polyhedron, is left out here; it is `IsPldyFace`. -/
 @[book "def:pldy-face"]
 def PldyValid {n : ℕ} (P : Set (Fin n → ℝ)) (c : Fin n → ℝ) (δ : ℝ) : Prop :=
   ∀ x ∈ P, c ⬝ᵥ x ≤ δ
@@ -296,7 +317,9 @@ def PldyValid {n : ℕ} (P : Set (Fin n → ℝ)) (c : Fin n → ℝ) (δ : ℝ)
 set `{x ∈ P : cx = δ}`, where `cx ≤ δ` is a valid inequality for `P`." The row `c = 0` is
 allowed: `0x ≤ 0` gives `P` and `0x ≤ 1` gives `∅`, so both are faces.
 
-In Lean: `IsPldyFace P F`; `isPldyFace_self` and `isPldyFace_empty` are the two edge cases. -/
+In Lean: `IsPldyFace P F`; `isPldyFace_self` and `isPldyFace_empty` are the two edge cases.
+
+Partial: Part 1, the valid inequality, is left out here as a separate notion; it is `PldyValid`. -/
 @[book "def:pldy-face"]
 def IsPldyFace {n : ℕ} (P F : Set (Fin n → ℝ)) : Prop :=
   ∃ c δ, PldyValid P c δ ∧ F = {x ∈ P | c ⬝ᵥ x = δ}
@@ -360,7 +383,9 @@ with `cx < cy` for all `x ∈ K`."
 
 In Lean: `IsPldySepAnswer K y r` says that `r` is a right answer for `y`: `none` says
 `y ∈ K`, and `some c` gives a separating row `c`. It makes sense for any `K` and is the book's
-notion for a convex `K`. -/
+notion for a convex `K`.
+
+Partial: The separation routine is left out here; it is `IsPldySepRoutine`. -/
 @[book "def:pldy-separation-problem"]
 def IsPldySepAnswer {n : ℕ} (K : Set (Fin n → ℝ)) (y : Fin n → ℝ) :
     Option (Fin n → ℝ) → Prop
@@ -371,7 +396,10 @@ def IsPldySepAnswer {n : ℕ} (K : Set (Fin n → ℝ)) (y : Fin n → ℝ) :
 algorithm that solves this problem."
 
 In Lean: a routine is a function `f` that gives a right answer for each `y`. The running
-time is not part of the definition. -/
+time is not part of the definition.
+
+Partial: The right answer for one point is left out here as a separate notion; it is
+`IsPldySepAnswer`. -/
 @[book "def:pldy-separation-problem"]
 def IsPldySepRoutine {n : ℕ} (K : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → Option (Fin n → ℝ)) :
     Prop :=
