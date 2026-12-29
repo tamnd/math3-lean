@@ -71,7 +71,11 @@ theorem pldy_weak_le (A : Matrix ι (Fin n) K) (b : ι → K) {x : Fin n → K} 
 has a solution `x` if and only if `yb ≥ 0` for each `y ≥ 0` with `yA = 0`."
 
 In Lean: over any ordered field `K`, so in particular over `ℝ` as in the book, with rows
-indexed by any finite type. -/
+indexed by any finite type.
+
+Partial: Forms 1 and 3 and the statement for rational data are left out here; they are
+`pldy_farkas_eq`, `pldy_farkas_le_nonneg`, `pldy_farkas_eq_rat`, `pldy_farkas_le_rat` and
+`pldy_farkas_le_nonneg_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_le (A : Matrix ι (Fin n) K) (b : ι → K) :
     (∃ x, A *ᵥ x ≤ b) ↔ ∀ y : ι → K, 0 ≤ y → y ᵥ* A = 0 → 0 ≤ y ⬝ᵥ b := by
@@ -96,7 +100,11 @@ theorem pldy_farkas_le (A : Matrix ι (Fin n) K) (b : ι → K) :
 /-- **Theorem (Farkas), form 3.** "Let `A` be a real matrix and `b` a real column. `Ax ≤ b`
 has a solution `x ≥ 0` if and only if `yb ≥ 0` for each `y ≥ 0` with `yA ≥ 0`."
 
-In Lean: over any ordered field `K`, with rows indexed by any finite type. -/
+In Lean: over any ordered field `K`, with rows indexed by any finite type.
+
+Partial: Forms 1 and 2 and the statement for rational data are left out here; they are
+`pldy_farkas_eq`, `pldy_farkas_le`, `pldy_farkas_eq_rat`, `pldy_farkas_le_rat` and
+`pldy_farkas_le_nonneg_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_le_nonneg (A : Matrix ι (Fin n) K) (b : ι → K) :
     (∃ x, 0 ≤ x ∧ A *ᵥ x ≤ b) ↔ ∀ y : ι → K, 0 ≤ y → 0 ≤ y ᵥ* A → 0 ≤ y ⬝ᵥ b := by
@@ -173,7 +181,11 @@ private lemma pldy_elim_dot_elim_neg (u v b : ι → K) :
 /-- **Theorem (Farkas), form 1.** "Let `A` be a real matrix and `b` a real column. `Ax = b`
 has a solution `x ≥ 0` if and only if `yb ≥ 0` for each `y` with `yA ≥ 0`."
 
-In Lean: over any ordered field `K`, with rows indexed by any finite type. -/
+In Lean: over any ordered field `K`, with rows indexed by any finite type.
+
+Partial: Forms 2 and 3 and the statement for rational data are left out here; they are
+`pldy_farkas_le`, `pldy_farkas_le_nonneg`, `pldy_farkas_eq_rat`, `pldy_farkas_le_rat` and
+`pldy_farkas_le_nonneg_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_eq (A : Matrix ι (Fin n) K) (b : ι → K) :
     (∃ x, 0 ≤ x ∧ A *ᵥ x = b) ↔ ∀ y : ι → K, 0 ≤ y ᵥ* A → 0 ≤ y ⬝ᵥ b := by
@@ -247,7 +259,11 @@ a solution, then it has a rational one. If it has no solution, then there is an 
 `y` that satisfies the conditions of its form and has `yb < 0`."
 
 In Lean: for `Ax ≤ b` with rational `A` and `b`, a real solution gives a rational solution,
-and if there is no real solution there is an integer `y ≥ 0` with `yA = 0` and `yb < 0`. -/
+and if there is no real solution there is an integer `y ≥ 0` with `yA = 0` and `yb < 0`.
+
+Partial: The three forms for real data and the rational data of forms 1 and 3 are left out here;
+they are `pldy_farkas_eq`, `pldy_farkas_le`, `pldy_farkas_le_nonneg`, `pldy_farkas_eq_rat` and
+`pldy_farkas_le_nonneg_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_le_rat (A : Matrix ι (Fin n) ℚ) (b : ι → ℚ) :
     ((∃ x : Fin n → ℝ, A.map ((↑) : ℚ → ℝ) *ᵥ x ≤ fun i => (b i : ℝ)) →
@@ -284,7 +300,11 @@ theorem pldy_farkas_le_rat (A : Matrix ι (Fin n) ℚ) (b : ι → ℚ) :
 
 In Lean: for `Ax ≤ b`, `x ≥ 0` with rational `A` and `b`, a real solution gives a rational
 solution, and if there is no real solution there is an integer `y ≥ 0` with `yA ≥ 0` and
-`yb < 0`. -/
+`yb < 0`.
+
+Partial: The three forms for real data and the rational data of forms 1 and 2 are left out here;
+they are `pldy_farkas_eq`, `pldy_farkas_le`, `pldy_farkas_le_nonneg`, `pldy_farkas_eq_rat` and
+`pldy_farkas_le_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_le_nonneg_rat (A : Matrix ι (Fin n) ℚ) (b : ι → ℚ) :
     ((∃ x : Fin n → ℝ, 0 ≤ x ∧ A.map ((↑) : ℚ → ℝ) *ᵥ x ≤ fun i => (b i : ℝ)) →
@@ -322,7 +342,11 @@ theorem pldy_farkas_le_nonneg_rat (A : Matrix ι (Fin n) ℚ) (b : ι → ℚ) :
 
 In Lean: for `Ax = b`, `x ≥ 0` with rational `A` and `b`, a real solution gives a rational
 solution, and if there is no real solution there is an integer `y` with `yA ≥ 0` and
-`yb < 0`. -/
+`yb < 0`.
+
+Partial: The three forms for real data and the rational data of forms 2 and 3 are left out here;
+they are `pldy_farkas_eq`, `pldy_farkas_le`, `pldy_farkas_le_nonneg`, `pldy_farkas_le_rat` and
+`pldy_farkas_le_nonneg_rat`. -/
 @[book "thm:pldy-farkas"]
 theorem pldy_farkas_eq_rat (A : Matrix ι (Fin n) ℚ) (b : ι → ℚ) :
     ((∃ x : Fin n → ℝ, 0 ≤ x ∧ A.map ((↑) : ℚ → ℝ) *ᵥ x = fun i => (b i : ℝ)) →
