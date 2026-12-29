@@ -127,8 +127,7 @@ noncomputable def mkvJumpMatrix (Q : S → S → ℝ) (x y : S) : ℝ :=
   if mkvLeaveRate Q x = 0 then (if y = x then 1 else 0)
   else (if y = x then 0 else Q x y / mkvLeaveRate Q x)
 
-variable {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [Countable S]
-  [MeasurableSingletonClass S]
+variable {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
 
 /-- **Definition (jump chain and holding times), continued.** A Markov chain `(Y_n)` with the
 matrix `Π` is a jump chain of `Q`.
@@ -137,7 +136,8 @@ In Lean: a Markov chain is `Math3.P1.McChain`, for some initial law. The state s
 countable and all its subsets are measurable, which is `[Countable S]` with
 `[MeasurableSingletonClass S]`. -/
 @[book "def:mkv-jump-chain"]
-def IsMkvJumpChain (P : Measure Ω) (Q : S → S → ℝ) (Y : ℕ → Ω → S) : Prop :=
+def IsMkvJumpChain [Countable S] [MeasurableSingletonClass S] (P : Measure Ω) (Q : S → S → ℝ)
+    (Y : ℕ → Ω → S) : Prop :=
   ∃ μ : S → ℝ≥0∞, Math3.P1.McChain P Y μ fun x y => ENNReal.ofReal (mkvJumpMatrix Q x y)
 
 /-- **Definition (jump chain and holding times), continued.** The holding time in the state
@@ -153,8 +153,8 @@ with the law `Exp(1)`, independent of the jump chain `(Y_n)`.
 
 In Lean: as for `IsMkvJumpChain`, `S` is countable and all its subsets are measurable. -/
 @[book "def:mkv-jump-chain"]
-structure IsMkvHolding (P : Measure Ω) (Q : S → S → ℝ) (Y : ℕ → Ω → S) (E : ℕ → Ω → ℝ) :
-    Prop where
+structure IsMkvHolding [Countable S] [MeasurableSingletonClass S] (P : Measure Ω) (Q : S → S → ℝ)
+    (Y : ℕ → Ω → S) (E : ℕ → Ω → ℝ) : Prop where
   jump : IsMkvJumpChain P Q Y
   measurable : ∀ n, Measurable (E n)
   law : ∀ n, 1 ≤ n → P.map (E n) = expMeasure 1
@@ -171,10 +171,12 @@ noncomputable def mkvJumpTime (Q : S → S → ℝ) (Y : ℕ → Ω → S) (E : 
 /-- **Definition (Markov chain in continuous time).** Let `Q` be a Q-matrix on a finite set `S`,
 and let `(Y_n)` and `(S_n)` be as in the definition of the jump chain, with `Y_0 ∼ μ`. The process
 `X_t = Y_n` for `J_n ≤ t < J_{n+1}` is the Markov chain in continuous time with the Q-matrix `Q`
-and the initial law `μ`. -/
+and the initial law `μ`.
+
+In Lean: as for `IsMkvJumpChain`, all subsets of `S` are measurable. -/
 @[book "def:mkv-continuous-chain"]
-structure IsMkvCtsChain [Fintype S] (P : Measure Ω) (Q : S → S → ℝ) (μ : S → ℝ≥0∞)
-    (Y : ℕ → Ω → S) (E : ℕ → Ω → ℝ) (X : ℝ≥0 → Ω → S) : Prop where
+structure IsMkvCtsChain [Fintype S] [MeasurableSingletonClass S] (P : Measure Ω) (Q : S → S → ℝ)
+    (μ : S → ℝ≥0∞) (Y : ℕ → Ω → S) (E : ℕ → Ω → ℝ) (X : ℝ≥0 → Ω → S) : Prop where
   qMatrix : IsMkvQMatrix Q
   holding : IsMkvHolding P Q Y E
   init : ∀ x, P {ω | Y 0 ω = x} = μ x
