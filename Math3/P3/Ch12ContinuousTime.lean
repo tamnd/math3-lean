@@ -10,7 +10,7 @@ import Mathlib.Probability.Distributions.Exponential
 import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Probability.Independence.Basic
 import Math3.P1.Ch12MarkovChains
-import Math3.P4.Ch06ContinuousTimeChains
+import Math3.P3.Ch12Uniformization
 import Math3.Core
 
 /-!
@@ -235,7 +235,7 @@ theorem mkv_matrix_exponential {Q : Matrix S S ℝ} (hQ : IsMkvQMatrix Q) :
           (Finset.mem_univ z)
       have h2 := neg_le_abs (Q z z)
       linarith
-    obtain ⟨hK0, -, hK⟩ := Math3.P4.uniformization_book Q hθ hQ.nonneg hQ1 hq t
+    obtain ⟨hK0, -, hK⟩ := uniformization Q hθ hQ.nonneg hQ1 hq t
     have hKn : ∀ (n : ℕ) (a b : S), 0 ≤ ((1 + θ⁻¹ • Q) ^ n) a b := by
       intro n
       induction n with
