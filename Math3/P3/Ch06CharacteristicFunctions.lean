@@ -150,7 +150,6 @@ theorem chf_integrable [IsFiniteMeasure P] (hX : Measurable X) (t : ℝ) :
     (ae_of_all _ fun ω => (chf_norm_exp t (X ω)).le)
 
 /-- The characteristic function depends only on the law: `φ_X(t) = ∫ e^{itx} dμ(x)`. -/
-@[book "def:chf-characteristic"]
 theorem chf_eq_law (hX : Measurable X) : chf P X = chfLaw (P.map X) := by
   funext t
   exact (integral_map (f := fun x : ℝ => Complex.exp (Complex.I * t * x)) hX.aemeasurable
@@ -167,7 +166,6 @@ theorem chf_eq_charFun (hX : Measurable X) : chf P X = charFun (P.map X) := by
   rw [chf_eq_law hX, chfLaw_eq_charFun]
 
 /-- The form `φ_X(t) = E[cos tX] + i E[sin tX]`. -/
-@[book "def:chf-characteristic"]
 theorem chf_eq_cos_add_sin [IsFiniteMeasure P] (hX : Measurable X) (t : ℝ) :
     chf P X t = ((∫ ω, Real.cos (t * X ω) ∂P : ℝ) : ℂ) +
       Complex.I * ((∫ ω, Real.sin (t * X ω) ∂P : ℝ) : ℂ) := by

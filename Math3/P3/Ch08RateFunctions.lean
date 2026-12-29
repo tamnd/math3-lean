@@ -250,7 +250,6 @@ theorem ldevRate_le_iff [IsProbabilityMeasure P] (hX : AEMeasurable X P) {x : �
       exact bot_le
 
 /-- The rate function has its values in `[0, ∞]`. -/
-@[book "def:ldev-rate"]
 theorem ldevRate_nonneg [IsProbabilityMeasure P] (x : ℝ) : 0 ≤ ldevRate X P x := by
   have h := ldev_term_le_rate (X := X) (P := P) 0 x
   simpa [ldevCumulant_zero] using h

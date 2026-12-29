@@ -427,7 +427,6 @@ theorem lindRow_measurable (h : LindArray P X) (n : ℕ) : Measurable (lindRow X
   Finset.measurable_fun_sum _ fun j _ => h.measurable n j
 
 /-- The row sum has the mean `0` and the variance `1`. -/
-@[book "def:lind-array"]
 theorem lindArray_row [∀ n, IsProbabilityMeasure (P n)] (h : LindArray P X) (n : ℕ) :
     ∫ ω, lindRow X n ω ∂(P n) = 0 ∧ Var[lindRow X n; P n] = 1 := by
   constructor
