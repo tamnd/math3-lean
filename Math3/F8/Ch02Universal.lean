@@ -424,7 +424,7 @@ theorem cpct_universal_part (T : L.Theory) (M : Type w) [L.Structure M] [Nonempt
    and `a` is a tuple in `M` with `N ⊨ φ(a)`, then `M ⊨ φ(a)`. (b) There is a universal formula
    `ψ(x)` with `T ⊨ ∀ x (φ(x) ↔ ψ(x))`.
 
-In Lean: a substructure has at least one element.
+In Lean: a substructure has at least one element, and the models are those in the universe of `L`.
 
 Partial: Part 2, on formulas, is left out here; it is `cpct_los_tarski_formula`. -/
 @[book "thm:cpct-los-tarski"]
@@ -448,6 +448,9 @@ theorem cpct_los_tarski (T : L.Theory) :
 /-- **Theorem (Łoś and Tarski), part 2.** Let `φ(x)` be an `L`-formula. The following are
 equivalent. (a) If `M ⊆ N` are models of `T` and `a` is a tuple in `M` with `N ⊨ φ(a)`, then
 `M ⊨ φ(a)`. (b) There is a universal formula `ψ(x)` with `T ⊨ ∀ x (φ(x) ↔ ψ(x))`.
+
+In Lean: `M ⊆ N` is an embedding of `M` into `N`, and in (a) both models belong to the universe of
+`L`.
 
 Partial: Part 1, on theories, is left out here; it is `cpct_los_tarski`. -/
 @[book "thm:cpct-los-tarski"]

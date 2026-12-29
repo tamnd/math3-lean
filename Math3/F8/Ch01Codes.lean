@@ -291,7 +291,8 @@ symbols, and let `a ≠ b` in `M`. Let `E` be the relation on `M²` with `(x₁,
 only if `{x₁, x₂} = {y₁, y₂}`. Then the class of `(a, b)` has no code.
 
 In Lean: the relation is `mstrPair T`, and the first part says what it is on `M²`. The structure
-`M^eq` is taken for an arbitrary theory `T` with the model `M`.
+`M^eq` is taken for an arbitrary theory `T` with the model `M`; the theory of infinite sets of the
+book is one of them.
 
 Partial: The last sentence, on the theory of infinite sets, is left out here; it is
 `mstr_pairs_elimination`. -/

@@ -573,9 +573,9 @@ theorem mstr_space_complete : (mstrSpaceTheory K).IsComplete := by
   · rw [mstr_space_size, Cardinal.lift_id, Cardinal.lift_id]
     exact Order.le_succ _
 
-/-- **Proposition (Models of the running examples), part 2.** Let `κ` be an infinite cardinal. If
-`K` is a finite field, then `I(T_K, κ) = 1` for all `κ`, where `T_K` is the theory of the infinite
-vector spaces over `K`. The theory `T_K` is complete.
+/-- **Proposition (Models of the running examples), part 2.** If `K` is a finite field, then
+`I(T_K, κ) = 1` for all infinite cardinals `κ`, where `T_K` is the theory of the infinite vector
+spaces over `K`. The theory `T_K` is complete.
 
 In Lean: `T_K` is `mstrSpaceTheory K` in the language `mstrSpaceLang K`, which has the symbols `0`
 and `+` and a unary symbol for each scalar.

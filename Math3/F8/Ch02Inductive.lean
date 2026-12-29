@@ -299,7 +299,8 @@ theorem cpct_range_model {T : L.Theory} {N : Type w} [L.Structure N] {K : Type w
 3. The union of each chain `M_0 ⊆ M_1 ⊆ M_2 ⊆ ⋯` of models of `T` is a model of `T`.
 
 In Lean: the union of the chain is the structure `K`, and the members of the chain are
-substructures `S i` of `K`, growing in `i`, such that each element of `K` is in some `S i`. -/
+substructures `S i` of `K`, growing in `i`, such that each element of `K` is in some `S i`. The
+structure `K` belongs to the universe of `L`, and the order `I` can belong to any universe. -/
 @[book "thm:cpct-chang-los-suszko"]
 theorem cpct_chang_los_suszko (T : L.Theory) :
     List.TFAE [CpctIsInductiveTheory T,
