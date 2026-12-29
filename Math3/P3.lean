@@ -29,6 +29,7 @@ import Math3.P3.Ch10Martingales
 import Math3.P3.Ch11MartingaleConvergence
 import Math3.P3.Ch12ContinuousTime
 import Math3.P3.Ch12Kernels
+import Math3.P3.Ch12Uniformization
 import Math3.P3.Ch13Definition
 import Math3.P3.Ch13Donsker
 import Math3.P3.Ch13Invariance
