@@ -36,6 +36,16 @@ theorem ulpr_incomplete_nat {U : Ultrafilter ℕ} (hU : UlprIsNonprincipal U) :
     exact fun i hi => not_le.1 hi
   · exact absurd (Set.mem_iInter.1 hi (i + 1)) (not_le.2 (Nat.lt_succ_self i))
 
+/-- A countable language has countably many formulas with countably many variables. -/
+theorem ulpr_countable_formula {L : Language.{u, v}} [Countable L.Symbols] {α : Type w}
+    [Countable α] : Countable (L.Formula α) := by
+  have h1 : Countable (Σ n, L.BoundedFormula α n) :=
+    Cardinal.mk_le_aleph0_iff.1 (BoundedFormula.card_le.trans (max_le le_rfl
+      (Cardinal.add_le_aleph0.2 ⟨Cardinal.lift_le_aleph0.2 (Cardinal.mk_le_aleph0_iff.2 ‹_›),
+        Cardinal.lift_le_aleph0.2 (Cardinal.mk_le_aleph0_iff.2 ‹_›)⟩)))
+  exact Function.Injective.countable (f := fun φ : L.Formula α =>
+    (⟨0, φ⟩ : Σ n, L.BoundedFormula α n)) fun φ ψ hφψ => by simpa using hφψ
+
 section Saturation
 
 variable {L : Language.{u, v}} {I : Type w} {U : Ultrafilter I} {M : I → Type w'}
@@ -119,9 +129,7 @@ theorem ulpr_countable_saturation [Countable L.Symbols] (hU : UlprIsCountablyInc
     ∃ x : Fin k → LskUltraproduct U M,
       ∀ φ ∈ Γ, φ.Realize (Sum.elim (fun p : A => (p : LskUltraproduct U M)) x) := by
   have hA' : Countable A := hA.to_subtype
-  have hcount : Countable (L.Formula (A ⊕ Fin k)) :=
-    Function.Injective.countable (f := fun φ : L.Formula (A ⊕ Fin k) =>
-      (⟨0, φ⟩ : Σ n, L.BoundedFormula (A ⊕ Fin k) n)) fun φ ψ hφψ => by simpa using hφψ
+  have hcount : Countable (L.Formula (A ⊕ Fin k)) := ulpr_countable_formula
   obtain ⟨a, ha⟩ := ulpr_exists_tuple (fun p : A => (p : LskUltraproduct U M))
   rcases Γ.eq_empty_or_nonempty with rfl | hne
   · obtain ⟨x, -⟩ := h ∅ (Set.empty_subset _) Set.finite_empty
