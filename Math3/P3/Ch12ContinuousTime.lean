@@ -34,7 +34,9 @@ processes from the arrival times and the coins and rests on `thm:mkv-poisson-inc
 is not proved here; `prop:mkv-superposition`, because its proof needs the arrival times of the
 two processes and the law of their joint increments, which are not written in Lean yet;
 `prop:mkv-inspection`, because it needs the joint law of the arrival times around a fixed time,
-which rests on `thm:mkv-poisson-increments`; `alg:mkv-gillespie` and `alg:mkv-mm1`, which are
+which rests on `thm:mkv-poisson-increments`; `thm:mkv-matrix-exponential`, because the law of the
+chain built from the jump chain and the holding times is not computed in Lean yet, so the formula
+for the transition probabilities is not proved; `alg:mkv-gillespie` and `alg:mkv-mm1`, which are
 programs and not statements; and `prop:mkv-little`, because the bounds of the area under the
 path of the queue by the times in the system of the customers are not written in Lean yet.
 
@@ -125,12 +127,15 @@ noncomputable def mkvJumpMatrix (Q : S → S → ℝ) (x y : S) : ℝ :=
   if mkvLeaveRate Q x = 0 then (if y = x then 1 else 0)
   else (if y = x then 0 else Q x y / mkvLeaveRate Q x)
 
-variable {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+variable {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [Countable S]
+  [MeasurableSingletonClass S]
 
 /-- **Definition (jump chain and holding times), continued.** A Markov chain `(Y_n)` with the
 matrix `Π` is a jump chain of `Q`.
 
-In Lean: a Markov chain is `Math3.P1.McChain`, for some initial law. -/
+In Lean: a Markov chain is `Math3.P1.McChain`, for some initial law. The state space `S` is
+countable and all its subsets are measurable, which is `[Countable S]` with
+`[MeasurableSingletonClass S]`. -/
 @[book "def:mkv-jump-chain"]
 def IsMkvJumpChain (P : Measure Ω) (Q : S → S → ℝ) (Y : ℕ → Ω → S) : Prop :=
   ∃ μ : S → ℝ≥0∞, Math3.P1.McChain P Y μ fun x y => ENNReal.ofReal (mkvJumpMatrix Q x y)
@@ -144,7 +149,9 @@ noncomputable def mkvHolding (Q : S → S → ℝ) (Y : ℕ → Ω → S) (E : �
   else ENNReal.ofReal (E n ω / mkvLeaveRate Q (Y (n - 1) ω))
 
 /-- **Definition (jump chain and holding times), continued.** Let `E_1, E_2, …` be independent
-with the law `Exp(1)`, independent of the jump chain `(Y_n)`. -/
+with the law `Exp(1)`, independent of the jump chain `(Y_n)`.
+
+In Lean: as for `IsMkvJumpChain`, `S` is countable and all its subsets are measurable. -/
 @[book "def:mkv-jump-chain"]
 structure IsMkvHolding (P : Measure Ω) (Q : S → S → ℝ) (Y : ℕ → Ω → S) (E : ℕ → Ω → ℝ) :
     Prop where
@@ -205,17 +212,8 @@ theorem mkv_vecMul_exp_hasDerivAt (Q : Matrix S S ℝ) (π : S → ℝ) (t : ℝ
     ((mkv_exp_hasDerivAt Q t x y).1).const_mul (π x)
   simpa only [Matrix.vecMul, dotProduct] using h
 
-/-- **Theorem (transition probabilities are `e^{tQ}`).** Let `(X_t)` be a Markov chain in
-continuous time with the Q-matrix `Q` on a finite set `S`. Then `P_x(X_t = y) = (e^{tQ})(x, y)`
-for all `x, y ∈ S` and `t ≥ 0`. So `P(t) = e^{tQ}` is a stochastic matrix, and
-`P(s + t) = P(s) P(t)`.
-
-In Lean: for a Q-matrix `Q` on a finite set, `e^{tQ}` has entries `≥ 0` for `t ≥ 0` and rows of
-sum `1`, and `e^{(s + t)Q} = e^{sQ} e^{tQ}`.
-
-Partial: that `P_x(X_t = y)` is the entry of `e^{tQ}` is left out, because it needs the law of
-the chain built from the jump chain and the holding times, which is not written in Lean yet. -/
-@[book "thm:mkv-matrix-exponential"]
+/-- For a Q-matrix `Q` on a finite set, `e^{tQ}` has entries `≥ 0` for `t ≥ 0` and rows of sum
+`1`, and `e^{(s + t)Q} = e^{sQ} e^{tQ}`. -/
 theorem mkv_matrix_exponential {Q : Matrix S S ℝ} (hQ : IsMkvQMatrix Q) :
     (∀ t : ℝ, 0 ≤ t → ∀ x y, 0 ≤ NormedSpace.exp (t • Q) x y) ∧
       (∀ (t : ℝ) (x : S), ∑ y, NormedSpace.exp (t • Q) x y = 1) ∧

@@ -333,16 +333,17 @@ instance mkvPathKernel.isMarkovKernel (κ : Kernel E E) [IsMarkovKernel κ] (n :
 def mkvBoxFin (B : ℕ → Set E) (n : ℕ) : Set (Π _ : Finset.Iic n, E) :=
   Set.univ.pi fun i => B i.1
 
-theorem mkv_box_step {Q : Measure (ℕ → E)} [IsFiniteMeasure Q]
+theorem mkv_box_step_gen {Q : Measure (ℕ → E)} [IsFiniteMeasure Q]
     {κs : ∀ n, Kernel (Π _ : Finset.Iic n, E) E} [∀ n, IsMarkovKernel (κs n)] (n : ℕ)
     (hstep : Q.map (fun ω => (frestrictLe n ω, ω (n + 1))) = Q.map (frestrictLe n) ⊗ₘ κs n)
-    {B : ℕ → Set E} (hB : ∀ i, MeasurableSet (B i)) {h : E → ℝ≥0∞} (hh : Measurable h) :
-    ∫⁻ ω in {ω | ∀ i ≤ n + 1, ω i ∈ B i}, h (ω (n + 1)) ∂Q =
-      ∫⁻ ω in {ω | ∀ i ≤ n, ω i ∈ B i}, ∫⁻ y in B (n + 1), h y ∂κs n (frestrictLe n ω) ∂Q := by
+    {B : ℕ → Set E} (hB : ∀ i, MeasurableSet (B i)) {h : (Π _ : Finset.Iic n, E) × E → ℝ≥0∞}
+    (hh : Measurable h) :
+    ∫⁻ ω in {ω | ∀ i ≤ n + 1, ω i ∈ B i}, h (frestrictLe n ω, ω (n + 1)) ∂Q =
+      ∫⁻ ω in {ω | ∀ i ≤ n, ω i ∈ B i}, ∫⁻ y in B (n + 1), h (frestrictLe n ω, y)
+        ∂κs n (frestrictLe n ω) ∂Q := by
   have hSm : MeasurableSet (mkvBoxFin B n) := MeasurableSet.univ_pi fun i => hB i.1
   have hφ : Measurable fun ω : ℕ → E => (frestrictLe n ω, ω (n + 1)) :=
     (measurable_frestrictLe n).prodMk (measurable_pi_apply _)
-  have hh2 : Measurable fun p : (Π _ : Finset.Iic n, E) × E => h p.2 := hh.comp measurable_snd
   have e1 : {ω : ℕ → E | ∀ i ≤ n + 1, ω i ∈ B i} =
       (fun ω : ℕ → E => (frestrictLe n ω, ω (n + 1))) ⁻¹' (mkvBoxFin B n ×ˢ B (n + 1)) := by
     ext ω
@@ -362,18 +363,27 @@ theorem mkv_box_step {Q : Measure (ℕ → E)} [IsFiniteMeasure Q]
       exact h ⟨i, Finset.mem_Iic.2 hi⟩ (Set.mem_univ _)
   rw [e1, e2]
   calc ∫⁻ ω in (fun ω : ℕ → E => (frestrictLe n ω, ω (n + 1))) ⁻¹' (mkvBoxFin B n ×ˢ B (n + 1)),
-        h (ω (n + 1)) ∂Q
-      = ∫⁻ p in mkvBoxFin B n ×ˢ B (n + 1), h p.2
+        h (frestrictLe n ω, ω (n + 1)) ∂Q
+      = ∫⁻ p in mkvBoxFin B n ×ˢ B (n + 1), h p
           ∂(Q.map fun ω => (frestrictLe n ω, ω (n + 1))) :=
-        (setLIntegral_map (f := fun p => h p.2) (hSm.prod (hB _)) hh2 hφ).symm
-    _ = ∫⁻ p in mkvBoxFin B n ×ˢ B (n + 1), h p.2 ∂(Q.map (frestrictLe n) ⊗ₘ κs n) := by
+        (setLIntegral_map (f := h) (hSm.prod (hB _)) hh hφ).symm
+    _ = ∫⁻ p in mkvBoxFin B n ×ˢ B (n + 1), h p ∂(Q.map (frestrictLe n) ⊗ₘ κs n) := by
         rw [hstep]
-    _ = ∫⁻ x in mkvBoxFin B n, ∫⁻ y in B (n + 1), h y ∂κs n x ∂(Q.map (frestrictLe n)) :=
-        Measure.setLIntegral_compProd (f := fun p => h p.2) hh2 hSm (hB _)
-    _ = ∫⁻ ω in frestrictLe n ⁻¹' mkvBoxFin B n, ∫⁻ y in B (n + 1), h y ∂κs n (frestrictLe n ω)
-          ∂Q :=
-        setLIntegral_map (f := fun x => ∫⁻ y in B (n + 1), h y ∂κs n x) hSm
-          (hh.setLIntegral_kernel (hB _)) (measurable_frestrictLe n)
+    _ = ∫⁻ x in mkvBoxFin B n, ∫⁻ y in B (n + 1), h (x, y) ∂κs n x ∂(Q.map (frestrictLe n)) :=
+        Measure.setLIntegral_compProd (f := h) hh hSm (hB _)
+    _ = ∫⁻ ω in frestrictLe n ⁻¹' mkvBoxFin B n, ∫⁻ y in B (n + 1), h (frestrictLe n ω, y)
+          ∂κs n (frestrictLe n ω) ∂Q :=
+        setLIntegral_map (f := fun x => ∫⁻ y in B (n + 1), h (x, y) ∂κs n x) hSm
+          (Measurable.setLIntegral_kernel_prod_right (f := fun x y => h (x, y)) hh (hB _))
+          (measurable_frestrictLe n)
+
+theorem mkv_box_step {Q : Measure (ℕ → E)} [IsFiniteMeasure Q]
+    {κs : ∀ n, Kernel (Π _ : Finset.Iic n, E) E} [∀ n, IsMarkovKernel (κs n)] (n : ℕ)
+    (hstep : Q.map (fun ω => (frestrictLe n ω, ω (n + 1))) = Q.map (frestrictLe n) ⊗ₘ κs n)
+    {B : ℕ → Set E} (hB : ∀ i, MeasurableSet (B i)) {h : E → ℝ≥0∞} (hh : Measurable h) :
+    ∫⁻ ω in {ω | ∀ i ≤ n + 1, ω i ∈ B i}, h (ω (n + 1)) ∂Q =
+      ∫⁻ ω in {ω | ∀ i ≤ n, ω i ∈ B i}, ∫⁻ y in B (n + 1), h y ∂κs n (frestrictLe n ω) ∂Q :=
+  mkv_box_step_gen (h := fun p => h p.2) n hstep hB (hh.comp measurable_snd)
 
 /-- A measure on `E^ℕ` whose law of `X_0` is `μ` and whose steps follow the kernel `P`
 satisfies `eq:mkv-fdd`, with a function of the last point. -/
@@ -403,10 +413,11 @@ theorem mkv_fdd_of_steps {Q : Measure (ℕ → E)} [IsFiniteMeasure Q] (κ : Ker
     rw [mkv_box_step n (hstep n) hB hh]
     exact ih (fun x => ∫⁻ y in B (n + 1), h y ∂κ x) (hh.setLIntegral_kernel (hB (n + 1)))
 
-theorem mkv_canonical_unique {κ : Kernel E E} {μ : Measure E} {Q Q' : Measure (ℕ → E)}
-    (hQ : IsMkvCanonical κ μ Q) (hQ' : IsMkvCanonical κ μ Q') : Q = Q' := by
-  have := hQ.1
-  have := hQ'.1
+/-- Two probabilities on `E^ℕ` that agree on the boxes `{X_0 ∈ B_0, …, X_n ∈ B_n}` are equal. -/
+theorem mkv_eq_of_boxes {Q Q' : Measure (ℕ → E)} [IsProbabilityMeasure Q]
+    [IsProbabilityMeasure Q']
+    (h : ∀ n (B : ℕ → Set E), (∀ i, MeasurableSet (B i)) →
+      Q {ω | ∀ i ≤ n, ω i ∈ B i} = Q' {ω | ∀ i ≤ n, ω i ∈ B i}) : Q = Q' := by
   classical
   refine ext_of_generate_finite _ generateFrom_squareCylinders.symm
     (isPiSystem_squareCylinders (fun _ => MeasurableSpace.isPiSystem_measurableSet)
@@ -433,7 +444,13 @@ theorem mkv_canonical_unique {κ : Kernel E E} {μ : Measure E} {Q Q' : Measure 
       have := h i (Finset.le_sup (f := id) hi')
       rw [hBdef] at this
       simpa only [hi', ↓reduceIte] using this
-  rw [hS, hQ.2 _ B hB, hQ'.2 _ B hB]
+  rw [hS, h _ B hB]
+
+theorem mkv_canonical_unique {κ : Kernel E E} {μ : Measure E} {Q Q' : Measure (ℕ → E)}
+    (hQ : IsMkvCanonical κ μ Q) (hQ' : IsMkvCanonical κ μ Q') : Q = Q' := by
+  have := hQ.1
+  have := hQ'.1
+  exact mkv_eq_of_boxes fun n B hB => by rw [hQ.2 n B hB, hQ'.2 n B hB]
 
 theorem mkv_trajMeasure_zero (κs : ∀ n, Kernel (Π _ : Finset.Iic n, E) E)
     [∀ n, IsMarkovKernel (κs n)] (μ : Measure E) [IsProbabilityMeasure μ] :
@@ -480,6 +497,69 @@ theorem mkv_frestrictLe_succ (n : ℕ) :
       omega
     subst hi'
     simp only [Function.comp_apply, mkvSnoc, h, ↓reduceDIte, frestrictLe_apply]
+
+/-- The nested integral `∫_{B_1} P_0(x_0, dx_1) ⋯ ∫_{B_n} P_{n-1}(x_0, …, x_{n-1}, dx_n)
+g(x_0, …, x_n)` for kernels that depend on the past, seen as a function of the path `(x_0)`. -/
+noncomputable def mkvNestPast (κs : ∀ n : ℕ, Kernel (Π _ : Finset.Iic n, E) E) (B : ℕ → Set E) :
+    (n : ℕ) → ((Π _ : Finset.Iic n, E) → ℝ≥0∞) → (Π _ : Finset.Iic 0, E) → ℝ≥0∞
+  | 0, g => g
+  | n + 1, g => mkvNestPast κs B n (fun x => ∫⁻ y in B (n + 1), g (mkvSnoc n (x, y)) ∂κs n x)
+
+/-- The right side of `eq:mkv-fdd` for kernels that depend on the past:
+`∫_{B_0} μ(dx_0) ∫_{B_1} P_0(x_0, dx_1) ⋯ ∫_{B_n} P_{n-1}(x_0, …, x_{n-1}, dx_n)`. -/
+noncomputable def mkvFddPast (κs : ∀ n : ℕ, Kernel (Π _ : Finset.Iic n, E) E) (μ : Measure E)
+    (B : ℕ → Set E) (n : ℕ) : ℝ≥0∞ :=
+  ∫⁻ x in B 0, mkvNestPast κs B n 1 (fun _ => x) ∂μ
+
+/-- A measure on `E^ℕ` whose law of `X_0` is `μ` and whose steps follow the kernels `P_n`
+satisfies `eq:mkv-fdd` with these kernels, with a function of the path. -/
+theorem mkv_fdd_of_steps_past {Q : Measure (ℕ → E)} [IsFiniteMeasure Q]
+    {κs : ∀ n : ℕ, Kernel (Π _ : Finset.Iic n, E) E} [∀ n, IsMarkovKernel (κs n)] {μ : Measure E}
+    (h0 : Q.map (fun ω => ω 0) = μ)
+    (hstep : ∀ n, Q.map (fun ω => (frestrictLe n ω, ω (n + 1))) = Q.map (frestrictLe n) ⊗ₘ κs n)
+    {B : ℕ → Set E} (hB : ∀ i, MeasurableSet (B i)) (n : ℕ) :
+    ∀ h : (Π _ : Finset.Iic n, E) → ℝ≥0∞, Measurable h →
+      ∫⁻ ω in {ω | ∀ i ≤ n, ω i ∈ B i}, h (frestrictLe n ω) ∂Q =
+        ∫⁻ x in B 0, mkvNestPast κs B n h (fun _ => x) ∂μ := by
+  induction n with
+  | zero =>
+    intro h hh
+    have e : {ω : ℕ → E | ∀ i ≤ 0, ω i ∈ B i} = (fun ω => ω 0) ⁻¹' B 0 := by
+      ext ω
+      constructor
+      · intro hω
+        exact hω 0 le_rfl
+      · intro hω i hi
+        obtain rfl := Nat.le_zero.1 hi
+        exact hω
+    have hfr : ∀ ω : ℕ → E, h (frestrictLe 0 ω) = h (fun _ => ω 0) := fun ω => by
+      congr 1
+      funext i
+      obtain ⟨i, hi⟩ := i
+      obtain rfl : i = 0 := Nat.le_zero.1 (Finset.mem_Iic.1 hi)
+      rfl
+    have hc : Measurable fun x : E => h (fun _ => x) :=
+      hh.comp (measurable_pi_iff.2 fun _ => measurable_id)
+    rw [lintegral_congr fun ω => hfr ω, e, ← h0]
+    exact (setLIntegral_map (μ := Q) (f := fun x => h (fun _ => x))
+      (g := fun ω : ℕ → E => ω 0) (hB 0) hc (measurable_pi_apply 0)).symm
+  | succ n ih =>
+    intro h hh
+    have e : ∀ ω : ℕ → E,
+        h (frestrictLe (n + 1) ω) = (h ∘ mkvSnoc n) (frestrictLe n ω, ω (n + 1)) := fun ω =>
+      congrArg h (congrFun (mkv_frestrictLe_succ n) ω)
+    have hm : Measurable (h ∘ mkvSnoc n) := hh.comp (measurable_mkvSnoc n)
+    calc ∫⁻ ω in {ω | ∀ i ≤ n + 1, ω i ∈ B i}, h (frestrictLe (n + 1) ω) ∂Q
+        = ∫⁻ ω in {ω | ∀ i ≤ n + 1, ω i ∈ B i}, (h ∘ mkvSnoc n) (frestrictLe n ω, ω (n + 1))
+            ∂Q :=
+          lintegral_congr fun ω => e ω
+      _ = ∫⁻ ω in {ω | ∀ i ≤ n, ω i ∈ B i}, ∫⁻ y in B (n + 1),
+            (h ∘ mkvSnoc n) (frestrictLe n ω, y) ∂κs n (frestrictLe n ω) ∂Q :=
+          mkv_box_step_gen n (hstep n) hB hm
+      _ = ∫⁻ x in B 0, mkvNestPast κs B (n + 1) h (fun _ => x) ∂μ :=
+          ih (fun x => ∫⁻ y in B (n + 1), (h ∘ mkvSnoc n) (x, y) ∂κs n x)
+            (Measurable.setLIntegral_kernel_prod_right (f := fun x y => (h ∘ mkvSnoc n) (x, y)) hm
+              (hB (n + 1)))
 
 /-- A finite measure on `E^ℕ` is fixed by its laws of `(X_0, …, X_n)`. -/
 theorem mkv_eq_of_frestrictLe {Q Q' : Measure (ℕ → E)} [IsFiniteMeasure Q]
@@ -542,15 +622,35 @@ theorem mkv_ionescu_tulcea (κ : Kernel E E) [IsMarkovKernel κ] (μ : Measure E
 
 /-- **Theorem (Ionescu-Tulcea).** The form with kernels that depend on the past: let `μ` be a
 law on `E` and, for each `n`, let `P_n` be a probability kernel from `E^{n+1}` to `E`. There is
-exactly one probability on `E^ℕ` under which `X_0` has law `μ` and
+exactly one probability on `E^ℕ` under which
 `P(X_0 ∈ B_0, …, X_n ∈ B_n) = ∫_{B_0} μ(dx_0) ∫_{B_1} P_0(x_0, dx_1) ⋯
-∫_{B_n} P_{n-1}(x_0, …, x_{n-1}, dx_n)`.
+∫_{B_n} P_{n-1}(x_0, …, x_{n-1}, dx_n)`
+for all `n` and all `B_0, …, B_n ∈ ℰ`.
 
-In Lean: `eq:mkv-fdd` is written in its recursive form, the law of `(X_0, …, X_n, X_{n+1})` is
-the law of `(X_0, …, X_n)` followed by the kernel `P_n`, which gives the nested integral above
-by induction on `n`. -/
+In Lean: `E^{n+1}` is `Π _ : Finset.Iic n, E`, the path `(x_0, …, x_n)`, and the right side is
+`mkvFddPast`. The same law is fixed by its steps in `mkv_ionescu_tulcea_steps`. -/
 @[book "thm:mkv-ionescu-tulcea"]
-theorem mkv_ionescu_tulcea_past (κs : ∀ n, Kernel (Π _ : Finset.Iic n, E) E)
+theorem mkv_ionescu_tulcea_past (κs : ∀ n : ℕ, Kernel (Π _ : Finset.Iic n, E) E)
+    [∀ n, IsMarkovKernel (κs n)] (μ : Measure E) [IsProbabilityMeasure μ] :
+    ∃! Q : Measure (ℕ → E), IsProbabilityMeasure Q ∧ ∀ n (B : ℕ → Set E),
+      (∀ i, MeasurableSet (B i)) → Q {ω | ∀ i ≤ n, ω i ∈ B i} = mkvFddPast κs μ B n := by
+  have hT : ∀ n (B : ℕ → Set E), (∀ i, MeasurableSet (B i)) →
+      Kernel.trajMeasure (X := fun _ => E) μ κs {ω | ∀ i ≤ n, ω i ∈ B i} =
+        mkvFddPast κs μ B n := fun n B hB => by
+    have h := mkv_fdd_of_steps_past (mkv_trajMeasure_zero κs μ)
+      (fun n => Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure.symm) hB n 1
+      measurable_const
+    simp only [Pi.one_apply, setLIntegral_one] at h
+    exact h
+  refine ⟨Kernel.trajMeasure (X := fun _ => E) μ κs, ⟨inferInstance, hT⟩, ?_⟩
+  rintro Q' ⟨hQ'1, hQ'⟩
+  have := hQ'1
+  exact mkv_eq_of_boxes fun n B hB => by rw [hQ' n B hB, hT n B hB]
+
+/-- The law of `thm:mkv-ionescu-tulcea` with kernels that depend on the past is also the only
+probability on `E^ℕ` under which `X_0` has law `μ` and the law of `(X_0, …, X_n, X_{n+1})` is the
+law of `(X_0, …, X_n)` followed by the kernel `P_n`. -/
+theorem mkv_ionescu_tulcea_steps (κs : ∀ n, Kernel (Π _ : Finset.Iic n, E) E)
     [∀ n, IsMarkovKernel (κs n)] (μ : Measure E) [IsProbabilityMeasure μ] :
     ∃! Q : Measure (ℕ → E), IsProbabilityMeasure Q ∧ Q.map (fun ω => ω 0) = μ ∧
       ∀ n, Q.map (fun ω => (frestrictLe n ω, ω (n + 1))) = Q.map (frestrictLe n) ⊗ₘ κs n := by
