@@ -30,11 +30,11 @@ This module states and proves results of Chapter 9 of the volume P3.
   uniqueness, the disintegration formula, and the law given a null event.
 
 Not stated here: `prop:cexp-random-bias`, because the model of coins that are independent given
-the random bias is not written in Lean yet; `prop:cexp-gaussian`, because the proof needs the
-results on Gaussian vectors of Chapter 7, and it is not written in Lean yet; `prop:cexp-kalman`,
-because the Kalman recursion is proved from the conditioning of Gaussian vectors; and the two
-algorithms of the chapter, `alg:cexp-partition` and `alg:cexp-kalman`, which are programs and not
-statements.
+the random bias is not written in Lean yet; `prop:cexp-kalman`, because the model of the hidden
+walk and its observations with independent Gaussian noises is not written in Lean yet, so the
+recursion is not derived from the conditioning of a Gaussian vector; and the two algorithms of
+the chapter, `alg:cexp-partition` and `alg:cexp-kalman`, which are programs and not statements.
+The conditioning of a Gaussian vector, `prop:cexp-gaussian`, is in `Math3.P3.Ch09Gaussian`.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
