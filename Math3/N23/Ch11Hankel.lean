@@ -40,7 +40,6 @@ noncomputable def hankelTransform (ν : ℝ) (f : ℝ → ℂ) (y : ℝ) : ℂ :
 
 /-- The integral in the definition of the Hankel transform converges absolutely if `f` is
 continuous on `(0, ∞)` with compact support in `(0, ∞)`. -/
-@[book "def:melh-hankel"]
 theorem integrableOn_hankel (ν : ℝ) {f : ℝ → ℂ} (hf : ContinuousOn f (Ioi 0))
     (hc : HasCompactSupport f) (hs : tsupport f ⊆ Ioi 0) {y : ℝ} (hy : 0 < y) :
     IntegrableOn (fun x : ℝ => f x * besselJ ν ((x * y : ℝ) : ℂ) * x) (Ioi 0) := by

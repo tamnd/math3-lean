@@ -737,7 +737,6 @@ private theorem sphericalBessel_eq_series (n : ℕ) (z : ℂ) :
   ring
 
 /-- The spherical Bessel functions are entire. -/
-@[book "def:bsfn-spherical"]
 theorem differentiable_sphericalBessel (n : ℕ) : Differentiable ℂ (sphericalBessel n) := by
   have h1 : sphericalBessel n = fun z : ℂ =>
       (√π : ℝ) / 2 * ((z / 2) ^ n * regularizedHGFun 0 {(n : ℂ) + 1 / 2 + 1} (-(z / 2) ^ 2)) :=
@@ -752,7 +751,6 @@ theorem differentiable_sphericalBessel (n : ℕ) : Differentiable ℂ (spherical
   exact (((differentiable_id.div_const 2).pow n).mul h2).const_mul _
 
 /-- In the slit plane `j_n(z) = √(π/(2z)) J_{n+1/2}(z)`. -/
-@[book "def:bsfn-spherical"]
 theorem sphericalBessel_eq (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     sphericalBessel n z = (π / (2 * z)) ^ (1 / 2 : ℂ) * besselJ (n + 1 / 2) z := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero hz
