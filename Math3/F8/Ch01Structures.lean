@@ -5,6 +5,7 @@ Authors: Duc-Tam Nguyen
 -/
 import Mathlib.ModelTheory.Complexity
 import Mathlib.ModelTheory.Satisfiability
+import Mathlib.SetTheory.Cardinal.Finite
 import Math3.Core
 
 /-!
@@ -28,7 +29,7 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.F8
 
-open FirstOrder FirstOrder.Language Cardinal
+open FirstOrder FirstOrder.Language FirstOrder.Language.Structure Cardinal
 
 universe u v u' v' w w'
 
@@ -184,6 +185,7 @@ section Names
 
 variable [L[[M]].Structure N]
 
+omit [L.Structure N] in
 /-- A structure is a model of the atomic diagram exactly when it agrees with `M_M` on all atomic
 sentences. -/
 theorem mstr_model_diagram_iff :
@@ -241,8 +243,15 @@ theorem mstr_model_diagram_iff_embedding :
           (L.con (funMap F x)).term : L[[M]].Sentence) :=
         (h _ (.equal _ _)).2 (Formula.realize_equal.2 rfl)
       have h2 := Formula.realize_equal.1 h1
-      simp only [Term.realize_func, Term.realize_constants] at h2
-      exact h2.symm.trans (withConstants_funMap_sumInl (L := L))
+      rw [Term.realize_constants] at h2
+      have h3 : funMap (L := L[[M]]) (Sum.inl F) (fun i => (L.con (x i) : N)) =
+          (L.con (funMap F x) : N) := by
+        have h4 : (fun i => (L.con (x i) : N)) = fun i =>
+            ((L.con (x i)).term : L[[M]].Term Empty).realize (default : Empty → N) :=
+          funext fun i => Term.realize_constants.symm
+        rw [h4]
+        exact h2
+      exact h3.symm.trans (withConstants_funMap_sumInl (L := L))
     · intro n R x
       have h1 := h (Relations.formula (Sum.inl R : L[[M]].Relations n)
         fun i => (L.con (x i)).term) (.rel _ _)
@@ -410,13 +419,16 @@ theorem mstr_extend_formula [Nonempty N] {A : Set M} {f : A → N}
   let b : M → N := fun m =>
     if hm : m ∈ A then f ⟨m, hm⟩
     else if hm' : m ∈ φ.freeVarFinset then q ⟨⟨m, hm'⟩, hm⟩ else n₀
-  refine ⟨b, fun a => dite_eq_left a.2,
+  have hb1 : ∀ (m : M) (hm : m ∈ A), b m = f ⟨m, hm⟩ := fun m hm => dite_eq_left hm
+  have hb2 : ∀ (m : M) (hm : m ∉ A) (hm' : m ∈ φ.freeVarFinset), b m = q ⟨⟨m, hm'⟩, hm⟩ :=
+    fun m hm hm' => (dite_eq_right hm).trans (dite_eq_left hm')
+  refine ⟨b, fun a => hb1 a a.2,
     (BoundedFormula.realize_restrictFreeVar b fun m => ?_).1 hq⟩
   by_cases hm : (m : M) ∈ A
   · rw [hd1 m hm]
-    exact (dite_eq_left hm).symm
+    exact (hb1 m hm).symm
   · rw [hd2 m hm]
-    exact ((dite_eq_right hm).trans (dite_eq_left m.2)).symm
+    exact (hb2 m hm m.2).symm
 
 /-- A map that keeps the true formulas with parameters is elementary. -/
 theorem mstr_elementary_of_true {K : Type*} [L.Structure K] {j : M → K}
@@ -532,11 +544,11 @@ theorem mstr_empty_partial (h : M ≅[L] N) (f : (∅ : Set M) → N) :
     MstrIsPartialElementary L ∅ f := by
   intro n φ a
   have h1 := elementarilyEquivalent_iff.1 h (φ.relabel fun i => ((a i).2 : False).elim)
-  have hM : (φ.relabel fun i => ((a i).2 : False).elim : L.Sentence).Realize M ↔
+  have hM : Sentence.Realize M (φ.relabel fun i => ((a i).2 : False).elim) ↔
       φ.Realize (fun i => (a i : M)) := by
     refine Formula.realize_relabel.trans (iff_of_eq (congrArg φ.Realize ?_))
     exact funext fun i => ((a i).2 : False).elim
-  have hN : (φ.relabel fun i => ((a i).2 : False).elim : L.Sentence).Realize N ↔
+  have hN : Sentence.Realize N (φ.relabel fun i => ((a i).2 : False).elim) ↔
       φ.Realize (f ∘ a) := by
     refine Formula.realize_relabel.trans (iff_of_eq (congrArg φ.Realize ?_))
     exact funext fun i => ((a i).2 : False).elim
@@ -611,7 +623,7 @@ theorem mstr_chain_realize {S : I → L.Substructure M} (hS : MstrIsElementaryCh
         rcases le_or_gt i j with hij | hij
         · exact ⟨j, hij, hj⟩
         · obtain ⟨f, hf⟩ := hS j i hij
-          exact ⟨i, le_rfl, (hf ⟨a, hj⟩) ▸ (f ⟨a, hj⟩).2⟩
+          exact ⟨i, le_rfl, by simpa only [hf] using (f ⟨a, hj⟩).2⟩
       obtain ⟨f, hf⟩ : ∃ f : S i ↪ₑ[L] S j, ∀ x, (f x : M) = x := by
         rcases hij.eq_or_lt with rfl | hij
         · exact ⟨ElementaryEmbedding.refl L _, fun _ => rfl⟩
@@ -650,7 +662,7 @@ theorem mstr_elementary_chain [Nonempty I] {S : I → L.Substructure M}
     rcases (hi k).eq_or_lt with h | h
     · exact h ▸ hm k
     · obtain ⟨f, hf⟩ := hS (m k) i h
-      exact (hf ⟨x k, hm k⟩) ▸ (f ⟨x k, hm k⟩).2
+      simpa only [hf] using (f ⟨x k, hm k⟩).2
   obtain ⟨f, hf⟩ := hg i
   let y : Fin n → S i := fun k => ⟨x k, hx k⟩
   have e : g ∘ x = f ∘ y := funext fun k => (hf (y k)).symm
@@ -665,7 +677,7 @@ section Sizes
 
 /-- The size `|L|` of a language in the book: the number of its formulas, which is the larger one
 of `ℵ₀` and the number of its symbols. -/
-def mstrSize (L : Language.{u, v}) : Cardinal.{max u v} :=
+noncomputable def mstrSize (L : Language.{u, v}) : Cardinal.{max u v} :=
   max ℵ₀ L.card
 
 variable {L : Language.{u, v}}

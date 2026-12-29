@@ -45,7 +45,7 @@ variable {α : Type w} {β : Type w'}
 theorem cpct_isForallExists_alls : ∀ {n : ℕ} {φ : L.BoundedFormula α n},
     CpctIsForallExists φ → CpctIsForallExists (n := 0) φ.alls
   | 0, _, h => h
-  | _ + 1, _, h => cpct_isForallExists_alls h.all
+  | n + 1, φ, h => cpct_isForallExists_alls (n := n) (φ := φ.all) h.all
 
 theorem cpct_isExistential_relabel {n m : ℕ} {φ : L.BoundedFormula α m} (h : φ.IsExistential)
     (f : α → β ⊕ (Fin n)) : (φ.relabel f).IsExistential := by
@@ -183,14 +183,14 @@ theorem cpct_limit_embedding (G : ℕ → Type w) [∀ n, L.Structure (G n)]
     ∃ (K : Type w) (_ : L.Structure K) (i : ∀ n, G n ↪[L] K),
       (∀ n x, i (n + 1) (f n x) = i n x) ∧ ∀ y : K, ∃ n x, i n x = y := by
   let h : ∀ i j : ℕ, i ≤ j → G i ↪[L] G j := fun i j hij => DirectedSystem.natLERec f i j hij
-  refine ⟨DirectLimit G h, inferInstance, fun n => DirectLimit.of L ℕ G h n, fun n x => ?_,
-    fun y => DirectLimit.exists_of y⟩
+  refine ⟨Language.DirectLimit G h, inferInstance, fun n => Language.DirectLimit.of L ℕ G h n,
+    fun n x => ?_, fun y => Language.DirectLimit.exists_of y⟩
   have e : h n (n + 1) (Nat.le_succ n) x = f n x := by
     change (DirectedSystem.natLERec f n (n + 1) (Nat.le_succ n) : G n → G (n + 1)) x = _
     rw [DirectedSystem.coe_natLERec]
     exact Nat.leRecOn_succ' x
   rw [← e]
-  exact DirectLimit.of_f
+  exact Language.DirectLimit.of_f
 
 /-- The limit `K` of a sequence of elementary embeddings `G_0 → G_1 → ⋯`: each `G_n` has an
 elementary embedding into `K`, and `K` is the union of their images. -/
@@ -331,10 +331,11 @@ theorem cpct_chang_los_suszko (T : L.Theory) :
     refine ⟨cpctForallExistsPart T, fun σ hσ => hσ.1, fun M _ _ => ⟨fun hM => ?_, fun hM => ?_⟩⟩
     swap
     · exact (Theory.model_iff _).2 fun σ hσ => hσ.2.realize_sentence M
-    have step : ∀ M : Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T),
-        ∃ (M' : Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T))
-          (N : Theory.ModelType.{u, v, max u v} T) (j : M ↪[L] N) (e : N ↪[L] M')
-          (i : M ↪ₑ[L] M'), ∀ m, e (j m) = i m := by
+    let P : Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T) →
+        Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T) → Prop := fun M M' =>
+      ∃ (N : Theory.ModelType.{u, v, max u v} T) (j : M ↪[L] N) (e : N ↪[L] M')
+        (i : M ↪ₑ[L] M'), ∀ m, e (j m) = i m
+    have step : ∀ M, ∃ M', P M M' := by
       intro M
       obtain ⟨N, iN, M', iM', j, e, i, hN, he⟩ := cpct_sandwich T M M.is_model
       have hneN : Nonempty N := M.nonempty'.map j
@@ -342,26 +343,30 @@ theorem cpct_chang_los_suszko (T : L.Theory) :
       have hM' : M' ⊨ cpctForallExistsPart T :=
         (i.theory_model_iff (cpctForallExistsPart T)).1 M.is_model
       exact ⟨Theory.ModelType.of _ M', Theory.ModelType.of _ N, j, e, i, he⟩
-    choose next mid j e i he using step
-    let G : ℕ → Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T) := fun n =>
-      Nat.rec (Theory.ModelType.of _ M) (fun _ s => next s) n
-    obtain ⟨K, iK, J, hJ, hcov⟩ := cpct_limit (L := L) (fun n => (G n : Type (max u v)))
-      fun n => i (G n)
-    let g : ∀ n, mid (G n) ↪[L] K := fun n => (J (n + 1)).toEmbedding.comp (e (G n))
-    have hg : ∀ n x, g n (j (G n) x) = J n x := fun n x =>
-      (congrArg (J (n + 1)) (he (G n) x)).trans (hJ n x)
+    choose next hnext using step
+    obtain ⟨G, hG, hP⟩ : ∃ G : ℕ → Theory.ModelType.{u, v, max u v} (cpctForallExistsPart T),
+        G 0 = Theory.ModelType.of _ M ∧ ∀ n, P (G n) (G (n + 1)) :=
+      ⟨fun n => Nat.rec (Theory.ModelType.of _ M) (fun _ s => next s) n, rfl, fun n => hnext _⟩
+    choose mid j e i he using hP
+    obtain ⟨K, iK, J, hJ, hcov⟩ := @cpct_limit.{u, v, max u v} L
+      (fun n => (G n).Carrier) (fun n => (G n).struc) i
+    let g : ∀ n, mid n ↪[L] K := fun n => (J (n + 1)).toEmbedding.comp (e n)
+    have hg : ∀ n x, g n (j n x) = J n x := fun n x =>
+      (congrArg (J (n + 1)) (he n x)).trans (hJ n x)
     have hne : ∀ n, Nonempty (g n).toHom.range := fun n =>
-      (mid (G n)).nonempty'.map (g n).equivRange
+      (mid n).nonempty'.map (g n).equivRange
     have hKT : K ⊨ T := by
       refine h K (fun n => (g n).toHom.range) (monotone_nat_of_le_succ fun n => ?_) ?_ ?_
       · intro y hy
         obtain ⟨x, hx⟩ := Hom.mem_range.1 hy
-        exact Hom.mem_range.2 ⟨j (G (n + 1)) (e (G n) x), (hg (n + 1) (e (G n) x)).trans hx⟩
+        exact Hom.mem_range.2 ⟨j (n + 1) (e n x), (hg (n + 1) (e n x)).trans hx⟩
       · intro y
         obtain ⟨n, x, hx⟩ := hcov y
-        exact ⟨n, Hom.mem_range.2 ⟨j (G n) x, (hg n x).trans hx⟩⟩
-      · exact fun n => cpct_range_model (g n) (mid (G n)).is_model
-    exact ((J 0).theory_model_iff T).2 hKT
+        exact ⟨n, Hom.mem_range.2 ⟨j n x, (hg n x).trans hx⟩⟩
+      · exact fun n => cpct_range_model (g n) (mid n).is_model
+    have h0 : (G 0).Carrier ⊨ T := ((J 0).theory_model_iff T).2 hKT
+    rw [hG] at h0
+    exact h0
   tfae_finish
 
 end Math3.F8

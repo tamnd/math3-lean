@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Data.Set.Card
 import Mathlib.ModelTheory.Definability
 import Math3.F8.Ch01Structures
 
@@ -211,7 +212,7 @@ theorem mstr_acl_mono {A B : Set M} (h : A ⊆ B) : mstrAcl L A ⊆ mstrAcl L B 
 theorem mstr_dcl_idem (A : Set M) : mstrDcl L (mstrDcl L A) = mstrDcl L A := by
   refine Set.Subset.antisymm (fun b hb => ?_) (mstr_subset_dcl _)
   obtain ⟨A₀, hA₀, hd⟩ := Set.definable_iff_finitely_definable.1 hb
-  have hb' : b ∈ mstrDcl L (Set.range ((↑) : (A₀ : Set M) → M)) := by
+  have hb' : b ∈ mstrDcl L (Set.range ((↑) : ↥(A₀ : Set M) → M)) := by
     rw [Subtype.range_coe]
     exact hd
   obtain ⟨φ, hφ⟩ := mstr_mem_dcl_range.1 hb'
@@ -220,11 +221,11 @@ theorem mstr_dcl_idem (A : Set M) : mstrDcl L (mstrDcl L A) = mstrDcl L A := by
   refine (congrArg (A.Definable₁ L) (Set.ext fun x => ?_)).mp h
   constructor
   · rintro ⟨y, hy, -, hx⟩
-    have hy' : y = ((↑) : (A₀ : Set M) → M) := funext hy
+    have hy' : y = ((↑) : ↥(A₀ : Set M) → M) := funext hy
     rw [hy', hφ] at hx
     exact hx
   · intro hx
-    refine ⟨((↑) : (A₀ : Set M) → M), fun p => rfl, ?_, ?_⟩
+    refine ⟨((↑) : ↥(A₀ : Set M) → M), fun p => rfl, ?_, ?_⟩
     · rw [hφ, Cardinal.mk_singleton, Nat.cast_one]
     · rw [hφ]
       exact hx
@@ -233,21 +234,21 @@ theorem mstr_acl_idem (A : Set M) : mstrAcl L (mstrAcl L A) = mstrAcl L A := by
   refine Set.Subset.antisymm ?_ ((mstr_subset_dcl _).trans (mstr_dcl_subset_acl _))
   rintro b ⟨s, hs, hsd, hbs⟩
   obtain ⟨A₀, hA₀, hd⟩ := Set.definable_iff_finitely_definable.1 hsd
-  have hb' : b ∈ mstrAcl L (Set.range ((↑) : (A₀ : Set M) → M)) := by
+  have hb' : b ∈ mstrAcl L (Set.range ((↑) : ↥(A₀ : Set M) → M)) := by
     rw [Subtype.range_coe]
     exact ⟨s, hs, hd, hbs⟩
   obtain ⟨φ, hφ, hbφ⟩ := mstr_mem_acl_range.1 hb'
   choose t ht htd hpt using fun p : (A₀ : Set M) => hA₀ p.2
   exact ⟨_, mstr_closure_step_finite φ ht _,
-    mstr_closure_step φ htd (mstrSol φ ((↑) : (A₀ : Set M) → M)).ncard,
-    ((↑) : (A₀ : Set M) → M), hpt, mstr_card_le_ncard hφ, hbφ⟩
+    mstr_closure_step φ htd (mstrSol φ ((↑) : ↥(A₀ : Set M) → M)).ncard,
+    ((↑) : ↥(A₀ : Set M) → M), hpt, mstr_card_le_ncard hφ, hbφ⟩
 
 /-- The number of the formulas with variables in `α` is at most `|α| + |L|`. -/
 theorem mstr_card_formula_le (α : Type w) :
     #(L.Formula α) ≤ Cardinal.lift.{max u v} #α + Cardinal.lift.{w} (mstrSize L) := by
   have h1 : #(L.Formula α) ≤ #(Σ n, L.BoundedFormula α n) :=
     Cardinal.mk_le_of_injective (f := fun φ : L.Formula α => (⟨0, φ⟩ : Σ n, L.BoundedFormula α n))
-      sigma_mk_injective
+      fun _ _ h => eq_of_heq (Sigma.mk.inj h).2
   have h2 : ℵ₀ ≤ Cardinal.lift.{w} (mstrSize L) :=
     Cardinal.aleph0_le_lift.2 (le_max_left _ _)
   refine h1.trans (BoundedFormula.card_le.trans (max_le (h2.trans le_add_self) ?_))
@@ -296,7 +297,8 @@ theorem mstr_acl_card (A : Set M) :
       Cardinal.lift.{max u v} #A + Cardinal.lift.{w} (mstrSize L) := by
     rw [Cardinal.mk_prod, Cardinal.mk_nat, Cardinal.lift_aleph0, Cardinal.lift_uzero]
     exact Cardinal.mul_le_of_le h2 h3 h2
-  exact (Cardinal.lift_umax.{w, max u v} ▸ h1).trans (by simpa using h5)
+  exact (Cardinal.lift_umax.{w, max u v} ▸ h1).trans
+    ((Cardinal.lift_id'.{w, max u v} _).le.trans h5)
 
 /-- **Proposition (Rules for the closures).** Let `A, B ⊆ M`, and let `cl` be one of `dcl` and
 `acl` in `M`.
@@ -385,7 +387,8 @@ theorem mstr_acl_image (i : M ↪ₑ[L] N) (A : Set M) :
   rw [mstr_mem_acl_range]
   constructor
   · rintro ⟨φ, hφ, hn⟩
-    rw [mstr_sol_extension i φ _ (Or.inr hφ)] at hφ hn
+    have e := mstr_sol_extension i φ _ (Or.inr hφ)
+    rw [e] at hφ hn
     obtain ⟨m, hm, rfl⟩ := hn
     exact ⟨m, mstr_mem_acl_range.2 ⟨φ, hφ.of_finite_image i.injective.injOn, hm⟩, rfl⟩
   · rintro ⟨m, hm, rfl⟩

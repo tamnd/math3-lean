@@ -54,9 +54,8 @@ theorem ulpr_size_countable {I : Type w} [Countable I] [Infinite I] {U : Ultrafi
     have hF : Function.Injective F := fun x y hxy => by
       rw [← hr x, ← hr y]
       refine ulpr_mk_eq.2 (h₁.mono fun i hi => hc i hi ?_)
-      have h := congrFun hxy (g i)
-      simp only [F, Equiv.symm_apply_apply] at h
-      exact h
+      obtain ⟨n, rfl⟩ := g.symm.surjective i
+      exact congrFun hxy n
     have h := Cardinal.lift_mk_le'.2 ⟨⟨F, hF⟩⟩
     have h3 : #(ℕ → ℕ) = 2 ^ ℵ₀ := by
       rw [← Cardinal.power_def, Cardinal.mk_nat, Cardinal.power_self_eq le_rfl]
@@ -68,12 +67,12 @@ theorem ulpr_size_countable {I : Type w} [Countable I] [Infinite I] {U : Ultrafi
       obtain ⟨m⟩ := ‹∀ i, Nonempty (M i)› i
       exact Nat.findGreatest_spec (P := P i) (Nat.zero_le (g i))
         ⟨⟨fun _ => m, fun x y _ => Subsingleton.elim x y⟩⟩
-    choose e using fun i => hk i
+    have e : ∀ i, (Fin (k i) → Bool) ↪ M i := fun i => (hk i).some
     have hlarge : ∀ m : ℕ, ∀ᶠ i in (U : Filter I), m ≤ k i := fun m => by
       have h3 : ∀ᶠ i in (U : Filter I), m ≤ g i := by
         refine (ulpr_nonprincipal_iff.1 hU) ?_
         refine Filter.mem_cofinite.2 (((Set.finite_lt_nat m).preimage g.injective.injOn).subset ?_)
-        exact fun i hi => not_le.1 hi
+        exact fun i hi => by simpa using hi
       refine (h3.and (h₂ (2 ^ m))).mono fun i hi => Nat.le_findGreatest hi.1 ?_
       refine Cardinal.lift_mk_le'.1 ?_
       have h4 : #(Fin m → Bool) = ((2 ^ m : ℕ) : Cardinal) := by
@@ -108,7 +107,7 @@ theorem ulpr_regular_nat {U : Ultrafilter ℕ} (hU : UlprIsNonprincipal U) : Ulp
   refine ⟨inferInstance, Set.range (Set.Ici : ℕ → Set ℕ), ?_, ?_, fun i => ?_⟩
   · rintro _ ⟨n, rfl⟩
     refine (ulpr_nonprincipal_iff.1 hU) (Filter.mem_cofinite.2 ((Set.finite_lt_nat n).subset ?_))
-    exact fun i hi => not_le.1 hi
+    exact fun i hi => by simpa using hi
   · exact Cardinal.mk_range_eq _ Set.Ici_injective
   · refine ((Set.finite_le_nat i).image (Set.Ici : ℕ → Set ℕ)).subset ?_
     rintro _ ⟨⟨n, rfl⟩, hi⟩

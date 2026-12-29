@@ -96,9 +96,10 @@ theorem ulpr_pseudofinite_formula {M : Type w} [L.Structure M] (hM : UlprIsPseud
     (BoundedFormula.realize_restrictFreeVar a fun _ => rfl).2 hχ⟩
   obtain ⟨N, hN, hσ⟩ := hM.2 _ h1
   obtain ⟨y, hy⟩ := Formula.realize_exClosure.1 hσ
-  refine ⟨N, hN, fun p => if h : p ∈ χ.freeVarFinset then y ⟨p, h⟩ else Classical.arbitrary N, ?_⟩
-  refine (BoundedFormula.realize_restrictFreeVar _ fun p => ?_).1 hy
-  exact (dite_eq_left p.2).symm
+  let b : P → N := fun p => if h : p ∈ χ.freeVarFinset then y ⟨p, h⟩ else Classical.arbitrary N
+  have hb : ∀ p : χ.freeVarFinset, b p = y p := fun p => dite_eq_left p.2
+  exact ⟨N, hN, b,
+    (BoundedFormula.realize_restrictFreeVar b fun p => (hb p).symm).1 hy⟩
 
 end Definition
 

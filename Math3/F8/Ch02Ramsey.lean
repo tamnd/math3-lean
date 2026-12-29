@@ -247,8 +247,8 @@ theorem cpct_order_map {I : Type u} [LinearOrder I] {J : Set I} (hJ : J.Finite) 
   have hz : Set.range z = Z := Nat.orderEmbeddingOfSet_range Z
   refine ⟨fun i => z (J ∩ Set.Iio i).ncard, fun i hi j _ hij => ?_, fun i => ?_⟩
   · refine z.strictMono (Set.ncard_lt_ncard ?_ (hJ.subset Set.inter_subset_left))
-    refine (Set.ssubset_iff_of_subset fun x hx => ⟨hx.1, lt_trans hx.2 hij⟩).2 ?_
-    exact ⟨i, ⟨hi, hij⟩, fun h => lt_irrefl i h.2⟩
+    have hle : J ∩ Set.Iio i ⊆ J ∩ Set.Iio j := fun x hx => ⟨hx.1, lt_trans hx.2 hij⟩
+    exact (Set.ssubset_iff_of_subset hle).2 ⟨i, ⟨hi, hij⟩, fun h => lt_irrefl i h.2⟩
   · exact (Set.ext_iff.1 hz _).1 ⟨_, rfl⟩
 
 end Sequences

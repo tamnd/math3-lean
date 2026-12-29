@@ -3,6 +3,7 @@ Copyright (c) 2026 Duc-Tam Nguyen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Duc-Tam Nguyen
 -/
+import Mathlib.Algebra.EuclideanDomain.Int
 import Mathlib.Algebra.Order.Group.PiLex
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.FreeModule.PID
@@ -184,10 +185,10 @@ theorem cpct_order_local :
   classical
   refine ⟨fun h H _ => h.of_injective H.subtype H.subtype_injective, fun h => ?_⟩
   have h' : ∀ F : Finset G, CpctIsOrderable (Subgroup.closure (F : Set G)) := fun F =>
-    h _ ⟨F, rfl⟩
+    h _ (Subgroup.isMulFG_iff.2 ⟨F, rfl⟩)
   choose r hr using h'
   let U : Ultrafilter (Finset G) := Ultrafilter.of atTop
-  have hmem : ∀ x : G, ∀ᶠ F in (U : Filter (Finset G)), x ∈ Subgroup.closure (F : Set G) := by
+  have hmem : ∀ x : G, ∀ᶠ F : Finset G in U, x ∈ Subgroup.closure (F : Set G) := by
     intro x
     have hx : ∀ᶠ F in (atTop : Filter (Finset G)), {x} ≤ F := eventually_ge_atTop {x}
     refine (hx.filter_mono (Ultrafilter.of_le atTop)).mono fun F hF => ?_
@@ -248,7 +249,6 @@ theorem cpct_orderable_of_fg {H : Type*} [CommGroup H] (hfg : Group.FG H)
     rfl
   refine ⟨fun x y => f x < f y, ⟨⟨⟨fun x => lt_irrefl _, fun x y z => lt_trans⟩,
     fun x y hne => lt_or_gt_of_ne (hf.ne hne)⟩, fun x y u v hxy => ?_⟩⟩
-  change f (u * x * v) < f (u * y * v)
   rw [hmul, hmul, hmul, hmul]
   gcongr
 

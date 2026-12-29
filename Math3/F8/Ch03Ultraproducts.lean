@@ -158,8 +158,8 @@ theorem ulpr_realize_square {R : Type*} [Add R] [Mul R] [Neg R] [Zero R] [One R]
 /-- The theorem of Łoś for the sentence "`-1` is a square". -/
 theorem ulpr_square_iff (U : Ultrafilter Nat.Primes) :
     IsSquare (-1 : UlprPrimeField U) ↔
-      ∀ᶠ p in (U : Filter Nat.Primes), IsSquare (-1 : ZMod (p : ℕ)) := by
-  have h : (UlprPrimeField U) ⊨ ulprSquare ↔ ∀ᶠ p in (U : Filter Nat.Primes),
+      ∀ᶠ p : Nat.Primes in U, IsSquare (-1 : ZMod (p : ℕ)) := by
+  have h : (UlprPrimeField U) ⊨ ulprSquare ↔ ∀ᶠ p : Nat.Primes in U,
       ZMod (p : ℕ) ⊨ ulprSquare := Ultraproduct.sentence_realize ulprSquare
   have := ulpr_primeField_model U
   let _ : CompatibleRing (UlprPrimeField U) := compatibleRingOfModelField (UlprPrimeField U)
@@ -353,8 +353,10 @@ theorem ulpr_internal_functions [∀ i, Nonempty (M i)] (f : ∀ i, D i → E i)
       if h : (fun j => b j i) ∈ D i then (f i ⟨fun j => b j i, h⟩ : Fin l → M i) j
       else Classical.arbitrary (M i)
     have hc : ∀ i (h : (fun j => b j i) ∈ D i),
-        (f i ⟨fun j => b j i, h⟩ : Fin l → M i) = fun j => c j i :=
-      fun i h => funext fun j => (dite_eq_left h).symm
+        (f i ⟨fun j => b j i, h⟩ : Fin l → M i) = fun j => c j i := by
+      intro i h
+      have hj : ∀ j, c j i = (f i ⟨fun j => b j i, h⟩ : Fin l → M i) j := fun j => dite_eq_left h
+      exact funext fun j => (hj j).symm
     refine ⟨⟨ulprTuple U c, ulpr_mem_internal.2 (hD.mono fun i h => ?_)⟩, b, c, hb, rfl,
       hD.mono fun i h => ⟨h, hc i h⟩⟩
     rw [← hc i h]

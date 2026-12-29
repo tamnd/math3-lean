@@ -29,7 +29,7 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.F8
 
-open FirstOrder FirstOrder.Language Function
+open FirstOrder FirstOrder.Language FirstOrder.Language.Structure Function
 
 universe u v u' w w'
 
@@ -236,12 +236,12 @@ noncomputable instance mstrEqStructure : (mstrEqLang T).Structure (MstrEqStr T M
 theorem mstr_eqFun_real {n : ℕ} (f : MstrEqFunctions T n) (a : Fin n → M) :
     mstrEqFun f (mstrInl T ∘ a) = mstrRealFun f a := by
   have h : ∃ b : Fin n → M, mstrInl T ∘ a = mstrInl T ∘ b := ⟨a, rfl⟩
-  rw [mstrEqFun, dif_pos h]
+  rw [mstrEqFun, dite_eq_left h]
   exact congrArg (mstrRealFun f) (mstr_inl_injective.comp_left h.choose_spec).symm
 
 theorem mstr_eqFun_first {n : ℕ} (f : MstrEqFunctions T n) (x : Fin n → MstrEqStr T M)
     (hn : 0 < n) (h : ¬∃ a : Fin n → M, x = mstrInl T ∘ a) : mstrEqFun f x = x ⟨0, hn⟩ :=
-  dif_neg h
+  dite_eq_right h
 
 end EqStructure
 
@@ -253,13 +253,13 @@ variable {L : Language.{u, v}} (T : L.Theory)
 
 /-- The element `k` is in the sort `s`: in `P` for `s = none`, in `P_E` for `s = some E`. -/
 def mstrSort {K : Type w} [(mstrEqLang T).Structure K] (s : Option (MstrEq T)) (k : K) : Prop :=
-  Structure.RelMap (MstrEqRelations.sort s : (mstrEqLang T).Relations 1) fun _ => k
+  Structure.RelMap (L := mstrEqLang T) (MstrEqRelations.sort s) fun _ => k
 
 variable {T}
 
 /-- The value of the function `π_E`. -/
 def mstrProj {K : Type w} [(mstrEqLang T).Structure K] (E : MstrEq T) (x : Fin E.n → K) : K :=
-  Structure.funMap (MstrEqFunctions.proj E : (mstrEqLang T).Functions E.n) x
+  Structure.funMap (L := mstrEqLang T) (MstrEqFunctions.proj E) x
 
 /-- The formula that says that `t` is in the sort `s`. -/
 def mstrSortF {β : Type*} (s : Option (MstrEq T)) (t : (mstrEqLang T).Term β) :
@@ -556,7 +556,7 @@ theorem mstr_realize_restrict (h : MstrIsReal T j) {β : Type*} {n : ℕ}
         (mstrEqLang T).Term (β ⊕ Fin (n + 1))).realize
           (Sum.elim (j ∘ x) (Fin.snoc (α := fun _ => K) (j ∘ y) k)) = k := fun k =>
       Fin.snoc_last (α := fun _ => K) k (j ∘ y)
-    change (∀ k : K, Structure.RelMap (MstrEqRelations.sort none : (mstrEqLang T).Relations 1)
+    change (∀ k : K, Structure.RelMap (L := mstrEqLang T) (MstrEqRelations.sort none)
         (fun _ => (Term.var (Sum.inr (Fin.last n)) :
           (mstrEqLang T).Term (β ⊕ Fin (n + 1))).realize
             (Sum.elim (j ∘ x) (Fin.snoc (α := fun _ => K) (j ∘ y) k))) →
@@ -610,7 +610,7 @@ instance mstrRealPartStructure : L.Structure (MstrRealPart T K) where
     ((mstr_eqTheory_iff K).1 hK).closed f _ fun i => (x i).2⟩
   RelMap := fun {_} R x => Structure.RelMap ((mstrOld T).onRelation R) fun i => (x i).1
 
-theorem mstr_realPart_isReal : MstrIsReal T (Subtype.val : MstrRealPart T K → K) where
+theorem mstr_realPart_isReal : MstrIsReal (N := MstrRealPart T K) T Subtype.val where
   inj := Subtype.val_injective
   sort := fun k => ⟨fun h => ⟨⟨k, h⟩, rfl⟩, by rintro ⟨m, rfl⟩; exact m.2⟩
   func := fun _ _ => rfl
@@ -735,7 +735,7 @@ def mstrClip {a : ℕ} (h : 0 < a) (i : ℕ) : Fin a :=
   if hi : i < a then ⟨i, hi⟩ else ⟨0, h⟩
 
 theorem mstr_clip_coe {a : ℕ} (h : 0 < a) (i : Fin a) : mstrClip h i = i :=
-  dif_pos i.2
+  dite_eq_left i.2
 
 /-- The position and the representatives of `f(t₁, …, tₙ)` when all arguments are real. -/
 def mstrEvalReal {β : Type*} : ∀ {n : ℕ}, MstrEqFunctions T n → (Fin n → L.Term β) →
@@ -777,6 +777,7 @@ def mstrRep (j : N → K) : ∀ s : Option (MstrEq T), (Fin (mstrArity s) → N)
   | none, x => j (x ⟨0, Nat.one_pos⟩)
   | some E, x => mstrProj E fun i => j (x i)
 
+omit [L.Structure N] in
 theorem mstr_val_clip (j : N → K) (o : ℕ → K) (s : Option (MstrEq T))
     (x : Fin (mstrArity s) → N) :
     mstrVal j o (.inl s) (fun i => x (mstrClip (mstr_arity_pos s) i)) = mstrRep j s x := by
@@ -815,7 +816,7 @@ variable {o : ℕ → K}
 /-- The value of a term `f(t₁, …, tₙ)` is the value of its position and representatives. -/
 theorem mstr_evalFun_val (ho : ∀ i, ¬mstrSort T none (o i)) {β : Type*} (z : β → N) {n : ℕ}
     (f : MstrEqFunctions T n) (r : Fin n → MstrPos T × (ℕ → L.Term β)) :
-    Structure.funMap (f : (mstrEqLang T).Functions n)
+    Structure.funMap (L := mstrEqLang T) f
         (fun i => mstrVal j o (r i).1 fun k => ((r i).2 k).realize z) =
       mstrVal j o (mstrEvalFun f r).1 fun k => ((mstrEvalFun f r).2 k).realize z := by
   by_cases h : ∀ i, (r i).1 = .inl none
@@ -823,18 +824,18 @@ theorem mstr_evalFun_val (ho : ∀ i, ¬mstrSort T none (o i)) {β : Type*} (z :
         fun i => j (((r i).2 0).realize z) := funext fun i => by
       rw [h i]
       rfl
-    have h2 : mstrEvalFun f r = mstrEvalReal f fun i => (r i).2 0 := dif_pos h
+    have h2 : mstrEvalFun f r = mstrEvalReal f fun i => (r i).2 0 := dite_eq_left h
     rw [h1, h2]
     cases f with
     | old f => exact hj.func f _
     | proj E =>
       refine congrArg (mstrProj E) (funext fun i => ?_)
       exact congrArg (fun i => j (((r i).2 0).realize z)) (mstr_clip_coe E.pos i).symm
-  · have h2 : mstrEvalFun f r = r ⟨0, mstr_pos_of_not_forall h⟩ := dif_neg h
+  · have h2 : mstrEvalFun f r = r ⟨0, mstr_pos_of_not_forall h⟩ := dite_eq_right h
     rw [h2]
     refine hK.func f (mstr_pos_of_not_forall h) _ fun h3 => h fun i => ?_
-    have h4 := h3 i
-    rcases (r i).1 with s | l
+    have h4 : mstrSort T none (mstrVal j o (r i).1 fun k => ((r i).2 k).realize z) := h3 i
+    rcases hr : (r i).1 with s | l <;> rw [hr] at h4
     · exact congrArg Sum.inl (hK.disjoint (mstr_sort_val hj hK o s _) h4)
     · exact absurd h4 (ho l)
 
@@ -876,14 +877,14 @@ theorem mstr_eval_sorts {γ : Type*} (t : (mstrEqLang T).Term γ) :
     change MstrPosIn F (mstrEvalFun f fun i => mstrEval pos (ts i)).1
     by_cases h : ∀ i, (mstrEval pos (ts i)).1 = .inl none
     · have h2 : mstrEvalFun f (fun i => mstrEval pos (ts i)) =
-          mstrEvalReal f fun i => (mstrEval pos (ts i)).2 0 := dif_pos h
+          mstrEvalReal f fun i => (mstrEval pos (ts i)).2 0 := dite_eq_left h
       rw [h2]
       obtain ⟨s, hs, hs'⟩ := hS' fun i => (mstrEval pos (ts i)).2 0
       rw [hs']
       intro s' h'
       exact Sum.inl_injective h' ▸ hF1 hs
     · have h2 : mstrEvalFun f (fun i => mstrEval pos (ts i)) =
-          mstrEval pos (ts ⟨0, mstr_pos_of_not_forall h⟩) := dif_neg h
+          mstrEval pos (ts ⟨0, mstr_pos_of_not_forall h⟩) := dite_eq_right h
       rw [h2]
       exact hG' _ F (hF2 _) pos hp
 
@@ -927,13 +928,13 @@ theorem mstr_realize_eqForm {F : Set (Option (MstrEq T))}
   · by_cases h : E = E'
     · subst h
       have h1 : mstrEqForm (.inl (some E)) t (.inl (some E)) t' =
-          BoundedFormula.subst E.ε (Sum.elim (fun i => t i) fun i => t' i) := if_pos rfl
+          BoundedFormula.subst E.ε (Sum.elim (fun i => t i) fun i => t' i) := ite_eq_left rfl
       rw [h1]
       refine BoundedFormula.realize_subst.trans (Iff.trans ?_ (mstr_proj_eq_iff hj hK E
         (fun i => (t i).realize z) fun i => (t' i).realize z).symm)
       refine iff_of_eq (congrArg E.ε.Realize (funext ?_))
       rintro (i | i) <;> rfl
-    · have h1 : mstrEqForm (.inl (some E)) t (.inl (some E')) t' = ⊥ := if_neg h
+    · have h1 : mstrEqForm (.inl (some E)) t (.inl (some E')) t' = ⊥ := ite_eq_right h
       rw [h1]
       exact iff_of_false (fun h => h) fun h2 => h (Option.some.inj (hd _ _ _ _ h2))
   · exact iff_of_false (fun h => h) fun h => hF i' (some E) (hp _ rfl)
@@ -944,10 +945,10 @@ theorem mstr_realize_eqForm {F : Set (Option (MstrEq T))}
       ((show o i = mstrVal j o (.inl (some E')) _ from h) ▸
         mstr_sort_val hj hK o (some E') _)
   · by_cases h : i = i'
-    · have h1 : mstrEqForm (.inr i) t (.inr i') t' = ⊤ := if_pos h
+    · have h1 : mstrEqForm (T := T) (.inr i) t (.inr i') t' = ⊤ := ite_eq_left h
       rw [h1]
       exact iff_of_true (Formula.realize_top.2 trivial) (congrArg o h)
-    · have h1 : mstrEqForm (.inr i) t (.inr i') t' = ⊥ := if_neg h
+    · have h1 : mstrEqForm (T := T) (.inr i) t (.inr i') t' = ⊥ := ite_eq_right h
       rw [h1]
       exact iff_of_false (fun h => h) fun h2 => h (ho h2)
 
@@ -978,11 +979,11 @@ def mstrSnoc (g : α ⊕ Fin n → X) (a : X) : α ⊕ Fin (n + 1) → X
 
 theorem mstr_snoc_last (g : α ⊕ Fin n → X) (a : X) :
     mstrSnoc g a (.inr (Fin.last n)) = a :=
-  Fin.lastCases_last
+  Fin.lastCases_last (motive := fun _ => X)
 
 theorem mstr_snoc_castSucc (g : α ⊕ Fin n → X) (a : X) (k : Fin n) :
     mstrSnoc g a (.inr k.castSucc) = g (.inr k) :=
-  Fin.lastCases_castSucc k
+  Fin.lastCases_castSucc (motive := fun _ => X) k
 
 theorem mstr_snoc_forall {P : α ⊕ Fin (n + 1) → Prop} (h1 : ∀ a, P (.inl a))
     (h2 : ∀ k : Fin n, P (.inr k.castSucc)) (h3 : P (.inr (Fin.last n))) : ∀ v, P v
@@ -1139,11 +1140,11 @@ theorem mstr_decides_rel {n l : ℕ} {F : Set (Option (MstrEq T))} (hF : none �
     exact Iff.rfl
   rw [h1]
   by_cases h : ∀ i, (mstrEval pos (ts i)).1 = .inl none
-  · rw [if_pos h, Formula.realize_rel, ← hj.rel R]
+  · rw [ite_eq_left h, Formula.realize_rel, ← hj.rel R]
     refine iff_of_eq (congrArg _ (funext fun i => ?_))
     rw [h i]
     rfl
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     refine iff_of_false (fun h2 => h fun i => ?_) fun h => h
     exact (mstr_sort_val_iff hj hK hout hF _ _).1 (hK.rel R _ h2 i)
 
@@ -1155,20 +1156,20 @@ theorem mstr_decides_sort {n : ℕ} {F : Set (Option (MstrEq T))} (hF : none ∈
       (.rel (MstrEqRelations.sort s : (mstrEqLang T).Relations 1) ts)
       (if (mstrEval pos (ts 0)).1 = .inl s then ⊤ else ⊥) := by
   intro N K _ _ _ j hj hK o ho hout x
+  have hts : ts = fun _ => ts 0 := funext fun i => congrArg ts (Subsingleton.elim i 0)
   have h1 : (BoundedFormula.rel (MstrEqRelations.sort s : (mstrEqLang T).Relations 1) ts).Realize
       (fun a => mstrVal j o (pos (.inl a)) (x (.inl a)))
       (fun i => mstrVal j o (pos (.inr i)) (x (.inr i))) ↔
         mstrSort T s (mstrVal j o (mstrEval pos (ts 0)).1
           fun k => ((mstrEval pos (ts 0)).2 k).realize fun q : (α ⊕ Fin n) × ℕ => x q.1 q.2) := by
     rw [← mstr_eval_val hj hK (fun i => hout i none hF) pos x (ts 0), ← mstr_val_elim]
-    refine iff_of_eq (congrArg (Structure.RelMap
-      (MstrEqRelations.sort s : (mstrEqLang T).Relations 1)) (funext fun i => ?_))
-    rw [Subsingleton.elim i 0]
+    rw [hts]
+    exact Iff.rfl
   rw [h1, mstr_sort_val_iff hj hK hout hs]
   by_cases h : (mstrEval pos (ts 0)).1 = .inl s
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact iff_of_true h (Formula.realize_top.2 trivial)
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact iff_of_false h fun h => h
 
 /-- The step for a quantifier. The new variable is in a sort in `F`, or it is one of the outside
@@ -1180,7 +1181,7 @@ theorem mstr_decides_all {n : ℕ} {F : Set (Option (MstrEq T))} (hF : F.Finite)
       ∃ ψ, MstrDecides.{u, v, u', w', w} F (mstrSnoc pos p) φ ψ) :
     ∃ ψ, MstrDecides.{u, v, u', w', w} F pos (.all φ) ψ := by
   let Q : Set (MstrPos T) := (Sum.inl '' F) ∪ (Sum.inr '' Set.Iio (m + 1))
-  have hQ : Q.Finite := (hF.image _).union ((Set.finite_Iio _).image _)
+  have hQ : Q.Finite := (hF.image _).union ((Set.finite_lt_nat (m + 1)).image _)
   have : Finite Q := hQ.to_subtype
   have hin : ∀ p : Q, ∃ ψ, MstrDecides.{u, v, u', w', w} F (mstrSnoc pos p) φ ψ := by
     rintro ⟨_, ⟨s, hs, rfl⟩ | ⟨i, hi, rfl⟩⟩
@@ -1209,25 +1210,26 @@ theorem mstr_decides_all {n : ℕ} {F : Set (Option (MstrEq T))} (hF : F.Finite)
     by_cases hz : ∃ s ∈ F, mstrSort T s z
     · obtain ⟨s, hs, hz⟩ := hz
       obtain ⟨y, rfl⟩ := mstr_rep_surj hj hK s z hz
-      have h3 := (key ⟨.inl s, Or.inl ⟨s, hs, rfl⟩⟩ o ho hout _).2 (h2 _ y)
+      let p : Q := ⟨.inl s, Or.inl ⟨s, hs, rfl⟩⟩
+      have h3 := (key p o ho hout _).2 (h2 p y)
       rw [← mstr_val_clip j o s y]
       exact h3
     · by_cases hz2 : ∃ i < m, o i = z
       · obtain ⟨i, hi, rfl⟩ := hz2
-        exact (key ⟨.inr i, Or.inr ⟨i, Nat.lt_succ_of_lt hi, rfl⟩⟩ o ho hout _).2
-          (h2 _ fun _ => Classical.arbitrary N)
+        let p : Q := ⟨.inr i, Or.inr ⟨i, Nat.lt_succ_of_lt hi, rfl⟩⟩
+        exact (key p o ho hout _).2 (h2 p fun _ => Classical.arbitrary N)
       · obtain ⟨o', ho', hout', e1, e2⟩ := mstr_outside_change ho hout
           (fun s hs h => hz ⟨s, hs, h⟩) m fun i hi h => hz2 ⟨i, hi, h⟩
-        have h3 := (key ⟨.inr m, Or.inr ⟨m, Nat.lt_succ_self m, rfl⟩⟩ o' ho' hout' _).2
-          (h2 _ fun _ => Classical.arbitrary N)
+        let p : Q := ⟨.inr m, Or.inr ⟨m, Nat.lt_succ_self m, rfl⟩⟩
+        have h3 := (key p o' ho' hout' _).2 (h2 p fun _ => Classical.arbitrary N)
         have e3 : ∀ a, mstrVal j o' (pos a) (x a) = mstrVal j o (pos a) (x a) := by
           intro a
           rcases hp : pos a with (_ | E) | i
           · rfl
           · rfl
           · exact e2 i (hm a i hp)
-        have e4 : ∀ y : ℕ → N, mstrVal j o' (.inr m) y = z := fun _ => e1
-        simp only [e3, e4] at h3
+        simp only [e3] at h3
+        rw [← e1]
         exact h3
 
 /-- The claim in the proof of the book: for each formula there is a finite set `F₀` of sorts, and
@@ -1245,10 +1247,10 @@ theorem mstr_decides_exists {n : ℕ} (φ : (mstrEqLang T).BoundedFormula α n) 
   | equal t t' =>
     obtain ⟨G, hG, hn, h⟩ := mstr_eval_sorts t
     obtain ⟨G', hG', -, h'⟩ := mstr_eval_sorts t'
-    refine ⟨G ∪ G', hG.union hG', Or.inl hn, fun F _ hF _ pos hp _ => ⟨_, ?_⟩⟩
-    exact mstr_decides_equal (hF (Or.inl hn)) pos t t'
+    refine ⟨G ∪ G', hG.union hG', Or.inl hn, fun F _ hF _ pos hp _ => ?_⟩
+    refine ⟨_, mstr_decides_equal (hF (Or.inl hn)) pos t t'
       (h F (Set.subset_union_left.trans hF) pos hp)
-      (h' F (Set.subset_union_right.trans hF) pos hp)
+      (h' F (Set.subset_union_right.trans hF) pos hp)⟩
   | rel R ts =>
     cases R with
     | old R => exact ⟨{none}, Set.finite_singleton _, rfl, fun F _ hF _ pos _ _ =>
@@ -1319,7 +1321,8 @@ theorem mstr_eq_formulas_real {ι : Type u'} [Finite ι] (φ : (mstrEqLang T).Fo
       · rfl
       · exact i.elim0)
   rw [h2, ← h1]
-  refine iff_of_eq (congrArg₂ φ.Realize (funext fun i => ?_) (Subsingleton.elim _ _))
+  refine iff_of_eq (congrArg₂ (BoundedFormula.Realize φ) (funext fun i => ?_)
+    (Subsingleton.elim _ _))
   exact (mstr_val_clip j o (s i) (x i)).symm
 
 /-- **Proposition (Formulas on classes are formulas on representatives).** Let `φ(z₁, …, z_k)` be

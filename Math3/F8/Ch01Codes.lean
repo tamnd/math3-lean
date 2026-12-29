@@ -121,7 +121,8 @@ theorem mstr_cls_mem_dcl [M ⊨ T] [Nonempty M] (E : MstrEq T) (a : Fin E.n → 
   · rintro ⟨y, hy⟩
     obtain ⟨h1, h2⟩ := Formula.realize_inf.1 hy
     obtain ⟨h2, h3⟩ := Formula.realize_inf.1 h2
-    obtain ⟨x, rfl⟩ := mstr_real_iff.1 (mstr_realize_realF.1 h1)
+    obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x :=
+      mstr_real_iff.1 (mstr_realize_realF.1 h1)
     have h4 : mstrCls E x = z := (mstr_eq_proj E x).symm.trans (Formula.realize_equal.1 h3)
     rw [← h4]
     exact ((mstr_cls_eq_iff E a x).2 ((key x).1 h2)).symm
@@ -158,24 +159,29 @@ theorem mstr_entry_mem_dcl [M ⊨ T] [Nonempty M] (E : MstrEq T) (a : Fin E.n �
         (Sum.elim (fun _ : Fin 1 => mstrCls E a) fun _ : Fin 1 => z) (mstrInl T ∘ t))
           (mstrInl T ∘ x)) ↔ (ψ.Realize (Sum.elim x t) ↔ E.Rel M a x) := by
       intro x
-      refine Formula.realize_imp.trans ((imp_iff_right
-        (mstr_realize_realF.2 (mstr_real_iff.2 ⟨x, rfl⟩))).trans
-          (Formula.realize_iff.trans (iff_congr
-            (mstr_restrict_relabel ψ _ (by rintro (k | k) <;> rfl))
-            (Formula.realize_equal.trans ?_))))
-      rw [← mstr_cls_eq_iff E a x]
+      have hr : (mstrRealF Sum.inr :
+          (mstrEqLang T).Formula (((Fin 1 ⊕ Fin 1) ⊕ Fin m) ⊕ Fin E.n)).Realize (Sum.elim (Sum.elim
+            (Sum.elim (fun _ : Fin 1 => mstrCls E a) fun _ : Fin 1 => z) (mstrInl T ∘ t))
+              (mstrInl T ∘ x)) :=
+        mstr_realize_realF.2 (mstr_real_iff.2 ⟨x, rfl⟩)
+      refine Formula.realize_imp.trans ((imp_iff_right hr).trans ?_)
+      refine Formula.realize_iff.trans (iff_congr ?_ (Formula.realize_equal.trans ?_))
+      · exact mstr_restrict_relabel ψ _ (by rintro (k | k) <;> rfl)
+      refine Iff.trans ?_ (mstr_cls_eq_iff E a x)
       exact ⟨fun h => h.symm.trans (mstr_eq_proj E x), fun h => (mstr_eq_proj E x).trans h.symm⟩
     constructor
     · exact fun h x => (h1 x).1 (h _)
     · intro h y
       refine Formula.realize_imp.2 fun hy => ?_
-      obtain ⟨x, rfl⟩ := mstr_real_iff.1 (mstr_realize_realF.1 hy)
+      obtain ⟨x, rfl⟩ : ∃ x : Fin E.n → M, y = mstrInl T ∘ x :=
+        mstr_real_iff.1 (mstr_realize_realF.1 hy)
       exact Formula.realize_imp.1 ((h1 x).2 (h x)) hy
   constructor
   · rintro ⟨y, hy⟩
     obtain ⟨h1, h2⟩ := Formula.realize_inf.1 hy
     obtain ⟨h2, h3⟩ := Formula.realize_inf.1 h2
-    obtain ⟨t, rfl⟩ := mstr_real_iff.1 (mstr_realize_realF.1 h1)
+    obtain ⟨t, rfl⟩ : ∃ t : Fin m → M, y = mstrInl T ∘ t :=
+      mstr_real_iff.1 (mstr_realize_realF.1 h1)
     obtain rfl := (key t).1 h3
     exact (Formula.realize_equal.1 h2).symm
   · rintro rfl
@@ -265,7 +271,7 @@ def mstrPair (T : Language.empty.Theory) : MstrEq T where
   n := 2
   pos := Nat.two_pos
   ε := mstrPairFormula
-  equivalence := fun M =>
+  equivalence := fun _ =>
     ⟨fun x => (mstr_realize_pairFormula x x).2 rfl,
       fun {x y} h => (mstr_realize_pairFormula y x).2 ((mstr_realize_pairFormula x y).1 h).symm,
       fun {x y z} h h' => (mstr_realize_pairFormula x z).2
@@ -283,6 +289,7 @@ theorem mstr_pairs (T : Language.empty.Theory) (M : Type w) [Infinite M]
     (∀ x y : Fin 2 → M, (mstrPair T).Rel M x y ↔ ({x 0, x 1} : Set M) = {y 0, y 1}) ∧
     ∀ a b : M, a ≠ b → ¬∃ (m : ℕ) (d : Fin m → M),
       MstrIsCode (mstrCls (mstrPair T) (![a, b] : Fin 2 → M)) d := by
+  classical
   refine ⟨mstr_realize_pairFormula, ?_⟩
   rintro a b hab ⟨m, d, hd⟩
   obtain ⟨ψ, hψ⟩ := (mstr_codes (mstrPair T) (![a, b] : Fin 2 → M) d).1 hd

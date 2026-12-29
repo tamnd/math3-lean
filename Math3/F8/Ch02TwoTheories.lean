@@ -26,7 +26,7 @@ attribute `@[book "<label>"]` with the label of the book.
 
 namespace Math3.F8
 
-open FirstOrder FirstOrder.Language Cardinal
+open FirstOrder FirstOrder.Language FirstOrder.Language.Structure Cardinal
 
 universe u v u' v' u₁ v₁ w w' w''
 
@@ -641,10 +641,10 @@ theorem cpct_implicit_of_explicit {T : (L.sum (cpctPredLang.{u, v} n)).Theory}
     rcases f with f | f
     · exact congrArg (fun U : L.Structure M => U.funMap f x) hred
     · exact PEmpty.elim f
-  · funext k R x
-    rcases R with R | R
-    · exact congrArg (fun U : L.Structure M => U.RelMap R x) hred
-    · cases R
+  · funext k r x
+    rcases r with r | r
+    · exact congrArg (fun U : L.Structure M => U.RelMap r x) hred
+    · cases r
       exact propext (hR x)
 
 variable (L n)
@@ -667,16 +667,16 @@ def cpctNamed {M : Type w} (S : (L.sum (cpctPredLang.{u, v} n)).Structure M) (x 
     ((L[[Fin n]]).sum (cpctPredLang.{u, v} n)).Structure M where
   funMap := Sum.elim (Sum.elim (fun f => S.funMap (Sum.inl f))
     fun f => (constantsOn.structure x).funMap f) fun f => S.funMap (Sum.inr f)
-  RelMap := Sum.elim (Sum.elim (fun R => S.RelMap (Sum.inl R))
-    fun R => (constantsOn.structure x).RelMap R) fun R => S.RelMap (Sum.inr R)
+  RelMap := Sum.elim (Sum.elim (fun r => S.RelMap (Sum.inl r))
+    fun r => (constantsOn.structure x).RelMap r) fun r => S.RelMap (Sum.inr r)
 
 theorem cpct_named_expansion {M : Type w} (S : (L.sum (cpctPredLang.{u, v} n)).Structure M)
     (x : Fin n → M) :
     @LHom.IsExpansionOn _ _ (cpctNameMap L n) M S (cpctNamed S x) := by
   refine @LHom.IsExpansionOn.mk _ _ (cpctNameMap L n) M S (cpctNamed S x)
-    (fun f y => ?_) fun R y => ?_
+    (fun f y => ?_) fun r y => ?_
   · rcases f with f | f <;> rfl
-  · rcases R with R | R <;> rfl
+  · rcases r with r | r <;> rfl
 
 theorem cpct_realize_Rc {K : Type w}
     [U : ((L[[Fin n]]).sum (cpctPredLang.{u, v} n)).Structure K] :
@@ -697,9 +697,9 @@ theorem cpct_named_realize {M : Type w} (S : (L.sum (cpctPredLang.{u, v} n)).Str
     @Language.withConstantsStructure L M l (Fin n) (constantsOn.structure x)
   let U : ((L[[Fin n]]).sum (cpctPredLang.{u, v} n)).Structure M := cpctNamed S x
   have hexp : (cpctBase L[[Fin n]] (cpctPredLang.{u, v} n)).IsExpansionOn M := by
-    refine ⟨fun f y => ?_, fun R y => ?_⟩
+    refine ⟨fun f y => ?_, fun r y => ?_⟩
     · rcases f with f | f <;> rfl
-    · rcases R with R | R <;> rfl
+    · rcases r with r | r <;> rfl
   exact ((cpctBase L[[Fin n]] (cpctPredLang.{u, v} n)).realize_onSentence M θ).trans
     (Formula.realize_equivSentence_symm M θ x).symm
 

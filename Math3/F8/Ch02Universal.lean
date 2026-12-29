@@ -50,7 +50,8 @@ theorem cpct_compactness {α : Type w} (T : L.Theory) (Γ : Set (L.Formula α))
     intro T₀ hT₀
     have hfin : {φ : L.Formula α | φ ∈ Γ ∧ Formula.equivSentence φ ∈ T₀}.Finite :=
       (T₀.finite_toSet.preimage Formula.equivSentence.injective.injOn).subset fun φ hφ => hφ.2
-    obtain ⟨N, iN, hne, x, hT, hx⟩ := h _ (fun φ hφ => hφ.1) hfin
+    obtain ⟨N, iN, hne, x, hT, hx⟩ :=
+      h {φ | φ ∈ Γ ∧ Formula.equivSentence φ ∈ T₀} (fun φ hφ => hφ.1) hfin
     let _ : (constantsOn α).Structure N := constantsOn.structure x
     have hN : N ⊨ (T₀ : L[[α]].Theory) := by
       rw [Theory.model_iff]
@@ -112,12 +113,12 @@ theorem cpct_isQF_restrictFreeVar [DecidableEq α] {n : ℕ} {φ : L.BoundedForm
 theorem cpct_isUniversal_alls : ∀ {n : ℕ} {φ : L.BoundedFormula α n},
     φ.IsUniversal → BoundedFormula.IsUniversal φ.alls
   | 0, _, h => h
-  | _ + 1, _, h => cpct_isUniversal_alls h.all
+  | _ + 1, φ, h => cpct_isUniversal_alls (φ := φ.all) h.all
 
 theorem cpct_isExistential_exs : ∀ {n : ℕ} {φ : L.BoundedFormula α n},
     φ.IsExistential → BoundedFormula.IsExistential φ.exs
   | 0, _, h => h
-  | _ + 1, _, h => cpct_isExistential_exs h.ex
+  | _ + 1, φ, h => cpct_isExistential_exs (φ := φ.ex) h.ex
 
 theorem cpct_isUniversal_iAlls [Finite β] {φ : L.Formula (α ⊕ β)}
     (h : BoundedFormula.IsQF φ) : BoundedFormula.IsUniversal (Formula.iAlls β φ) :=
@@ -183,7 +184,7 @@ theorem cpct_conj_universal {Γ : Set (L.Formula α)} (hfin : Γ.Finite)
   induction Γ, hfin using Set.Finite.induction_on with
   | empty =>
     refine ⟨⊤, BoundedFormula.IsQF.top.isUniversal, fun N _ _ x => ?_⟩
-    exact iff_of_true Formula.realize_top fun φ hφ => (Set.notMem_empty φ hφ).elim
+    exact iff_of_true (Formula.realize_top.2 trivial) fun φ hφ => (Set.notMem_empty φ hφ).elim
   | @insert φ Γ _ _ ih =>
     obtain ⟨ψ, hψ, e⟩ := ih fun φ' hφ' => h φ' (Set.mem_insert_of_mem φ hφ')
     obtain ⟨ψ', hψ', e'⟩ := cpct_inf_universal.{u, v, w, w''} (h φ (Set.mem_insert φ Γ)) hψ
@@ -234,7 +235,7 @@ def CpctNames [DecidableEq (α ⊕ β)] (χ : L.Formula (α ⊕ β)) : Type w' :
 
 instance [DecidableEq (α ⊕ β)] (χ : L.Formula (α ⊕ β)) : Finite (CpctNames χ) :=
   Finite.of_injective (β := χ.freeVarFinset) (fun b : CpctNames χ => ⟨Sum.inr b.1, b.2⟩)
-    fun b c hbc => Subtype.ext (Sum.inr.inj (Subtype.mk.inj hbc))
+    fun _ _ hbc => Subtype.ext (Sum.inr.inj (Subtype.mk.inj hbc))
 
 /-- The kind of a name that is free in a formula. -/
 def cpctKind [DecidableEq (α ⊕ β)] (χ : L.Formula (α ⊕ β)) :
@@ -268,9 +269,9 @@ theorem cpct_realize_allOver (χ : L.Formula (α ⊕ β)) {N : Type w''} [L.Stru
   refine Formula.realize_iAlls.trans ⟨fun h y => ?_, fun h z => ?_⟩
   · exact (key (fun b => y b.1) y fun _ => rfl).1 (h _)
   · obtain ⟨n₀⟩ := ‹Nonempty N›
-    refine (key z (fun b => if hb : Sum.inr b ∈ χ.freeVarFinset then z ⟨b, hb⟩ else n₀)
-      fun b => ?_).2 (h _)
-    exact (dite_eq_left b.2).symm
+    let y : β → N := fun b => if hb : Sum.inr b ∈ χ.freeVarFinset then z ⟨b, hb⟩ else n₀
+    have hy : ∀ b : CpctNames χ, y b.1 = z b := fun b => dite_eq_left b.2
+    exact (key z y fun b => (hy b).symm).2 (h y)
 
 end Rules
 
@@ -389,7 +390,7 @@ theorem cpct_universal_part_extend (T : L.Theory) (M : Type w) [L.Structure M] [
   obtain ⟨N, iN, hne, j, hN, -⟩ := cpct_universal_extend (A := Empty) T (default : Empty → M) ⊤
     fun ψ hψ hT => by
       have h1 : T ⊨ᵇ ψ := Theory.models_formula_iff.2 fun N x =>
-        Formula.realize_imp.1 (Theory.models_formula_iff.1 hT N x) Formula.realize_top
+        Formula.realize_imp.1 (Theory.models_formula_iff.1 hT N x) (Formula.realize_top.2 trivial)
       exact Theory.realize_sentence_of_mem (cpctUniversalPart T) (φ := ψ) ⟨hψ, h1⟩
   exact ⟨N, iN, hne, hN, ⟨j⟩⟩
 

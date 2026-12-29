@@ -359,7 +359,7 @@ theorem MstrSpaceCompat.laws {V : Type w} [AddCommGroup V] [Module K V]
   · rw [neg_smul, _root_.one_smul, neg_add_cancel]
   · exact _root_.smul_add _ _ _
   · exact _root_.add_smul _ _ _
-  · exact _root_.mul_smul _ _ _
+  · exact SemigroupAction.mul_smul _ _ _
   · exact _root_.one_smul _ _
 
 /-- The group of a structure that satisfies the laws. -/
@@ -387,8 +387,8 @@ def MstrSpaceLaws.module (h : MstrSpaceLaws K M) :
 
 theorem MstrSpaceLaws.compat (h : MstrSpaceLaws K M) :
     @MstrSpaceCompat K _ M h.group h.module _ := by
-  letI := h.group
-  letI := h.module
+  let := h.group
+  let := h.module
   refine ⟨fun x => ?_, fun x => ?_, fun a x => ?_⟩
   · exact congrArg (funMap (mstrZeroF K)) (Subsingleton.elim _ _)
   · refine congrArg (funMap (mstrAddF K)) (funext fun i => ?_)
@@ -409,9 +409,10 @@ theorem mstr_space_iso_iff {V W : Type w} [AddCommGroup V] [Module K V]
     refine ⟨{ f.toEquiv with map_fun' := fun {n} g x => ?_, map_rel' := fun r _ => ?_ }⟩
     · cases g with
       | zero => exact (congrArg f (hV.zero x)).trans ((map_zero f).trans (hW.zero _).symm)
-      | add => exact (congrArg f (hV.add x)).trans ((map_add f _ _).trans (hW.add _).symm)
+      | add => exact (congrArg f (hV.add x)).trans ((map_add f _ _).trans (hW.add (f ∘ x)).symm)
       | smul a =>
-        exact (congrArg f (hV.smul a x)).trans ((map_smul f a _).trans (hW.smul a _).symm)
+        exact (congrArg f (hV.smul a x)).trans
+          ((map_smul f a _).trans (hW.smul a (f ∘ x)).symm)
     · exact Empty.elim r
   · rintro ⟨e⟩
     have h1 : ∀ x y : V, e (x + y) = e x + e y := fun x y => by
@@ -447,16 +448,16 @@ theorem mstr_modelRank_congr {M V : Type w} [(mstrSpaceLang K).Structure M]
     [M ⊨ mstrSpaceTheory K] [AddCommGroup V] [Module K V] [(mstrSpaceLang K).Structure V]
     (hV : MstrSpaceCompat K V) :
     mstrModelRank K M = Module.rank K V ↔ Nonempty (M ≃[mstrSpaceLang K] V) := by
-  letI := (mstr_space_model_laws (K := K) M).group
-  letI := (mstr_space_model_laws (K := K) M).module
+  let := (mstr_space_model_laws (K := K) M).group
+  let := (mstr_space_model_laws (K := K) M).module
   exact mstr_space_iso_iff (mstr_space_model_laws (K := K) M).compat hV
 
 /-- Two models of `T_K` are isomorphic if and only if they have the same dimension. -/
 theorem mstr_modelRank_iff {M N : Type w} [(mstrSpaceLang K).Structure M]
     [M ⊨ mstrSpaceTheory K] [(mstrSpaceLang K).Structure N] [N ⊨ mstrSpaceTheory K] :
     mstrModelRank K M = mstrModelRank K N ↔ Nonempty (M ≃[mstrSpaceLang K] N) := by
-  letI := (mstr_space_model_laws (K := K) N).group
-  letI := (mstr_space_model_laws (K := K) N).module
+  let := (mstr_space_model_laws (K := K) N).group
+  let := (mstr_space_model_laws (K := K) N).module
   exact mstr_modelRank_congr (mstr_space_model_laws (K := K) N).compat
 
 end SpaceLanguage
@@ -492,20 +493,20 @@ theorem mstr_space_card_infinite [Infinite K] (V : Type u) [AddCommGroup V] [Mod
 variable (M : Type u) [(mstrSpaceLang K).Structure M] [M ⊨ mstrSpaceTheory K]
 
 theorem mstr_model_card_finite [Finite K] : mstrModelRank K M = #M := by
-  letI := (mstr_space_model_laws (K := K) M).group
-  letI := (mstr_space_model_laws (K := K) M).module
+  let := (mstr_space_model_laws (K := K) M).group
+  let := (mstr_space_model_laws (K := K) M).module
   have := mstr_space_model_infinite (K := K) M
   exact mstr_space_card_finite M
 
 theorem mstr_model_card_infinite [Infinite K] : #M = max (mstrModelRank K M) #K := by
-  letI := (mstr_space_model_laws (K := K) M).group
-  letI := (mstr_space_model_laws (K := K) M).module
+  let := (mstr_space_model_laws (K := K) M).group
+  let := (mstr_space_model_laws (K := K) M).module
   have := mstr_space_model_infinite (K := K) M
   exact mstr_space_card_infinite M
 
 theorem mstr_model_rank_pos : 1 ≤ mstrModelRank K M := by
-  letI := (mstr_space_model_laws (K := K) M).group
-  letI := (mstr_space_model_laws (K := K) M).module
+  let := (mstr_space_model_laws (K := K) M).group
+  let := (mstr_space_model_laws (K := K) M).module
   have := mstr_space_model_infinite (K := K) M
   exact Cardinal.one_le_iff_pos.2 (rank_pos (R := K) (M := M))
 
@@ -528,7 +529,7 @@ theorem mstr_space_exists (δ : Cardinal.{u}) (h1 : 1 ≤ δ) (h : ℵ₀ ≤ ma
   have := mstr_space_model _ hc
   refine ⟨Theory.ModelType.of _ (δ.out →₀ K), ?_⟩
   exact ((mstr_modelRank_congr hc).2 ⟨Language.Equiv.refl _ _⟩).trans
-    (rank_finsupp_self'.trans (Cardinal.mk_out δ))
+    ((rank_finsupp_self' K).trans (Cardinal.mk_out δ))
 
 /-- `T_K` is categorical in each infinite size above the size of `K`, and in each infinite size
 if `K` is finite. -/
@@ -689,7 +690,7 @@ section Orders
 /-- A dense linear order without endpoints is a model of `DLO`. -/
 theorem mstr_dlo_model (P : Type w) [LinearOrder P] [DenselyOrdered P] [NoMinOrder P]
     [NoMaxOrder P] : @Theory.Model Language.order P (orderStructure P) Language.order.dlo := by
-  letI := orderStructure P
+  let := orderStructure P
   have : Language.order.OrderedStructure P := ⟨fun _ => Iff.rfl⟩
   infer_instance
 
@@ -731,6 +732,7 @@ instance mstr_lex_noMin : NoMinOrder (A ×ₗ ℚ) :=
 
 variable {A}
 
+omit [LinearOrder A] in
 theorem mstr_lex_card (hA : ℵ₀ ≤ #A) : #(A ×ₗ ℚ) = #A := by
   have h : #(A ×ₗ ℚ) = #A * ℵ₀ := by
     rw [Cardinal.mk_congr (ofLex : A ×ₗ ℚ ≃ A × ℚ), Cardinal.mk_prod, Cardinal.lift_uzero,
@@ -752,7 +754,8 @@ theorem mstr_lex_below (x : A ×ₗ ℚ) : #(Set.Iio x) < #A := by
       · exact h.1.le
     · intro y z hyz
       have e1 : (ofLex y.1).1 = (ofLex z.1).1 := congrArg (fun p => (p.1 : A)) hyz
-      have e2 : (ofLex y.1).2 = (ofLex z.1).2 := congrArg Prod.snd hyz
+      have e2 : (ofLex y.1).2 = (ofLex z.1).2 :=
+        congrArg (fun p : Set.Iic (ofLex x).1 × ℚ => p.2) hyz
       exact Subtype.ext (ofLex.injective (Prod.ext e1 e2))
   refine h1.trans_lt ?_
   rw [Cardinal.mk_prod, Cardinal.lift_uzero, Cardinal.mk_eq_aleph0 ℚ, Cardinal.lift_aleph0]
@@ -889,12 +892,12 @@ include hp in
 theorem mstr_modelTrdeg_congr [IsAlgClosed F] [Ring.CompatibleRing F] {M : Type w}
     [Language.ring.Structure M] [M ⊨ Theory.ACF p] :
     mstrModelTrdeg p M = Algebra.trdeg (ZMod p) F ↔ Nonempty (M ≃[Language.ring] F) := by
-  letI := Field.fieldOfModelACF p M
+  let := Field.fieldOfModelACF p M
   have := Field.modelField_of_modelACF p M
-  letI := Field.compatibleRingOfModelField M
+  let := Field.compatibleRingOfModelField M
   have := Field.isAlgClosed_of_model_ACF p M
   have := Field.charP_of_model_fieldOfChar p M
-  letI := ZMod.algebra M p
+  let := ZMod.algebra M p
   exact mstr_acf_iso_iff hp
 
 include hp in
@@ -903,23 +906,23 @@ degree. -/
 theorem mstr_modelTrdeg_iff {M N : Type w} [Language.ring.Structure M] [M ⊨ Theory.ACF p]
     [Language.ring.Structure N] [N ⊨ Theory.ACF p] :
     mstrModelTrdeg p M = mstrModelTrdeg p N ↔ Nonempty (M ≃[Language.ring] N) := by
-  letI := Field.fieldOfModelACF p N
+  let := Field.fieldOfModelACF p N
   have := Field.modelField_of_modelACF p N
-  letI := Field.compatibleRingOfModelField N
+  let := Field.compatibleRingOfModelField N
   have := Field.isAlgClosed_of_model_ACF p N
   have := Field.charP_of_model_fieldOfChar p N
-  letI := ZMod.algebra N p
+  let := ZMod.algebra N p
   exact mstr_modelTrdeg_congr hp
 
 include hp in
 theorem mstr_model_acf_card (M : Type w) [Language.ring.Structure M] [M ⊨ Theory.ACF p] :
     #M = max ℵ₀ (mstrModelTrdeg p M) := by
-  letI := Field.fieldOfModelACF p M
+  let := Field.fieldOfModelACF p M
   have := Field.modelField_of_modelACF p M
-  letI := Field.compatibleRingOfModelField M
+  let := Field.compatibleRingOfModelField M
   have := Field.isAlgClosed_of_model_ACF p M
   have := Field.charP_of_model_fieldOfChar p M
-  letI := ZMod.algebra M p
+  let := ZMod.algebra M p
   exact mstr_acf_card hp
 
 include hp in
