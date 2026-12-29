@@ -25,6 +25,7 @@ import Math3.P3.Ch08Ruin
 import Math3.P3.Ch08Sanov
 import Math3.P3.Ch09ConditionalExpectations
 import Math3.P3.Ch10Martingales
+import Math3.P3.Ch11MartingaleConvergence
 
 /-!
 # P3 Probability Theory
