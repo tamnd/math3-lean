@@ -60,6 +60,7 @@
     { "code": "P3", "title": "Probability Theory", "level": "undergraduate", "year": 3, "requires": ["P1", "N6"] },
     { "code": "N23", "title": "Special Functions, Asymptotics and Approximation", "level": "graduate", "year": 5, "requires": ["N4", "N8"] },
     { "code": "C7", "title": "Combinatorial Optimization", "level": "graduate", "year": 5, "requires": ["C4", "D3", "D12", "F4"],
-      "note": "F4 is not a prerequisite in the handbook. Math3.C7.Ch02Duality takes Math3.F4.farkas from it." }
+      "note": "F4 is not a prerequisite in the handbook. Math3.C7.Ch02Duality takes Math3.F4.farkas from it." },
+    { "code": "F8", "title": "Model Theory", "level": "graduate", "year": 5, "requires": ["F2", "F3", "A5"] }
   ]
 }
