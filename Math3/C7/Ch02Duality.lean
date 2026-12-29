@@ -30,14 +30,21 @@ Not stated here:
   description of the faces as the sets where some rows hold with equality, the dimension
   formula and the facet theorem need the theory of implicit equalities, which is not in
   Mathlib and is not built here.
-* `lem:pldy-integer-farkas`: the integer form of Farkas needs the Hermite normal form, which is
-  not in Mathlib.
-* `thm:pldy-edmonds-giles`, `thm:pldy-tdi` and `prop:pldy-tdi-cones`: these need the
-  characterisation of integral polyhedra by minimal faces and Hilbert bases of cones, which
-  are not in Mathlib.
-* `lem:pldy-ellipsoid-step`, `thm:pldy-ellipsoid`, `thm:pldy-gls`, `prop:pldy-loop-correct`,
-  `alg:pldy-ellipsoid-method` and `alg:pldy-cutting-loop`: these are claims about running time
-  and the bit size of numbers, and the library has no model of algorithms and their cost.
+* `lem:pldy-integer-farkas`: the proof by induction on the number of equations is not written
+  in Lean yet.
+* `thm:pldy-edmonds-giles` and `thm:pldy-tdi`: they rest on the minimal faces of
+  `thm:pldy-faces` and on `lem:pldy-integer-farkas`, which are not proved here.
+* `prop:pldy-tdi-cones`: it needs integer generators of the cones of the minimal faces, which
+  are not built here.
+* `lem:pldy-ellipsoid-step`: the containment of the half ellipsoid and the formula for the
+  volume are not written in Lean yet.
+* `thm:pldy-ellipsoid`: it rests on `lem:pldy-ellipsoid-step`, which is not proved here.
+* `thm:pldy-gls`: it is a claim about running time, and the library has no model of algorithms
+  and their cost.
+* `prop:pldy-loop-correct`: it speaks about the program `alg:pldy-cutting-loop`, and the
+  program is checked by the Go tests.
+* `alg:pldy-ellipsoid-method` and `alg:pldy-cutting-loop`: they are programs, not
+  statements.
 
 Each declaration that carries a statement of the book quotes it in its docstring and has the
 attribute `@[book "<label>"]` with the label of the book.
@@ -490,9 +497,9 @@ def pldyColRel : PldySign → C4.Lpsx.Rel
 
 variable {m n : ℕ}
 
-/-- The primal program of `prop:pldy-duality`. "Maximize `cx` subject to rows
-`a_i x ≤ b_i`, `a_i x = b_i` or `a_i x ≥ b_i`, and unknowns `x_j ≥ 0`, `x_j` free or
-`x_j ≤ 0`."
+/-- The primal program of `prop:pldy-duality`. "Let the primal program be to
+maximize `cx`, where each row `i` is one of `a_i x ≤ b_i`, `a_i x = b_i`, `a_i x ≥ b_i`, and
+each unknown `x_j` is nonnegative, free or nonpositive."
 
 In Lean: `PldyPrimal A b r s` is the feasible set, with the kind `r i` of row `i` and the sign
 `s j` of the unknown `j`. -/
@@ -500,9 +507,10 @@ def PldyPrimal (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (r : Fin m �
     (s : Fin n → PldySign) : Set (Fin n → ℝ) :=
   {x | (∀ i, (r i).Holds ((A *ᵥ x) i) (b i)) ∧ ∀ j, (s j).Holds (x j)}
 
-/-- The dual program of `prop:pldy-duality`. "Minimize `yb` subject to `y_i ≥ 0` for a row
-`≤`, `y_i` free for a row `=`, `y_i ≤ 0` for a row `≥`, and `yA_j ≥ c_j` if `x_j ≥ 0`,
-`yA_j = c_j` if `x_j` is free, `yA_j ≤ c_j` if `x_j ≤ 0`."
+/-- The dual program of `prop:pldy-duality`. "Let the dual program be to minimize
+`yb` with these rules: the unknown `y_i` is nonnegative if row `i` has `≤`, free if it has `=`,
+and nonpositive if it has `≥`; the dual has the constraint `yA_j ≥ c_j` if `x_j ≥ 0`, the
+constraint `yA_j = c_j` if `x_j` is free, and `yA_j ≤ c_j` if `x_j ≤ 0`."
 
 In Lean: `PldyDual A c r s` is the feasible set of the dual program. -/
 def PldyDual (A : Matrix (Fin m) (Fin n) ℝ) (c : Fin n → ℝ) (r : Fin m → C4.Lpsx.Rel)
@@ -795,8 +803,8 @@ theorem pldy_duality (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : F
     exact weak x hx y hy
 
 /-- **Proposition (complementary slackness).** "Let `x` and `y` be feasible for the primal and
-the dual program. Both are optimal if and only if for each row `i`, `y_i = 0` or `a_i x = b_i`;
-for each unknown `j`, `x_j = 0` or `yA_j = c_j`."
+the dual program of `prop:pldy-duality`. Both are optimal if and only if for each row `i`,
+`y_i = 0` or `a_i x = b_i`; for each unknown `j`, `x_j = 0` or `yA_j = c_j`."
 
 In Lean: optimal means the greatest value of `cx` on the primal set and the least value of
 `yb` on the dual set. -/

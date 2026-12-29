@@ -39,7 +39,8 @@ open scoped Matrix
 section Polytope
 
 /-- **Definition (incidence vector).** "Let `E` be a finite set and `F ⊆ E`. The incidence
-vector of `F` is `χ^F ∈ ℝ^E` with `χ^F_e = 1` for `e ∈ F` and `χ^F_e = 0` for `e ∉ F`."
+vector of `F` is the vector `χ^F ∈ ℝ^E` with `χ^F_e = 1` for `e ∈ F` and `χ^F_e = 0` for
+`e ∈ E \ F`."
 
 In Lean: `pldyChi F` for a finite set `F : Finset E`. The definition does not need `E` to be
 finite; for a finite `E` each subset of `E` is a `Finset`. -/
@@ -47,16 +48,16 @@ finite; for a finite `E` each subset of `E` is a `Finset`. -/
 def pldyChi {E : Type*} [DecidableEq E] (F : Finset E) : E → ℝ :=
   fun e => if e ∈ F then 1 else 0
 
-/-- **Definition (incidence vector), the sum.** "For `x ∈ ℝ^E` and `F ⊆ E` we write
-`x(F) = ∑_{e ∈ F} x_e`."
+/-- **Definition (incidence vector), the sum.** "For `x ∈ ℝ^E` we write `x(F) = ∑_{e ∈ F} x_e`."
 
 In Lean: `pldySum x F`. -/
 @[book "def:pldy-incidence-vector"]
 def pldySum {E : Type*} (x : E → ℝ) (F : Finset E) : ℝ :=
   ∑ e ∈ F, x e
 
-/-- **Definition (polytope of a problem).** "Let `𝓕` be a family of subsets of the finite set
-`E`. The polytope of `𝓕` is `P_𝓕 = conv {χ^F : F ∈ 𝓕} ⊆ ℝ^E`. It is empty if `𝓕` is empty."
+/-- **Definition (polytope of a problem).** "Let `𝓕` be a family of subsets of a finite set
+`E`, the feasible sets of an instance of a problem. The polytope of the problem is
+`P_𝓕 = conv {χ^F : F ∈ 𝓕} ⊆ ℝ^E`. It is empty if `𝓕` is empty."
 
 In Lean: `pldyPolytope 𝓕`, the convex hull of the incidence vectors; `pldyPolytope_empty` is
 the last sentence. -/
@@ -110,9 +111,9 @@ theorem pldyChi_mem_extremePoints_Icc {E : Type*} [DecidableEq E] (F : Finset E)
   exact ⟨funext fun e => (key e).1, funext fun e => (key e).2⟩
 
 /-- **Proposition (linear functions over a convex hull), part 1, minimum.** "Let `S ⊆ ℝ^n` be
-finite and nonempty and `c` a row vector. Then `min {cx : x ∈ conv S}` exists and equals
-`min {cs : s ∈ S}`, and the set of minimizers in `conv S` is the convex hull of the
-minimizing points of `S`. The same holds for the maximum."
+finite and not empty, and let `c` be a row vector. Then `min {cx : x ∈ conv S}` exists, and it
+is equal to `min {cs : s ∈ S}`. The points of `conv S` with the smallest value form the hull of
+the points of `S` with this value. The same holds for the maximum."
 
 In Lean: there is a number `μ` that is the least value of `c` on `conv S` and on `S`, and the
 points of `conv S` with value `μ` form the convex hull of the points of `S` with value `μ`. -/
@@ -203,8 +204,9 @@ theorem pldy_linear_over_hull_max {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S
   refine ⟨-μ, pldy_isGreatest_of_neg h1, pldy_isGreatest_of_neg h2, ?_⟩
   simpa only [hiff] using h3
 
-/-- **Proposition (linear functions over a convex hull), part 2.** "The corners of `P_𝓕` are
-exactly the incidence vectors `χ^F` with `F ∈ 𝓕`, and each of them is a corner."
+/-- **Proposition (linear functions over a convex hull), part 2.** "Let `𝓕` be a family of
+subsets of a finite set `E`. The corners of `P_𝓕` are the incidence vectors `χ^F` with
+`F ∈ 𝓕`, and each of them is a corner."
 
 In Lean: the set of extreme points of `pldyPolytope 𝓕` is the image of `𝓕` under `pldyChi`.
 The set `E` need not be finite here. -/
@@ -221,8 +223,8 @@ theorem pldy_linear_over_hull_corners {E : Type*} [DecidableEq E] (𝓕 : Set (F
     exact inter_extremePoints_subset_extremePoints_of_subset hsub
       ⟨subset_convexHull ℝ _ ⟨F, hF, rfl⟩, pldyChi_mem_extremePoints_Icc F⟩
 
-/-- **Corollary (the right system), first part.** "Let `Q = {x ∈ ℝ^E : Ax ≤ b}` be bounded and
-let its corners be exactly the incidence vectors `χ^F` with `F ∈ 𝓕`. Then `Q = P_𝓕`."
+/-- **Corollary (the right system), first part.** "Let `Q = {x ∈ ℝ^E : Ax ≤ b}` be bounded, and
+let the corners of `Q` be exactly the vectors `χ^F` with `F ∈ 𝓕`. Then `Q = P_𝓕`."
 
 In Lean: `A` is a real matrix with rows `Fin m` and columns `E`, and `b` a real vector. -/
 @[book "cor:pldy-right-system"]
@@ -248,9 +250,9 @@ theorem pldy_right_system {E : Type*} [Fintype E] [DecidableEq E] {m : ℕ}
   rw [← closure_convexHull_extremePoints hcomp hconv, hext]
   exact (hfin.isCompact_convexHull ℝ).isClosed.closure_eq
 
-/-- **Corollary (the right system), second part.** "The same holds if the corners of `Q` are
-integer points, `Q ⊆ [0, 1]^E`, and the integer points of `Q` are exactly the `χ^F` with
-`F ∈ 𝓕`."
+/-- **Corollary (the right system), second part.** "If each corner of `Q` is an integer
+point, `Q ⊆ [0, 1]^E`, and the integer points of `Q` are the vectors `χ^F` with `F ∈ 𝓕`, then
+also `Q = P_𝓕`."
 
 In Lean: each extreme point of `Q` is the cast of an integer vector, `Q` lies in the unit
 cube, and the points of `Q` that are casts of integer vectors are the `pldyChi F`. -/
@@ -281,8 +283,8 @@ end Polytope
 section Faces
 
 /-- **Definition (valid inequality and face), part 1.** "Let `P` be a polyhedron in `ℝ^n`, `c`
-a row vector and `δ` a number. The inequality `cx ≤ δ` is valid for `P` if it holds for each
-`x ∈ P`."
+a row vector and `δ` a number. The inequality `cx ≤ δ` is a valid inequality for `P` if it
+holds for each `x ∈ P`."
 
 In Lean: `PldyValid P c δ`. The definition is stated for any set `P`; the book uses it for
 polyhedra. -/
@@ -290,9 +292,9 @@ polyhedra. -/
 def PldyValid {n : ℕ} (P : Set (Fin n → ℝ)) (c : Fin n → ℝ) (δ : ℝ) : Prop :=
   ∀ x ∈ P, c ⬝ᵥ x ≤ δ
 
-/-- **Definition (valid inequality and face), part 2.** "A face of `P` is a set
-`{x ∈ P : cx = δ}` for a valid inequality `cx ≤ δ`." The row `c = 0` is allowed: `0x ≤ 0`
-gives `P` and `0x ≤ 1` gives `∅`, so both are faces.
+/-- **Definition (valid inequality and face), part 2.** "A face of a polyhedron `P` is a
+set `{x ∈ P : cx = δ}`, where `cx ≤ δ` is a valid inequality for `P`." The row `c = 0` is
+allowed: `0x ≤ 0` gives `P` and `0x ≤ 1` gives `∅`, so both are faces.
 
 In Lean: `IsPldyFace P F`; `isPldyFace_self` and `isPldyFace_empty` are the two edge cases. -/
 @[book "def:pldy-face"]
@@ -326,18 +328,17 @@ def IsPldyFacet {n : ℕ} (P F : Set (Fin n → ℝ)) : Prop :=
 def IsPldyMinFace {n : ℕ} (P F : Set (Fin n → ℝ)) : Prop :=
   IsPldyFace P F ∧ F.Nonempty ∧ ∀ G, IsPldyFace P G → G.Nonempty → G ⊆ F → G = F
 
-/-- **Definition (integral polyhedron).** "A polyhedron `P` is integral if each minimal face of
-`P` contains a point of `ℤ^n`."
+/-- **Definition (integral polyhedron).** "A polyhedron `P ⊆ ℝ^n` is an integral polyhedron if
+each minimal face of `P` contains a point of `ℤ^n`."
 
 In Lean: `IsPldyIntegral P`, with the minimal faces `IsPldyMinFace`. -/
 @[book "def:pldy-integral-polyhedron"]
 def IsPldyIntegral {n : ℕ} (P : Set (Fin n → ℝ)) : Prop :=
   ∀ F, IsPldyMinFace P F → ∃ z : Fin n → ℤ, (fun i => (z i : ℝ)) ∈ F
 
-/-- **Definition (total dual integrality).** "Let `A` be a rational matrix and `b` a rational
-vector. The system `Ax ≤ b` is totally dual integral if for each integer row vector `c` for
-which `max {cx : Ax ≤ b}` is finite, the minimum `min {yb : y ≥ 0, yA = c}` has an integer
-optimal solution `y`."
+/-- **Definition (total dual integrality).** "Let `A` and `b` be rational. The system `Ax ≤ b`
+is totally dual integral if for each integer row `c` for which `max {cx : Ax ≤ b}` is finite,
+the dual program `min {yb : y ≥ 0, yA = c}` has an integer optimal solution `y`."
 
 In Lean: `A` and `b` have rational entries and the polyhedron is taken in `ℝ^n`. The maximum
 is finite when the polyhedron is nonempty and `c` is bounded above on it. The integer `y`
@@ -353,9 +354,9 @@ def IsPldyTDI {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℚ) (b : Fin m → ℚ) :
       ∀ y' : Fin m → ℝ, 0 ≤ y' → y' ᵥ* A.map ((↑) : ℚ → ℝ) = (fun j => (c j : ℝ)) →
         (fun i => (y i : ℝ)) ⬝ᵥ (fun i => (b i : ℝ)) ≤ y' ⬝ᵥ (fun i => (b i : ℝ))
 
-/-- **Definition (separation problem), the answer.** "Let `K ⊆ ℝ^n` be convex. The separation
-problem for `K` is: given `y ∈ ℝ^n`, either say that `y ∈ K`, or find a row vector `c` with
-`cx < cy` for all `x ∈ K`."
+/-- **Definition (separation problem), the answer.** "Let `K ⊆ ℝ^n` be a convex set. The
+separation problem for `K` is: given a point `y ∈ ℝ^n`, say that `y ∈ K`, or find a row `c`
+with `cx < cy` for all `x ∈ K`."
 
 In Lean: `IsPldySepAnswer K y r` says that `r` is a right answer for `y`: `none` says
 `y ∈ K`, and `some c` gives a separating row `c`. It makes sense for any `K` and is the book's
@@ -367,7 +368,7 @@ def IsPldySepAnswer {n : ℕ} (K : Set (Fin n → ℝ)) (y : Fin n → ℝ) :
   | some c => ∀ x ∈ K, c ⬝ᵥ x < c ⬝ᵥ y
 
 /-- **Definition (separation problem), the routine.** "A separation routine for `K` is an
-algorithm that solves the separation problem for `K`."
+algorithm that solves this problem."
 
 In Lean: a routine is a function `f` that gives a right answer for each `y`. The running
 time is not part of the definition. -/
