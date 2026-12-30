@@ -4,6 +4,10 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+### Added
+
+- F8 (#3498): ties for 18 labels of Chapter 9, in 9 modules `Math3.F8.Ch09*`. `def:frai-age` is `fraiAge` and `thm:frai-age` is `frai_age`, Fraïssé's theorem on ages. `def:frai-hp-jep` is `FraiHereditary` and `FraiJointEmbedding`, `def:frai-amalgamation` is `FraiAmalgamation` and `FraiIsClass`, `lem:frai-extension-homogeneous` is `frai_extension_homogeneous`, `thm:frai-fraisse` is `frai_fraisse`, the Fraïssé limit with its uniqueness, and `thm:frai-theory` is `frai_theory`, its complete, `ω`-categorical theory with quantifier elimination. `def:frai-extension-property`, `prop:frai-digits`, `thm:frai-random-graph` and `prop:frai-pieces` are `FraiExtensionProperty`, `frai_digits`, `frai_random_graph` and `frai_pieces`, on the random graph. `prop:frai-henson` is `frai_henson`, Henson's graphs, and `prop:frai-forests` is `frai_forests`: finite forests do not have the amalgamation property. `lem:frai-count`, `thm:frai-zero-one` and `cor:frai-pseudofinite` are `frai_count`, `frai_zero_one`, the 0-1 law for finite graphs, and `frai_pseudofinite`. `prop:frai-orbits` and `prop:frai-extend-automorphism` are `frai_orbits` and `frai_extend_automorphism`. The book states `thm:frai-lachlan-woodrow` and `thm:frai-kpt` without a proof, so they have no tie.
+
 ## v0.2.38 (2026-12-30)
 
 ### Added
