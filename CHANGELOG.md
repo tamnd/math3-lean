@@ -4,8 +4,9 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.38 (2026-12-30)
 
-## v0.2.38 (2026-12-30)### Added
+### Added
 
 - F8 (#3498): the new library `Math3.F8` for F8 Model Theory, with ties for 63 labels of Chapters 1 to 3, in 20 modules. Chapter 1 (20 labels), in `Math3.F8.Ch01*`, has expansions and diagrams, the extension of partial elementary maps, elementary chains, the downward theorem of Löwenheim and Skolem, Vaught's test, `prop:mstr-spectra` with the number of models of the running examples, the definable and the algebraic closure, imaginary elements and the structure `M^eq` (`mstrEqStructure`), and codes with the elimination of imaginaries.
 - F8 (#3498), continued. Chapter 2 (23 labels), in `Math3.F8.Ch02*`, has the theorem of De Bruijn and Erdős, the order extension theorem, Levi's theorem on orderable abelian groups, the theorems of Łoś and Tarski and of Chang, Łoś and Suszko, elementary amalgamation, the theorems of Robinson, Craig and Beth, the infinite and the finite theorem of Ramsey, and indiscernible families. Chapter 3 (20 labels), in `Math3.F8.Ch03*`, has ultrapowers, ultraproducts of definable sets, the size of an ultraproduct, elementary classes, standard parts and continuity in the hyperreal numbers, countable saturation, isomorphic ultrapowers under the continuum hypothesis, pseudofinite structures and the finite extensions of a pseudofinite field. The 15 labels that are split over several declarations have a paragraph "Partial:" on each of their 38 declarations, and together the declarations of each label give all of it. The theorems of Keisler and Shelah, of Ax, and of Ax and Kochen, and the corollary on the conjecture of Artin have no tie, because the book states them without a proof.
