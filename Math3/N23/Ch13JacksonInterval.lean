@@ -85,7 +85,10 @@ theorem exists_re_polynomial {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     rw [eval_mul, eval_C, eval_pow, eval_X, ← Complex.ofReal_pow, Complex.re_mul_ofReal]
 
 /-- **Jackson's theorem on an interval, part 1.** Let `f` be a function on `[-1, 1]` and
-`g(θ) = f(cos θ)`, and let `n ≥ 0`. Then `E_n(f) = E_n^*(g)`. -/
+`g(θ) = f(cos θ)`, and let `n ≥ 0`. Then `E_n(f) = E_n^*(g)`.
+
+Partial: This is part 1 of the corollary. Part 2 is `jackson_interval`, and part 3 is
+`favard_interval`. -/
 @[book "cor:jkbn-jackson-interval"]
 theorem polyError_eq_trigError (n : ℕ) (f : ℝ → ℝ) :
     polyError n f = trigError n fun θ => f (Real.cos θ) := by
@@ -120,7 +123,10 @@ theorem abs_cos_sub_cos_le (s t : ℝ) : |Real.cos s - Real.cos t| ≤ |s - t| :
   rwa [Real.dist_eq, Real.dist_eq, NNReal.coe_one, one_mul] at h2
 
 /-- **Jackson's theorem on an interval, part 2.** Let `f ∈ C[-1, 1]` and `n ≥ 0`. Then
-`E_n(f) ≤ 2 ω(f, π / (2 (n + 1)))`. -/
+`E_n(f) ≤ 2 ω(f, π / (2 (n + 1)))`.
+
+Partial: This is part 2 of the corollary. Part 1 is `polyError_eq_trigError`, and part 3 is
+`favard_interval`. -/
 @[book "cor:jkbn-jackson-interval"]
 theorem jackson_interval (n : ℕ) {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (-1) 1)) :
     polyError n f ≤ 2 * modulus (Icc (-1) 1) f (Real.pi / (2 * ((n : ℝ) + 1))) := by
@@ -135,7 +141,10 @@ theorem jackson_interval (n : ℕ) {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (
       ((abs_cos_sub_cos_le s t).trans hst)
 
 /-- **Jackson's theorem on an interval, part 3.** Let `f` be absolutely continuous on `[-1, 1]` with
-`|f'| ≤ M` almost everywhere, and let `n ≥ 0`. Then `E_n(f) ≤ π / (2 (n + 1)) M`. -/
+`|f'| ≤ M` almost everywhere, and let `n ≥ 0`. Then `E_n(f) ≤ π / (2 (n + 1)) M`.
+
+Partial: This is part 3 of the corollary. Part 1 is `polyError_eq_trigError`, and part 2 is
+`jackson_interval`. -/
 @[book "cor:jkbn-jackson-interval"]
 theorem favard_interval (n : ℕ) {f : ℝ → ℝ} (hf : AbsolutelyContinuousOnInterval f (-1) 1) {M : ℝ}
     (hM : ∀ᵐ u, u ∈ Icc (-1 : ℝ) 1 → |deriv f u| ≤ M) :

@@ -765,7 +765,10 @@ theorem isOrdered_addCircle {T : ℝ} [hT : Fact (0 < T)] :
 omit [CompactSpace K] in
 /-- **Weights.** Let `V` be a Haar space of dimension `n` on `K`, and let `x_0, …, x_n` be
 different points. The real numbers `c_0, …, c_n` with `∑ c_i v(x_i) = 0` for all `v ∈ V` form a
-space of dimension 1, and if they are not all 0, then none of them is 0. -/
+space of dimension 1, and if they are not all 0, then none of them is 0.
+
+Partial: This is the first claim, for each `K`. The signs of the weights on an interval or a circle
+are left out here, they are `IsHaarSpace.weights_mul_neg`. -/
 @[book "lem:chba-weights"]
 theorem IsHaarSpace.finrank_weights {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV : IsHaarSpace V n)
     {x : Fin (n + 1) → K} (hx : Function.Injective x) :
@@ -821,7 +824,10 @@ theorem IsHaarSpace.finrank_weights {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV 
 omit [CompactSpace K] in
 /-- **Weights, the signs.** Let `V` be a Haar space of dimension `n` on `K`, where `K` is an
 interval or a circle, and let `x_0, …, x_n` be points in order. If the weights `c_0, …, c_n` are
-not all 0, then `c_i c_{i+1} < 0` for `0 ≤ i < n`. -/
+not all 0, then `c_i c_{i+1} < 0` for `0 ≤ i < n`.
+
+Partial: This is the last claim, the signs. The dimension of the space of weights and the claim that
+none of them is 0 are left out here, they are `IsHaarSpace.finrank_weights`. -/
 @[book "lem:chba-weights"]
 theorem IsHaarSpace.weights_mul_neg {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV : IsHaarSpace V n)
     {I : Set ℝ} {γ : ℝ → K} (hγ : IsOrdered I γ) {s : Fin (n + 1) → ℝ} (hs : StrictMono s)
@@ -916,7 +922,10 @@ theorem IsHaarSpace.exists_weights {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV :
 
 /-- *The last inequality of the lower bound.* For all points `x_i` and all weights `c_i`, not only
 for those of a Haar space, the number `|∑ c_i f(x_i)| / ∑ |c_i|` is at most the distance from `f`
-to `V`. -/
+to `V`.
+
+Partial: This is the last inequality, for all points. The other relations of the chain, for points
+with alternate signs of `f - q`, are left out here, they are `IsHaarSpace.lower_bound`. -/
 @[book "prop:chba-lower-bound"]
 theorem abs_sum_weights_div_le_infDist {V : Submodule ℝ C(K, ℝ)} {m : ℕ} {x : Fin m → K}
     {c : Fin m → ℝ} (hc : c ∈ weights V x) (f : C(K, ℝ)) :
@@ -929,9 +938,12 @@ theorem abs_sum_weights_div_le_infDist {V : Submodule ℝ C(K, ℝ)} {m : ℕ} {
 /-- **Lower bound.** Let `V` be a Haar space of dimension `n` on an interval or on a circle, let
 `f ∈ C(K)` and `q ∈ V`. Suppose that `f - q` is not 0 at the points `x_0 < ⋯ < x_n` and has
 alternate signs there. With weights `c_i` that are not all 0, the least of the numbers
-`|f(x_i) - q(x_i)|` is at most `∑ |c_i| |f(x_i) - q(x_i)| / ∑ |c_i| = |∑ c_i f(x_i)| / ∑ |c_i|`,
-and this is at most the distance from `f` to `V`. The last inequality holds for all points, also
-without a `q`: it is `abs_sum_weights_div_le_infDist`. -/
+`|f(x_i) - q(x_i)|` is at most `∑ |c_i| |f(x_i) - q(x_i)| / ∑ |c_i| = |∑ c_i f(x_i)| / ∑ |c_i|`, and
+this is at most the distance from `f` to `V`.
+
+Partial: This is the chain for points with alternate signs of `f - q`. The claim that its last
+inequality holds for all points, also without a `q`, is left out here, it is
+`abs_sum_weights_div_le_infDist`. -/
 @[book "prop:chba-lower-bound"]
 theorem IsHaarSpace.lower_bound {V : Submodule ℝ C(K, ℝ)} {n : ℕ} (hV : IsHaarSpace V n)
     {I : Set ℝ} {γ : ℝ → K} (hγ : IsOrdered I γ) {s : Fin (n + 1) → ℝ} (hs : StrictMono s)

@@ -4,9 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
-## v0.2.38 (2026-12-30)
 
-### Added
+## v0.2.38 (2026-12-30)### Added
 
 - F8 (#3498): the new library `Math3.F8` for F8 Model Theory, with ties for 63 labels of Chapters 1 to 3, in 20 modules. Chapter 1 (20 labels), in `Math3.F8.Ch01*`, has expansions and diagrams, the extension of partial elementary maps, elementary chains, the downward theorem of Löwenheim and Skolem, Vaught's test, `prop:mstr-spectra` with the number of models of the running examples, the definable and the algebraic closure, imaginary elements and the structure `M^eq` (`mstrEqStructure`), and codes with the elimination of imaginaries.
 - F8 (#3498), continued. Chapter 2 (23 labels), in `Math3.F8.Ch02*`, has the theorem of De Bruijn and Erdős, the order extension theorem, Levi's theorem on orderable abelian groups, the theorems of Łoś and Tarski and of Chang, Łoś and Suszko, elementary amalgamation, the theorems of Robinson, Craig and Beth, the infinite and the finite theorem of Ramsey, and indiscernible families. Chapter 3 (20 labels), in `Math3.F8.Ch03*`, has ultrapowers, ultraproducts of definable sets, the size of an ultraproduct, elementary classes, standard parts and continuity in the hyperreal numbers, countable saturation, isomorphic ultrapowers under the continuum hypothesis, pseudofinite structures and the finite extensions of a pseudofinite field. The 15 labels that are split over several declarations have a paragraph "Partial:" on each of their 38 declarations, and together the declarations of each label give all of it. The theorems of Keisler and Shelah, of Ax, and of Ax and Kochen, and the corollary on the conjecture of Artin have no tie, because the book states them without a proof.
@@ -27,6 +26,7 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 - The imports of C7 and P3, for which `checkimports` reported 4 problems. C7 is now in `volumes.json`, the README, `ci.sh`, `checkaxioms` and `bookexport`, which had all been without it. It requires C4, D3 and D12, as in the handbook, and also F4 for `Math3.F4.farkas`. The proof of `Math3.P4.uniformization_book` moved to `Math3.P3.uniformization`, in the new module `Math3.P3.Ch12Uniformization`, so P3 no longer imports P4. The old name stays as an alias.
 - C7 (#3417): the 17 declarations of the 6 labels of Chapter 2 that are split over several declarations end with a paragraph "Partial:", which names the parts that the declaration leaves out and the declarations that have them, as CONTRIBUTING asks. The labels are `def:pldy-incidence-vector`, `prop:pldy-linear-over-hull`, `cor:pldy-right-system`, `def:pldy-face`, `def:pldy-separation-problem` and `thm:pldy-farkas`.
+- N23 (#3387): 43 declarations of 19 labels end with a paragraph "Partial:", which names the parts that the declaration leaves out, as CONTRIBUTING asks. 41 of them belong to the 17 labels that are split over several declarations: `def:gmfn-incomplete`, `def:gmfn-erf`, `def:smby-method`, `def:smby-cesaro-order`, `def:smby-euler`, `prop:asxp-unique`, `prop:asxp-algebra`, `def:opol-classical`, `def:melh-transform`, `prop:melh-strip`, `thm:melh-harmonic`, `lem:chba-weights`, `prop:chba-lower-bound`, `thm:jkbn-favard`, `cor:jkbn-jackson-interval`, `prop:jkbn-saturation` and `def:jkbn-saturation`. The other two are `def:gmfn-digamma`, where the polygamma functions have no definition of their own, and `def:hygf-general`, where the value is the sum of the series only at the points where it converges absolutely.
 
 ## v0.2.37 (2026-12-28)
 

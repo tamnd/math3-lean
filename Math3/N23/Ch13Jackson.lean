@@ -243,7 +243,10 @@ theorem exists_favard {n : ℕ} {f : ℝ → ℝ} (hp : Function.Periodic f (2 *
   field_simp
 
 /-- **Favard's inequality, part 1.** Let `f` be absolutely continuous of period `2π` with
-`|f'| ≤ M` almost everywhere, and let `n ≥ 0`. Then `E_n^*(f) ≤ π / (2 (n + 1)) M`. -/
+`|f'| ≤ M` almost everywhere, and let `n ≥ 0`. Then `E_n^*(f) ≤ π / (2 (n + 1)) M`.
+
+Partial: This is part 1 of the theorem. Part 2 is `favard_step`, and part 3 is
+`favard_triangleWave`. -/
 @[book "thm:jkbn-favard"]
 theorem favard {n : ℕ} {f : ℝ → ℝ} (hp : Function.Periodic f (2 * Real.pi))
     (hac : ∀ a b, AbsolutelyContinuousOnInterval f a b) {M : ℝ} (hM : ∀ᵐ u, |deriv f u| ≤ M) :
@@ -254,7 +257,9 @@ theorem favard {n : ℕ} {f : ℝ → ℝ} (hp : Function.Periodic f (2 * Real.p
 /-- **Favard's inequality, part 2.** Let `f` be absolutely continuous of period `2π`. If `T` is a
 trigonometric polynomial of degree at most `n` with `|f' - T| ≤ M` almost everywhere, then
 `E_n^*(f) ≤ π / (2 (n + 1)) M`. If `f'` is continuous, then
-`E_n^*(f) ≤ π / (2 (n + 1)) E_n^*(f')`. -/
+`E_n^*(f) ≤ π / (2 (n + 1)) E_n^*(f')`.
+
+Partial: This is part 2 of the theorem. Part 1 is `favard`, and part 3 is `favard_triangleWave`. -/
 @[book "thm:jkbn-favard"]
 theorem favard_step {n : ℕ} {f : ℝ → ℝ} (hp : Function.Periodic f (2 * Real.pi))
     (hac : ∀ a b, AbsolutelyContinuousOnInterval f a b) :
@@ -420,7 +425,9 @@ theorem sum_neg_one_pow_mul {T : ℝ → ℂ} (hT : T ∈ trigPoly n) :
 
 /-- **Favard's inequality, part 3.** The triangle wave of the period `2π / (n + 1)` with the slope
 `± 1` has equality in part 1: its distance from the trigonometric polynomials of degree at most `n`
-is `π / (2 (n + 1))`. -/
+is `π / (2 (n + 1))`.
+
+Partial: This is part 3 of the theorem. Part 1 is `favard`, and part 2 is `favard_step`. -/
 @[book "thm:jkbn-favard"]
 theorem favard_triangleWave :
     Function.Periodic (triangleWave n) (2 * Real.pi / (n + 1)) ∧
