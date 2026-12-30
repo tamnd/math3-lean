@@ -97,7 +97,9 @@ theorem coeffLin_fejerMean_sub (j : ℤ) (n : ℕ) (f : C(AddCircle T, ℂ)) :
   linear_combination (fourierCoeff f j) * h
 
 /-- **Saturation of the Fejér means, part 1.** Let `f` be continuous and periodic. If
-`‖σ_n f - f‖ = o(1/n)`, then `f` is constant. -/
+`‖σ_n f - f‖ = o(1/n)`, then `f` is constant.
+
+Partial: This is part 1 of the proposition. Part 2 is `fejer_error_le`. -/
 @[book "prop:jkbn-saturation"]
 theorem fejer_saturation (f : C(AddCircle T, ℂ))
     (h : (fun n : ℕ => ‖fejerMean n f - f‖) =o[atTop] fun n : ℕ => 1 / (n : ℝ)) :
@@ -136,7 +138,9 @@ theorem fejer_saturation (f : C(AddCircle T, ℂ))
   rw [h1.unique h2, fourier_zero, smul_eq_mul, mul_one]
 
 /-- **Saturation of the Fejér means, part 2.** If `∑ |k| |c_k| < ∞` for the Fourier coefficients
-`c_k` of `f`, then `‖σ_n f - f‖ ≤ 1/(n+1) ∑ |k| |c_k|`. -/
+`c_k` of `f`, then `‖σ_n f - f‖ ≤ 1/(n+1) ∑ |k| |c_k|`.
+
+Partial: This is part 2 of the proposition. Part 1 is `fejer_saturation`. -/
 @[book "prop:jkbn-saturation"]
 theorem fejer_error_le (f : C(AddCircle T, ℂ))
     (h : Summable fun k : ℤ => |(k : ℝ)| * ‖fourierCoeff f k‖) (n : ℕ) :
@@ -173,7 +177,11 @@ variable {𝕜 K : Type*} [RCLike 𝕜] [TopologicalSpace K] [CompactSpace K]
 /-- **Saturation.** Let `A_0, A_1, …` be linear maps from the space of the continuous functions on
 `K` to itself, and let `φ_n > 0` with `φ_n → 0`. The sequence is saturated with the order `φ_n` if
 two things hold. If `‖A_n f - f‖ = o(φ_n)`, then `A_n f = f` for all `n`. And there is an `f` with
-`‖A_n f - f‖ = O(φ_n)` and `A_n f ≠ f` for some `n`. -/
+`‖A_n f - f‖ = O(φ_n)` and `A_n f ≠ f` for some `n`.
+
+Partial: This is the notion of a saturated sequence, for the space of all continuous functions on a
+compact space. Two parts are left out here: other spaces of continuous functions, and the saturation
+class, which is `saturationClass`. -/
 @[book "def:jkbn-saturation"]
 structure IsSaturated (A : ℕ → C(K, 𝕜) →ₗ[𝕜] C(K, 𝕜)) (φ : ℕ → ℝ) : Prop where
   pos : ∀ n, 0 < φ n
@@ -181,7 +189,11 @@ structure IsSaturated (A : ℕ → C(K, 𝕜) →ₗ[𝕜] C(K, 𝕜)) (φ : ℕ
   eq_of_isLittleO : ∀ f, (fun n => ‖A n f - f‖) =o[atTop] φ → ∀ n, A n f = f
   exists_isBigO : ∃ f, (fun n => ‖A n f - f‖) =O[atTop] φ ∧ ∃ n, A n f ≠ f
 
-/-- The saturation class: the set of all `f` with `‖A_n f - f‖ = O(φ_n)`. -/
+/-- The saturation class: the set of all `f` with `‖A_n f - f‖ = O(φ_n)`.
+
+Partial: This is the saturation class, for the space of all continuous functions on a compact space.
+Two parts are left out here: other spaces of continuous functions, and the notion of a saturated
+sequence, which is `IsSaturated`. -/
 @[book "def:jkbn-saturation"]
 def saturationClass (A : ℕ → C(K, 𝕜) →ₗ[𝕜] C(K, 𝕜)) (φ : ℕ → ℝ) : Set C(K, 𝕜) :=
   {f | (fun n => ‖A n f - f‖) =O[atTop] φ}

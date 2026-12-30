@@ -116,8 +116,11 @@ theorem gmfn_gauss_bounds {x : ℝ} (hx : 0 < x) (hx1 : x ≤ 1) {n : ℕ} (hn :
 /-! ## The digamma function -/
 
 /-- The *digamma function* is `ψ(z) = Γ'(z) / Γ(z)`, for `z ∈ ℂ \ {0, -1, -2, …}`. It is
-`Complex.digamma` of Mathlib, a function on `ℂ` whose values at the poles have no meaning. The
-polygamma functions are the derivatives `iteratedDeriv m digamma`. -/
+`Complex.digamma` of Mathlib, a function on `ℂ` whose values at the poles have no meaning.
+
+Partial: This is the function `ψ`. The polygamma functions, with the trigamma function `ψ'`, are
+left out here, they have no definition of their own. They are the derivatives
+`iteratedDeriv m digamma`. -/
 @[book "def:gmfn-digamma"]
 noncomputable def digamma : ℂ → ℂ := Complex.digamma
 
@@ -179,13 +182,17 @@ theorem gmfn_sine_product {m : ℕ} (hm : 1 ≤ m) :
 /-! ## The incomplete gamma functions -/
 
 /-- The lower *incomplete gamma function* `γ(a, x) = ∫_0^x e ^ (-t) t ^ (a - 1) dt`, for
-`Re a > 0` and `x > 0`. It is `Complex.partialGamma` of Mathlib. -/
+`Re a > 0` and `x > 0`. It is `Complex.partialGamma` of Mathlib.
+
+Partial: This is the lower function. The upper one is left out here, it is `upperGamma`. -/
 @[book "def:gmfn-incomplete"]
 noncomputable def lowerGamma (a : ℂ) (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..x, (Real.exp (-t) : ℂ) * (t : ℂ) ^ (a - 1)
 
 /-- The upper *incomplete gamma function* `Γ(a, x) = ∫_x^∞ e ^ (-t) t ^ (a - 1) dt`, for `a ∈ ℂ`
-and `x > 0`. -/
+and `x > 0`.
+
+Partial: This is the upper function. The lower one is left out here, it is `lowerGamma`. -/
 @[book "def:gmfn-incomplete"]
 noncomputable def upperGamma (a : ℂ) (x : ℝ) : ℂ :=
   ∫ t in Ioi x, (Real.exp (-t) : ℂ) * (t : ℂ) ^ (a - 1)
@@ -297,12 +304,16 @@ theorem gmfn_incomplete_series {a : ℂ} (ha : 0 < a.re) {x : ℝ} (hx : 0 < x) 
 
 /-! ## The error functions -/
 
-/-- For `x ∈ ℝ` the *error function* is `erf x = 2 / √π * ∫_0^x e ^ (-t ^ 2) dt`. -/
+/-- For `x ∈ ℝ` the *error function* is `erf x = 2 / √π * ∫_0^x e ^ (-t ^ 2) dt`.
+
+Partial: This is the function `erf`. The complementary function is left out here, it is `erfc`. -/
 @[book "def:gmfn-erf"]
 noncomputable def erf (x : ℝ) : ℝ := 2 / √π * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2)
 
-/-- The complementary error function `erfc x = 1 - erf x`. The form with the integral over
-`(x, ∞)` is `erfc_eq_integral`. -/
+/-- The complementary error function `erfc x = 1 - erf x`.
+
+Partial: This is the complementary function, as `1 - erf x`. Two parts are left out here: the
+function `erf`, and the form with the integral over `(x, ∞)`, which is `erfc_eq_integral`. -/
 @[book "def:gmfn-erf"]
 noncomputable def erfc (x : ℝ) : ℝ := 1 - erf x
 

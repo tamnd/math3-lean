@@ -34,7 +34,10 @@ open scoped Nat ZeroAtInfty
 
 /-- A *summability method* is a rule that gives a number to each sequence of a certain set of
 complex sequences. Here the rule is the relation `Sums s l`, "the method sums `(s_n)` to `l`", and
-a sequence has at most one value. The domain is the set of the sequences with a value. -/
+a sequence has at most one value. The domain is the set of the sequences with a value.
+
+Partial: This is the notion of a summability method. Two parts are left out here: a regular method
+is `SummabilityMethod.IsRegular`, and the method of an infinite matrix is `matrixMethod`. -/
 @[book "def:smby-method"]
 structure SummabilityMethod where
   /-- The relation "the method sums the sequence to the number". -/
@@ -42,14 +45,20 @@ structure SummabilityMethod where
   /-- A sequence has at most one value. -/
   unique : ∀ {s : ℕ → ℂ} {l l' : ℂ}, Sums s l → Sums s l' → l = l'
 
-/-- A *regular summability method* gives each convergent sequence its limit. -/
+/-- A *regular summability method* gives each convergent sequence its limit.
+
+Partial: This is the notion of a regular method. Two parts are left out here: a summability method
+is `SummabilityMethod`, and the method of an infinite matrix is `matrixMethod`. -/
 @[book "def:smby-method"]
 def SummabilityMethod.IsRegular (M : SummabilityMethod) : Prop :=
   ∀ (s : ℕ → ℂ) (l : ℂ), Tendsto s atTop (𝓝 l) → M.Sums s l
 
 /-- The method of the infinite matrix `A = (a_{nk})` sums `(s_k)` to `l` if each series
 `t_n = ∑_k a_{nk} s_k` converges, as the limit of its partial sums, and `t_n → l`. The matrix `A` is
-regular if this method is regular. -/
+regular if this method is regular.
+
+Partial: This is the method of an infinite matrix. Two parts are left out here: a summability method
+is `SummabilityMethod`, and a regular method is `SummabilityMethod.IsRegular`. -/
 @[book "def:smby-method"]
 def matrixMethod (A : ℕ → ℕ → ℂ) : SummabilityMethod where
   Sums s l := ∃ t : ℕ → ℂ,
@@ -365,12 +374,16 @@ noncomputable def cesaroNumber (k : ℝ) (n : ℕ) : ℝ :=
   (∏ i ∈ Finset.range n, (k + (i + 1))) / n !
 
 /-- Let `k > -1` be a real number. The *Cesàro mean of order `k`* of the series `∑ a_n` is
-`σ_n^k = 1 / A_n^k ∑_{j = 0}^n A_{n - j}^k a_j`. -/
+`σ_n^k = 1 / A_n^k ∑_{j = 0}^n A_{n - j}^k a_j`.
+
+Partial: These are the means. Summability `(C, k)` is left out here, it is `IsCesaroSummable`. -/
 @[book "def:smby-cesaro-order"]
 noncomputable def cesaroMean (k : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   1 / (cesaroNumber k n : ℂ) * ∑ j ∈ Finset.range (n + 1), (cesaroNumber k (n - j) : ℂ) * a j
 
-/-- The series `∑ a_n` is *summable `(C, k)`* to `s` if `σ_n^k → s`. -/
+/-- The series `∑ a_n` is *summable `(C, k)`* to `s` if `σ_n^k → s`.
+
+Partial: This is the summability `(C, k)`. The means are left out here, they are `cesaroMean`. -/
 @[book "def:smby-cesaro-order"]
 def IsCesaroSummable (k : ℝ) (a : ℕ → ℂ) (s : ℂ) : Prop :=
   Tendsto (cesaroMean k a) atTop (𝓝 s)
@@ -386,14 +399,20 @@ theorem cesaroMean_zero (a : ℕ → ℂ) (n : ℕ) : cesaroMean 0 a n = partial
   simp [cesaroMean, partialSum, h]
 
 /-- Let `q > 0`. The `(E, q)` means of a series with the partial sums `s_n` are
-`t_n = (1 + q) ^ (-n) ∑_{k = 0}^n binom(n, k) q ^ (n - k) s_k`. -/
+`t_n = (1 + q) ^ (-n) ∑_{k = 0}^n binom(n, k) q ^ (n - k) s_k`.
+
+Partial: These are the means. The summability `(E, q)` with the Euler sum is left out here, it is
+`IsEulerSummable`. -/
 @[book "def:smby-euler"]
 noncomputable def eulerMean (q : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   1 / (1 + q : ℂ) ^ n *
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * (q : ℂ) ^ (n - k) * partialSum a k
 
 /-- If the means `t_n` tend to `s`, the series is *summable `(E, q)`*, and `s` is its *Euler
-sum*. -/
+sum*.
+
+Partial: This is the summability `(E, q)` with the Euler sum. The means are left out here, they are
+`eulerMean`. -/
 @[book "def:smby-euler"]
 def IsEulerSummable (q : ℝ) (a : ℕ → ℂ) (s : ℂ) : Prop :=
   Tendsto (eulerMean q a) atTop (𝓝 s)

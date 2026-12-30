@@ -48,7 +48,10 @@ structure IsOrthogonalOfDegree (S : Set ℝ) (w : ℝ → ℝ) (n : ℕ) (P : �
 its weight, to all polynomials of a degree less than `n`. The last column fixes the constant factor.
 The *Jacobi polynomial* `P_n^{(α, β)}` has the weight `(1 - x)^α (1 + x)^β` on `(-1, 1)` and the
 value `(α + 1)_n / n!` at `1`. The book has `α, β > -1`. There is exactly one such polynomial by
-`existsUnique_isJacobi`. -/
+`existsUnique_isJacobi`.
+
+Partial: This is the Jacobi polynomial. The other three lines of the table are left out here, they
+are `IsGegenbauer`, `IsLaguerre` and `IsHermite`. -/
 @[book "def:opol-classical"]
 def IsJacobi (α β : ℝ) (n : ℕ) (P : ℝ[X]) : Prop :=
   IsOrthogonalOfDegree (Ioo (-1) 1) (fun x => (1 - x) ^ α * (1 + x) ^ β) n P ∧
@@ -56,7 +59,10 @@ def IsJacobi (α β : ℝ) (n : ℕ) (P : ℝ[X]) : Prop :=
 
 /-- The *Gegenbauer polynomial* `C_n^{(lam)}` has the weight `(1 - x^2)^{lam - 1/2}` on `(-1, 1)`
 and the value `(2 lam)_n / n!` at `1`. The book has `lam > -1/2` and `lam ≠ 0`. There is exactly one
-such polynomial by `existsUnique_isGegenbauer`. -/
+such polynomial by `existsUnique_isGegenbauer`.
+
+Partial: This is the Gegenbauer polynomial. The other three lines of the table are left out here,
+they are `IsJacobi`, `IsLaguerre` and `IsHermite`. -/
 @[book "def:opol-classical"]
 def IsGegenbauer (lam : ℝ) (n : ℕ) (P : ℝ[X]) : Prop :=
   IsOrthogonalOfDegree (Ioo (-1) 1) (fun x => (1 - x ^ 2) ^ (lam - 1 / 2)) n P ∧
@@ -64,14 +70,20 @@ def IsGegenbauer (lam : ℝ) (n : ℕ) (P : ℝ[X]) : Prop :=
 
 /-- The *Laguerre polynomial* `L_n^{(α)}` has the weight `x^α e^{-x}` on `(0, ∞)` and the value
 `(α + 1)_n / n!` at `0`. The book has `α > -1`. There is exactly one such polynomial by
-`existsUnique_isLaguerre`. -/
+`existsUnique_isLaguerre`.
+
+Partial: This is the Laguerre polynomial. The other three lines of the table are left out here, they
+are `IsJacobi`, `IsGegenbauer` and `IsHermite`. -/
 @[book "def:opol-classical"]
 def IsLaguerre (α : ℝ) (n : ℕ) (P : ℝ[X]) : Prop :=
   IsOrthogonalOfDegree (Ioi 0) (fun x => x ^ α * Real.exp (-x)) n P ∧
     P.eval 0 = (ascPochhammer ℝ n).eval (α + 1) / n.factorial
 
 /-- The *Hermite polynomial* `H_n` has the weight `e^{-x^2}` on `ℝ`, and its coefficient of `x^n` is
-`2^n`. There is exactly one such polynomial by `existsUnique_isHermite`. -/
+`2^n`. There is exactly one such polynomial by `existsUnique_isHermite`.
+
+Partial: This is the Hermite polynomial. The other three lines of the table are left out here, they
+are `IsJacobi`, `IsGegenbauer` and `IsLaguerre`. -/
 @[book "def:opol-classical"]
 def IsHermite (n : ℕ) (P : ℝ[X]) : Prop :=
   IsOrthogonalOfDegree univ (fun x => Real.exp (-x ^ 2)) n P ∧ P.coeff n = 2 ^ n

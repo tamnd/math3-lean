@@ -35,7 +35,9 @@ open Set Filter Topology MeasureTheory Asymptotics
 /-- Let `f` be locally integrable on `(0, ∞)`. Its *Mellin transform* is
 `f^*(s) = ∫_0^∞ f(x) x^{s-1} dx` at each `s` where the integral converges absolutely. This is
 `mellin` of Mathlib, and the absolute convergence at `s` is `MellinConvergent f s`. The formula of
-the book is `mellinTransform_eq`. -/
+the book is `mellinTransform_eq`.
+
+Partial: This is the transform. The fundamental strip is left out here, it is `fundamentalStrip`. -/
 @[book "def:melh-transform"]
 noncomputable def mellinTransform (f : ℝ → ℂ) : ℂ → ℂ := mellin f
 
@@ -47,7 +49,9 @@ theorem mellinTransform_eq (f : ℝ → ℂ) (s : ℂ) :
 /-- The *fundamental strip* of `f`: the largest open strip `a < Re s < b` such that the integral
 converges absolutely at all its points. It is empty if there is no such strip. That it contains each
 strip of this kind is `subset_fundamentalStrip`, and that it is a strip is
-`ordConnected_fundamentalStrip` with `isOpen_interior`. -/
+`ordConnected_fundamentalStrip` with `isOpen_interior`.
+
+Partial: This is the fundamental strip. The transform is left out here, it is `mellinTransform`. -/
 @[book "def:melh-transform"]
 def fundamentalStrip (f : ℝ → ℂ) : Set ℂ :=
   {s | s.re ∈ interior {σ : ℝ | MellinConvergent f σ}}
@@ -126,7 +130,10 @@ theorem subset_fundamentalStrip {f : ℝ → ℂ} {a b : EReal}
 
 /-- **Convergence and holomorphy**, part 1. Let `f` be locally integrable on `(0, ∞)`. Let `a < b`
 be real numbers with `f(x) = O(x^{-a})` as `x → 0+` and `f(x) = O(x^{-b})` as `x → ∞`. Then the
-integral of the Mellin transform converges absolutely for `a < Re s < b`. -/
+integral of the Mellin transform converges absolutely for `a < Re s < b`.
+
+Partial: This is part 1 of the proposition. Part 2 is left out here: the derivative is
+`melh_strip_hasDerivAt`, and the bound is `melh_strip_bounded`. -/
 @[book "prop:melh-strip"]
 theorem melh_strip_convergent {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ioi 0)) {a b : ℝ}
     (h0 : f =O[𝓝[>] 0] fun x => x ^ (-a)) (htop : f =O[atTop] fun x => x ^ (-b)) {s : ℂ}
@@ -146,7 +153,10 @@ theorem abs_log_le_rpow_add_rpow {x ε : ℝ} (hx : 0 < x) (hε : 0 < ε) :
 
 /-- **Convergence and holomorphy**, part 2, the derivative. On the fundamental strip `f^*` is
 holomorphic, with `(f^*)'(s) = ∫_0^∞ f(x) ln x x^{s-1} dx`. The last integral converges
-absolutely. -/
+absolutely.
+
+Partial: This is the derivative in part 2 of the proposition. Two claims are left out here: part 1
+is `melh_strip_convergent`, and the bound in part 2 is `melh_strip_bounded`. -/
 @[book "prop:melh-strip"]
 theorem melh_strip_hasDerivAt {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ioi 0)) {s : ℂ}
     (hs : s ∈ fundamentalStrip f) :
@@ -236,7 +246,10 @@ theorem melh_strip_hasDerivAt {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ioi
     ring
 
 /-- **Convergence and holomorphy**, part 2, the bound. On each closed strip `σ₁ ≤ Re s ≤ σ₂` inside
-the fundamental strip `f^*` is bounded. -/
+the fundamental strip `f^*` is bounded.
+
+Partial: This is the bound in part 2 of the proposition. Two claims are left out here: part 1 is
+`melh_strip_convergent`, and the derivative in part 2 is `melh_strip_hasDerivAt`. -/
 @[book "prop:melh-strip"]
 theorem melh_strip_bounded {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ioi 0)) {σ₁ σ₂ : ℝ}
     (h1 : (σ₁ : ℂ) ∈ fundamentalStrip f) (h2 : (σ₂ : ℂ) ∈ fundamentalStrip f) :
@@ -332,7 +345,9 @@ variable {ι : Type*} {g : ℝ → ℂ} {l : ι → ℂ} {m : ι → ℝ} {σ : 
 index set be finite or countable, let `μ_k > 0`, and let `σ` be a real number with
 `∫_0^∞ |g(x)| x^{σ-1} dx < ∞` and `∑_k |λ_k| μ_k^{-σ} < ∞`. The series `G(x) = ∑_k λ_k g(μ_k x)`
 converges absolutely for almost every `x > 0`, and `G^*(s)` converges absolutely for `Re s = σ`.
-There `G^*(s) = Λ(s) g^*(s)` with `Λ(s) = ∑_k λ_k μ_k^{-s}`. -/
+There `G^*(s) = Λ(s) g^*(s)` with `Λ(s) = ∑_k λ_k μ_k^{-s}`.
+
+Partial: This is part 1 of the theorem. Part 2 is `melh_harmonic_continuous`. -/
 @[book "thm:melh-harmonic"]
 theorem melh_harmonic [Countable ι] (hg : LocallyIntegrableOn g (Ioi 0)) (hm : ∀ k, 0 < m k)
     (hc : IntegrableOn (fun x : ℝ => ‖g x‖ * x ^ (σ - 1)) (Ioi 0))
@@ -405,7 +420,9 @@ theorem melh_harmonic [Countable ι] (hg : LocallyIntegrableOn g (Ioi 0)) (hm : 
 
 /-- **Transform of a harmonic sum**, part 2. If `g` is also continuous with
 `|g(x)| ≤ C x^{-σ}` for all `x > 0`, then the series converges absolutely for every `x > 0`, and `G`
-is continuous. -/
+is continuous.
+
+Partial: This is part 2 of the theorem. Part 1 is `melh_harmonic`. -/
 @[book "thm:melh-harmonic"]
 theorem melh_harmonic_continuous (hm : ∀ k, 0 < m k)
     (hs : Summable fun k => ‖l k‖ * m k ^ (-σ)) (hg : ContinuousOn g (Ioi 0)) {C : ℝ}
