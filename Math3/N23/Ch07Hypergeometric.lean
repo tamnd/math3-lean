@@ -53,7 +53,11 @@ noncomputable def genHypergeometricTerm {p q : ℕ} (a : Fin p → ℂ) (c : Fin
 series* is `∑_{n ≥ 0} (a_1)_n ⋯ (a_p)_n / ((c_1)_n ⋯ (c_q)_n n!) z^n` for all `z` for which it
 converges. The convergence for `p ≤ q`, and for `p = q + 1` and `|z| < 1`, is
 `hasSum_genHypergeometric`. The definition uses the unconditional sum `∑'` of Mathlib, so its value
-is the sum of the series at each `z` where the series converges absolutely. -/
+is the sum of the series at each `z` where the series converges absolutely.
+
+Partial: The value is the sum of the series only at the points `z` where the series converges
+absolutely. The points with `|z| = 1` where it converges but does not converge absolutely are left
+out. -/
 @[book "def:hygf-general"]
 noncomputable def genHypergeometric {p q : ℕ} (a : Fin p → ℂ) (c : Fin q → ℂ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, genHypergeometricTerm a c z n

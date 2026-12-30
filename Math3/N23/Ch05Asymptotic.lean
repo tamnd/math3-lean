@@ -58,8 +58,10 @@ structure HasAsymptoticExpansion (l : Filter α) (φ : ℕ → α → ℂ) (f : 
   isBigO : ∀ N, (fun z => f z - ∑ n ∈ range N, a n * φ n z) =O[l] φ N
 
 /-- Let `(φ_n)` be an asymptotic scale as `z → z₀` in `D`. If `f ∼ ∑ a_n φ_n`, then for each
-`N ≥ 0`, `a_N` is the limit of `(f(z) - ∑_{n < N} a_n φ_n(z)) / φ_N(z)` for `z → z₀` in `D`. The
-second part of the proposition is `HasAsymptoticExpansion.unique`. -/
+`N ≥ 0`, `a_N` is the limit of `(f(z) - ∑_{n < N} a_n φ_n(z)) / φ_N(z)` for `z → z₀` in `D`.
+
+Partial: This is the formula for the coefficients. The claim that there is at most one expansion is
+left out here, it is `HasAsymptoticExpansion.unique`. -/
 @[book "prop:asxp-unique"]
 theorem HasAsymptoticExpansion.tendsto_div {φ : ℕ → α → ℂ} {f : α → ℂ} {a : ℕ → ℂ}
     (h : HasAsymptoticExpansion l φ f a) (N : ℕ) :
@@ -75,7 +77,10 @@ theorem HasAsymptoticExpansion.tendsto_div {φ : ℕ → α → ℂ} {f : α →
   ring
 
 /-- A function has at most one asymptotic expansion in a given scale. The filter must not be
-trivial, which says that `z₀` is a limit point of `D`. -/
+trivial, which says that `z₀` is a limit point of `D`.
+
+Partial: This is the claim that there is at most one expansion. The formula for the coefficients is
+left out here, it is `HasAsymptoticExpansion.tendsto_div`. -/
 @[book "prop:asxp-unique"]
 theorem HasAsymptoticExpansion.unique [l.NeBot] {φ : ℕ → α → ℂ} {f : α → ℂ} {a b : ℕ → ℂ}
     (ha : HasAsymptoticExpansion l φ f a) (hb : HasAsymptoticExpansion l φ f b) : a = b := by
@@ -217,7 +222,10 @@ theorem isAsymptoticScale_inv_pow (D : Set ℂ) :
     simpa only [one_mul, ← pow_succ'] using h1
 
 /-- Let `f ∼ ∑ a_n z^{-n}` and `g ∼ ∑ b_n z^{-n}` as `z → ∞` in `D`. For `α, β ∈ ℂ`,
-`α f + β g ∼ ∑ (α a_n + β b_n) z^{-n}`. This is part 1 of the proposition. -/
+`α f + β g ∼ ∑ (α a_n + β b_n) z^{-n}`.
+
+Partial: This is part 1 of the proposition. Part 2 is `asxp_algebra_mul`, and part 3 is
+`asxp_algebra_div`. -/
 @[book "prop:asxp-algebra"]
 theorem asxp_algebra_linear {D : Set ℂ} {f g : ℂ → ℂ} {a b : ℕ → ℂ}
     (hf : HasAsymptoticExpansion (cobounded ℂ ⊓ 𝓟 D) (fun n z => z⁻¹ ^ n) f a)
@@ -231,7 +239,10 @@ theorem asxp_algebra_linear {D : Set ℂ} {f g : ℂ → ℂ} {a b : ℕ → ℂ
   ring
 
 /-- Let `f ∼ ∑ a_n z^{-n}` and `g ∼ ∑ b_n z^{-n}` as `z → ∞` in `D`. Then `f g ∼ ∑ c_n z^{-n}` with
-`c_n = ∑_{k ≤ n} a_k b_{n-k}`. This is part 2 of the proposition. -/
+`c_n = ∑_{k ≤ n} a_k b_{n-k}`.
+
+Partial: This is part 2 of the proposition. Part 1 is `asxp_algebra_linear`, and part 3 is
+`asxp_algebra_div`. -/
 @[book "prop:asxp-algebra"]
 theorem asxp_algebra_mul {D : Set ℂ} {f g : ℂ → ℂ} {a b : ℕ → ℂ}
     (hf : HasAsymptoticExpansion (cobounded ℂ ⊓ 𝓟 D) (fun n z => z⁻¹ ^ n) f a)
@@ -242,9 +253,11 @@ theorem asxp_algebra_mul {D : Set ℂ} {f g : ℂ → ℂ} {a b : ℕ → ℂ}
 
 /-- Let `f ∼ ∑ a_n z^{-n}` and `g ∼ ∑ b_n z^{-n}` as `z → ∞` in `D`. If `b₀ ≠ 0`, then `g` has no
 zeros near `∞` in `D`, and `f / g ∼ ∑ d_n z^{-n}`, where `d₀ = a₀ / b₀` and
-`d_n = (a_n - ∑_{1 ≤ k ≤ n} b_k d_{n-k}) / b₀` for `n ≥ 1`. This is part 3 of the proposition. For
-`n = 0` the sum in the hypothesis `hd` is empty, and such a `d` exists by
-`exists_quotient_coeff`. -/
+`d_n = (a_n - ∑_{1 ≤ k ≤ n} b_k d_{n-k}) / b₀` for `n ≥ 1`. For `n = 0` the sum in the hypothesis
+`hd` is empty, and such a `d` exists by `exists_quotient_coeff`.
+
+Partial: This is part 3 of the proposition. Part 1 is `asxp_algebra_linear`, and part 2 is
+`asxp_algebra_mul`. -/
 @[book "prop:asxp-algebra"]
 theorem asxp_algebra_div {D : Set ℂ} {f g : ℂ → ℂ} {a b d : ℕ → ℂ}
     (hf : HasAsymptoticExpansion (cobounded ℂ ⊓ 𝓟 D) (fun n z => z⁻¹ ^ n) f a)
