@@ -36,6 +36,15 @@ import Math3.F8.Ch04Names
 import Math3.F8.Ch04OrderedGroups
 import Math3.F8.Ch04Presburger
 import Math3.F8.Ch04Rational
+import Math3.F8.Ch05AxGrothendieck
+import Math3.F8.Ch05Closures
+import Math3.F8.Ch05Codes
+import Math3.F8.Ch05Constructible
+import Math3.F8.Ch05Elimination
+import Math3.F8.Ch05Functions
+import Math3.F8.Ch05Imaginaries
+import Math3.F8.Ch05Lefschetz
+import Math3.F8.Ch05Program
 import Math3.F8.Ch09Age
 import Math3.F8.Ch09Axioms
 import Math3.F8.Ch09Fraisse
