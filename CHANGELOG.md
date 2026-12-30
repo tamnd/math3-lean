@@ -4,6 +4,8 @@ All notable changes to math3-lean are in this file. The versions follow the mile
 
 ## Unreleased
 
+## v0.2.38 (2026-12-30)
+
 ### Added
 
 - F8 (#3498): the new library `Math3.F8` for F8 Model Theory, with ties for 63 labels of Chapters 1 to 3, in 20 modules. Chapter 1 (20 labels), in `Math3.F8.Ch01*`, has expansions and diagrams, the extension of partial elementary maps, elementary chains, the downward theorem of Löwenheim and Skolem, Vaught's test, `prop:mstr-spectra` with the number of models of the running examples, the definable and the algebraic closure, imaginary elements and the structure `M^eq` (`mstrEqStructure`), and codes with the elimination of imaginaries.
